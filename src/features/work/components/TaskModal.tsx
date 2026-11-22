@@ -125,7 +125,7 @@ export const TaskModal: React.FC<{
             </div>
           )}
           <Field label="Title">
-            <TextInput dir="auto" disabled={locked} autoFocus={editing.kind === 'new'} value={draft.title} onChange={(e) => set('title', e.target.value)}
+            <TextInput font="sans" dir="auto" disabled={locked} autoFocus={editing.kind === 'new'} value={draft.title} onChange={(e) => set('title', e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') save(); }} placeholder="What needs doing?" />
           </Field>
 
@@ -191,7 +191,7 @@ export const TaskModal: React.FC<{
             )}
           </div>
 
-          <Field label="Description"><TextArea dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Details, links, notes…" /></Field>
+          <Field label="Description"><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Details, links, notes…" /></Field>
 
           {editing.kind === 'edit' && (
             <div>
@@ -209,7 +209,7 @@ export const TaskModal: React.FC<{
                 ))}
               </div>
               <div className="flex gap-2">
-                <TextInput dir="auto" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add a comment…"
+                <TextInput font="sans" dir="auto" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add a comment…"
                   onKeyDown={(e) => { if (e.key === 'Enter' && comment.trim()) sendComment(); }} />
                 <Button tone="outline" disabled={busy || !comment.trim()} onClick={sendComment}>Post</Button>
               </div>

@@ -398,13 +398,19 @@ body.dark-theme [data-active] {
    towards its neighbour and the neighbour's gives up that edge, so the row keeps its length and the far edges stay
    put. The label moves with its shape (by half what the shape moved), the pusher's and the pushed one's alike; the
    buttons themselves never change size, so nothing reflows. A button with no neighbour has nothing to push, so it
-   just changes colour. */
-.spring-group > [data-pressed]:has(+ *) { --reach-right: 8px; }
-.spring-group > * + [data-pressed] { --reach-left: 8px; }
-.spring-group > [data-pressed] + * { --reach-left: -8px; }
-.spring-group > :has(+ [data-pressed]) { --reach-right: -8px; }
+   just changes colour.
+   A button in a box of its own (a filter's dropdown) is one of the row too: `usePressHold` marks the box, and since
+   `.btn` sets its own reach (so nothing is inherited), the same values are written onto the `.btn` inside the box. */
+.spring-group > [data-pressed]:has(+ *),
+.spring-group > [data-pressed]:has(+ *) > .btn { --reach-right: 8px; }
+.spring-group > * + [data-pressed],
+.spring-group > * + [data-pressed] > .btn { --reach-left: 8px; }
+.spring-group > [data-pressed] + *,
+.spring-group > [data-pressed] + * > .btn { --reach-left: -8px; }
+.spring-group > :has(+ [data-pressed]),
+.spring-group > :has(+ [data-pressed]) > .btn { --reach-right: -8px; }
 @media (prefers-reduced-motion: reduce) {
-  .spring-group > * { --reach-left: 0px !important; --reach-right: 0px !important; }
+  .spring-group > *, .spring-group > * > .btn { --reach-left: 0px !important; --reach-right: 0px !important; }
 }
 
 /* Hide the native cursor globally (ui/CustomCursor draws it) — must be outside @layer to beat Tailwind utilities */

@@ -44,7 +44,7 @@ const readView = (): View => {
 
 export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
   const { tasks, projects, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, setTaskStatus, toggleTaskDone, me } = useWork();
-  const [storedWhose, setWhose] = useWhoseTasks();
+  const [storedWhose, setWhose] = useWhoseTasks('all');
   const [view, setView] = useState<View>(readView);
   const [dayChoice, setDayChoice] = useStoredState<DayChoice>('work_tasks_day', 'all', oneOf(DAYS.map((d) => d.value)));
   const [picked, setPicked] = useStoredState('work_tasks_picked_day', dayKey(new Date()), isDay);

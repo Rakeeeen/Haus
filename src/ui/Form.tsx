@@ -6,7 +6,7 @@ import { useDismiss } from '@/ui/useDismiss';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
 
 /** The form pieces the work screens share: a labelled field, a text input, a text area and a dropdown. */
-const base = 'w-full font-mono-main outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box';
+const base = 'w-full outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box';
 
 export const Field: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className = '' }) => (
   // A div, not a label: a label hands its :hover and clicks to the first control inside, which lit "To do" when
@@ -17,12 +17,16 @@ export const Field: React.FC<{ label: string; children: React.ReactNode; classNa
   </div>
 );
 
-export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className = '', ...props }) => (
-  <input {...props} className={`${base} px-4 py-3 text-[16px] ${className}`} />
+/**
+ * `font="sans"` is for words someone reads as a sentence (a task's title): the mono face gives every space a full
+ * character's width, which pulls the words of a title far apart.
+ */
+export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
+  <input {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] ${className}`} />
 );
 
-export const TextArea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({ className = '', ...props }) => (
-  <textarea {...props} className={`${base} px-4 py-3 text-[16px] leading-relaxed resize-y min-h-[120px] ${className}`} />
+export const TextArea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
+  <textarea {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] leading-relaxed resize-y min-h-[120px] ${className}`} />
 );
 
 export interface MenuOption { value: string; label: string; photoUrl?: string | null; withAvatar?: boolean }

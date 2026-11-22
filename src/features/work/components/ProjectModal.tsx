@@ -145,7 +145,7 @@ export const ProjectModal: React.FC<{
             </div>
           )}
           <Field label="Name">
-            <TextInput dir="auto" autoFocus={editing.kind === 'new'} value={draft.name} onChange={(e) => set('name', e.target.value)}
+            <TextInput font="sans" dir="auto" autoFocus={editing.kind === 'new'} value={draft.name} onChange={(e) => set('name', e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
           </Field>
           <Field label="Status"><ChooseRow<ProjectStatus> options={PROJECT_STATUSES} value={draft.status} onChange={(v) => set('status', v)} /></Field>
@@ -160,7 +160,7 @@ export const ProjectModal: React.FC<{
                 onChange={(v) => { if (v === NEW) { setNewClient(true); set('client', null); } else { setNewClient(false); set('client', v || null); } }}
                 options={[{ value: '', label: 'No client' }, ...clients.map((c) => ({ value: c, label: c })), ...(draft.client && !clients.includes(draft.client) && !newClient ? [{ value: draft.client, label: draft.client }] : []), { value: NEW, label: '+ New client…' }]}
               />
-              {newClient && <TextInput dir="auto" autoFocus className="mt-2" value={draft.client ?? ''} onChange={(e) => set('client', e.target.value || null)} placeholder="The new client's name" />}
+              {newClient && <TextInput font="sans" dir="auto" autoFocus className="mt-2" value={draft.client ?? ''} onChange={(e) => set('client', e.target.value || null)} placeholder="The new client's name" />}
             </Field>}
             {!limited && <Field label="Lead">
               <SelectMulti ariaLabel="Lead" empty="No lead" values={draft.leads} onChange={setLeads} options={leadOptions} />

@@ -16,7 +16,7 @@ export const WorkShell: React.FC<{
       crumbs={crumbs}
       title={title}
       navigate={navigate}
-      aside={actions && <div className="flex items-center gap-3">{actions}</div>}
+      aside={actions && <div className="spring-group flex items-center gap-3">{actions}</div>}
       className={`max-w-[1200px] ${roomy ? 'mb-10 md:mb-12' : 'mb-6'}`}
     />
     <main className="w-full max-w-[1200px] mx-auto flex flex-col gap-6">{children}</main>

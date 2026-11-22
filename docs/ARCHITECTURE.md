@@ -381,8 +381,9 @@ speculatively.
   stay as the first of them (older code and the bot read those). `normalizeTask` fills the list for older tasks (their guest,
   or Hamed). A guest the task is for sees it (`viewersOf`) and may change it (`isMineAsGuest`; `firestore.rules` checks
   `assigneeUids` too). Only Hamed writes `assigneeUids`; a guest's own task is just for them.
-- **Whose tasks to show** — "Mine" or "Everyone" (what the viewer can see) — is one remembered choice, `data/useWhoseTasks`,
-  used by the Tasks home, All tasks and the Tasks card on Home (and its "due today" count), through `filterTasks({ forMe })`.
+- **Whose tasks to show** — "Mine" or "Everyone" (what the viewer can see) — is a remembered choice, `data/useWhoseTasks`,
+  applied through `filterTasks({ forMe })`. The Tasks home and the Tasks card on Home (and its "due today" count) share one
+  (`work_whose`); the All tasks page keeps its own (`work_tasks_whose`), so a choice made on one is not heard on the other.
 
 ## Speed, and what was removed
 

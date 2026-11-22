@@ -273,7 +273,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
             />
           )}
           {displayedCardId === 'tasks' && (
-            <TasksCardBody today={dueToday} oldTask={oldTask} ready={!!work?.ready} cheer={cheer} projectName={projectName} peopleOf={peopleOfTask} onFinish={(task) => work?.setTaskStatus(task, 'done')} onDelete={work?.deleteTaskWithUndo} canDelete={work?.canDeleteTask} onContextMenu={onTaskMenu} />
+            <TasksCardBody today={dueToday} oldTask={oldTask} ready={!!work?.ready} cheer={cheer} projectName={projectName} peopleOf={peopleOfTask} onFinish={(task) => work?.setTaskStatus(task, 'done')} onContextMenu={onTaskMenu} />
           )}
           {displayedCardId === 'finance' && <FinanceCardBody totalPhysical={totalPhysical} />}
           {displayedCardId === 'time' && <TimeCardBody clock={clock} extraClocks={extraClocks} />}
