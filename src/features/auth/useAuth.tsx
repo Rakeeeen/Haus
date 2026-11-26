@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { watchAuthUser, type AuthUser } from '@/data/auth';
 import { setDataScope } from '@/data/dataScope';
 import { fetchInvitation } from '@/data/useMembers';
@@ -106,11 +106,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => { stopApproval?.(); unsubscribe(); };
   }, []);
 
-  const setBiometricCleared = (v: boolean) => {
+  const setBiometricCleared = useCallback((v: boolean) => {
     if (v) sessionStorage.setItem('biometric_cleared', 'true');
     else sessionStorage.removeItem('biometric_cleared');
     setBiometricClearedState(v);
-  };
+  }, []);
+
+  const firstName = user ? firstNameOf(user.displayName, user.email) : '';
+  const value = useMemo(
+    () => ({ user, role, firstName, approved, accessError, loading, biometricCleared, setBiometricCleared }),
+    [user, role, firstName, approved, accessError, loading, biometricCleared, setBiometricCleared],
+  );
 
   if (loading) {
     return (
@@ -120,10 +126,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   }
 
-  const firstName = user ? firstNameOf(user.displayName, user.email) : '';
-
   return (
-    <AuthContext.Provider value={{ user, role, firstName, approved, accessError, loading, biometricCleared, setBiometricCleared }}>
+    <AuthContext.Provider value={value}>
       {/* A new person (or a new role, or a guest just let in) gets a fresh tree, so nothing read before lingers. */}
       <React.Fragment key={`${user?.uid ?? 'anon'}:${role}:${approved}`}>{children}</React.Fragment>
     </AuthContext.Provider>

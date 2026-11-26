@@ -1,48 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { TrashGlyph } from '@/ui/TrashGlyph';
-import { animate } from 'framer-motion';
-import { SPRING } from '@/ui/springPose';
-import { decideSwipe, velocityOf } from '@/ui/swipeDecision';
-
-/**
- * Moves a number from `from` to `to` on the system's own spring (the one every other motion in Haus uses), carrying `velocity`
- * (units per second) into it — so a row let go while moving keeps moving a little, then settles, rather than easing along a
- * fixed curve. Resolves false if stopped. Where the browser can't animate (or motion is reduced) it jumps there at once.
- */
-function spring(
-  from: number, to: number, velocity: number, onUpdate: (value: number) => void,
-  extra: { stiffness?: number; damping?: number; restDelta?: number; restSpeed?: number } = {},
-): { done: Promise<boolean>; stop: () => void } {
-  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function' || reduced) {
-    onUpdate(to);
-    return { done: Promise.resolve(true), stop: () => {} };
-  }
-  let settle: (finished: boolean) => void = () => {};
-  const done = new Promise<boolean>((resolve) => { settle = resolve; });
-  const controls = animate(from, to, {
-    type: 'spring', stiffness: SPRING.stiffness, damping: SPRING.damping, mass: SPRING.mass, velocity, restDelta: 0.5, restSpeed: 20, ...extra,
-    onUpdate, onComplete: () => settle(true),
-  });
-  return { done, stop: () => { controls.stop(); settle(false); } };
-}
-
-/**
- * The trackpad's sideways stream, seen once for the whole page. A swipe is one stream of wheel steps (a pause of 150 ms starts a
- * new one), and it belongs to the row it began over. That is what keeps a swipe's momentum from going on to the row that slides
- * up into the place of one just deleted — which would delete that one too — or from starting a second swipe on the same row.
- */
-const stream = { id: 0, last: 0, origin: null as Element | null, owner: null as Element | null };
-if (typeof document !== 'undefined') {
-  document.addEventListener('wheel', (e) => {
-    const now = performance.now();
-    if (stream.origin === null || now < stream.last || now - stream.last > 150) { stream.id += 1; stream.origin = e.target as Element | null; stream.owner = null; }
-    stream.last = now;
-  }, { capture: true, passive: true });
-}
-
-/** How long with no step at all before the fingers are taken to have stopped and the swipe is decided. */
-const STOPPED_MS = 220;
+import { decideSwipe, isCoasting, velocityOf } from '@/ui/swipeDecision';
+import { newSwipeState, spring, stream, STOPPED_MS } from '@/ui/swipeMotion';
 
 /**
  * Swipe a row to the left to delete it. A red "Delete" is uncovered behind the row as it follows the hand; let go past the
@@ -86,23 +45,7 @@ export const SwipeRow: React.FC<{
     const el = root.current, slideEl = slide.current, rev = reveal.current, glyph = mark.current, label = word.current;
     if (!el || !slideEl || !rev || !glyph || !label || !enabled) return;
 
-    type Phase = 'idle' | 'tracking' | 'back' | 'leaving';
-    const s = {
-      phase: 'idle' as Phase,
-      source: null as 'wheel' | 'pointer' | null,
-      pull: 0,                       // how far it has been pulled left, in px (>= 0)
-      shown: 0,                      // how far it is drawn to the left right now (the pull, less the resistance; or where a spring has got to)
-      anim: null as null | { stop: () => void },
-      idle: 0,
-      quietUntil: 0,                 // a swipe just ended: the momentum still arriving is not a new one
-      pre: { x: 0, y: 0, t: 0 },     // sideways movement seen before a trackpad swipe is recognised, so none of it is lost
-      deltas: [] as number[],        // the latest wheel steps, to tell the fingers from their momentum
-      steps: [] as Array<[number, number]>,   // (time, step) of the hand's recent movement, for its speed
-      peak: 0,
-      down: null as null | { id: number; x: number; y: number; last: number; lastT: number; v: number; prev: number },
-      swallow: false,
-      spent: 0,                      // the stream (see above) this row has already decided on: its tail is not a new swipe
-    };
+    const s = newSwipeState();
     const threshold = () => Math.max(1, Math.min(el.offsetWidth * 0.5, 200));
     /** Where the row is drawn for a pull: past the halfway mark it resists, so the release point can be felt. */
     const shownFor = (pull: number) => { const t = threshold(); return pull <= t ? pull : t + (pull - t) * 0.35; };
@@ -201,14 +144,6 @@ export const SwipeRow: React.FC<{
     const speedAtLastStep = () => handSpeed(s.steps.length ? s.steps[s.steps.length - 1][0] : performance.now());
 
     // ── Trackpad ──
-    /** The fingers have lifted and the Mac is coasting: steps that only ever shrink, well under the strongest. */
-    const coasting = () => {
-      const d = s.deltas;
-      if (d.length < 4) return false;
-      const [a, b, c, e] = d.slice(-4);
-      // Momentum dies away step by step, and strictly; a hand dragging along steadily doesn't (equal or uneven steps).
-      return a > b && b > c && c > e && e > 0 && e <= s.peak * 0.5;
-    };
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || s.phase === 'leaving') { if (s.phase === 'leaving' && Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.preventDefault(); return; }
       const now = performance.now();
@@ -249,7 +184,7 @@ export const SwipeRow: React.FC<{
       s.deltas.push(Math.max(0, left));
       if (s.deltas.length > 6) s.deltas.shift();
       s.peak = Math.max(s.peak, left);
-      if (coasting()) { settle(handSpeed()); return; }       // the fingers are up: decide here, don't ride the momentum
+      if (isCoasting(s.deltas, s.peak)) { settle(handSpeed()); return; }       // the fingers are up: decide here, don't ride the momentum
       s.pull = Math.max(0, s.pull + left);
       s.steps.push([now, left]);
       if (s.steps.length > 12) s.steps.shift();

@@ -167,13 +167,13 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
                 <CartesianGrid vertical={false} stroke="var(--ink)" strokeOpacity={0.05} strokeDasharray="0" />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono, monospace' }}
+                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   dy={10}
                 />
                 <YAxis
-                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono, monospace' }}
+                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   width={32}
@@ -210,7 +210,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
                     fontSize: 10,
                     fontWeight: 900,
                     opacity: 0.25,
-                    fontFamily: 'Geist Mono, monospace',
+                    fontFamily: 'Geist Mono Digits, General Sans, sans-serif',
                   }}
                 />
                 <Bar dataKey="value" maxBarSize={36} radius={[4, 4, 0, 0]}>

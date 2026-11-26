@@ -3,7 +3,7 @@ import { ContextMenu } from '@/ui/ContextMenu';
 import { asNewTask } from '@/domain/work/deletedTasks';
 import type { Task } from '@/domain/work/types';
 import type { useWork } from '@/data/useWork';
-import { buildTaskMenu } from '@/features/work/taskMenu';
+import { buildTaskMenu } from '@/shared/work/taskMenu';
 
 type Work = Pick<ReturnType<typeof useWork>, 'canEditTask' | 'canDeleteTask' | 'setTaskStatus' | 'updateTask' | 'addTask' | 'deleteTaskWithUndo'>;
 

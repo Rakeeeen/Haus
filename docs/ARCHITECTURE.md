@@ -16,6 +16,7 @@ src/
               are lazy routes: they load on first visit, which keeps Recharts out of the first screen)
   data/       Firestore + sign-in + device-auth. The ONLY place that talks to Firebase (`data/auth.ts` is how
               the rest of the app signs in and out — never import `firebase/auth` elsewhere).
+  shared/     React pieces more than one feature uses and that need data/ or domain/ (so they can't live in ui/)
   domain/     business rules as pure functions + types. No React, no Firestore, no DOM.
   features/   one folder per screen/capability — the React layer
   ui/         design-system primitives (Card, Button, Modal, …) — no business logic

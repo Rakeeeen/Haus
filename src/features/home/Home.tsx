@@ -13,20 +13,13 @@ import { useGuests } from '@/data/useMembers';
 import { usePomodoro } from '@/data/usePomodoro';
 import { usePrayer } from '@/data/usePrayer';
 import { useWeather } from '@/data/useWeather';
-import { forMeOf } from '@/domain/work/whose';
-import { useWhoseTasks } from '@/data/useWhoseTasks';
-import { useWorkOptional } from '@/data/useWork';
 import type { Viewer } from '@/domain/access';
 import { extraClocksFor, getClockParts, HOME_TIME_ZONE, type WorldClockId } from '@/domain/clock';
 import { emailHash } from '@/lib/hashText';
 import { computeNextPrayer, getDayMoments } from '@/domain/devotion/prayer';
 import { isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
 import { getDateParts } from '@/domain/month';
-import { dayKey, filterTasks, sortTasks } from '@/domain/work/tasks';
-import { oldestCarried, taskProgress } from '@/domain/work/progress';
 import { pushUndo, valueStep } from '@/lib/undoStack';
-import { useCheer } from '@/features/home/useCheer';
-import { useTaskMenu } from '@/features/work/useTaskMenu';
 import { lookerKey, peopleOf } from '@/domain/work/people';
 import type { Task } from '@/domain/work/types';
 import { BigCard } from '@/features/home/BigCard';
@@ -47,6 +40,7 @@ import { useCardSelection } from '@/features/home/useCardSelection';
 import { useDailySnapshot } from '@/features/home/useDailySnapshot';
 import { useDockTouch } from '@/features/home/useDockTouch';
 import { useGreeting } from '@/features/home/useGreeting';
+import { useHomeTasks } from '@/features/home/useHomeTasks';
 import { useNow } from '@/features/home/useNow';
 import { useZenMode } from '@/features/home/useZenMode';
 
@@ -82,26 +76,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const [pauseOpen, setPauseOpen] = useState(false);
   const system = useSystemStatus(isOwner);
   const { guests, statuses: guestStatuses, error: guestsError, invite, setActive, remove } = useGuests(isOwner, guestsOpen);
-  const work = useWorkOptional();
-  // Whose tasks the card lists is chosen on the Tasks pages (one remembered choice); the card just follows it.
-  const [whose] = useWhoseTasks();
-  // "Today" is the device's calendar day. The list is worked out again when the data or the choice changes — and when the day
-  // turns (a tab left open overnight, or a phone resuming the next morning), which it used to miss: it kept yesterday's list
-  // until Home was opened afresh.
-  const today = dayKey(now);
-  const dueToday = useMemo(
-    () => (work ? sortTasks(filterTasks(work.tasks, { day: { kind: 'today' }, statuses: ['todo', 'doing'], forMe: forMeOf(whose, work.me) }, now)) : []),
-    // `now` itself changes every minute; only the day matters here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [work, whose, today],
-  );
-  // The dots under the counter, the old task shown when today is clear, and the line said when nothing at all is left.
-  const forMe = work ? forMeOf(whose, work.me) : undefined;
-  const progress = useMemo(() => taskProgress(work?.tasks ?? [], forMe, now), [work, forMe, today]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const oldTask = useMemo(() => (dueToday.length === 0 ? oldestCarried(work?.tasks ?? [], forMe, now) : null), [work, forMe, dueToday, today]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const cheer = useCheer(work?.ready ? dueToday.length === 0 && oldTask === null : null);
-  const { onContextMenu: onTaskMenu, menu: taskMenu } = useTaskMenu(work);
-  const projectName = (id: string | null) => work?.projects.find((p) => p.id === id)?.name ?? null;
+  const { work, dueToday, progress, oldTask, cheer, onTaskMenu, taskMenu, projectName } = useHomeTasks(now);
 
   const [glasses, setGlasses] = useFirebaseSync<number>('hydration_glasses', 0);
   const [financeBanks] = useFirebaseSync<Record<string, number>>('finance_banks', {});

@@ -7,7 +7,7 @@ import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { useProjectUse } from '@/features/work/useProjectUse';
 import { SwipeRow } from '@/ui/SwipeRow';
-import { useTaskMenu } from '@/features/work/useTaskMenu';
+import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { byMostOpened } from '@/domain/work/recentProjects';
 import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
 import { addDays, dayKey, filterTasks, sortTasks, type DayFilter } from '@/domain/work/tasks';

@@ -15,7 +15,7 @@ import { Tabs } from '@/ui/Tabs';
 import { TaskBoard } from '@/features/work/components/TaskBoard';
 import { TaskCalendar } from '@/features/work/components/TaskCalendar';
 import { useTaskEditor } from '@/features/work/components/useTaskEditor';
-import { useTaskMenu } from '@/features/work/useTaskMenu';
+import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { TaskTable } from '@/features/work/components/TaskTable';
 import { useProjectUse } from '@/features/work/useProjectUse';
 import { byRecentUse } from '@/domain/work/recentProjects';

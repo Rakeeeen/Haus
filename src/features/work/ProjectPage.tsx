@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useProjectUse } from '@/features/work/useProjectUse';
-import { useTaskMenu } from '@/features/work/useTaskMenu';
+import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { countTasks, progressOf } from '@/domain/work/projects';

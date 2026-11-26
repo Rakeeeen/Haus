@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildTaskMenu, type TaskMenuActions } from '@/features/work/taskMenu';
+import { buildTaskMenu, type TaskMenuActions } from '@/shared/work/taskMenu';
 import { blankTask } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
 

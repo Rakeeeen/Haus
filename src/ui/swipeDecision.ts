@@ -21,3 +21,11 @@ export function velocityOf(samples: ReadonlyArray<readonly [number, number]>, no
   const span = Math.max(16, now - recent[0][0]);
   return recent.reduce((sum, [, step]) => sum + step, 0) / span;
 }
+
+/** The fingers have lifted and the Mac is coasting: steps that only ever shrink, well under the strongest (`peak`). */
+export function isCoasting(deltas: readonly number[], peak: number): boolean {
+  if (deltas.length < 4) return false;
+  const [a, b, c, e] = deltas.slice(-4);
+  // Momentum dies away step by step, and strictly; a hand dragging along steadily doesn't (equal or uneven steps).
+  return a > b && b > c && c > e && e > 0 && e <= peak * 0.5;
+}

@@ -46,11 +46,11 @@ export const FocusAnalysis: React.FC = () => {
             <CartesianGrid vertical={false} stroke="var(--ink)" strokeOpacity={0.05} strokeDasharray="0" />
             <XAxis 
               dataKey="name" 
-              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono, monospace' }} 
+              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }} 
               axisLine={false} tickLine={false} dy={10} 
             />
             <YAxis 
-              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono, monospace' }} 
+              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }} 
               axisLine={false} tickLine={false}
               width={35}
               domain={[0, (dataMax: number) => Math.max(dataMax, focusTargetHours(view))]}
