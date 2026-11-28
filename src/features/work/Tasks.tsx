@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useWhoseTasks } from '@/data/useWhoseTasks';
 import { forMeOf, validWhose, whoseOptions } from '@/domain/work/whose';
+import { OWNER_KEY } from '@/domain/work/sharing';
 import { isDay, oneOf, useStoredState } from '@/lib/useStoredState';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
@@ -9,7 +10,7 @@ import type { Task, TaskStatus } from '@/domain/work/types';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
 import { FilterSelect } from '@/ui/FilterSelect';
-import { TextInput } from '@/ui/Form';
+import { SearchField } from '@/ui/SearchField';
 import { IconPlus as Plus } from '@/ui/icons';
 import { Tabs } from '@/ui/Tabs';
 import { TaskBoard } from '@/features/work/components/TaskBoard';
@@ -21,6 +22,8 @@ import { useProjectUse } from '@/features/work/useProjectUse';
 import { byRecentUse } from '@/domain/work/recentProjects';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
+import { useDayBlocks } from '@/shared/work/useDayBlocks';
+import { singleDayOf } from '@/domain/work/blocks';
 
 type View = 'board' | 'table' | 'calendar';
 type DayChoice = 'today' | 'tomorrow' | 'overdue' | 'all' | 'undated' | 'pick';
@@ -72,6 +75,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   const statuses: TaskStatus[] | undefined = statusChoice === 'all' ? undefined : statusChoice === 'open' ? ['todo', 'doing'] : [statusChoice];
   const base = { statuses, projectId: projectChoice === 'all' ? undefined : projectChoice, query, forMe: forMeOf(whose, me) };
   const shown = filterTasks(tasks, { ...base, day });
+  const dayBlocks = useDayBlocks(me === OWNER_KEY, view === 'calendar' ? null : singleDayOf(day));
   const calendarTasks = filterTasks(tasks, { ...base, day: { kind: 'all' } });
 
   const dayForNew = day.kind === 'day' ? day.day : dayKey(new Date());
@@ -89,7 +93,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
     >
       <Tabs options={VIEWS} value={view} onChange={setView} layoutId="work-tasks-view" ruled />
 
-      <div className="spring-group flex flex-wrap items-center gap-3">
+      <div className="spring-group phone-grid flex flex-wrap items-center gap-3">
         <FilterSelect label="Whose" options={whoseChoices} value={whose} onChange={setWhose} />
         {view !== 'calendar' && <FilterSelect label="Day" options={DAYS} value={dayChoice} onChange={setDayChoice} />}
         {view !== 'calendar' && dayChoice === 'pick' && <DatePicker ariaLabel="Day" allowClear={false} value={picked} onChange={(d) => d && setPicked(d)} />}
@@ -100,7 +104,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
           value={projectChoice}
           onChange={chooseProject}
         />
-        <TextInput dir="auto" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="!w-48 !py-2 !text-[14px]" aria-label="Search tasks" />
+        <SearchField value={query} onChange={setQuery} label="Search tasks" />
       </div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
 
@@ -109,6 +113,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
       ) : view === 'board' ? (
         <TaskBoard
           tasks={shown}
+          blocks={dayBlocks}
           projectName={projectName}
           personOf={editor.personOf}
           showDropped={shown.some((t) => t.status === 'dropped')}
@@ -122,7 +127,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
           onAdd={(status) => openNew({ status })}
         />
       ) : view === 'table' ? (
-        <TaskTable tasks={shown} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} canDelete={canDeleteTask} onDelete={deleteTaskWithUndo} onContextMenu={onContextMenu} />
+        <TaskTable tasks={shown} blocks={dayBlocks} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} canDelete={canDeleteTask} onDelete={deleteTaskWithUndo} onContextMenu={onContextMenu} />
       ) : (
         <TaskCalendar tasks={calendarTasks} onOpen={openTask} onContextMenu={onContextMenu} onAddOnDay={(d) => openNew({ date: d })} />
       )}

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGuests } from '@/data/useMembers';
+import { useBlocks } from '@/data/useBlocks';
+import { blockPickingDay, blocksOn } from '@/domain/work/blocks';
 import { useWork } from '@/data/useWork';
 import { assignableIn, OWNER_KEY } from '@/domain/work/sharing';
 import { moveToStatus } from '@/domain/work/tasks';
@@ -16,6 +18,10 @@ export function useTaskEditor(author: string, authorPhoto: string | null = null)
   const { role, guestUid, projects, tasks, canEditTask, canDeleteTask, deleteTaskWithUndo, isProjectAdmin, addTask, updateTask, removeTask } = useWork();
   const [editing, setEditing] = useState<TaskEditing | null>(null);
   const { guests } = useGuests(role === 'owner');
+  const { calendar, setTaskBlock } = useBlocks(role === 'owner');
+  /** Puts the task in the block chosen for its day ('' takes it out of any). */
+  const saveBlock = (taskId: string, blockId: string, date: string | null) =>
+    setTaskBlock(taskId, blocksOn(calendar.blocks, blockPickingDay(date)).find((b) => b.id === blockId) ?? null);
 
   const assignees = useMemo<Assignee[]>(
     () => (role === 'owner'
@@ -68,10 +74,14 @@ export function useTaskEditor(author: string, authorPhoto: string | null = null)
       canDelete={canDelete}
       assigneesFor={assigneesFor}
       onClose={() => setEditing(null)}
-      onCreate={async (draft) => { await addTask({ ...draft, ...who(draft.assigneeUids, draft.projectIds[0]), tags: [], doneAt: draft.status === 'done' ? new Date().toISOString() : null }); }}
-      onUpdate={async (id, draft) => {
+      onCreate={async (draft, block) => {
+        const id = await addTask({ ...draft, ...who(draft.assigneeUids, draft.projectIds[0]), tags: [], doneAt: draft.status === 'done' ? new Date().toISOString() : null });
+        if (block) await saveBlock(id, block, draft.date);
+      }}
+      onUpdate={async (id, draft, block) => {
         const current = tasks.find((t) => t.id === id);
         await updateTask(id, { ...draft, ...who(draft.assigneeUids, draft.projectIds[0]), ...(current ? moveToStatus(current, draft.status) : {}) });
+        if (block !== null) await saveBlock(id, block, draft.date);
       }}
       onDelete={removeTask}
       onSwipeDelete={(task) => { setEditing(null); deleteTaskWithUndo(task); }}

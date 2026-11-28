@@ -144,3 +144,10 @@ export function watchCollectionAfter(collection, field, since, onSnapshot) {
     (error) => console.error(`⚠️ Lost the Firestore listener for ${collection}:`, error.message),
   );
 }
+
+/** The latest `count` documents of a collection by `field`, newest first. */
+export async function listLatest(collection, field, count) {
+  const snap = await getDb().collection(collection).orderBy(field, 'desc').limit(count).get();
+  tally(collection, snap.size);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}

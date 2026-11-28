@@ -13,7 +13,7 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
 
 export function useFinance() {
   const [banks, setBanks] = useFirebaseSync<FinanceBanks>('finance_banks', EMPTY_BANKS);
-  const [buckets, setBuckets] = useFirebaseSync<FinanceBuckets>('finance_buckets', EMPTY_BUCKETS);
+  const [buckets, setBuckets, bucketsReady] = useFirebaseSync<FinanceBuckets>('finance_buckets', EMPTY_BUCKETS);
   const [gold, setGold] = useFirebaseSync<GoldAsset[]>('finance_gold', []);
   const [subscriptions, setSubscriptionsSynced] = useFirebaseSync<Subscription[]>('finance_subscriptions', []);
   const [thndr, setThndr] = useFirebaseSync<ThndrEntry[]>('finance_thndr', []);
@@ -29,13 +29,14 @@ export function useFinance() {
   // the WHOLE record to EMPTY_BUCKETS the moment any one unrecognized key showed up, which
   // would have zeroed every other bucket's real balance along with it.
   useEffect(() => {
-    if (!buckets) return;
+    // Only on what the server holds: this is a write the app makes by itself.
+    if (!bucketsReady || !buckets) return;
     const staleKeys = Object.keys(buckets).filter((key) => !VALID_BUCKET_KEYS.has(key));
     if (staleKeys.length === 0) return;
     const cleaned: Record<string, number> = { ...buckets };
     for (const key of staleKeys) delete cleaned[key];
     setBuckets({ ...EMPTY_BUCKETS, ...cleaned });
-  }, [buckets, setBuckets]);
+  }, [buckets, setBuckets, bucketsReady]);
 
   // The reminder bot keeps its own copy of the list (in memory and in a file), so every edit is
   // pushed to it straight away. Best-effort — the bot is optional and often off, so a failed push is

@@ -12,13 +12,16 @@ const WORKOUT_MINUTES_TODAY = 0;
  */
 export function useDailySnapshot(glasses: number, focusMinutes: number, now: Date) {
   const [dailyHistory, setDailyHistory, dailyHistoryReady] = useFirebaseSync<Record<string, DaySnapshot>>('daily_history', {});
-  const [dailyJournal, setDailyJournal] = useFirebaseSync<Record<string, string>>('daily_journal', {});
+  const [dailyJournal, setDailyJournal, journalReady] = useFirebaseSync<Record<string, string>>('daily_journal', {});
+  // Today's numbers must be the server's too: a phone opening with yesterday's count would file it under today.
+  const [, , glassesReady] = useFirebaseSync<number>('hydration_glasses', 0);
+  const [, , weekReady] = useFirebaseSync<unknown>('pomodoro_week', null);
   const todayKey = historyKey(getLogicalDate());
 
   // IMPORTANT: wait for dailyHistoryReady — if we write before Firestore loads, `prev` is {} and we would overwrite
   // every past day with only today's.
   useEffect(() => {
-    if (!dailyHistoryReady) return;
+    if (!dailyHistoryReady || !glassesReady || !weekReady) return;
     if (glasses === 0 && focusMinutes === 0 && WORKOUT_MINUTES_TODAY === 0) return;
     setDailyHistory((prev) => {
       const existing = prev[todayKey] ?? { water: 0, focus: 0, workout: 0 };
@@ -31,12 +34,13 @@ export function useDailySnapshot(glasses: number, focusMinutes: number, now: Dat
         },
       };
     });
-  }, [glasses, focusMinutes, dailyHistoryReady]);
+  }, [glasses, focusMinutes, dailyHistoryReady, glassesReady, weekReady]);
 
   // Write yesterday's journal line when the day rolls over.
   const previousDayRef = useRef(historyKey(getLogicalDate()));
   useEffect(() => {
     const interval = setInterval(() => {
+      if (!dailyHistoryReady || !journalReady) return;
       const currentDay = historyKey(getLogicalDate());
       if (currentDay === previousDayRef.current) return;
       const yesterdayKey = previousDayRef.current;
@@ -47,16 +51,16 @@ export function useDailySnapshot(glasses: number, focusMinutes: number, now: Dat
       }
     }, 60_000);
     return () => clearInterval(interval);
-  }, [dailyHistory, dailyJournal]);
+  }, [dailyHistory, dailyJournal, dailyHistoryReady, journalReady]);
 
   // Today's line is rewritten whenever the numbers change, so a change in its wording applies at once.
   useEffect(() => {
     const snap = dailyHistory[todayKey];
-    if (!snap || !hasActivity(snap)) return;
+    if (!dailyHistoryReady || !journalReady || !snap || !hasActivity(snap)) return;
     const entry = journalEntryFor(todayKey, snap);
     if (dailyJournal[todayKey] === entry) return;
     setDailyJournal((prev) => ({ ...prev, [todayKey]: entry }));
-  }, [dailyHistory, todayKey]);
+  }, [dailyHistory, todayKey, dailyHistoryReady, journalReady]);
 
   // The evening summary shown in the header: the saved line, or one made on the spot from today's history.
   const isJournalTime = now.getHours() === 20 && now.getMinutes() < 30;

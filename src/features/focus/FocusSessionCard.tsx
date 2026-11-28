@@ -32,7 +32,7 @@ export const FocusSessionCard: React.FC = () => {
         persistKey="focus_face"
         dotColor={color}
         pages={[
-          <div key="clock" className="w-full min-h-[220px] flex items-center justify-center gap-5 sm:gap-8">
+          <div key="clock" className="w-full min-h-[220px] flex items-center justify-center max-sm:flex-col gap-5 sm:gap-8">
             <div className="shrink-0">
               <PixelClock
                 elapsedSeconds={isOvertime ? sessionSeconds + overtime : (mode === 'focus' ? sessionSeconds : breakSeconds) - timeLeft}
@@ -42,19 +42,19 @@ export const FocusSessionCard: React.FC = () => {
                 width="clamp(84px, 14vw, 128px)"
               />
             </div>
-            <div className="min-w-0 flex-1 max-w-[300px]"><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
+            <div className="min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full"><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
           </div>,
           <div key="ruler" className="w-full min-h-[220px] flex items-center justify-center">
             <RulerTimer seconds={seconds} mm={mm} ss={ss} mode={mode} isOvertime={isOvertime} running={running} />
           </div>,
-          <div key="hourglass" className="w-full min-h-[220px] flex items-center justify-center gap-4 sm:gap-6 text-ink">
+          <div key="hourglass" className="w-full min-h-[220px] flex items-center justify-center max-sm:flex-col gap-4 sm:gap-6 text-ink">
             <div className="shrink-0">
               <HourglassFace
                 {...hourglassSand(timeLeft, mode === 'focus' ? sessionSeconds : breakSeconds, mode, isOvertime)}
                 mode={mode} running={running} overtime={isOvertime} color={color} size="clamp(112px, 16vw, 160px)"
               />
             </div>
-            <div className="min-w-0 flex-1 max-w-[300px]"><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
+            <div className="min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full"><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
           </div>,
         ]}
       />

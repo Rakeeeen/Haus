@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { emailHash } from '@/lib/hashText';
-import { clockLayout, extraClocksFor, clockRowsThatFit, getClockParts, MAX_CLOCK_ROWS, to12Hour, zoneOffsetMs } from '@/domain/clock';
+import { HOME_TIME_ZONE, hoursFromHome, offsetLabel, clockLayout, extraClocksFor, clockRowsThatFit, getClockParts, MAX_CLOCK_ROWS, to12Hour, zoneOffsetMs } from '@/domain/clock';
 
 describe('getClockParts', () => {
   // 2026-10-07 12:00 UTC
@@ -93,5 +93,21 @@ describe('extraClocksFor', () => {
     expect(extraClocksFor(await emailHash('someone@example.com'))).toEqual([]);
     expect(extraClocksFor(await emailHash(null))).toEqual([]);
     expect(extraClocksFor(null)).toEqual([]);
+  });
+});
+
+describe('hoursFromHome', () => {
+  const winter = new Date('2026-11-28T12:00:00Z');
+  it('counts the hours ahead of and behind Cairo', () => {
+    expect(hoursFromHome('Asia/Dubai', winter)).toBe(2);
+    expect(hoursFromHome('Europe/London', winter)).toBe(-2);
+    expect(hoursFromHome('Australia/Sydney', winter)).toBe(9);
+    expect(hoursFromHome(HOME_TIME_ZONE, winter)).toBe(0);
+  });
+  it('follows summer time', () => {
+    expect(hoursFromHome('Australia/Sydney', new Date('2026-07-01T12:00:00Z'))).toBe(7);
+  });
+  it('labels the difference', () => {
+    expect([offsetLabel(2), offsetLabel(-2), offsetLabel(0)]).toEqual(['+2 h', '−2 h', 'same time']);
   });
 });

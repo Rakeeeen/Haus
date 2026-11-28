@@ -1,17 +1,19 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { DM } from '@/ui/TimerComponents';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { RULER_STEP_SECONDS, rulerTicks } from '@/domain/focus/ruler';
 
 // The iOS timer-picker's look — numbers over a row of tall ticks, a pointer under the middle
 // one — without its box or Start button: the ruler runs the full width it's given, with the
 // time in dot-matrix digits centred under the pointer.
 //
-// Everything is laid out in a 870 × 216 design space and converted to `cqw` (a hundredth of the
-// container's width), so it scales to whatever card it sits in. The ruler is plain HTML: the
+// Everything is laid out in a design space 870 wide (580 on a phone, which draws everything half as
+// large again) and converted to `cqw` (a hundredth of the container's width), so it scales to whatever card it sits in. The ruler is plain HTML: the
 // ticks are drawn once per step (5s), and only one wrapper is moved, with a transform, every
 // animation frame — a compositor-only motion, so it stays smooth. No filters, no SVG masks.
 const DESIGN_W = 870;
-const DESIGN_H = 216;
+/** A phone's card is narrow: a narrower design space keeps the ruler within it, ticks and numbers still readable. */
+const PHONE_DESIGN_W = 580;
 // Design units the ruler travels per second of the clock: a tick every 5s, 20 units apart.
 const TICK_SPACING = 20;
 const PER_SECOND = TICK_SPACING / RULER_STEP_SECONDS;
@@ -25,13 +27,15 @@ const POINTER_W = 26;
 const POINTER_H = 22;
 const DIGITS_TOP = 166;
 const DIGITS_H = 40;
-const CENTER = DESIGN_W / 2;
+/** A phone's digits stand nearly as large as the other faces'. */
+const PHONE_DIGITS_H = 72;
 
-const cq = (n: number) => `${((n / DESIGN_W) * 100).toFixed(4)}cqw`;
+type Scale = (n: number) => string;
+const scaleOf = (designW: number): Scale => (n) => `${((n / designW) * 100).toFixed(4)}cqw`;
 
 /** The digits of `MM:SS` as dot-matrix squares, centred in their own box. */
-const Digits: React.FC<{ mm: string; ss: string }> = ({ mm, ss }) => {
-  const step = DIGITS_H / 5;
+const Digits: React.FC<{ mm: string; ss: string; height: number; cq: Scale }> = ({ mm, ss, height, cq }) => {
+  const step = height / 5;
   const cell = step * 0.86;
   const digitW = 4 * step;
   const gap = step * 0.6;
@@ -43,7 +47,7 @@ const Digits: React.FC<{ mm: string; ss: string }> = ({ mm, ss }) => {
   const placed = chars.map((ch, i) => { const at = x; x += widths[i] + gap; return { ch, x: at }; });
 
   return (
-    <svg viewBox={`0 0 ${total} ${DIGITS_H}`} style={{ width: cq(total), height: cq(DIGITS_H), display: 'block' }} shapeRendering="crispEdges" role="img" aria-label={`${mm}:${ss}`}>
+    <svg viewBox={`0 0 ${total} ${height}`} style={{ width: cq(total), height: cq(height), display: 'block' }} shapeRendering="crispEdges" role="img" aria-label={`${mm}:${ss}`}>
       <g fill="currentColor">
         {placed.map(({ ch, x: cx }, i) =>
           ch === ':' ? (
@@ -101,6 +105,12 @@ export const RulerTimer = React.memo<{
   const base = Math.floor(seconds / RULER_STEP_SECONDS) * RULER_STEP_SECONDS;
   const moverRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef(base);
+  const phone = useMediaQuery('(max-width: 639px)');
+  const designW = phone ? PHONE_DESIGN_W : DESIGN_W;
+  const digitsH = phone ? PHONE_DIGITS_H : DIGITS_H;
+  const designH = DIGITS_TOP + digitsH + 10;
+  const center = designW / 2;
+  const cq = scaleOf(designW);
   const anchorRef = useRef<Anchor>({ seconds, at: 0, correction: 0, direction: 0 });
   const direction = !running ? 0 : isOvertime ? 1 : -1;
 
@@ -142,7 +152,7 @@ export const RulerTimer = React.memo<{
 
   return (
     <div className={`ruler-face ruler-${tone}`} style={{ width: maxWidth, containerType: 'inline-size' }}>
-      <div style={{ position: 'relative', width: '100%', aspectRatio: `${DESIGN_W} / ${DESIGN_H}`, color: 'var(--ruler-tone)' }}>
+      <div style={{ position: 'relative', width: '100%', aspectRatio: `${designW} / ${designH}`, color: 'var(--ruler-tone)' }}>
         {/* The ruler: fades out into the card at both edges */}
         <div
           style={{
@@ -153,7 +163,7 @@ export const RulerTimer = React.memo<{
         >
           <div ref={moverRef} style={{ position: 'absolute', inset: 0, willChange: 'transform' }}>
             {ticks.map(({ second, lit, labelled }) => {
-              const x = CENTER + (second - base) * PER_SECOND;
+              const x = center + (second - base) * PER_SECOND;
               return (
                 <React.Fragment key={second}>
                   <div style={{
@@ -173,12 +183,12 @@ export const RulerTimer = React.memo<{
         </div>
 
         <div style={{
-          position: 'absolute', left: cq(CENTER - POINTER_W / 2), top: cq(POINTER_TOP), width: cq(POINTER_W), height: cq(POINTER_H),
+          position: 'absolute', left: cq(center - POINTER_W / 2), top: cq(POINTER_TOP), width: cq(POINTER_W), height: cq(POINTER_H),
           background: 'currentColor', clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
         }} />
 
         <div style={{ position: 'absolute', left: '50%', top: cq(DIGITS_TOP), transform: 'translateX(-50%)' }}>
-          <Digits mm={mm} ss={ss} />
+          <Digits mm={mm} ss={ss} height={digitsH} cq={cq} />
         </div>
       </div>
     </div>

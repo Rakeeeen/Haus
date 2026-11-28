@@ -4,7 +4,7 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import { projectLabel } from '@/domain/work/projects';
-import { groupByStatus, isOverdue, dayKey, TASK_STATUSES } from '@/domain/work/tasks';
+import { groupByStatus, isOpen, isOverdue, dayKey, TASK_STATUSES } from '@/domain/work/tasks';
 import type { Task, TaskStatus } from '@/domain/work/types';
 import { Avatar } from '@/ui/Avatar';
 import { AutoHeight } from '@/ui/AutoHeight';
@@ -13,6 +13,9 @@ import { IconPlus as Plus } from '@/ui/icons';
 import { DoneTick } from '@/features/work/components/DoneTick';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { PriorityChip, shortDate } from '@/features/work/components/chips';
+import { BlockMark } from '@/shared/work/BlockMark';
+import type { DayBlocks } from '@/shared/work/useDayBlocks';
+import type { BlockPlace } from '@/domain/work/blocks';
 
 export interface Person { name: string; photoUrl: string | null }
 /** Everyone a task is for. */
@@ -20,8 +23,8 @@ export type PersonOf = (task: Task) => Person[];
 
 const TaskCard: React.FC<{
   task: Task; projectName: string | null; people?: Person[]; editable?: boolean;
-  onOpen: () => void; onToggleDone: () => void; overlay?: boolean; onContextMenu?: (e: React.MouseEvent) => void;
-}> = ({ task, projectName, people = [], editable = true, onOpen, onToggleDone, overlay = false, onContextMenu }) => {
+  onOpen: () => void; onToggleDone: () => void; overlay?: boolean; onContextMenu?: (e: React.MouseEvent) => void; place?: BlockPlace | null;
+}> = ({ task, projectName, people = [], editable = true, onOpen, onToggleDone, overlay = false, onContextMenu, place }) => {
   const overdue = isOverdue(task, dayKey(new Date()));
   return (
     <div
@@ -31,9 +34,10 @@ const TaskCard: React.FC<{
     >
       <div className="flex items-start gap-2.5">
         {editable ? <DoneTick done={task.status === 'done'} onToggle={onToggleDone} /> : <span className="shrink-0 w-5 h-5" />}
-        <p dir="auto" className={`font-sans-main text-[15px] font-semibold leading-relaxed text-left break-words min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink/40' : ''}`}>
+        <p dir="auto" className={`font-sans-main text-[15px] font-semibold leading-relaxed text-left truncate flex-1 min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink/40' : ''}`}>
           {task.title || 'Untitled'}
         </p>
+        {place && <span className="ml-auto"><BlockMark place={place} open={isOpen(task)} /></span>}
       </div>
       {(projectName || task.date || task.priority || people.length > 0) && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-2.5 pl-[30px]">
@@ -76,13 +80,13 @@ const DraggableCard: React.FC<React.ComponentProps<typeof TaskCard> & { onSwipeD
 const Column: React.FC<{
   status: TaskStatus; label: string; tasks: Task[]; projectName: (id: string | null) => string | null; personOf?: PersonOf; canEdit: (task: Task) => boolean;
   onOpen: (task: Task) => void; onToggleDone: (task: Task) => void; onAdd?: (status: TaskStatus) => void;
-  canDelete: (task: Task) => boolean; onDelete?: (task: Task) => void; onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ status, label, tasks, projectName, personOf, canEdit, onOpen, onToggleDone, onAdd, canDelete, onDelete, onContextMenu }) => {
+  canDelete: (task: Task) => boolean; onDelete?: (task: Task) => void; onContextMenu?: (e: React.MouseEvent, task: Task) => void; blocks?: DayBlocks;
+}> = ({ status, label, tasks, projectName, personOf, canEdit, onOpen, onToggleDone, onAdd, canDelete, onDelete, onContextMenu, blocks }) => {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col gap-2.5 rounded-card p-3 min-h-[160px] transition-colors ${isOver ? 'bg-ink/8' : 'bg-ink/4'}`}
+      className={`flex flex-col gap-2.5 rounded-card p-3 min-h-[160px] max-sm:min-h-0 transition-colors ${isOver ? 'bg-ink/8' : 'bg-ink/4'}`}
     >
       <div className="flex items-center justify-between px-1 pb-1">
         <span className="font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold text-ink/60">{label}</span>
@@ -91,7 +95,7 @@ const Column: React.FC<{
       <AutoHeight>
         <div className="flex flex-col gap-2.5">
           {tasks.map((task) => (
-          <DraggableCard key={task.id} task={task} projectName={projectLabel(task, projectName)} people={personOf?.(task) ?? []} editable={canEdit(task)} onOpen={() => onOpen(task)} onToggleDone={() => onToggleDone(task)} onSwipeDelete={onDelete && canDelete(task) ? () => onDelete(task) : undefined} onContextMenu={onContextMenu ? (e) => onContextMenu(e, task) : undefined} />
+          <DraggableCard key={task.id} task={task} place={blocks?.placeOf(task)} projectName={projectLabel(task, projectName)} people={personOf?.(task) ?? []} editable={canEdit(task)} onOpen={() => onOpen(task)} onToggleDone={() => onToggleDone(task)} onSwipeDelete={onDelete && canDelete(task) ? () => onDelete(task) : undefined} onContextMenu={onContextMenu ? (e) => onContextMenu(e, task) : undefined} />
         ))}
         {onAdd && (
           <Button tone="ghost" size="sm" onClick={() => onAdd(status)} className="justify-start !px-2">
@@ -110,6 +114,8 @@ const Column: React.FC<{
  */
 export const TaskBoard: React.FC<{
   tasks: readonly Task[];
+  /** One day's blocks: the open columns go in their order and each card says which it is in. */
+  blocks?: DayBlocks;
   projectName: (id: string | null) => string | null;
   /** Who a task is for (name and photo), shown on its card. */
   personOf?: PersonOf;
@@ -125,7 +131,7 @@ export const TaskBoard: React.FC<{
   onDelete?: (task: Task) => void;
   /** A right click on a card (the screen's task menu). */
   onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ tasks, projectName, personOf, showDropped = false, canEdit = () => true, onOpen, onMove, onToggleDone, onAdd, canDelete = () => false, onDelete, onContextMenu }) => {
+}> = ({ tasks, blocks, projectName, personOf, showDropped = false, canEdit = () => true, onOpen, onMove, onToggleDone, onAdd, canDelete = () => false, onDelete, onContextMenu }) => {
   const [dragging, setDragging] = useState<Task | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -159,12 +165,12 @@ export const TaskBoard: React.FC<{
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className={`grid grid-cols-1 gap-4 ${columns.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
         {columns.map((c) => (
-          <Column key={c.value} status={c.value} label={c.label} tasks={groups[c.value]} projectName={projectName} personOf={personOf} canEdit={canEdit}
+          <Column key={c.value} status={c.value} label={c.label} blocks={blocks} tasks={(c.value !== 'done' && blocks?.order(groups[c.value])) || groups[c.value]} projectName={projectName} personOf={personOf} canEdit={canEdit}
             onOpen={onOpen} onToggleDone={onToggleDone} onAdd={onAdd} canDelete={canDelete} onDelete={onDelete} onContextMenu={onContextMenu} />
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
-        {dragging && <TaskCard task={dragging} projectName={projectLabel(dragging, projectName)} people={personOf?.(dragging) ?? []} onOpen={() => {}} onToggleDone={() => {}} overlay />}
+        {dragging && <TaskCard task={dragging} place={blocks?.placeOf(dragging)} projectName={projectLabel(dragging, projectName)} people={personOf?.(dragging) ?? []} onOpen={() => {}} onToggleDone={() => {}} overlay />}
       </DragOverlay>
     </DndContext>
   );

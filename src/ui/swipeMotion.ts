@@ -63,3 +63,22 @@ export function newSwipeState() {
     spent: 0,                      // the stream (see above) this row has already decided on: its tail is not a new swipe
   };
 }
+
+let overRows = 0;
+/**
+ * While the pointer is over a row that can be swiped, the browser's own sideways swipe (back or forward a page) is off:
+ * the fingers are on the row. Returns what lets it go again.
+ */
+export function holdHistorySwipe(): () => void {
+  const page = document.documentElement;
+  overRows += 1;
+  page.style.overscrollBehaviorX = 'none';
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    overRows -= 1;
+    if (overRows === 0) page.style.overscrollBehaviorX = '';
+  };
+}
+

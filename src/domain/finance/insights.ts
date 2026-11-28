@@ -9,11 +9,15 @@ function ranked<K extends string>(values: Record<K, number>): Array<{ key: K; ba
     .sort((a, b) => b.balance - a.balance);
 }
 
-export const rankBanks = (banks: FinanceBanks) => ranked({ ...EMPTY_BANKS, ...banks });
+/** A stored key the app no longer has a name and a drawing for is left out of a ranking: it used to crash the page. */
+const known = <K extends string>(values: Record<K, number>, shape: Record<K, number>) =>
+  Object.fromEntries(Object.keys(shape).map((key) => [key, values[key as K]])) as Record<K, number>;
+
+export const rankBanks = (banks: FinanceBanks) => ranked(known({ ...EMPTY_BANKS, ...banks }, EMPTY_BANKS));
 
 /** Buckets split the same money, so this ranks what's allocated; Future also counts the gold and Thndr held (`heldValue`). */
 export const rankBuckets = (buckets: FinanceBuckets, heldValue: number) =>
-  ranked({ ...EMPTY_BUCKETS, ...buckets, mustaqbal: (buckets.mustaqbal || 0) + heldValue });
+  ranked(known({ ...EMPTY_BUCKETS, ...buckets, mustaqbal: (buckets.mustaqbal || 0) + heldValue }, EMPTY_BUCKETS));
 
 export const sumOf = (values: FinanceBanks | FinanceBuckets) => (Object.values(values) as number[]).reduce((a, b) => a + (b || 0), 0);
 

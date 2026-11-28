@@ -102,18 +102,29 @@ describe('SwipeRow, with the trackpad', () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('leaves a swipe to the right alone, so the browser can take it as "back"', () => {
+  it('keeps a sideways swipe over the row from the browser, either way, from its first step', () => {
+    const { row, onDelete } = setup();
+    for (const deltaX of [2, -2, -40, 40]) {
+      const event = new WheelEvent('wheel', { deltaX, deltaY: 0, cancelable: true, bubbles: true });
+      row.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('lets the page scroll up and down over the row', () => {
     const { row } = setup();
-    const event = new WheelEvent('wheel', { deltaX: -40, deltaY: 0, cancelable: true, bubbles: true });
+    const event = new WheelEvent('wheel', { deltaX: 2, deltaY: 30, cancelable: true, bubbles: true });
     row.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
   });
 
-  it('does not hold the first steps of a swipe back before it is recognised', () => {
+  it('turns the browser\'s own sideways swipe off while the pointer is over the row', () => {
     const { row } = setup();
-    const first = new WheelEvent('wheel', { deltaX: 2, deltaY: 0, cancelable: true, bubbles: true });
-    row.dispatchEvent(first);
-    expect(first.defaultPrevented).toBe(false);
+    fireEvent.pointerEnter(row);
+    expect(document.documentElement.style.overscrollBehaviorX).toBe('none');
+    fireEvent.pointerLeave(row);
+    expect(document.documentElement.style.overscrollBehaviorX).toBe('');
   });
 
   it("does not carry a swipe's momentum on to the row that takes the deleted one's place", async () => {

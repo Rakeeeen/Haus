@@ -27,7 +27,7 @@ export const ProjectTable: React.FC<ProjectViewProps> = ({ projects, tasksOf, cl
               return (
                 <div key={project.id} onClick={() => onOpen(project.id)}
                   className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_88px_80px_minmax(0,150px)_44px] items-center gap-x-4 gap-y-2 px-5 py-3.5 border-b border-ink/6 last:border-b-0 cursor-pointer hover:bg-ink/4 transition-colors">
-                  <span dir="auto" className="font-sans-main text-[15px] font-bold leading-relaxed truncate text-left">{project.name}</span>
+                  <span dir="auto" className="font-sans-main text-[15px] font-bold leading-relaxed truncate max-sm:whitespace-normal max-sm:break-words text-left">{project.name}</span>
                   <span dir="auto" className="hidden md:block font-mono-main text-[12px] leading-relaxed text-ink/50 truncate text-left">{clientOf(project.id) ?? '—'}</span>
                   <span dir="auto" className="hidden md:block font-mono-main text-[12px] leading-relaxed text-ink/50 truncate text-left">{project.lead ?? '—'}</span>
                   <span className="hidden md:block font-mono-main text-[12px] uppercase tracking-wider text-ink/50">{shortDate(project.date) || '—'}</span>

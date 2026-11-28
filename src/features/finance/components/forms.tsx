@@ -88,7 +88,16 @@ export const AmountInput: React.FC<Omit<InputProps, 'look' | 'type'>> = (props) 
 
 export interface Choice<T> { value: T; label: string; sub?: string }
 
-/** Pick one from a grid of tiles. */
+/** The tiles of one row, or of the next. */
+const inRows = <T,>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+const TILE_CHOSEN = 'text-paper [--chrome-bg:var(--ink)] [--chrome-border:var(--ink)]';
+const TILE_OTHER = 'text-ink/60 hover:text-ink [--chrome-border:color-mix(in_srgb,var(--ink)_16%,transparent)] hover:[--chrome-bg:color-mix(in_srgb,var(--ink)_5%,transparent)]';
+
+/**
+ * Pick one from a grid of tiles. Each row is a row of buttons like any in the system, so a held tile pushes the ones beside
+ * it (`.spring-group`; no `transition-*` class on a tile, which would take the push's own spring away).
+ */
 export function ChoiceGrid<T extends string | number>({ options, value, onChange, columns = 2 }: {
   options: ReadonlyArray<Choice<T>>;
   value: T | null;
@@ -97,49 +106,23 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
 }) {
   const cols = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[columns];
   return (
-    <div className={`grid ${cols} gap-2`}>
-      {options.map((o) => {
-        const selected = value === o.value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            onClick={() => onChange(o.value)}
-            className={`cursor-pointer font-sans-main font-bold uppercase tracking-wide transition-colors py-3 border rounded-full ${o.sub ? 'text-left px-5' : `text-center whitespace-nowrap ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${
-              selected ? 'bg-ink text-paper border-ink' : 'bg-transparent text-ink/40 border-ink/12 hover:bg-ink/5 hover:text-ink'
-            }`}
-          >
-            <span className="block text-[10px]">{o.label}</span>
-            {o.sub && <span className="block text-[9px] opacity-60 normal-case tracking-normal font-mono-main mt-0.5">{o.sub}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Two or three joined options, the selected one filled. */
-export function Segmented<T extends string | number>({ options, value, onChange }: {
-  options: ReadonlyArray<{ value: T; label: string }>;
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="spring-group flex gap-1 p-1 border border-ink/12 rounded-full">
-      {options.map((o) => {
-        const selected = value === o.value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            onClick={() => onChange(o.value)}
-            style={{ '--chrome-bg': selected ? 'var(--ink)' : 'transparent' } as React.CSSProperties}
-            className={`push cursor-pointer flex-1 rounded-full font-sans-main font-bold uppercase tracking-wide transition-colors py-2.5 text-[12px] ${selected ? 'text-paper' : 'text-ink/40 hover:text-ink'}`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-2">
+      {inRows(options, columns).map((row) => (
+        <div key={String(row[0].value)} className={`spring-group grid ${cols} gap-2`}>
+          {row.map((o) => (
+            <button
+              key={String(o.value)}
+              type="button"
+              aria-pressed={value === o.value}
+              onClick={() => onChange(o.value)}
+              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide py-3 border border-transparent rounded-full ${o.sub ? 'text-left px-5' : `text-center whitespace-nowrap ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
+            >
+              <span className="block text-[10px]">{o.label}</span>
+              {o.sub && <span className="block text-[9px] opacity-60 normal-case tracking-normal font-mono-main mt-0.5">{o.sub}</span>}
+            </button>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -153,11 +136,17 @@ export const ModalForm: React.FC<{
   tone?: 'primary' | 'danger';
   /** Let a long form scroll inside the modal instead of growing past the screen. */
   scrollable?: boolean;
+  /**
+   * A switch between kinds of the same form, held above the fields, which scroll under it on a short screen. Give the
+   * dialog `tallest` too, so a change of height never moves the switch under the pointer.
+   */
+  tabs?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ onSubmit, submitLabel, disabled = false, tone = 'primary', scrollable = false, children }) => (
+}> = ({ onSubmit, submitLabel, disabled = false, tone = 'primary', scrollable = false, tabs, children }) => (
   <form onSubmit={onSubmit}>
-    <div className={`px-8 pt-7 pb-7 flex flex-col gap-6 ${scrollable ? 'max-h-[68vh] overflow-y-auto' : ''}`}>{children}</div>
-    <div className="border-t border-ink/12 px-8 py-6">
+    {tabs && <div className="px-5 pt-5 sm:px-8 sm:pt-7">{tabs}</div>}
+    <div className={`px-5 pb-6 sm:px-8 sm:pb-7 flex flex-col gap-6 ${tabs ? 'pt-6 max-h-[calc(100dvh-20rem)] overflow-y-auto' : 'pt-7'} ${scrollable ? 'max-h-[68vh] overflow-y-auto' : ''}`}>{children}</div>
+    <div className="border-t border-ink/12 px-5 py-5 sm:px-8 sm:py-6">
       <Button type="submit" tone={tone} disabled={disabled} className="w-full">
         {submitLabel}
       </Button>

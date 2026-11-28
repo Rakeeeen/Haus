@@ -1,3 +1,4 @@
+import { PhoneBackdrop } from '@/ui/PhoneBackdrop';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from '@/ui/useDismiss';
@@ -76,7 +77,7 @@ export function TimePicker({ value, onChange, ariaLabel, className = '' }: {
     <div
       ref={panelRef}
       style={{ position: 'fixed', left: at?.left ?? 0, top: at?.top ?? 0, width: at?.width, visibility: at ? 'visible' : 'hidden' }}
-      className="z-[10000] bg-paper-dark border border-ink/14 rounded-box p-2 flex gap-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
+      className="phone-sheet z-[10000] bg-paper-dark border border-ink/14 rounded-box p-2 flex gap-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
     >
       <Column label="Hour">{HOURS.map((n) => <Cell key={n} chosen={n === hour12} onClick={() => set(n, m, pm)}>{n}</Cell>)}</Column>
       <Column label="Minute">{minutes.map((n) => <Cell key={n} chosen={n === m} onClick={() => set(hour12, n, pm)}>{pad(n)}</Cell>)}</Column>
@@ -98,7 +99,7 @@ export function TimePicker({ value, onChange, ariaLabel, className = '' }: {
         <span>{to12Hour(value)}</span>
         <ChevronDown size={14} className={`text-ink/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && createPortal(panel, document.body)}
+      {open && createPortal(<><PhoneBackdrop onClose={() => setOpen(false)} />{panel}</>, document.body)}
     </div>
   );
 }

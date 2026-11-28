@@ -1,3 +1,4 @@
+import { PhoneBackdrop } from '@/ui/PhoneBackdrop';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/ui/Button';
@@ -6,6 +7,8 @@ import { IconChevronDown as ChevronDown, IconChevronRight as ChevronRight } from
 import { addDays, dayKey, monthGrid, parseDayKey } from '@/domain/work/tasks';
 
 const WEEK = ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr'];
+/** The calendar's width: wide enough for Today, Tomorrow and Clear on one line. */
+const PANEL_WIDTH = 304;
 const label = (key: string | null, now: Date = new Date()) => {
   if (!key) return null;
   const date = parseDayKey(key);
@@ -48,7 +51,7 @@ export function DatePicker({ value, onChange, allowClear = true, disabled = fals
       if (!r) return;
       const height = panelRef.current?.offsetHeight ?? 340;
       const below = r.bottom + 6 + height <= window.innerHeight || r.top - 6 - height < 0;
-      setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - 280)), top: below ? r.bottom + 6 : r.top - 6 - height });
+      setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - PANEL_WIDTH - 8)), top: below ? r.bottom + 6 : r.top - 6 - height });
     };
     place();
     window.addEventListener('resize', place);
@@ -62,7 +65,7 @@ export function DatePicker({ value, onChange, allowClear = true, disabled = fals
   };
 
   const panel = (
-    <div ref={panelRef} style={{ position: 'fixed', left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? 'visible' : 'hidden' }} className="z-[10000] w-[272px] bg-paper-dark border border-ink/14 rounded-box p-3 flex flex-col gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+    <div ref={panelRef} style={{ position: 'fixed', width: PANEL_WIDTH, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? 'visible' : 'hidden' }} className="phone-sheet z-[10000] bg-paper-dark border border-ink/14 rounded-box p-3 flex flex-col gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
       <div className="flex items-center justify-between">
         <Button tone="ghost" size="sm" aria-label="Previous month" onClick={() => step(-1)} className="!px-2"><ChevronRight size={12} className="rotate-180" /></Button>
         <span className="font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold">{shown.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>
@@ -77,15 +80,15 @@ export function DatePicker({ value, onChange, allowClear = true, disabled = fals
               key={key}
               type="button"
               onClick={() => pick(key)}
-              className={`h-8 rounded-full font-mono-main text-[13px] tabular-nums transition-colors ${chosen ? 'bg-ink text-paper font-bold' : key === today ? 'text-sepia font-bold hover:bg-ink/8' : inMonth ? 'hover:bg-ink/8' : 'text-ink/25 hover:bg-ink/8'}`}
+              className={`h-10 sm:h-8 rounded-full font-mono-main text-[13px] tabular-nums transition-colors ${chosen ? 'bg-ink text-paper font-bold' : key === today ? 'text-sepia font-bold hover:bg-ink/8' : inMonth ? 'hover:bg-ink/8' : 'text-ink/25 hover:bg-ink/8'}`}
             >{Number(key.slice(8))}</button>
           );
         })}
       </div>
-      <div className="spring-group flex gap-2 pt-1 border-t border-ink/10 mt-1">
+      <div className="spring-group flex gap-1.5 pt-1 border-t border-ink/10 mt-1">
         <Button size="sm" tone="outline" onClick={() => pick(today)}>Today</Button>
         <Button size="sm" tone="outline" onClick={() => pick(addDays(today, 1))}>Tomorrow</Button>
-        {allowClear && value && <Button size="sm" tone="ghost" onClick={() => pick(null)}>Clear</Button>}
+        {allowClear && value && <Button size="sm" tone="ghost" onClick={() => pick(null)} className="ml-auto !px-2">Clear</Button>}
       </div>
     </div>
   );
@@ -97,7 +100,7 @@ export function DatePicker({ value, onChange, allowClear = true, disabled = fals
         <span>{label(value) ?? 'No date'}</span>
         <ChevronDown size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </Button>
-      {open && createPortal(panel, document.body)}
+      {open && createPortal(<><PhoneBackdrop onClose={() => setOpen(false)} />{panel}</>, document.body)}
     </div>
   );
 }

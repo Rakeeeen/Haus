@@ -100,3 +100,11 @@ describe('logs', () => {
     expect(days[1]).toMatchObject({ deposits: 50, withdrawals: 0 });
   });
 });
+
+describe('a stored key the app no longer knows', () => {
+  it('is left out of the ranking instead of breaking the page', () => {
+    const stored = { cib: 1, ahly_main: 2, ahly_meeza: 3, bm: 4, nbe: 99 } as never;
+    expect(rankBanks(stored).map((x) => x.key)).toEqual(['bm', 'ahly_meeza', 'ahly_main', 'cib']);
+  });
+});
+

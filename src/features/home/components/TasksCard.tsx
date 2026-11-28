@@ -1,3 +1,4 @@
+import { BigCardTitle } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Chip } from '@/ui/Chip';
 import { Avatar } from '@/ui/Avatar';
@@ -6,6 +7,8 @@ import type { Person } from '@/domain/work/people';
 import { projectLabel } from '@/domain/work/projects';
 import type { Task } from '@/domain/work/types';
 import { CheerVector, TasksVector } from '@/features/home/components/visuals';
+import { BlockMark } from '@/shared/work/BlockMark';
+import type { BlockPlace } from '@/domain/work/blocks';
 
 type RowProps = {
   task: Task;
@@ -13,10 +16,12 @@ type RowProps = {
   projectName: (id: string | null) => string | null;
   peopleOf: (task: Task) => Person[];
   onFinish: (task: Task) => void;
+  /** Where the task falls in today's blocks (null: in none); left out when there are no blocks to show. */
+  place?: BlockPlace | null;
 };
 
 /** One task: a tick to finish it, its title, its status, who it is for and its project. */
-const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, onContextMenu }) => {
+const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, onContextMenu, place }) => {
   const project = projectLabel(task, projectName);
   const people = peopleOf(task);
   return (
@@ -31,11 +36,12 @@ const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, on
       <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate text-left min-w-0 flex-1">{task.title || 'Untitled'}</span>
       <Chip tone={task.status === 'doing' ? 'sepia' : 'neutral'} className="shrink-0">{statusLabel(task.status)}</Chip>
       {people.length > 0 && (
-        <span className="flex shrink-0 -space-x-1.5" aria-label={people.map((p) => p.name).join(', ')}>
+        <span className={`flex shrink-0 -space-x-1.5 ${people.length < 2 ? 'max-sm:hidden' : ''}`} aria-label={people.map((p) => p.name).join(', ')}>
           {people.slice(0, 3).map((p) => <Avatar key={p.key} name={p.name} photoUrl={p.photoUrl} size={22} className="ring-2 ring-[var(--paper-dark)]" />)}
         </span>
       )}
-      {project && <Chip tone="neutral" className="hidden sm:inline-flex shrink-0 max-w-[160px] !normal-case !tracking-normal"><span dir="auto" className="truncate">{project}</span></Chip>}
+      {project && <Chip tone="neutral" className="max-sm:!hidden shrink-0 max-w-[160px] !normal-case !tracking-normal"><span dir="auto" className="truncate">{project}</span></Chip>}
+      {place !== undefined && <BlockMark place={place} open />}
     </div>
   );
 };
@@ -58,20 +64,22 @@ export const TasksCardBody: React.FC<{
   peopleOf: (task: Task) => Person[];
   onFinish: (task: Task) => void;
   onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ today, oldTask, ready, cheer, projectName, peopleOf, onFinish, onContextMenu }) => (
+  /** Where each of today's tasks falls in today's blocks. */
+  blockOf?: (task: Task) => BlockPlace | null;
+}> = ({ today, oldTask, ready, cheer, projectName, peopleOf, onFinish, onContextMenu, blockOf }) => (
   <div className="flex-1 flex flex-col justify-between">
     <div className="flex justify-between items-start">
-      <h2 className="text-silver text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mt-1">TASKS</h2>
+      <BigCardTitle>TASKS</BigCardTitle>
       <div className="text-ink">
         <TasksVector size={36} />
       </div>
     </div>
 
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mb-auto">
       <div className="flex flex-col gap-3 min-w-0 flex-1">
         {today.length > 0 ? (
           <>
-            {today.slice(0, 5).map((task) => <TaskRow key={task.id} task={task} projectName={projectName} peopleOf={peopleOf} onFinish={onFinish} onContextMenu={onContextMenu} />)}
+            {today.slice(0, 5).map((task) => <TaskRow key={task.id} task={task} place={blockOf ? blockOf(task) : undefined} projectName={projectName} peopleOf={peopleOf} onFinish={onFinish} onContextMenu={onContextMenu} />)}
             {today.length > 5 && <span className="font-mono-main text-[12px] text-ink/45">+{today.length - 5} more today</span>}
           </>
         ) : oldTask ? (

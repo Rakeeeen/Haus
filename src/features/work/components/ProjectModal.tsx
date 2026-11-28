@@ -137,7 +137,7 @@ export const ProjectModal: React.FC<{
   return (
     <AppModal isOpen={editing !== null} onClose={onClose} title={editing?.kind === 'edit' ? 'Project' : 'New project'}>
       {draft && editing && (
-        <div className="flex flex-col gap-5 max-h-[72vh] overflow-y-auto pr-1">
+        <div className="flex flex-col gap-5 sm:max-h-[72vh] sm:overflow-y-auto sm:pr-1">
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[13px] text-ink/60">
               <span>Picked up where you left off.</span>

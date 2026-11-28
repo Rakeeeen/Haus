@@ -42,4 +42,13 @@ describe('usePressHold', () => {
     expect(getByTestId('direct').hasAttribute('data-pressed')).toBe(true);
     expect(getByTestId('box').hasAttribute('data-pressed')).toBe(false);
   });
+
+  it('pushes nothing across a line break: the side where the row wraps is marked', () => {
+    const { getByTestId } = render(<Page />);
+    const [box, direct] = [getByTestId('box'), getByTestId('direct')];
+    Object.defineProperty(direct, 'offsetTop', { value: 40 });
+    fireEvent.pointerDown(direct);
+    expect(direct.hasAttribute('data-edge-left')).toBe(true);
+    expect(box.hasAttribute('data-edge-right')).toBe(false);
+  });
 });

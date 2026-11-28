@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
-import { ChooseRow, Field, SelectMenu, SelectMulti, TextArea, TextInput } from '@/ui/Form';
+import { ChooseRow, Field, SelectMenu, SelectMulti, TextArea, TextInput, TitleInput } from '@/ui/Form';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/draftMemory';
 import { PRIORITIES, TASK_STATUSES } from '@/domain/work/tasks';
 import { OWNER_KEY } from '@/domain/work/sharing';
@@ -12,6 +12,7 @@ import { PRIORITY_COLOR, shortDate } from '@/features/work/components/chips';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { byRecentUse } from '@/domain/work/recentProjects';
 import { useProjectUse } from '@/features/work/useProjectUse';
+import { TaskBlockField } from '@/features/work/components/TaskBlockField';
 
 /** What the editor is for: an existing task, or a new one that starts with `defaults`. */
 export type TaskEditing = { kind: 'edit'; task: Task } | { kind: 'new'; defaults: Partial<Task> };
@@ -47,8 +48,9 @@ export const TaskModal: React.FC<{
    */
   assigneesFor: (projectId: string | undefined) => readonly Assignee[];
   onClose: () => void;
-  onCreate: (draft: Draft) => Promise<void>;
-  onUpdate: (id: string, draft: Draft) => Promise<void>;
+  /** `block` is the id of the block chosen here ('' for none), or null when the field was not touched. */
+  onCreate: (draft: Draft, block: string | null) => Promise<void>;
+  onUpdate: (id: string, draft: Draft, block: string | null) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   /** A two-finger swipe left on the open task: deletes it, with a way back. */
   onSwipeDelete?: (task: Task) => void;
@@ -63,6 +65,7 @@ export const TaskModal: React.FC<{
   const { comments, add, remove } = useComments(taskId);
 
   const [restored, setRestored] = useState(false);
+  const [block, setBlock] = useState<string | null>(null);
 
   useEffect(() => {
     const fresh = editing ? toDraft(editing) : null;
@@ -74,6 +77,7 @@ export const TaskModal: React.FC<{
     setSure(false);
     setError('');
     setComment('');
+    setBlock(null);
   }, [editing]);
 
   // Remembered as it is typed (a new task only).
@@ -97,7 +101,7 @@ export const TaskModal: React.FC<{
     if (draft.date && draft.endDate && draft.endDate < draft.date) { setError('The end is before the start'); return; }
     run(async () => {
       const body = { ...draft, title: draft.title.trim(), assigneeUids: draft.assigneeUids.length ? draft.assigneeUids : [OWNER_KEY] };
-      if (editing.kind === 'edit') await onUpdate(editing.task.id, body); else await onCreate(body);
+      if (editing.kind === 'edit') await onUpdate(editing.task.id, body, block); else await onCreate(body, block);
       clearDraft(DRAFT_KEY);
       onClose();
     });
@@ -117,7 +121,7 @@ export const TaskModal: React.FC<{
     <AppModal isOpen={editing !== null} onClose={onClose} title={editing?.kind === 'edit' ? `Task #${editing.task.no}` : 'New task'} maxWidth="max-w-2xl">
       {draft && editing && (
         <SwipeRow drag={false} collapse={false} radius="rounded-none" enabled={editing.kind === 'edit' && canDelete && !!onSwipeDelete} onDelete={() => { if (editing.kind === 'edit') onSwipeDelete?.(editing.task); }}>
-        <div className="flex flex-col gap-5 max-h-[72vh] overflow-y-auto pr-1">
+        <div className="flex flex-col gap-5 sm:max-h-[72vh] sm:overflow-y-auto sm:pr-1">
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[13px] text-ink/60">
               <span>Picked up where you left off.</span>
@@ -125,8 +129,8 @@ export const TaskModal: React.FC<{
             </div>
           )}
           <Field label="Title">
-            <TextInput font="sans" dir="auto" disabled={locked} autoFocus={editing.kind === 'new'} value={draft.title} onChange={(e) => set('title', e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') save(); }} placeholder="What needs doing?" />
+            <TitleInput dir="auto" disabled={locked} autoFocus={editing.kind === 'new'} value={draft.title} onChange={(v) => set('title', v)}
+              onEnter={save} placeholder="What needs doing?" />
           </Field>
 
           <Field label="Status"><ChooseRow<TaskStatus> options={TASK_STATUSES} value={draft.status} disabled={locked} onChange={(v) => set('status', v)} /></Field>
@@ -142,7 +146,7 @@ export const TaskModal: React.FC<{
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Start"><DatePicker flow ariaLabel="Start" disabled={locked} value={draft.date} onChange={(d) => set('date', d)} /></Field>
+            <Field label="Start"><DatePicker flow ariaLabel="Start" disabled={locked} value={draft.date} onChange={(d) => { set('date', d); setBlock(null); }} /></Field>
             <Field label="End"><DatePicker flow ariaLabel="End" disabled={locked} value={draft.endDate} onChange={(d) => set('endDate', d)} /></Field>
             <Field label={guestUid !== undefined ? 'Project' : 'Projects'}>
               {guestUid !== undefined ? (
@@ -190,6 +194,9 @@ export const TaskModal: React.FC<{
               </Field>
             )}
           </div>
+
+          {/* Hamed's alone: kept with his own settings, never on the task (a guest can read that). */}
+          {guestUid === undefined && <TaskBlockField chosen={block} taskId={taskId} date={draft.date} onChange={setBlock} />}
 
           <Field label="Description"><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Details, links, notes…" /></Field>
 

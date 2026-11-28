@@ -101,6 +101,8 @@
     /* The purple where it is small and sits on a grey face (a seconds hand, the date's number): the
        brand purple on light, a lighter step of the same hue on dark, where #4D14A2 all but vanishes. */
     --sepia-mark: #4D14A2;
+    /* The purple's green twin (same lightness, as much colour as green can hold there): the water plant's flower. */
+    --bloom: #00662C;
     --cloud-page:
       radial-gradient(70% 60% at 15% 10%, #E4E4E4 0%, transparent 70%),
       radial-gradient(60% 70% at 90% 85%, #C6C6C6 0%, transparent 70%);
@@ -129,6 +131,7 @@
     --silver-low: #8E8E8E;
     --silver-flat: #B8B8B8;
     --sepia-mark: #9461F0;
+    --bloom: #03B554;
     --cloud-page:
       radial-gradient(70% 60% at 15% 10%, #1E1E1E 0%, transparent 70%),
       radial-gradient(60% 70% at 90% 85%, #161616 0%, transparent 70%);
@@ -253,6 +256,18 @@
     font-family: var(--font-arabic), sans-serif;
   }
 
+  /* A one-line title cut with "…" clips at its box, and Thmanyah's letters reach past it (the tail of a final ر by about an
+     eighth of the size), so they came out shaved. The box is given that room and takes none from the layout. */
+  [dir="auto"].truncate:not(button, input) {
+    padding: 0.15em 0.2em;
+    margin: -0.15em -0.2em;
+  }
+  /* Text cut after a few lines clips sideways the same way (padding above or below would let a cut line peek through). */
+  [dir="auto"][class*="line-clamp"] {
+    padding-inline: 0.2em;
+    margin-inline: -0.2em;
+  }
+
   /* Big screen titles: the same aluminum as the page, clipped to the letters. */
   .text-silver {
     width: fit-content;
@@ -364,26 +379,40 @@
   .btn-icon-lg { --size: 3rem; }
 
   .btn-primary { --chrome-bg: var(--sepia); color: #FFFFFF; }
-  .btn-primary:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--sepia) 84%, #FFFFFF); }
 
   .btn-ink { --chrome-bg: var(--ink); color: var(--paper); }
-  .btn-ink:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--ink) 80%, var(--paper)); }
 
   .btn-danger { --chrome-bg: var(--rust); color: #FFFFFF; }
-  .btn-danger:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--rust) 84%, #FFFFFF); }
 
   .btn-outline { color: var(--ink); --chrome-border: color-mix(in srgb, var(--ink) 28%, transparent); }
-  .btn-outline:hover:not(:disabled) {
-    --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
-    --chrome-border: color-mix(in srgb, var(--ink) 55%, transparent);
-  }
 
   .btn-ghost { color: color-mix(in srgb, var(--ink) 55%, transparent); }
-  .btn-ghost:hover:not(:disabled) {
-    color: var(--ink);
-    --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--sepia) 84%, #FFFFFF); }
+    .btn-ink:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--ink) 80%, var(--paper)); }
+    .btn-danger:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--rust) 84%, #FFFFFF); }
+    .btn-outline:hover:not(:disabled) {
+      --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+      --chrome-border: color-mix(in srgb, var(--ink) 55%, transparent);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--ink);
+      --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+    }
   }
 }
+
+/* Water's plant (shared/water/PlantVector): the stem stretches and its top rides up together; a leaf or flower pops out after it. */
+.plant-grow { transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.plant-part { transition: transform var(--spring-duration) var(--spring) 0.18s, opacity 0.2s ease 0.18s; }
+@media (prefers-reduced-motion: reduce) { .plant-grow, .plant-part { transition: none; } }
+
+/* The squared count (ui/PixelCount): what sits after the number slides over, and a digit that wasn't there fades in. */
+.pixel-slide { transition: transform var(--spring-duration) var(--spring); }
+.pixel-digit { animation: pixelIn 0.25s ease; }
+@keyframes pixelIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit { animation: none; } }
 
 /* FocusVector's clock hand — one slow turn, like a real second hand */
 @keyframes focusHandSpin {
@@ -402,17 +431,17 @@ body.dark-theme [data-active] {
    towards its neighbour and the neighbour's gives up that edge, so the row keeps its length and the far edges stay
    put. The label moves with its shape (by half what the shape moved), the pusher's and the pushed one's alike; the
    buttons themselves never change size, so nothing reflows. A button with no neighbour has nothing to push, so it
-   just changes colour.
+   just changes colour. The same where a row wraps: `usePressHold` marks the side with nothing beside it on that line.
    A button in a box of its own (a filter's dropdown) is one of the row too: `usePressHold` marks the box, and since
    `.btn` sets its own reach (so nothing is inherited), the same values are written onto the `.btn` inside the box. */
-.spring-group > [data-pressed]:has(+ *),
-.spring-group > [data-pressed]:has(+ *) > .btn { --reach-right: 8px; }
-.spring-group > * + [data-pressed],
-.spring-group > * + [data-pressed] > .btn { --reach-left: 8px; }
-.spring-group > [data-pressed] + *,
-.spring-group > [data-pressed] + * > .btn { --reach-left: -8px; }
-.spring-group > :has(+ [data-pressed]),
-.spring-group > :has(+ [data-pressed]) > .btn { --reach-right: -8px; }
+.spring-group > [data-pressed]:not([data-edge-right]):has(+ *),
+.spring-group > [data-pressed]:not([data-edge-right]):has(+ *) > .btn { --reach-right: 8px; }
+.spring-group > * + [data-pressed]:not([data-edge-left]),
+.spring-group > * + [data-pressed]:not([data-edge-left]) > .btn { --reach-left: 8px; }
+.spring-group > [data-pressed]:not([data-edge-right]) + *,
+.spring-group > [data-pressed]:not([data-edge-right]) + * > .btn { --reach-left: -8px; }
+.spring-group > :has(+ [data-pressed]:not([data-edge-left])),
+.spring-group > :has(+ [data-pressed]:not([data-edge-left])) > .btn { --reach-right: -8px; }
 @media (prefers-reduced-motion: reduce) {
   .spring-group > *, .spring-group > * > .btn { --reach-left: 0px !important; --reach-right: 0px !important; }
 }
@@ -546,3 +575,48 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
 /* While the page's fonts load (lib/holdForFonts.ts) the page is transparent, so it never shows a stand-in font and then jumps. */
 #root { transition: opacity 0.18s ease; }
 html.fonts-pending #root { opacity: 0; transition: none; }
+
+/* ── Phones and fingers ───────────────────────────────────────────────────────────────────────────
+   Everything here is behind a touch or a narrow-screen query: a computer sees none of it. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+
+@media (pointer: coarse) {
+  html, body { overscroll-behavior-y: none; }
+  button, a, [role="button"], [role="tab"], [role="option"] { touch-action: manipulation; }
+  button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  /* iOS zooms into a field written smaller than this, and stays zoomed. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { font-size: 16px !important; }
+  /* A finger needs about 40px: the shapes grow, the type stays. */
+  .btn { min-height: 2.75rem; }
+  .btn-sm { min-height: 2.5rem; }
+  .btn-icon-sm, .btn-icon-md { --size: 2.75rem; }
+  [role="tab"] { min-height: 2.75rem; }
+  nav[aria-label="Breadcrumb"] button { min-height: 2.75rem; }
+  [role="option"], [role="menuitem"] { min-height: 2.75rem; }
+  /* A small control keeps its size and takes taps around it. */
+  .tap-wide { position: relative; }
+  .tap-wide::after { content: ''; position: absolute; inset: -12px; }
+}
+
+@media (max-width: 639px) {
+  body { min-height: 100dvh; }
+  .card { padding: 1.25rem; }
+  /* A row of filters (or of doors to other pages) becomes two even columns; a search box takes a whole line. */
+  .phone-grid { display: flex !important; flex-wrap: wrap; gap: 0.5rem; }
+  .phone-grid > * { flex: 1 1 calc(50% - 0.25rem); min-width: max-content; max-width: 100%; }
+  .phone-grid .btn { width: 100%; justify-content: center; }
+  .phone-grid > .search-field { flex-basis: 100%; min-width: 0; width: 100%; height: 2.5rem; }
+  [role="tablist"] { scrollbar-width: none; }
+  /* A dropdown's list or a picker comes up from the bottom, under the thumb, over a dimmed page. */
+  .phone-sheet {
+    position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
+    width: auto !important; min-width: 0 !important; max-height: 60dvh !important; margin: 0 !important; z-index: 10002 !important;
+    overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0 !important; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    animation: sheetUp var(--spring-duration) var(--spring);
+  }
+  .phone-backdrop { display: block !important; }
+}
+.phone-backdrop { display: none; position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.45); }
+@keyframes sheetUp { from { translate: 0 100%; } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none !important; } }

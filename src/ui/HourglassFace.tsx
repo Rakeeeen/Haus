@@ -59,7 +59,9 @@ export const HourglassFace: React.FC<{
       initial={false}
       animate={{ rotate: flipped ? 180 : 0 }}
       transition={SPRING}
-      style={{ height: size, aspectRatio: `${CROP.width} / ${CROP.height}`, color }}
+      // The width is spelled out: WebKit doesn't take it from the height and a ratio inside a centred column, and the
+      // glass ends up against the left edge.
+      style={{ height: size, width: `calc(${typeof size === 'number' ? `${size}px` : size} * ${CROP.width / CROP.height})`, color }}
     >
       {/* Its own layer: the tremble's CSS transform would otherwise replace the flip's. */}
       <div className={overtime ? 'hourglass-tremble' : undefined}>

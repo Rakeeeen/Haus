@@ -1,3 +1,4 @@
+import { PageFrame } from '@/ui/PageFrame';
 import React, { useEffect } from 'react';
 import { NAME } from '@/constants/brand';
 import { PageHeader } from '@/ui/PageHeader';
@@ -13,7 +14,7 @@ export const Pomodoro: React.FC<{ navigate: (to: string) => void }> = ({ navigat
   useEffect(() => { document.title = `${NAME} — Focus`; }, []);
 
   return (
-    <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main flex flex-col transition-colors duration-300">
+    <PageFrame>
       <PageHeader
         crumbs={[{ label: 'Home', to: 'home' }, { label: 'Focus' }]}
         title="Focus time"
@@ -24,6 +25,6 @@ export const Pomodoro: React.FC<{ navigate: (to: string) => void }> = ({ navigat
         {tab === 'focus' && <FocusSessionCard />}
         {tab === 'analysis' && <FocusAnalysis />}
       </main>
-    </div>
+    </PageFrame>
   );
 };

@@ -5,7 +5,7 @@ import { groupNotesByProject, noteAuthorKey, noteTitle, notePreview, searchNotes
 import type { Note } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
-import { TextInput } from '@/ui/Form';
+import { SearchField } from '@/ui/SearchField';
 import { IconPlus as Plus } from '@/ui/icons';
 import { Tabs } from '@/ui/Tabs';
 import { shortDate } from '@/features/work/components/chips';
@@ -23,7 +23,7 @@ export const NoteRow: React.FC<{ note: Note; projectName: string | null; onOpen:
   return (
   <div onClick={onOpen} className="px-5 py-4 border-b border-ink/6 last:border-b-0 cursor-pointer hover:bg-ink/4 transition-colors">
     <div className="flex items-baseline justify-between gap-4">
-      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed text-left truncate">{noteTitle(note)}</span>
+      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed text-left truncate max-sm:whitespace-normal max-sm:break-words">{noteTitle(note)}</span>
       <span className="font-mono-main text-[11px] uppercase tracking-wider text-ink/35 shrink-0">{shortDate(note.updatedAt.slice(0, 10))}</span>
     </div>
     <p dir="auto" className="font-mono-main text-[13px] text-ink/45 mt-1 line-clamp-2">{notePreview(note.markdown) || 'Empty'}</p>
@@ -58,7 +58,7 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
       actions={<Button onClick={create}><Plus size={16} />New note</Button>}
     >
       <Tabs options={[{ value: 'recent', label: 'Recent' }, { value: 'projects', label: 'By project' }]} value={view} onChange={setView} layoutId="work-notes-view" ruled />
-      <TextInput dir="auto" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes" className="!w-64 !py-2 !text-[14px]" aria-label="Search notes" />
+      <div><SearchField value={query} onChange={setQuery} label="Search notes" placeholder="Search notes" /></div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
       <NoteRequests />
 

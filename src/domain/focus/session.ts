@@ -134,3 +134,23 @@ export function closeOutFocusDay(
     nextWeek: dayIndex === LAST_WEEKDAY_INDEX ? seed : week.map((day, i) => (i === dayIndex ? { sessions: 0, minutes: 0 } : day)),
   };
 }
+
+/**
+ * What saving a session that ran into Isha writes, from what the server holds: null when its checkpoint is already cleared
+ * (another device saved it). The session is added to the count, the log and the week, and the bot is told.
+ */
+export function sessionSavedAtIsha(
+  saved: { checkpoint: unknown; sessions: unknown; logs: FocusLogEntry[] | undefined; week: FocusWeekDay[] | undefined },
+  session: { dayIndex: number; entry: FocusLogEntry; notification: FocusNotification },
+  seed: FocusWeekDay[],
+) {
+  if (!saved.checkpoint) return null;
+  return {
+    checkpoint: null,
+    sessions: (Number(saved.sessions) || 0) + 1,
+    logs: [session.entry, ...(saved.logs || [])],
+    week: recordSession(weekOrSeed(saved.week ?? null, seed), session.dayIndex, session.entry.duration),
+    notification: session.notification,
+  };
+}
+

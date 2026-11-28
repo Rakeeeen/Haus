@@ -1,3 +1,4 @@
+import { useDoubleTap } from '@/features/home/useDoubleTap';
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ClockParts } from '@/domain/clock';
@@ -8,6 +9,7 @@ import type { CardId } from '@/features/home/useCardSelection';
 import type { DockTouch } from '@/features/home/useDockTouch';
 import type { TaskProgress } from '@/domain/work/progress';
 import { TaskDots } from '@/features/home/components/TaskDots';
+import { PixelCount } from '@/ui/PixelCount';
 
 /** One small card of the dock. */
 export interface DockCard {
@@ -16,11 +18,13 @@ export interface DockCard {
   Vector: React.ComponentType<{ size?: number; fillLevel?: number; paused?: boolean }>;
   /** The page a double click opens (Water logs a glass instead). */
   route: string | null;
-  /** The big number; null for Time, which draws its own dotted digits. */
+  /** The big number; null where the card draws something instead (Time's and Water's squared digits). */
   metric: string | null;
   subText: string;
   /** Tasks only: the dots under the counter. */
   dots?: TaskProgress;
+  /** Water only: the day's glasses of the goal, drawn in squares in place of the number. */
+  count?: { value: number; of: number };
 }
 
 const CARD_HEIGHT = 124;
@@ -52,6 +56,7 @@ export const Dock: React.FC<{
   onOpen: (card: DockCard, e: React.MouseEvent) => void;
 }> = ({ cards, activeCardId, systemCardId, zenActive, isLgUp, dockShift, touch, dockRef, waterFillLevel, clock, totalPhysical, onPick, onOpen }) => {
   const reduceMotion = useReducedMotion();
+  const isSecondTap = useDoubleTap();
   const { hoveredCardId, setHoveredCardId, pressedCardId, pressCard, releaseCard } = touch;
 
   return (
@@ -90,8 +95,7 @@ export const Dock: React.FC<{
                 onPointerDown={() => pressCard(card.id)}
                 onPointerUp={releaseCard}
                 onPointerCancel={releaseCard}
-                onClick={() => onPick(card.id)}
-                onDoubleClick={(e) => onOpen(card, e)}
+                onClick={(e) => (isSecondTap(card.id) ? onOpen(card, e) : onPick(card.id))}
                 onMouseEnter={() => setHoveredCardId(card.id)}
                 onMouseLeave={() => { setHoveredCardId(null); if (pressedCardId) releaseCard(); }}
                 className="cursor-pointer relative select-none w-[160px] lg:w-[230px] h-[112px] lg:h-[124px] shrink-0"
@@ -123,6 +127,10 @@ export const Dock: React.FC<{
                       <span className="flex items-end gap-1.5 h-6 lg:h-[27px] pb-[5px]">
                         <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--ink)" height="14px" flush />
                         <span className="font-mono-main text-[9px] font-bold leading-none">{clock.period}</span>
+                      </span>
+                    ) : card.count ? (
+                      <span className="flex items-end h-6 lg:h-[27px] pb-[5px]">
+                        <PixelCount value={card.count.value} of={card.count.of} height={14} />
                       </span>
                     ) : card.dots ? (
                       <TaskDots progress={card.dots} />

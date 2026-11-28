@@ -1,6 +1,9 @@
+import { BigCardTitle } from '@/features/home/components/BigCardTitle';
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { ClockList } from '@/features/home/components/ClockList';
 import { CLOCK_EMBLEMS } from '@/ui/clockEmblems';
 import { PixelDigits } from '@/ui/PixelDigits';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { PixelWallClock } from '@/ui/PixelWallClock';
 import { TimeVector } from '@/features/home/components/visuals';
 import { clockLayout, clockRowsThatFit, HOME_TIME_ZONE, MAX_CLOCK_ROWS, type ClockParts, type WorldClockId } from '@/domain/clock';
@@ -76,34 +79,42 @@ function useClockRows() {
 export const TimeCardBody: React.FC<{ clock: ClockParts; /** Clocks for this viewer alone, beyond the usual five. */ extraClocks?: readonly WorldClockId[] }> = ({ clock, extraClocks = [] }) => {
   const { rows, body, header, probe } = useClockRows();
   const layout = clockLayout(rows, extraClocks);
+  // A phone has no room for the stair of clocks beside Egypt's: they make a list under it, one to a line.
+  const phone = useMediaQuery('(max-width: 639px)');
+  const homeClock = phone ? '60px' : HOME_CLOCK_SIZE;
+  const homeDigits = phone ? '46px' : HOME_DIGITS_HEIGHT;
   // min-h-0: the body must be able to be shorter than its content, or it could never tell that it doesn't fit.
   return (
     <div ref={body} className="flex-1 min-h-0 flex flex-col justify-between">
       <div ref={header} className="flex justify-between items-start">
-        <h2 className="text-silver text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mt-1">TIME</h2>
+        <BigCardTitle>TIME</BigCardTitle>
         <div className="opacity-60">
           <TimeVector size={36} />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-8 mt-6">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="shrink-0" style={{ width: HOME_CLOCK_SIZE }}>
+      <div className="flex flex-wrap items-end justify-between max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-start max-sm:flex-1 gap-x-8 gap-y-8 max-sm:gap-y-4 mt-6 max-sm:mt-4">
+        <div className="flex items-center max-sm:justify-center gap-4 sm:gap-5">
+          <div className="shrink-0" style={{ width: homeClock }}>
             <PixelWallClock timeZone={WORLD_CLOCKS.egypt.timeZone} emblem={CLOCK_EMBLEMS.egypt} width="100%" />
           </div>
           <div className="flex items-end gap-2">
-            <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--silver-flat)" height={HOME_DIGITS_HEIGHT} flush />
+            <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--silver-flat)" height={homeDigits} flush />
             <span className="font-mono-main text-[10px] font-bold leading-none pb-0.5">{clock.period}</span>
           </div>
         </div>
 
-        <div className="grid items-start gap-x-6 gap-y-5 ml-auto" style={{ gridTemplateColumns: `repeat(${layout.columns}, auto)` }}>
-          {layout.cells.map(({ id, col, row }) => (
-            <div key={id} ref={id === 'australia' ? probe : undefined} className="w-[clamp(54px,5.6vw,76px)] opacity-55" style={{ gridColumn: col, gridRow: row }}>
-              <LabeledClock id={id} />
-            </div>
-          ))}
-        </div>
+        {phone ? (
+          <ClockList clocks={layout.cells.map(({ id }) => ({ id, ...WORLD_CLOCKS[id] }))} />
+        ) : (
+          <div className="grid items-start gap-x-6 gap-y-5 sm:ml-auto" style={{ gridTemplateColumns: `repeat(${layout.columns}, auto)` }}>
+            {layout.cells.map(({ id, col, row }) => (
+              <div key={id} ref={id === 'australia' ? probe : undefined} className="w-[clamp(54px,5.6vw,76px)] opacity-55" style={{ gridColumn: col, gridRow: row }}>
+                <LabeledClock id={id} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

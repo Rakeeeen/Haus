@@ -1,7 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { TrashGlyph } from '@/ui/TrashGlyph';
 import { decideSwipe, isCoasting, velocityOf } from '@/ui/swipeDecision';
-import { newSwipeState, spring, stream, STOPPED_MS } from '@/ui/swipeMotion';
+import { holdHistorySwipe, newSwipeState, spring, stream, STOPPED_MS } from '@/ui/swipeMotion';
+
+/** How far a row must be pulled before the bin shows clear of its edge, and (plus the word's own width) the word. */
+const ICON_ROOM = 44;
+const WORD_ROOM = 68;
 
 /**
  * Swipe a row to the left to delete it. A red "Delete" is uncovered behind the row as it follows the hand; let go past the
@@ -13,6 +17,7 @@ import { newSwipeState, spring, stream, STOPPED_MS } from '@/ui/swipeMotion';
  *    so a board card can use it too.
  *  - pressing and dragging sideways with the mouse or a finger (`drag`). Off for the board's cards, where a sideways drag
  *    already means "move this to another column".
+ * Over such a row a sideways swipe is the row's alone: the browser's "back" and "forward" swipes are held off, either way.
  * Controls inside the row (the tick, a status picker) and text fields are left alone, and a swipe never counts as a click.
  * Grabbing a row that is still easing back picks it up where it is.
  *
@@ -58,6 +63,9 @@ export const SwipeRow: React.FC<{
       const t = threshold();
       slideEl.style.transform = `translate3d(${-Math.max(-10, shown)}px, 0, 0)`;
       rev.style.opacity = String(Math.min(1, Math.max(0, shown / 28)));
+      // The bin and the word each show only once there is clear room for them, so neither ever peeks from under the row.
+      glyph.style.opacity = String(Math.min(1, Math.max(0, (shown - ICON_ROOM) / 16)));
+      label.style.opacity = shown >= WORD_ROOM + label.offsetWidth ? '1' : '0';
       const ready = shown >= t;
       const lift = Math.min(1, Math.max(0, shown / t));
       glyph.style.transform = `scale(${ready ? 1.12 : 0.75 + 0.25 * lift})`;
@@ -150,20 +158,21 @@ export const SwipeRow: React.FC<{
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;     // lines or pages, on a mouse, rather than pixels
       const dx = e.deltaX * unit, dy = e.deltaY * unit;
       const horizontal = Math.abs(dx) > Math.abs(dy);
+      // Held from the very first step, either way: once the browser has begun a "back" swipe it can't be taken from it.
+      if (horizontal && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) e.preventDefault();
       // With natural scrolling (the default) fingers moving left give a positive deltaX; without it, a negative one.
       const left = (e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean }).webkitDirectionInvertedFromDevice === false ? -dx : dx;
 
       if (s.phase !== 'tracking') {
-        // Momentum left over from the last swipe keeps arriving for a while: it is neither a new swipe nor to be let through.
-        if (now < s.quietUntil) { s.quietUntil = now + 120; if (horizontal) e.preventDefault(); return; }
+        // Momentum left over from the last swipe keeps arriving for a while: it is not a new swipe.
+        if (now < s.quietUntil) { s.quietUntil = now + 120; return; }
         if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
         // Only a stream that began over this row, and that nothing else has taken, can be a swipe of it.
         if (!stream.origin || !el.contains(stream.origin) || (stream.owner !== null && stream.owner !== el) || s.spent === stream.id) return;
         // A swipe is recognised from its first few steps together, not from one of them: they are small and a little crooked.
         if (now - s.pre.t > 150) s.pre = { x: 0, y: 0, t: now };
         s.pre = { x: s.pre.x + left, y: s.pre.y + dy, t: now };
-        // Nothing is held back until the swipe is recognised as one for this row: until then it is the browser's (a swipe to
-        // the right still goes back a page, and so does anything that isn't clearly this row's). From then on it is the row's.
+        // The row moves only for a swipe that is clearly a pull to the left.
         if (!(s.pre.x >= 5 && s.pre.x >= Math.abs(s.pre.y) * 1.15)) return;
         grab('wheel');
         stream.owner = el;
@@ -172,14 +181,13 @@ export const SwipeRow: React.FC<{
         s.pre = { x: 0, y: 0, t: 0 };
         s.deltas = [];
         s.peak = 0;
-        e.preventDefault();
+        e.preventDefault();       // also a first step that was more downward than sideways
         paint();
         window.clearTimeout(s.idle);
         s.idle = window.setTimeout(() => settle(speedAtLastStep()), STOPPED_MS);
         return;
       }
       if (s.source !== 'wheel') return;
-      // Holds the page back from taking the sideways swipe as "go back".
       e.preventDefault();
       s.deltas.push(Math.max(0, left));
       if (s.deltas.length > 6) s.deltas.shift();
@@ -249,10 +257,18 @@ export const SwipeRow: React.FC<{
     // The click that ends a swipe is not a click on the row.
     const onClickCapture = (e: MouseEvent) => { if (s.swallow) { e.preventDefault(); e.stopPropagation(); s.swallow = false; } };
 
+    let letGo: (() => void) | null = null;
+    const enter = () => { letGo?.(); letGo = holdHistorySwipe(); };
+    const leaveRow = () => { letGo?.(); letGo = null; };
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', leaveRow);
     el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('click', onClickCapture, true);
     return () => {
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', leaveRow);
+      leaveRow();
       el.removeEventListener('wheel', onWheel);
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('click', onClickCapture, true);
@@ -268,7 +284,7 @@ export const SwipeRow: React.FC<{
       {enabled && (
         <div ref={reveal} aria-hidden className={`absolute inset-0 ${radius} bg-rust text-white items-center justify-end pr-5`} style={{ display: 'none', opacity: 0 }}>
           <span ref={mark} className="flex items-center gap-2 font-mono-main text-[11px] font-bold uppercase tracking-widest" style={{ transformOrigin: 'right center', transition: 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
-            <TrashGlyph size={20} /> <span ref={word}>Delete</span>
+            <span ref={word} style={{ transition: 'opacity 120ms ease-out' }}>Delete</span> <TrashGlyph size={20} />
           </span>
         </div>
       )}

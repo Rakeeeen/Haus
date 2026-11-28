@@ -5,7 +5,7 @@ import type { TaskStatus } from '@/domain/work/types';
  * What a guest does in Haus, kept as a log Hamed can read (and the bot reports to Discord). Only a guest's own actions
  * are written; firestore.rules lets an approved guest add an entry about themself and nobody else's, and only Hamed read it.
  */
-export type ActivityType = 'entered' | 'task_created' | 'task_status' | 'task_deleted' | 'comment';
+export type ActivityType = 'entered' | 'task_created' | 'task_status' | 'task_deleted' | 'comment' | 'step';
 
 export const ACTIVITY_TYPES: readonly ActivityType[] = ['entered', 'task_created', 'task_status', 'task_deleted', 'comment'];
 

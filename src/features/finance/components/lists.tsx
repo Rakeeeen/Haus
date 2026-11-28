@@ -25,7 +25,7 @@ export const ListCard: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
 /** A row of a ListCard: content on the left, a trailing slot (amount, actions) on the right. */
 export const ListRow: React.FC<{ first?: boolean; children: React.ReactNode }> = ({ first = false, children }) => (
-  <div className={`group flex items-center gap-6 px-8 py-6 ${first ? '' : 'border-t border-ink/12'}`}>
+  <div className={`group flex items-center gap-4 px-5 py-5 sm:gap-6 sm:px-8 sm:py-6 ${first ? '' : 'border-t border-ink/12'}`}>
     {children}
   </div>
 );

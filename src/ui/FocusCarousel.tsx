@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 
 import { SPRING } from '@/ui/springPose';
+import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPager';
 // Fraction of a page the content has to travel for a release to commit to
 // the next page instead of springing back.
 const COMMIT_FRACTION = 0.18;
-// A trackpad gesture has no "fingers lifted" event — just a stream of wheel
-// events that keeps going through the inertia tail. This long a gap means
-// the stream (and so the gesture) has ended.
-const WHEEL_IDLE_MS = 90;
+// A flick this quick (px per ms) turns the page however little it has moved.
+const FLICK = 0.5;
 
 function readStoredIndex(key: string | undefined, count: number): number {
   if (!key) return 0;
@@ -89,27 +88,37 @@ export const FocusCarousel: React.FC<{
   useEffect(() => {
     const el = containerRef.current;
     if (!el || count < 2) return;
-    let gestureBase: number | null = null;
+    const swipes = createWheelSwipes();
+    let base = 0;
     let idleTimer: number | undefined;
+
+    /** Turns one page, or goes back, from where the swipe left the content. */
+    const settle = (release: NonNullable<WheelStep['released']>) => {
+      const w = widthRef.current;
+      const moved = x.get() - base;
+      // The content moves against the wheel's direction.
+      const flick = -release.velocity;
+      if (moved < -w * COMMIT_FRACTION || (flick < -FLICK && moved < 0)) goTo(indexRef.current + 1);
+      else if (moved > w * COMMIT_FRACTION || (flick > FLICK && moved > 0)) goTo(indexRef.current - 1);
+      else goTo(indexRef.current);
+    };
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       const w = widthRef.current;
       if (!w) return;
-      if (gestureBase === null) gestureBase = -indexRef.current * w;
       const delta = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
-      const min = Math.max(gestureBase - w, -(count - 1) * w);
-      const max = Math.min(gestureBase + w, 0);
-      x.set(Math.min(max, Math.max(min, x.get() - delta)));
+      const step = swipes.step(delta, performance.now());
+      // A new swipe counts from the page last chosen, even while the content is still on its way there.
+      if (step.started) base = -indexRef.current * w;
+      if (step.move) x.set(Math.min(Math.min(base + w, 0), Math.max(Math.max(base - w, -(count - 1) * w), x.get() - step.move)));
 
       window.clearTimeout(idleTimer);
+      if (step.released) { settle(step.released); return; }
       idleTimer = window.setTimeout(() => {
-        const moved = x.get() - (gestureBase ?? 0);
-        gestureBase = null;
-        if (moved < -w * COMMIT_FRACTION) goTo(indexRef.current + 1);
-        else if (moved > w * COMMIT_FRACTION) goTo(indexRef.current - 1);
-        else goTo(indexRef.current);
+        const release = swipes.stop();
+        if (release) settle(release);
       }, WHEEL_IDLE_MS);
     };
 
@@ -148,7 +157,7 @@ export const FocusCarousel: React.FC<{
           onDragEnd={handleDragEnd}
         >
           {pages.map((page, i) => (
-            <div key={i} className="w-full shrink-0 flex items-center justify-center">
+            <div key={i} className="w-full min-w-0 overflow-hidden shrink-0 flex items-center justify-center">
               {page}
             </div>
           ))}

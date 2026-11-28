@@ -59,7 +59,7 @@ export const OverviewTab: React.FC<{
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-16 gap-y-12">
 
       {/* The total, and what you do to it */}
-      <section className="order-1 lg:col-start-1 lg:row-start-1 lg:col-span-2 card px-8 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8">
+      <section className="order-1 lg:col-start-1 lg:row-start-1 lg:col-span-2 card px-5 sm:px-8 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8">
         <div>
           <p className={`${sectionLabel} mb-3`}>Total in banks</p>
           {masked(formatEGP(sumOf(banks)), 'font-mono-main text-4xl md:text-5xl font-black tracking-tight')}
@@ -82,7 +82,7 @@ export const OverviewTab: React.FC<{
                 type="button"
                 onClick={() => onMove({ type: 'deposit', bank: key })}
                 data-tip={`Move money in ${BANK_LABELS[key]}`}
-                className={`w-full text-left cursor-pointer group flex items-center gap-5 px-8 py-6 transition-colors hover:bg-ink/5 ${i > 0 ? `border-t border-ink/12` : ''}`}
+                className={`w-full text-left cursor-pointer group flex items-center gap-5 px-5 sm:px-8 py-6 transition-colors hover:bg-ink/5 ${i > 0 ? `border-t border-ink/12` : ''}`}
               >
                 <div className="shrink-0 text-ink/60 group-hover:text-ink transition-colors duration-500"><Vector balance={balance} /></div>
                 <p className="flex-1 font-sans-main text-[11px] font-black uppercase tracking-widest text-ink/60">{BANK_LABELS[key]}</p>
@@ -128,7 +128,7 @@ export const OverviewTab: React.FC<{
             })}
           </div>
           {/* Free money is yours, kept in a bank on purpose — only a shortfall needs sorting out */}
-          <div className={`flex items-center justify-between gap-4 px-8 py-5 border-t border-ink/12`}>
+          <div className={`flex items-center justify-between gap-4 px-5 sm:px-8 py-5 border-t border-ink/12`}>
             <p className="font-mono-main text-[11px] text-ink/60">
               {free >= 0 ? 'Free — in the banks, in no bucket' : 'The buckets hold more than the banks do'}
             </p>

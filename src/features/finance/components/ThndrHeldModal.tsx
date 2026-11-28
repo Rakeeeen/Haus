@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { formatEGP, evalAmount } from '@/domain/finance/money';
-import { AmountInput, Field, ModalForm, Segmented } from '@/features/finance/components/forms';
+import { AmountInput, Field, ModalForm } from '@/features/finance/components/forms';
+import { Segmented } from '@/ui/Segmented';
 
 type Mode = 'add' | 'take';
 

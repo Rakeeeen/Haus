@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/ui/Button';
 import { useDismiss } from '@/ui/useDismiss';
+import { PhoneBackdrop } from '@/ui/PhoneBackdrop';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
 
 /** The Week / Month / Year choice the chart screens share. */
@@ -56,10 +57,11 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
         <ChevronDown size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </Button>
 
+      {open && <PhoneBackdrop onClose={() => setOpen(false)} />}
       {open && (
         <ul
           role="listbox"
-          className="absolute right-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box"
+          className="phone-sheet absolute right-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box"
         >
           {options.length > SEARCH_FROM && <FilterSearch typed={typed} onType={setTyped} />}
           {found.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[12px] text-ink/40">Nothing matches.</li>}
@@ -114,8 +116,9 @@ export function FilterMulti<T extends string>({ label, options, values, onChange
         <ChevronDown size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </Button>
 
+      {open && <PhoneBackdrop onClose={() => setOpen(false)} />}
       {open && (
-        <ul role="listbox" aria-multiselectable className="absolute right-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box">
+        <ul role="listbox" aria-multiselectable className="phone-sheet absolute right-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box">
           {options.length > SEARCH_FROM && <FilterSearch typed={typed} onType={setTyped} />}
           {found.map((o) => {
             const selected = values.includes(o.value);

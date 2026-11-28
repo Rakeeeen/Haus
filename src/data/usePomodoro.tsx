@@ -1,9 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useFirebaseSync } from '@/data/useFirebaseSync';
-import { usePrayer } from '@/data/usePrayer';
+import { isServerCurrent, useFirebaseSync } from '@/data/useFirebaseSync';
+import { clockTime, useIshaSave } from '@/data/useIshaSave';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
 import { getPomoTodayIdx } from '@/domain/day';
-import { getDayMoments } from '@/domain/devotion/prayer';
 import {
   advanceTimer, breakMinutesFor, breakTimer, CHECKPOINT_HEARTBEAT_MS, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
   type FocusCheckpoint, type FocusDayStats, type FocusLogEntry, type FocusNotification, type FocusWeekDay, type TimerState,
@@ -46,10 +45,7 @@ const TICK_MS = 200;
 const CHECKPOINT_EVERY_MS = CHECKPOINT_HEARTBEAT_MS;
 /** A tab that is hidden writes a checkpoint, but not more than once in this long (switching tabs back and forth isn't a write each time). */
 const HIDDEN_WRITE_GAP_MS = 5_000;
-const ISHA_CHECK_EVERY_MS = 30_000;
 
-/** The time of day as the log shows it: "9:41 AM". */
-const clockTime = (at: Date) => at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /**
  * The Pomodoro timer, shared by the Focus page, the Home card and the floating timer. It counts from timestamps (so a hidden tab
@@ -132,11 +128,14 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSessions((s) => s + 1);
     setLogs((l) => [{ time: clockTime(at), duration: minutes }, ...l]);
     notifyFocus('focus_complete', overtimeSeconds);
-    setWeekStats(recordSession(weekStats, todayIdx, minutes));
-  }, [weekStats, todayIdx, setSessions, setLogs, setWeekStats, notifyFocus]);
+    setWeekStats((week) => recordSession(weekOrSeed(week, POMODORO_WEEKLY_MOCK), todayIdx, minutes));
+  }, [todayIdx, setSessions, setLogs, setWeekStats, notifyFocus]);
 
   /** Ends a focus session that ran `minutes`: records it and goes into a break of a fifth of that. */
   const finishIntoBreak = useCallback((minutes: number, overtimeSeconds: number) => {
+    // Back from the background, for a moment this page doesn't know whether another device already finished this session:
+    // adding it now could count it twice. (With no network at all there is nothing to wait for.)
+    if (navigator.onLine !== false && !isServerCurrent('pomodoro_checkpoint')) return;
     const breakMinutes = breakMinutesFor(minutes);
     setBreakDuration(breakMinutes);
     recordFinishedSession(minutes, overtimeSeconds);
@@ -170,12 +169,15 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (mode === 'focus') {
         // The "time's up" goes to Discord now; the full report waits for "Take a break", to include the overtime.
         setIsOvertime(true);
-        notifyFocus('focus_timer_up');
+        // A page just woken may be counting a session another device has already finished: it announces nothing.
+        if (isServerCurrent('pomodoro_checkpoint')) notifyFocus('focus_timer_up');
       } else {
         // A break is over. The checkpoint holds only a snapshot, no timestamp, so on reload it would resume counting down the last
         // few seconds it held, in real time, however long ago that was. With `running` now false the writer below stops too and
         // would never persist this — leaving a stale "still on break" checkpoint that replays forever. Clearing it (as reset() does) stops that.
         applyTimer(idleTimer(focusDuration));
+        // Nor does it clear what is saved: that may by now be the next session, started elsewhere.
+        if (!isServerCurrent('pomodoro_checkpoint')) return;
         setCheckpoint(null);
         notifyFocus('break_complete');
       }
@@ -186,9 +188,12 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // While running: a checkpoint every minute, and one when the tab is hidden.
   useEffect(() => {
     if (!running) return;
-    const intervalId = setInterval(() => writeCheckpoint(), CHECKPOINT_EVERY_MS);
+    // Only from what the server holds: a page just woken would otherwise write its old timer over a session another
+    // device has since paused or finished.
+    const heartbeat = () => { if (isServerCurrent('pomodoro_checkpoint')) writeCheckpoint(); };
+    const intervalId = setInterval(heartbeat, CHECKPOINT_EVERY_MS);
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden' && Date.now() - lastWrite.current > HIDDEN_WRITE_GAP_MS) writeCheckpoint();
+      if (document.visibilityState === 'hidden' && Date.now() - lastWrite.current > HIDDEN_WRITE_GAP_MS) heartbeat();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
@@ -232,29 +237,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     finishIntoBreak(minutesSoFar(focusDuration, timeLeft, overtime), overtime);
   }, [mode, focusDuration, timeLeft, overtime, finishIntoBreak]);
 
-  // Focus is locked from Isha to Fajr (Pomodoro.tsx's `nightLocked`), but that only blocks *starting* a session: one already
-  // running (or in overtime) when Isha comes just keeps counting, with no button left to save it. DailyResetManager's Isha
-  // close-out can't catch it either: it archives only what was already committed to `pomodoro_week`, never the live timer.
-  // So here the session is saved by itself, once a day, and the timer goes idle — not into a break, which is locked too.
-  const { times: prayerTimes } = usePrayer();
-  const ishaSavedOn = useRef('');
-  useEffect(() => {
-    if (mode !== 'focus' || !(running || isOvertime)) return;
-    const check = () => {
-      const now = new Date();
-      if (ishaSavedOn.current === now.toDateString()) return;
-      if (now.getTime() < getDayMoments(prayerTimes, now).isha) return;
-      ishaSavedOn.current = now.toDateString();
-      // The live numbers come from the ref, not from this effect's closure: that keeps them out of its deps, so the interval
-      // isn't torn down and rebuilt on every countdown tick.
-      const live = liveTimer.current;
-      recordFinishedSession(minutesSoFar(focusDuration, live.timeLeft, live.overtime), live.overtime, now);
-      goIdle();
-    };
-    const interval = setInterval(check, ISHA_CHECK_EVERY_MS);
-    check();
-    return () => clearInterval(interval);
-  }, [mode, running, isOvertime, prayerTimes, focusDuration, recordFinishedSession, goIdle]);
+  useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer });
 
   // One value object per change, so the pages that read the timer re-render when it changes — not whenever this provider does.
   const value = useMemo<PomodoroContextType>(() => ({

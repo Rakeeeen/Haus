@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
 import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON, WATER_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
-import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH } from '@/ui/icons';
+import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH, ICON_STROKE_LINEJOIN } from '@/ui/icons';
+import { monthRings } from '@/domain/fingerprint';
 
 /**
  * Purely presentational pieces for the Home screen: the privacy-blur value
@@ -18,7 +19,7 @@ export const MaskedValue: React.FC<{ children: React.ReactNode; className?: stri
       onMouseEnter={() => setRevealed(true)}
       onMouseLeave={() => setRevealed(false)}
     >
-      <span className="absolute inset-0 flex items-center justify-start transition-opacity duration-200"
+      <span className="absolute inset-0 flex items-center justify-start max-sm:justify-center transition-opacity duration-200"
         style={{ opacity: revealed ? 0 : 1, pointerEvents: 'none' }}
         aria-hidden>
         <svg width="2.2em" height="0.8em" viewBox="0 0 44 14" fill="none">
@@ -132,39 +133,21 @@ export const TimeVector: React.FC<{ size?: number }> = ({ size = 20 }) => {
 
 
 // ─── Monthly Fingerprint ────────────────────────────────────────────────────
+/** Water as a filled shape, focus as a purple line, over a paper disc set off them like the hand-drawn icons. */
 export const MonthFingerprint: React.FC<{
   monthKey: string;
-  days: Record<string, { water: number; focus: number; workout: number }>;
+  days: Record<string, { water: number; focus: number }>;
+  /** The year's longest focus in a day, which a full focus reach stands for. */
+  focusFull: number;
   size?: number;
-}> = ({ monthKey, days, size = 72 }) => {
-  const cx = size / 2, cy = size / 2, maxR = size * 0.44;
-  const [year, month] = monthKey.split('-').map(Number);
-  const daysInMonth = new Date(year, month, 0).getDate();
+}> = ({ monthKey, days, focusFull, size = 72 }) => {
+  const centre = size / 2, radius = size * 0.48;
+  const rings = monthRings(monthKey, days, focusFull, centre, radius);
   return (
-    // Drawn like the hand-drawn icons: rays with round ends that bend a little, each by its own
-    // fixed amount so the drawing doesn't change between visits, over a paper disc set off it.
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ overflow: 'visible' }}>
-      <circle cx={cx + size * 0.04} cy={cy + size * 0.04} r={maxR * 0.8} fill="var(--icon-paper)" />
-      {Array.from({ length: daysInMonth }, (_, i) => {
-        const dateKey = `${monthKey}-${String(i + 1).padStart(2, '0')}`;
-        const d = days[dateKey] ?? null;
-        const angle = (i / daysInMonth) * Math.PI * 2 - Math.PI / 2;
-        const score = d ? Math.min(1, d.water / 12 * 0.4 + d.focus / 100 * 0.4 + (d.workout > 0 ? 1 : 0) * 0.2) : 0;
-        const r = score > 0 ? maxR * (0.3 + score * 0.7) : maxR * 0.08;
-        const x2 = cx + Math.cos(angle) * r;
-        const y2 = cy + Math.sin(angle) * r;
-        const bend = Math.sin(i * 12.9898) * r * 0.12;
-        const qx = cx + Math.cos(angle) * r * 0.5 - Math.sin(angle) * bend;
-        const qy = cy + Math.sin(angle) * r * 0.5 + Math.cos(angle) * bend;
-        return (
-          <path key={i} d={`M${cx} ${cy}Q${qx} ${qy} ${x2} ${y2}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={score > 0.5 ? 1.8 : 1.2}
-            strokeLinecap={ICON_STROKE_LINECAP}
-            opacity={score > 0 ? 0.3 + score * 0.65 : 0.1} />
-        );
-      })}
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ overflow: 'visible' }} aria-hidden="true">
+      <circle cx={centre + size * 0.04} cy={centre + size * 0.04} r={radius * 0.66} fill="var(--icon-paper)" />
+      <path d={rings.water} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeOpacity={0.8} strokeWidth={1.2} strokeLinejoin={ICON_STROKE_LINEJOIN} />
+      <path d={rings.focus} fill="none" stroke="var(--sepia-mark)" strokeWidth={1.4} strokeLinejoin={ICON_STROKE_LINEJOIN} />
     </svg>
   );
 };

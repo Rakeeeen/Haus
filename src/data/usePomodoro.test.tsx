@@ -1,14 +1,24 @@
 // @vitest-environment jsdom
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PomodoroProvider, usePomodoro } from '@/data/usePomodoro';
 
 // Firestore's synced values, replaced by a plain in-memory store: each key is a value any hook can read and write.
 const store = new Map<string, unknown>();
+const watchers = new Set<() => void>();
+// Whether the page's copy is the server's (false: just woken).
+const server = vi.hoisted(() => ({ current: true }));
 vi.mock('@/data/useFirebaseSync', () => ({
+  isServerCurrent: () => server.current,
   useFirebaseSync: <T,>(key: string, initial: T) => {
     const [value, setValue] = useState<T>(() => (store.has(key) ? (store.get(key) as T) : initial));
+    // A change made on the server (or by another hook) reaches this one, as Firestore's listener would bring it.
+    useEffect(() => {
+      const refresh = () => { if (store.has(key)) setValue(store.get(key) as T); };
+      watchers.add(refresh);
+      return () => { watchers.delete(refresh); };
+    }, [key]);
     // One identity across renders, like the real hook's (the provider's heartbeat interval depends on it).
     const set = useCallback((next: T | ((v: T) => T)) => {
       setValue((prev) => {
@@ -18,6 +28,15 @@ vi.mock('@/data/useFirebaseSync', () => ({
       });
     }, [key]);
     return [value, set, true] as const;
+  },
+}));
+// The server-side step, played on the same in-memory store.
+vi.mock('@/data/valuesTransaction', () => ({
+  updateValuesTogether: (keys: string[], compute: (saved: Record<string, unknown>) => Record<string, unknown> | null) => {
+    const changes = compute(Object.fromEntries(keys.map((key) => [key, store.get(key)])));
+    Object.entries(changes ?? {}).forEach(([key, value]) => store.set(key, value));
+    watchers.forEach((refresh) => refresh());
+    return Promise.resolve(!!changes);
   },
 }));
 vi.mock('@/data/usePrayer', () => ({ usePrayer: () => ({ times: undefined }) }));
@@ -31,6 +50,7 @@ const sent = () => store.get('focus_notification') as { type: string; focusMinut
 
 beforeEach(() => {
   store.clear();
+  server.current = true;
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-11-09T10:00:00')); // a Monday morning, long before Isha
 });
@@ -60,6 +80,17 @@ describe('the focus timer', () => {
     expect((store.get('pomodoro_checkpoint') as { at: number }).at).toBe(first.at);
     tick(31);
     expect((store.get('pomodoro_checkpoint') as { at: number }).at).toBeGreaterThan(first.at);
+  });
+
+  it('writes no heartbeat and records no session while its copy is not the server\'s', () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    const first = store.get('pomodoro_checkpoint') as { at: number };
+    server.current = false;
+    tick(125);
+    act(() => result.current.saveProgress());
+    expect((store.get('pomodoro_checkpoint') as { at: number }).at).toBe(first.at);
+    expect(result.current.sessions).toBe(0);
   });
 
   it('pauses where it is', () => {

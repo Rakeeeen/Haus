@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node bot.js",
+    "calendar:check": "node scripts/calendar-check.js",
+    "mcp": "node src/mcp/server.js",
     "report:preview": "node scripts/report-preview.js",
     "report:send": "node scripts/report-send.js",
     "mail:preview": "node scripts/mail-preview.js",

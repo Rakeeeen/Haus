@@ -1,5 +1,6 @@
 import React from 'react';
 import { DM } from '@/ui/TimerComponents';
+import { pixelGap, UNLIT_OPACITY } from '@/ui/pixelStyle';
 
 /**
  * The second Focus face — a blocky pixel-art style, swipeable alongside the
@@ -10,7 +11,7 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
   mm, ss, color = 'var(--ink)', maxWidth = 'min(88vw, 480px)', height, flush = false,
 }) => {
   const cell = 15;
-  const gap = 3;
+  const gap = pixelGap(cell);
   const step = cell + gap;
   const digitW = 4 * step - gap;
   const digitH = 5 * step - gap;
@@ -34,7 +35,7 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
         <rect
           key={`${tx}-${ri}-${ci}`}
           x={tx + ci * step} y={ri * step} width={cell} height={cell}
-          fill={color} opacity={val ? 1 : 0.08}
+          fill={color} opacity={val ? 1 : UNLIT_OPACITY}
         />
       ))
     );

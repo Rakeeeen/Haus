@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { evalAmount, formatEGP } from '@/domain/finance/money';
@@ -6,7 +7,8 @@ import { moveError, type MoneyMove } from '@/domain/finance/moves';
 import { BUCKET_ORDER, matchMove } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { BANK_KEYS, BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
-import { AmountInput, ChoiceGrid, Field, ModalForm, Segmented, type Choice } from '@/features/finance/components/forms';
+import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/features/finance/components/forms';
+import { Segmented } from '@/ui/Segmented';
 
 export interface MoveDraft {
   type: 'deposit' | 'withdraw' | 'match';
@@ -20,6 +22,9 @@ const TYPE_OPTIONS = [
   { value: 'withdraw', label: 'Withdraw' },
   { value: 'match', label: 'Match' },
 ] as const;
+
+/** The dialog's height with every field (a deposit): it hangs from where that would sit, and shorter kinds end higher. */
+const TALLEST = '54rem';
 
 const TITLES: Record<MoveDraft['type'], string> = { deposit: 'Add Deposit', withdraw: 'Withdraw', match: 'Match Bank Balance' };
 
@@ -90,27 +95,34 @@ export const MoneyMoveModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title={TITLES[type]} raw maxWidth="max-w-sm">
-      <ModalForm onSubmit={submit} tone={type === 'withdraw' ? 'danger' : 'primary'} disabled={!!error || saving} submitLabel={submitLabel}>
-        <Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />
-        <Field
-          label={matching ? 'Balance the bank shows' : 'Amount'}
-          hint={matching ? 'The difference is booked untagged — sort it out later with Assign.' : undefined}
-        >
+    <AppModal isOpen={isOpen} onClose={onClose} title={TITLES[type]} raw maxWidth="max-w-sm" tallest={TALLEST}>
+      <ModalForm
+        onSubmit={submit}
+        tone={type === 'withdraw' ? 'danger' : 'primary'}
+        disabled={!!error || saving}
+        submitLabel={submitLabel}
+        tabs={<Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />}
+      >
+        <Field label={matching ? 'Balance the bank shows' : 'Amount'}>
           <AmountInput value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus />
         </Field>
         <Field label="Bank account">
           <ChoiceGrid options={bankOptions} value={bank} onChange={setBank} />
         </Field>
-        {!matching && (
-          <Field
-            label="Bucket"
-            optional
-            hint={type === 'withdraw' && bucket === 'tawarr2' ? "Taking from Tawarru' is logged as a debt you owe yourself." : undefined}
-          >
-            <ChoiceGrid options={bucketOptions} value={bucket} onChange={setBucket} />
-          </Field>
-        )}
+        {/* Only what is below the bank changes between the three, and it fades in: the amount and the bank stay put. */}
+        <motion.div key={matching ? 'match' : 'bucket'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+          {matching ? (
+            <p className="font-mono-main text-[11px] leading-relaxed text-ink/60">The difference is booked untagged — sort it out later with Assign.</p>
+          ) : (
+            <Field
+              label="Bucket"
+              optional
+              hint={type === 'withdraw' && bucket === 'tawarr2' ? "Taking from Tawarru' is logged as a debt you owe yourself." : undefined}
+            >
+              <ChoiceGrid options={bucketOptions} value={bucket} onChange={setBucket} />
+            </Field>
+          )}
+        </motion.div>
       </ModalForm>
     </AppModal>
   );

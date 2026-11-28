@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import type { DaySnapshot } from '@/domain/dailyJournal';
+import { fullFocus, monthTip } from '@/domain/fingerprint';
 import { MonthFingerprint } from '@/features/home/components/visuals';
 
 const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -13,12 +14,13 @@ const TILES_AFTER = 0.18;
  * One month's fingerprint. Memoised on what it draws, so the clock ticking in Home (which re-renders its parent every minute)
  * doesn't redraw twelve SVGs — least of all while the dialog is still opening, which is when a redraw shows as a stutter.
  */
-const MonthTile = React.memo(function MonthTile({ index, year, current, future, days }: {
+const MonthTile = React.memo(function MonthTile({ index, year, current, future, days, focusFull }: {
   index: number;
   year: number;
   current: boolean;
   future: boolean;
   days: Record<string, DaySnapshot>;
+  focusFull: number;
 }) {
   const still = useReducedMotion();
   const monthKey = `${year}-${String(index + 1).padStart(2, '0')}`;
@@ -32,15 +34,16 @@ const MonthTile = React.memo(function MonthTile({ index, year, current, future, 
       animate={{ opacity: future ? 0.35 : 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 300, damping: 26, delay: still ? 0 : TILES_AFTER + index * 0.03, opacity: { duration: 0.22, delay: still ? 0 : TILES_AFTER + index * 0.03 } }}
       // This month is the one solid tile; months with days in them sit on silver, the rest are just an outline, like the dock's resting cards.
-      className={`flex flex-col items-center gap-2 p-3 border rounded-box ${
+      className={`flex flex-col items-center gap-2 p-3 max-sm:py-5 border rounded-box ${
         current ? 'bg-paper border-ink text-ink'
         : hasData ? 'bg-paper border-transparent text-ink'
         : 'border-dashed border-ink/20 text-ink/40'
       }`}
       data-active={current || undefined}
+      data-tip={hasData ? monthTip(days) : undefined}
     >
       {hasData ? (
-        <MonthFingerprint monthKey={monthKey} days={days} size={72} />
+        <MonthFingerprint monthKey={monthKey} days={days} focusFull={focusFull} size={72} />
       ) : (
         <div style={{ width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="w-1 h-1 rounded-full bg-ink/20" />
@@ -65,6 +68,7 @@ export const FingerprintModal: React.FC<{
     const monthKey = `${year}-${String(i + 1).padStart(2, '0')}`;
     return Object.fromEntries(Object.entries(dailyHistory).filter(([k]) => k.startsWith(monthKey)));
   }), [year, dailyHistory]);
+  const focusFull = React.useMemo(() => fullFocus(months.flatMap((days) => Object.values(days))), [months]);
   return (
     <AppModal
       isOpen={isOpen}
@@ -77,9 +81,9 @@ export const FingerprintModal: React.FC<{
         </div>
       }
     >
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {months.map((days, i) => (
-          <MonthTile key={i} index={i} year={year} current={i === currentMonth} future={i > currentMonth} days={days} />
+          <MonthTile key={i} index={i} year={year} current={i === currentMonth} future={i > currentMonth} days={days} focusFull={focusFull} />
         ))}
       </div>
     </AppModal>

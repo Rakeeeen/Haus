@@ -35,7 +35,7 @@ const ProjectCard: React.FC<{ project: Project; tasks: readonly Task[]; client?:
 
 const ClientColumn: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
-  return <div ref={setNodeRef} className={`w-[270px] shrink-0 rounded-card p-3 flex flex-col gap-2.5 min-h-[120px] transition-colors ${isOver ? 'bg-ink/8' : 'bg-ink/4'}`}>{children}</div>;
+  return <div ref={setNodeRef} className={`w-[270px] max-sm:w-full shrink-0 rounded-card p-3 flex flex-col gap-2.5 min-h-[120px] max-sm:min-h-0 transition-colors ${isOver ? 'bg-ink/8' : 'bg-ink/4'}`}>{children}</div>;
 };
 
 /** A stage's block under the client cards: where a project dropped on it takes that status. */
@@ -125,7 +125,7 @@ export const ProjectCards: React.FC<ProjectViewProps & {
     <DndContext sensors={sensors} onDragStart={(e) => setDragging(projects.find((p) => p.id === e.active.id) ?? null)} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="flex flex-col gap-8">
         {withClients && (
-          <div ref={clientsRowRef} className="flex gap-4 overflow-x-auto pb-3 items-start">
+          <div ref={clientsRowRef} className="flex gap-4 overflow-x-auto pb-3 items-start max-sm:flex-col max-sm:items-stretch max-sm:overflow-visible max-sm:gap-3 max-sm:pb-0">
             {columnKeys.map((key) => {
               const mine = planning.filter((p) => (shownClientOf(p.id) ?? '') === key);
               return (

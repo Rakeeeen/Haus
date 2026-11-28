@@ -129,7 +129,9 @@ feature inherits it automatically instead of being edited screen by screen.
 all work and follow dark mode on their own. Add a new palette colour in both places
 (the `:root` / `.dark-theme` variables, then the `@theme inline` line).
 
-**Switchers.** `ui/Tabs.tsx` is page-level navigation (plain labels, a sliding line
+**Switchers.** `ui/Segmented.tsx` is a choice inside a form (a pill that slides, and pushes like a button row; a dialog
+whose height it changes passes `tallest` to `AppModal` so the switch stays put). `ui/SearchField.tsx` is a list's search box.
+`ui/Tabs.tsx` is page-level navigation (plain labels, a sliding line
 under the current one); `ui/FilterSelect.tsx` narrows a list or chart (a button
 that opens a short list that scrolls inside itself; `FilterMulti` in the same file keeps several
 choices at once). `ui/Form.tsx`'s `SelectMenu` is the same dropdown for a form field (never a native
@@ -206,6 +208,51 @@ and comments) and notes. Notion's sprints and the git field are left out.
   project's client (it is in its own owner-only document). Changing a project's sharing rewrites its tasks' viewers
   (`setSharing`). A guest writes their own uid, name and photo to `guest_profiles/{uid}` when they sign in; Hamed's app joins
   these to the invitations by email, so he can pick them by name.
+
+## Calendar blocks: when a task is done
+
+Hamed's day is laid out in his calendar as named blocks. Haus shows each of a day's tasks with its block and puts them in
+that order — for him only; the calendar itself is never shown.
+
+- **Reading.** The bot reads the calendar (`CALENDAR_ID` in `backend/.env`) with its own service account, which the calendar is
+  shared with read-only ("See all event details"); the Google Calendar API is enabled on the Firebase project.
+  `features/calendarSync.js` reads at start, every minute, and right after the Mac wakes; a failed read or save is retried
+  (30s, 1m, 2m, then every 5m). It writes `dashboard/calendar_blocks` (`{ blocks, fetchedAt }`, yesterday to two weeks on) only
+  when the blocks changed, plus once an hour. `npm run calendar:check` (in `backend/`) shows what it reads.
+- **Linking.** `dashboard/block_links` holds `{ tasks: { id: { id, day, title } } }`, set in the task editor: a task is put in
+  **one block of one day** (that calendar entry, since blocks with the same name are separate entries). The editor offers
+  today's blocks, or those of the task's start day when it is ahead, each with its hours. An entry deleted and made again is
+  still found when exactly one block that day has the name. Links older than 30 days are dropped. Nothing about blocks is
+  stored on a task, because guests can read those.
+- **Showing.** Rules in `domain/work/blocks.ts` (a block's day starts at 04:00). `shared/work/useDayBlocks` orders and marks a
+  list of **one day** (`shared/work/BlockMark`: a small twelve-hour clock at the end of each row with the block marked on its
+  face; while it runs the hand points at the time now; its words are the tooltip) (Home's Tasks card, the Tasks home and All tasks filtered to a day); lists of many days are left as they
+  were. `data/useBlocks` is the only reader. The Tasks home says so when the calendar hasn't been read for three hours.
+
+## The water plant and squared drawings
+
+The plant (`shared/water/PlantVector`) is a hand-drawn icon like the others: it takes the glass's corner on the Water card
+and stands in seven pots on the Water page's "Windowsill". Its parts are drawn in `scripts/illustrations/shapes.py`
+(`plant`); where each stands for a day's water is `plantGrowth` in `domain/waterPlant.ts`. The stem grows with every glass,
+leaves pop out on the way, a bud at ten and a flower (`--bloom`) at twelve.
+
+Every square-grid drawing (clocks, digits, the date tile, `ui/PixelCount` for "n of 12") shares one look,
+`ui/pixelStyle.ts`: sharp squares a tenth of a side apart.
+
+Home is composed from small files: `useHomeWater`, `useHomeFocus`, `BigCardBody`, `HomeDialogs`, and `PhoneDock` on a phone.
+Pages sit in `ui/PageFrame`.
+
+## Claude can read Haus (MCP)
+
+`backend/src/mcp/` is a Model Context Protocol server over standard input/output: Claude on this Mac starts
+`node backend/src/mcp/server.js`, which reads Firestore with the bot's service account. **It only reads** (no write function is
+imported), opens no port, keeps each list for a minute, and has no tool that opens the sign-in collections. The protocol is
+written by hand (`protocol.js`) — there is no SDK dependency. Its day, block and task rules (`view.js`) mirror
+`src/domain/work/` — change both together. Add it to Claude Desktop's `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "haus": { "command": "/opt/homebrew/bin/node", "args": ["<this folder>/backend/src/mcp/server.js"] } } }
+```
 
 ## The Discord bot (`backend/`)
 
@@ -473,3 +520,29 @@ Hamed's header menu has a pause button (`HomeHeader`, with `PauseModal` asking f
 and, while it says paused, shows `features/auth/PausedScreen` instead of whatever they were about to see — the code screen included — and puts the
 system back by itself when he resumes. It stops the screens, not the data: the rules deliberately do not look the switch up, since each lookup in a
 rule is a billed read. A pause that cannot be read counts as "not paused", so a broken connection never locks anyone out.
+
+## Several devices, one value
+
+`data/useFirebaseSync.ts` is a view onto one shared value per document (`data/syncedValue.ts`). The device's copy paints
+the screen; only the server's answer (`ready`) allows a write. Changes made before it are held and replayed on the server's
+value; a sleep of three minutes or more makes every value ask again. Day close-outs and the save at Isha run as
+transactions so two open devices can't both do them. A change made offline before the first answer is held in memory only:
+closing the page then loses it, on purpose (writing it blind is what used to erase other devices' data).
+
+## What guests are doing
+
+`app/GuestReporter.tsx` (guests only) keeps `presence/{uid}` (page, water, focus) and each press and change as lines in
+`activity_days/{uid}_{date}` — separate from `activity_log`, which the bot posts to Discord. Typed text is never recorded.
+Hamed reads both on the Logs page (`features/work/Activity.tsx`). `firestore.rules` must be deployed for either to be accepted.
+
+**The budget** (`domain/stepLog.ts`, `domain/presence.ts`), so logging can't use up the free day: steps are sent together
+every 3 minutes, at most 400 a day per guest, into one document; presence is rewritten at most every 2 minutes; the Logs
+page reads 7 days (one document per guest per day). A guest busy for 8 hours costs at most about 400 writes of the 20,000.
+
+## Phones
+
+Everything phone-specific is behind `max-width: 639px` or `pointer: coarse`, so a computer sees none of it (end of
+`styles/global.css`). Dialogs (`AppModal`) are bottom sheets pulled down by their head; a dropdown or picker is a sheet too:
+give its panel `phone-sheet` and render `ui/PhoneBackdrop` with it. Anything smaller than a finger takes `tap-wide`. Hover
+styles go inside `@media (hover: hover)`. Home's dock is a two-column grid; the calendar shows dots and a day list.
+

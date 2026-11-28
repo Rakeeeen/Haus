@@ -22,6 +22,8 @@ interface Entry<S> {
   /** The newest thing the server said, to hand to whoever joins later. */
   last: { snap: S } | { error: Error } | null;
   closeTimer: ReturnType<typeof setTimeout> | null;
+  /** Opens the listener again from nothing. */
+  reopen: () => void;
 }
 
 const LINGER_MS = 10 * 60_000;
@@ -31,12 +33,14 @@ function share<S extends Snap>(key: string, open: (onSnap: (snap: S) => void, on
   onSnap: (snap: S) => void, onError: (error: Error) => void): () => void {
   let entry = entries.get(key) as Entry<S> | undefined;
   if (!entry) {
-    const created: Entry<S> = { subscribers: new Set(), stop: () => {}, last: null, closeTimer: null };
-    meterOpened(key);
-    created.stop = open(
+    const created: Entry<S> = { subscribers: new Set(), stop: () => {}, last: null, closeTimer: null, reopen: () => {} };
+    const listen = () => open(
       (snap) => { meterSnapshot(key, snap); created.last = { snap }; [...created.subscribers].forEach((s) => s.onSnap(snap)); },
       (error) => { created.last = { error }; [...created.subscribers].forEach((s) => s.onError(error)); },
     );
+    meterOpened(key);
+    created.stop = listen();
+    created.reopen = () => { created.stop(); created.last = null; meterOpened(key); created.stop = listen(); };
     entries.set(key, created as unknown as Entry<Snap>);
     entry = created;
   }
@@ -62,9 +66,12 @@ function share<S extends Snap>(key: string, open: (onSnap: (snap: S) => void, on
   };
 }
 
-/** Calls `onSnap` with the document now and whenever it changes; returns how to stop. */
+/**
+ * Calls `onSnap` with the document now and whenever it changes; returns how to stop. It also tells when a copy kept on this
+ * device is confirmed by the server (`snap.metadata.fromCache`), which costs no read.
+ */
 export function watchDoc(ref: DocumentReference, onSnap: (snap: DocumentSnapshot) => void, onError: (error: Error) => void): () => void {
-  return share<DocumentSnapshot>(ref.path, (next, fail) => onSnapshot(ref, next, fail), onSnap, onError);
+  return share<DocumentSnapshot>(ref.path, (next, fail) => onSnapshot(ref, { includeMetadataChanges: true }, next, fail), onSnap, onError);
 }
 
 /**
@@ -75,8 +82,18 @@ export function watchQuery(name: string, q: Query, onSnap: (snap: QuerySnapshot)
   return share<QuerySnapshot>(`query:${name}`, (next, fail) => onSnapshot(q, next, fail), onSnap, onError);
 }
 
+/** Opens every single-document listener again, so each says afresh what the server holds (after the device has slept). */
+export function reopenSharedDocs(): void {
+  entries.forEach((entry, key) => { if (!key.startsWith('query:')) entry.reopen(); });
+}
+
+const stopped: Array<() => void> = [];
+/** Runs `fn` whenever every listener is closed. */
+export function onStopAllSharedDocs(fn: () => void): void { stopped.push(fn); }
+
 /** Closes every listener at once: when the person signs out, and in tests (each case starts from nothing). */
 export function stopAllSharedDocs(): void {
   entries.forEach((entry) => { if (entry.closeTimer) clearTimeout(entry.closeTimer); entry.stop(); });
   entries.clear();
+  stopped.forEach((fn) => fn());
 }

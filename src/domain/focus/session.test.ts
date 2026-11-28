@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
+import { sessionSavedAtIsha,
   advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
 } from '@/domain/focus/session';
 
@@ -107,3 +107,19 @@ describe('advanceTimer — a snapshot carried forward to now', () => {
     expect(advanceTimer(running, at, at + 3 * 3_600_000).timeLeft).toBe(600 - CHECKPOINT_MAX_ADVANCE_S);
   });
 });
+
+describe('sessionSavedAtIsha', () => {
+  const session = { dayIndex: 0, entry: { time: '7:00 PM', duration: 10 }, notification: { id: 'n', type: 'focus_complete' as const, focusMinutes: 25, overtimeSeconds: 0, at: 'x' } };
+  const week = [{ day: 'Mon', sessions: 1, minutes: 25 }] as never;
+
+  it('saves once: nothing when another device already cleared the checkpoint', () => {
+    expect(sessionSavedAtIsha({ checkpoint: null, sessions: 1, logs: [], week }, session, week)).toBeNull();
+  });
+
+  it('adds the session to the count, the log and the day', () => {
+    const next = sessionSavedAtIsha({ checkpoint: {}, sessions: 1, logs: undefined, week }, session, week);
+    expect(next).toMatchObject({ checkpoint: null, sessions: 2, logs: [session.entry] });
+    expect(next?.week[0]).toMatchObject({ minutes: 35 });
+  });
+});
+

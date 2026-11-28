@@ -8,7 +8,7 @@ let pushSnapshot: (snap: { exists: () => boolean; data: () => unknown }) => void
 let listens = 0;
 const setDoc = vi.fn(async () => {});
 vi.mock('firebase/firestore', () => ({
-  onSnapshot: (_doc: unknown, next: (snap: { exists: () => boolean; data: () => unknown }) => void) => { listens += 1; pushSnapshot = next; return () => {}; },
+  onSnapshot: (_doc: unknown, _options: unknown, next: (snap: { exists: () => boolean; data: () => unknown }) => void) => { listens += 1; pushSnapshot = next; return () => {}; },
   setDoc: (...args: unknown[]) => setDoc(...(args as [])),
 }));
 vi.mock('@/data/dataScope', async () => {
@@ -19,6 +19,7 @@ vi.mock('@/data/firebase', () => ({ db: {} }));
 
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { stopAllSharedDocs } from '@/data/sharedDoc';
+import { noticeSleep, noticeVisibility } from '@/data/syncedValue';
 
 const server = (value: unknown, updatedAt?: string) => ({ exists: () => true, data: () => ({ value, updatedAt }) });
 
@@ -54,6 +55,7 @@ describe('useFirebaseSync', () => {
 
   it('writes a new value to state, localStorage and Firestore at once', async () => {
     const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot(server(1, '2026-11-09T10:00:00.000Z')));
     await act(async () => { await result.current[1](5); });
     expect(result.current[0]).toBe(5);
     expect(localStorage.getItem('glasses')).toBe('5');
@@ -70,17 +72,78 @@ describe('useFirebaseSync', () => {
     expect(result.current[0]).toBe(2);
   });
 
-  it('ignores a server value older than the last local write', async () => {
-    const { result } = renderHook(() => useFirebaseSync('glasses', 0));
-    await act(async () => { await result.current[1](5); });
-    act(() => pushSnapshot(server(1, '2000-01-01T00:00:00.000Z')));
-    expect(result.current[0]).toBe(5);
+  const cached = (value: unknown, updatedAt?: string) => ({ ...server(value, updatedAt), metadata: { fromCache: true } });
+
+  it('writes nothing before the server answers, then applies the change to what the server holds', async () => {
+    localStorage.setItem('glasses', '1'); // an old copy: a phone not opened since this morning
+    const { result } = renderHook(() => useFirebaseSync<number>('glasses', 0));
+    await act(async () => { await result.current[1]((v) => v + 1); });
+    expect(result.current[0]).toBe(2);
+    expect(setDoc).not.toHaveBeenCalled();
+    act(() => pushSnapshot(server(6, '2026-11-09T10:00:00.000Z')));
+    expect(result.current[0]).toBe(7);
+    expect((setDoc.mock.calls[0] as unknown[])[1]).toMatchObject({ value: 7 });
   });
 
-  it('takes a server value newer than the last local write', async () => {
+  it('keeps what others saved when an old copy writes a whole value before the server answers', async () => {
+    const { result } = renderHook(() => useFirebaseSync<Record<string, number>>('history', {}));
+    await act(async () => { await result.current[1]({ today: 3 }); });
+    act(() => pushSnapshot(server({ monday: 8 }, '2026-11-09T10:00:00.000Z')));
+    expect(result.current[0]).toEqual({ monday: 8, today: 3 });
+  });
+
+  it('is not ready on the copy kept on this device, only on the server\'s answer', () => {
     const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot(cached(4)));
+    expect(result.current).toMatchObject([4, expect.any(Function), false]);
+    act(() => pushSnapshot(server(4)));
+    expect(result.current[2]).toBe(true);
+  });
+
+  it('holds writes again once the server stops answering, then applies them to what it holds', async () => {
+    const { result } = renderHook(() => useFirebaseSync<number>('glasses', 0));
+    act(() => pushSnapshot(server(2, '2026-11-09T10:00:00.000Z')));
+    act(() => pushSnapshot(cached(2, '2026-11-09T10:00:00.000Z')));
+    await act(async () => { await result.current[1]((v) => v + 1); });
+    expect(setDoc).not.toHaveBeenCalled();
+    act(() => pushSnapshot(server(6, '2026-11-09T11:00:00.000Z')));
+    expect(result.current[0]).toBe(7);
+    expect((setDoc.mock.calls[0] as unknown[])[1]).toMatchObject({ value: 7 });
+  });
+
+  it('asks the server again before writing once the page has slept', async () => {
+    const { result } = renderHook(() => useFirebaseSync<number>('glasses', 0));
+    act(() => pushSnapshot(server(2, '2026-11-09T10:00:00.000Z')));
+    act(() => noticeSleep(Date.now() + 10 * 60_000));
+    await act(async () => { await result.current[1]((v) => v + 1); });
+    expect(setDoc).not.toHaveBeenCalled();
+    act(() => pushSnapshot(server(9, '2026-11-09T11:00:00.000Z')));
+    expect(result.current[0]).toBe(10);
+  });
+
+  it('on a phone, asks the server again after even a short spell off the screen', () => {
+    const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot(server(3, '2026-11-09T10:00:00.000Z')));
+    const now = Date.now();
+    act(() => { noticeVisibility(true, true, now); noticeVisibility(false, true, now + 10_000); });
+    expect(result.current[2]).toBe(false);
+    expect(listens).toBe(2);
+  });
+
+  it('on a computer, a short spell in another tab costs nothing', () => {
+    const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot(server(3, '2026-11-09T10:00:00.000Z')));
+    const now = Date.now();
+    act(() => { noticeVisibility(true, false, now); noticeVisibility(false, false, now + 10_000); });
+    expect(result.current[2]).toBe(true);
+    expect(listens).toBe(1);
+  });
+
+  it('takes the server\'s value even when this device\'s clock is ahead', async () => {
+    const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot(server(1, '2026-11-09T10:00:00.000Z')));
     await act(async () => { await result.current[1](5); });
-    act(() => pushSnapshot(server(8, '2999-01-01T00:00:00.000Z')));
+    act(() => pushSnapshot(server(8, '2000-01-01T00:00:00.000Z')));
     expect(result.current[0]).toBe(8);
   });
 
@@ -141,9 +204,10 @@ describe('useFirebaseSync', () => {
     expect(setDoc).toHaveBeenCalledTimes(1);
   });
 
-  it('always writes before Firestore has shown the document, even if it matches the local copy', async () => {
+  it('writes to a document that was never saved, even if the value matches the local copy', async () => {
     localStorage.setItem('glasses', '4');
     const { result } = renderHook(() => useFirebaseSync('glasses', 0));
+    act(() => pushSnapshot({ exists: () => false, data: () => undefined }));
     await act(async () => { await result.current[1](4); });
     expect(setDoc).toHaveBeenCalledTimes(1);
   });

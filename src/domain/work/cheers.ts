@@ -1,3 +1,7 @@
+import { isFor } from '@/domain/work/sharing';
+import { dayKey } from '@/domain/work/tasks';
+import type { Task } from '@/domain/work/types';
+
 /** What the Tasks card says when there is nothing left to do — nothing today and nothing left behind. Light and a little silly on purpose. */
 export const CHEERS: readonly string[] = [
   "Inbox zero's cousin: task list zero.",
@@ -56,7 +60,12 @@ export const CHEERS: readonly string[] = [
  * A shuffled pile of the sentences: each one shows once before any shows again, and after the last the pile is shuffled
  * afresh (never starting with the one just shown). `remaining` is what is left in the pile, `current` what is shown now.
  */
-export interface CheerBag { remaining: number[]; current: number }
+export interface CheerBag {
+  remaining: number[];
+  current: number;
+  /** The finish the current sentence was drawn for (see `cheerMoment`); missing on a pile saved before it was kept. */
+  moment?: string;
+}
 
 const shuffled = (n: number, random: () => number): number[] => {
   const order = Array.from({ length: n }, (_, i) => i);
@@ -85,3 +94,16 @@ export function validBag(value: unknown, count: number = CHEERS.length): CheerBa
   const ok = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < count;
   return bag && ok(bag.current) && Array.isArray(bag.remaining) && bag.remaining.every(ok) ? (bag as CheerBag) : null;
 }
+
+/**
+ * Names one "all done": the day, and the last thing finished (of this person's tasks, or of everyone's without `forMe`).
+ * It changes with a new day and with every new finish — wherever the task was ticked, and whether or not Home was open.
+ */
+export function cheerMoment(tasks: readonly Task[], forMe: string | undefined, now: Date = new Date()): string {
+  const finished = tasks.filter((t) => t.status === 'done' && (!forMe || isFor(t, forMe))).map((t) => t.doneAt ?? '');
+  return `${dayKey(now)}|${finished.reduce((latest, at) => (at > latest ? at : latest), '')}`;
+}
+
+/** The sentence for `moment`: the one already drawn for it, or the next from the pile. */
+export const cheerFor = (bag: CheerBag, moment: string, random: () => number = Math.random): CheerBag =>
+  (bag.moment === moment ? bag : { ...drawCheer(bag, random), moment });

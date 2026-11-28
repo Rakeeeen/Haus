@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const SHOW_AFTER_MS = 350;
+const TAP_TIP_MS = 3000;
 const EDGE = 8;
 const GAP = 8;
 
@@ -10,7 +11,7 @@ const GAP = 8;
  *
  * It follows the pointer's position rather than hover events, because a disabled button swallows
  * those but is still what `elementFromPoint` returns — and "Reopens at Fajr" lives on exactly such
- * a button. Mouse and pen only; on touch there is no hover to show it on.
+ * a button. A finger has no hover, so there a tap shows it, on things that do nothing else.
  */
 export const TooltipLayer = () => {
   const [tip, setTip] = useState<{ text: string; rect: DOMRect } | null>(null);
@@ -52,14 +53,24 @@ export const TooltipLayer = () => {
       if (!frame) frame = window.requestAnimationFrame(look);
     };
 
+    const onTap = (e: PointerEvent) => {
+      hide();
+      if (e.pointerType !== 'touch' || !(e.target instanceof Element)) return;
+      const el = e.target.closest('[data-tip]');
+      const text = el?.getAttribute('data-tip');
+      if (!el || !text || el.closest('button, a, [role="button"]')) return;
+      setTip({ text, rect: el.getBoundingClientRect() });
+      timer = window.setTimeout(hide, TAP_TIP_MS);
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', hide);
+    window.addEventListener('pointerdown', onTap);
     window.addEventListener('scroll', hide, true);
     window.addEventListener('blur', hide);
     document.addEventListener('keydown', hide);
     return () => {
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', hide);
+      window.removeEventListener('pointerdown', onTap);
       window.removeEventListener('scroll', hide, true);
       window.removeEventListener('blur', hide);
       document.removeEventListener('keydown', hide);

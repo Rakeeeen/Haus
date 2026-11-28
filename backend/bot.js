@@ -4,6 +4,7 @@ import cron from 'node-cron';
 import { Agent } from 'undici';
 import { ACTIVITY_CHANNEL_ID, CONTROL_CHANNEL_ID, REPORT_CHANNEL_ID } from './src/config.js';
 import { watchActivity } from './src/features/activityNotifications.js';
+import { watchCalendar } from './src/features/calendarSync.js';
 import { registerCommands } from './src/discord/commands.js';
 import { routeInteraction } from './src/discord/router.js';
 import { cleanChannel } from './src/features/cleanup.js';
@@ -124,6 +125,13 @@ try {
   watchMailNotifications();
 } catch (error) {
   console.error('❌ Could not watch for email:', error.message);
+}
+
+// Hamed's calendar blocks, read into Haus so each day's tasks can be put in their order (see features/calendarSync.js).
+try {
+  watchCalendar();
+} catch (error) {
+  console.error('❌ Could not follow the calendar:', error.message);
 }
 
 // The Slack control panel (/firmus) — an alternative to the Discord one, started only when its tokens are set.

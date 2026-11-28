@@ -21,6 +21,14 @@ vi.mock('@/data/useFirebaseSync', () => ({
     return [value, set, true] as const;
   },
 }));
+// The server-side step, played on the same in-memory store.
+vi.mock('@/data/valuesTransaction', () => ({
+  updateValuesTogether: (keys: string[], compute: (saved: Record<string, unknown>) => Record<string, unknown> | null) => {
+    const changes = compute(Object.fromEntries(keys.map((key) => [key, store.get(key)])));
+    Object.entries(changes ?? {}).forEach(([key, value]) => store.set(key, value));
+    return Promise.resolve(!!changes);
+  },
+}));
 vi.mock('@/data/usePrayer', () => ({ usePrayer: () => ({ times: undefined }) })); // fallbacks: Maghrib 18:00, Isha 19:00
 
 const seed = (key: string, value: unknown) => { store.set(key, value); window.localStorage.setItem(key, JSON.stringify(value)); };

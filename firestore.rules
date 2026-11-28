@@ -179,6 +179,31 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
+    // Every step a guest takes (a page opened, a button pressed, water, focus): ONE document per guest per day, its id
+    // `<uid>_<yyyy-mm-dd>`, so a busy day is still a few writes and one read (domain/stepLog.ts holds the same ceiling).
+    // Kept apart from activity_log, which the bot reads aloud. Lines are only ever added; Hamed reads and clears.
+    match /activity_days/{id} {
+      allow read, delete: if isOwner();
+      allow create, update: if isApprovedGuest()
+        && onlyKeys(['uid', 'name', 'day', 'lines'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.day is string && request.resource.data.day.size() == 10
+        && id == request.auth.uid + '_' + request.resource.data.day
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.lines is list && request.resource.data.lines.size() <= 400
+        && (resource == null || request.resource.data.lines.size() >= resource.data.lines.size());
+    }
+
+    // What each guest is doing right now: one document each, written by them, read by Hamed.
+    match /presence/{uid} {
+      allow read, delete: if isOwner();
+      allow create, update: if isApprovedGuest() && request.auth.uid == uid
+        && onlyKeys(['name', 'page', 'glasses', 'focusRunning', 'focusMode', 'focusMinutes', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.page is string && request.resource.data.page.size() <= 40
+        && request.resource.data.at == request.time;
+    }
+
     // ── Work: projects, tasks, their comments, and notes ─────────────────────────────
     // Hamed reads and writes all of it. A guest (let in by a code) sees only a project they are a member of, and a task
     // whose `viewerUids` lists them — Hamed's app writes those lists from each project's sharing (domain/work/sharing.ts).

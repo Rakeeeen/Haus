@@ -1,8 +1,11 @@
+import { BigCardTitle } from '@/features/home/components/BigCardTitle';
+import { PlantVector } from '@/shared/water/PlantVector';
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
-import { DotMatrixText } from '@/ui/DotMatrixText';
-import { WaterVector } from '@/features/home/components/visuals';
+import { PixelCount } from '@/ui/PixelCount';
+import { WATER_GOAL } from '@/domain/waterPlant';
+import { useMediaQuery } from '@/ui/useElementHeight';
 
 /** The big card's body for Water: today's glass count and the Add Glass action. */
 export const WaterCardBody: React.FC<{
@@ -10,35 +13,31 @@ export const WaterCardBody: React.FC<{
   fillLevel: number;
   locked: boolean;
   onAddGlass: (e: React.MouseEvent) => void;
-}> = ({ glasses, fillLevel, locked, onAddGlass }) => (
+}> = ({ glasses, fillLevel, locked, onAddGlass }) => {
+  const phone = useMediaQuery('(max-width: 639px)');
+  return (
   <div className="flex-1 flex flex-col justify-between">
     <div className="flex justify-between items-start">
       <div>
-        <h2 className="text-silver text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mt-1">{`WATER`}</h2>
+        <BigCardTitle>WATER</BigCardTitle>
       </div>
       <div className="text-ink">
-        <WaterVector size={36} fillLevel={fillLevel} />
+        <PlantVector size={36} fillLevel={fillLevel} />
       </div>
     </div>
 
-
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6">
-      <div className="flex items-end gap-4">
-        <DotMatrixText
-          text={String(glasses)}
-          dotSizeClassName="w-[12px] h-[12px] sm:w-[15px] sm:h-[15px]"
-          gapClassName="gap-[4px] sm:gap-[5px]"
-        />
-        <span className="font-mono-main text-3xl sm:text-4xl font-bold text-ink/40 leading-none whitespace-nowrap">
-          / 12
-        </span>
-        <span className="font-sans-main text-sm font-bold uppercase tracking-wider text-ink/60 ml-2 leading-none">glasses today</span>
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:flex-1 max-sm:justify-start">
+      {/* A phone's card is tall: the count stands alone in the middle of it, and says enough without a caption. */}
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3 max-sm:flex-1 max-sm:items-center max-sm:justify-center">
+        <PixelCount value={glasses} of={WATER_GOAL} height={phone ? 'min(23vw, 96px)' : 'clamp(60px, 6vw, 84px)'} />
+        <span className="font-sans-main text-sm font-bold uppercase tracking-wider text-ink/60 sm:ml-2 leading-none max-sm:hidden">glasses today</span>
       </div>
 
-      <Button onClick={onAddGlass} disabled={locked}>
+      <Button onClick={onAddGlass} disabled={locked} className="max-sm:w-full max-sm:justify-center">
         <Plus size={18} />
         {locked ? 'Reopens at Fajr' : 'Add Glass'}
       </Button>
     </div>
   </div>
 );
+};

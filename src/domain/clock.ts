@@ -19,6 +19,13 @@ export function getClockParts(timeZone: string, now: Date = new Date()): ClockPa
   return { hour: part('hour'), minute: part('minute'), period: part('dayPeriod') };
 }
 
+/** How many hours `timeZone` is ahead of home (negative: behind), at `now` — summer time included. */
+export const hoursFromHome = (timeZone: string, now: Date = new Date()): number =>
+  (zoneOffsetMs(timeZone, now.getTime()) - zoneOffsetMs(HOME_TIME_ZONE, now.getTime())) / 3_600_000;
+
+/** "+2 h", "−2 h", "same time". */
+export const offsetLabel = (hours: number): string => (hours === 0 ? 'same time' : `${hours > 0 ? '+' : '−'}${Math.abs(hours)} h`);
+
 /** The other zones, as the Home Time card lays them out: five for everyone, and `germany` for those it is given to (`extraClocksFor`). */
 export type WorldClockId = 'london' | 'dubai' | 'australia' | 'saudi' | 'oman' | 'germany';
 

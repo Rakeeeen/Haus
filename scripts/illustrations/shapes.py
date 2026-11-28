@@ -283,3 +283,65 @@ ICONS.update({
     'undo': {'still': undo_icon, 'parts': {}},
     'redo': {'still': redo_icon, 'parts': {}},
 })
+
+
+# Water's plant, drawn like the glass: a pot, one stem, two leaves and what tops it. The pot is still; the app grows the rest
+# (ui/PlantVector): the stem is stretched from the soil, the top rides up with it, and the leaves and flower pop out of
+# their places. Soil is at y=640, the full stem's top at y=220.
+def plant_icon(seed):
+    p = Pen(seed, w=ICON_W, wob=1.4)
+    p.blob([(320, 700), (760, 700), (710, 950), (370, 950)], rough=9, corner=.14)
+    p.line([(250, 650), (500, 644), (750, 650)])
+    p.line([(300, 662), (340, 906), (500, 914), (660, 904), (700, 662)])
+    return p
+
+def plant_stem(seed):
+    p = Pen(seed, w=72, wob=1.1)
+    p.line([(500, 636), (502, 430), (500, 224)])
+    return p
+
+def _leaf(p, base, side, size=1.0):
+    """One round leaf growing out of the stem at `base`, to the left (-1) or right (1)."""
+    x, y = base
+    outline = [(x + side * dx * size, y + dy * size) for dx, dy in ((0, 0), (80, -104), (250, -124), (206, 6), (90, 40))]
+    p.blob([(px + 30, py + 30) for px, py in outline], rough=6, corner=.3)
+    p.line(outline, closed=True, w=60)
+
+def plant_leaf_low(seed):
+    p = Pen(seed, w=60, wob=1.1)
+    _leaf(p, (500, 540), -1)
+    return p
+
+def plant_leaf_high(seed):
+    p = Pen(seed, w=60, wob=1.1)
+    _leaf(p, (500, 440), 1)
+    return p
+
+def plant_sprout(seed):
+    p = Pen(seed, w=60, wob=1.1)
+    _leaf(p, (500, 236), -1, .66)
+    _leaf(p, (500, 236), 1, .66)
+    return p
+
+def plant_bud(seed):
+    p = Pen(seed, w=64, wob=1.1)
+    p.blob(disc((500, 170), 92, 10), rough=4, corner=.32)
+    p.circle((500, 170), 92, 108)
+    return p
+
+def plant_bloom(seed):
+    p = Pen(seed, w=60, wob=1.1)
+    petals = []
+    for i in range(5):
+        a = i / 5 * 6.283 - 1.571
+        for da, r in ((-.5, 150), (0, 215), (.5, 150)):
+            petals.append((500 + r * math.cos(a + da), 200 + r * math.sin(a + da)))
+    p.blob(petals, rough=4, corner=.32)
+    p.line(petals, closed=True)
+    p.circle((500, 200), 50, w=56)
+    return p
+
+ICONS.update({
+    'plant': {'still': plant_icon, 'parts': {'stem': plant_stem, 'low': plant_leaf_low, 'high': plant_leaf_high,
+                                            'sprout': plant_sprout, 'bud': plant_bud, 'bloom': plant_bloom}},
+})

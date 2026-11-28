@@ -1,7 +1,10 @@
+import { ListHeading } from '@/features/work/components/ListHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { NAME } from '@/constants/brand';
 import { useActivityLog } from '@/data/activityLog';
 import { useGuests } from '@/data/useMembers';
+import { useStepLog } from '@/data/stepLog';
+import { PeopleNow } from '@/features/work/components/PeopleNow';
 import { byDay, entriesOf } from '@/domain/activity';
 import { parseDayKey } from '@/domain/work/tasks';
 import { Avatar } from '@/ui/Avatar';
@@ -14,9 +17,11 @@ const dayTitle = (key: string): string =>
   parseDayKey(key).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const clock = (iso: string): string => clock12(new Date(iso));
 
-/** Hamed's log: what each guest did in Haus (signing in, adding or moving tasks, comments), newest first, for one person or everyone. */
+/** Hamed's log: what each guest is doing now, and everything they did, newest first, for one person or everyone. */
 export const Activity: React.FC<{ navigate: (to: string) => void }> = ({ navigate }) => {
-  const { entries, ready } = useActivityLog(true);
+  const actions = useActivityLog(true);
+  const steps = useStepLog();
+  const ready = actions.ready && steps.ready;
   const { guests } = useGuests(true);
   const [who, setWho] = useState('all');
 
@@ -27,7 +32,10 @@ export const Activity: React.FC<{ navigate: (to: string) => void }> = ({ navigat
     { value: 'all', label: 'Everyone' },
     ...guests.filter((g) => g.uid).map((g) => ({ value: g.uid as string, label: g.name || g.email })),
   ], [guests]);
-  const shown = entriesOf(entries, who === 'all' ? null : who);
+  const people = guests
+    .filter((g) => g.uid && (who === 'all' || g.uid === who))
+    .map((g) => ({ uid: g.uid as string, name: g.name || g.email, photoUrl: g.photoUrl ?? null }));
+  const shown = entriesOf([...actions.entries, ...steps.entries], who === 'all' ? null : who);
   const days = byDay(shown);
 
   return (
@@ -36,11 +44,12 @@ export const Activity: React.FC<{ navigate: (to: string) => void }> = ({ navigat
         <FilterSelect label="Person" options={options} value={options.some((o) => o.value === who) ? who : 'all'} onChange={setWho} />
       </div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <PeopleNow people={people} />
       {!ready ? <WorkLoading /> : days.length === 0 ? (
         <p className="font-mono-main text-[13px] text-ink/40 py-10 text-center">Nothing yet — a guest's actions will show up here.</p>
       ) : days.map(({ day, entries: list }) => (
         <section key={day} className="card !p-0 overflow-hidden">
-          <h2 className="px-5 py-3 border-b border-ink/10 font-mono-main text-[11px] uppercase tracking-[0.2em] text-ink/40">{dayTitle(day)}</h2>
+          <ListHeading>{dayTitle(day)}</ListHeading>
           {list.map((e) => (
             <div key={e.id} className="flex items-center gap-3 px-5 py-3 border-b border-ink/6 last:border-b-0">
               <Avatar name={e.name} photoUrl={photoOf.get(e.uid) ?? null} size={28} />

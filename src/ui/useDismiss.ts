@@ -10,6 +10,8 @@ export function useDismiss(open: boolean, close: () => void, inside: ReadonlyArr
     if (!open) return;
     const onPointer = (e: MouseEvent) => {
       const target = e.target as Node;
+      // A phone sheet's backdrop closes it on its own click: closing here, on the press, would let that click fall through.
+      if ((target as Element).classList?.contains('phone-backdrop')) return;
       if (!inside.some((ref) => ref.current?.contains(target))) close();
     };
     const onKey = (e: KeyboardEvent) => {

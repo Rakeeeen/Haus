@@ -19,6 +19,7 @@ import { WorkProvider } from '@/data/useWork';
 import { UndoShortcut } from '@/ui/UndoShortcut';
 import { UndoDeleteBar } from '@/features/work/components/UndoDeleteBar';
 import { DailyResetManager } from '@/app/DailyResetManager';
+import { GuestReporter } from '@/app/GuestReporter';
 import { GoldPriceRefresher } from '@/app/GoldPriceRefresher';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -145,6 +146,7 @@ const AppRoutes: React.FC = () => {
       {role === 'owner' && <DeviceCodeBanner user={user} />}
       {role === 'owner' && <GuestCodeBanner />}
       {role === 'guest' && <GuestEntered uid={user.uid} name={firstName} />}
+      {role === 'guest' && <GuestReporter uid={user.uid} name={firstName} />}
     </div>
   );
 };

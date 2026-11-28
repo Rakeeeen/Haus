@@ -10,7 +10,7 @@ import { SwipeRow } from '@/ui/SwipeRow';
 import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { byMostOpened } from '@/domain/work/recentProjects';
 import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
-import { addDays, dayKey, filterTasks, sortTasks, type DayFilter } from '@/domain/work/tasks';
+import { addDays, dayKey, filterTasks, isOpen, sortTasks, type DayFilter } from '@/domain/work/tasks';
 import type { ProjectStatus, TaskStatus } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
@@ -25,6 +25,10 @@ import { StatusPicker } from '@/features/work/components/StatusPicker';
 import { useTaskEditor } from '@/features/work/components/useTaskEditor';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
+import { CalendarNotice } from '@/features/work/components/CalendarNotice';
+import { BlockMark } from '@/shared/work/BlockMark';
+import { useDayBlocks } from '@/shared/work/useDayBlocks';
+import { singleDayOf } from '@/domain/work/blocks';
 
 type DayChoice = 'all' | 'today' | 'tomorrow' | 'overdue' | 'pick';
 const DAYS = [
@@ -58,20 +62,24 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
   const day: DayFilter = dayChoice === 'pick' ? { kind: 'day', day: picked }
     : dayChoice === 'tomorrow' ? { kind: 'day', day: addDays(dayKey(new Date()), 1) } : { kind: dayChoice };
   const forMe = forMeOf(whose, me);
-  const shownTasks = sortTasks(filterTasks(tasks, { day, statuses: taskStatuses, forMe }));
+  // One day's list goes in the order of that day's calendar blocks (the owner only).
+  const dayBlocks = useDayBlocks(role === 'owner', singleDayOf(day));
+  const sorted = sortTasks(filterTasks(tasks, { day, statuses: taskStatuses, forMe }));
+  const shownTasks = dayBlocks?.order(sorted) ?? sorted;
   const projectName = (id: string | null) => projects.find((p) => p.id === id)?.name ?? null;
   const open = tasks.filter((t) => (t.status === 'todo' || t.status === 'doing') && (!forMe || t.assigneeUids.includes(forMe))).length;
 
   return (
     <WorkShell navigate={navigate} crumbs={[{ label: 'Home', to: 'home' }, { label: 'Tasks' }]} title="Tasks">
       {/* The way into each full page: one quiet row, instead of three big tiles repeating the cards below. */}
-      <div className="spring-group flex flex-wrap gap-2">
+      <div className="spring-group phone-grid flex flex-wrap gap-2">
         <Button tone="outline" size="sm" onClick={() => navigate('work/projects')}>Projects<span className="text-ink/40">{projects.length}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/tasks')}>All tasks<span className="text-ink/40">{open} open</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/notes')}>Notes</Button>
         {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/activity')}>Logs</Button>}
       </div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <CalendarNotice isOwner={role === 'owner'} />
 
       {!ready ? (
         <WorkLoading />
@@ -80,7 +88,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
           <section className="card flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-mono-main text-[13px] font-semibold uppercase tracking-[0.22em] text-ink/50">Tasks</h2>
-              <div className="spring-group flex flex-wrap items-center gap-2">
+              <div className="spring-group phone-grid flex flex-wrap items-center gap-2 max-sm:w-full">
                 <FilterSelect label="Whose" options={whoseChoices} value={whose} onChange={setWhose} />
                 <FilterSelect label="Day" options={DAYS} value={dayChoice} onChange={setDayChoice} />
                 {dayChoice === 'pick' && <DatePicker ariaLabel="Day" allowClear={false} value={picked} onChange={(d) => d && setPicked(d)} />}
@@ -90,22 +98,26 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
             <AutoHeight>
             <div className="flex flex-col max-h-[70vh] overflow-y-auto">
               {shownTasks.length === 0 && <p className="font-mono-main text-[13px] text-ink/40">No tasks match.</p>}
-              {shownTasks.map((task) => (
+              {shownTasks.map((task) => {
+                const place = dayBlocks?.placeOf(task);
+                return (
                 <SwipeRow key={task.id} radius="rounded-none" enabled={canDeleteTask(task)} onDelete={() => deleteTaskWithUndo(task)}>
-                <div className="flex items-center gap-3 py-1.5 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
+                <div className="flex items-center gap-3 py-1.5 pr-3 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
                   {canEditTask(task) ? <DoneTick done={task.status === 'done'} onToggle={() => toggleTaskDone(task)} /> : <span className="w-5 h-5 shrink-0" />}
                   <div className="min-w-0 flex-1 cursor-pointer" onClick={() => editor.open({ kind: 'edit', task })}>
                     <p dir="auto" className={`font-sans-main text-[15px] font-semibold leading-relaxed text-left truncate ${task.status === 'done' ? 'line-through text-ink/40' : ''}`}>{task.title || 'Untitled'}</p>
                     {task.date && <p className="font-mono-main text-[12px] tracking-wider text-ink/45">{shortDate(task.date)}</p>}
                   </div>
-                  <div className="flex -space-x-1.5 shrink-0">
+                  <div className={`flex -space-x-1.5 shrink-0 ${editor.personOf(task).length < 2 ? 'max-sm:hidden' : ''}`}>
                     {editor.personOf(task).slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={22} className="ring-2 ring-[var(--paper-dark)]" />)}
                   </div>
-                  {projectLabel(task, projectName) && <Chip tone="neutral" className="max-w-[180px] !normal-case !tracking-normal"><span dir="auto" className="truncate">{projectLabel(task, projectName)}</span></Chip>}
+                  {projectLabel(task, projectName) && <Chip tone="neutral" className="max-sm:!hidden max-w-[180px] !normal-case !tracking-normal"><span dir="auto" className="truncate">{projectLabel(task, projectName)}</span></Chip>}
                   {(task.status !== 'todo' || canEditTask(task)) && <StatusPicker status={task.status} editable={canEditTask(task)} onPick={(next) => setTaskStatus(task, next)} />}
+                  {dayBlocks && <BlockMark place={place ?? null} open={isOpen(task)} />}
                 </div>
                 </SwipeRow>
-              ))}
+                );
+              })}
               <Button tone="ghost" size="sm" onClick={() => editor.open({ kind: 'new', defaults: { date: day.kind === 'day' ? day.day : dayKey(new Date()) } })} className="justify-start !px-2 mt-2">
                 <Plus size={14} /> New task
               </Button>
@@ -126,7 +138,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                 return (
                   <div key={project.id} onClick={() => navigate(`work/projects/${project.id}`)} className="cursor-pointer group">
                     <div className="flex items-center justify-between gap-3 mb-2">
-                      <span dir="auto" className="font-sans-main text-[15px] font-bold leading-relaxed truncate text-left group-hover:underline">{project.name}</span>
+                      <span dir="auto" className="font-sans-main text-[15px] font-bold leading-relaxed truncate max-sm:whitespace-normal max-sm:break-words text-left group-hover:underline">{project.name}</span>
                       <div className="flex items-center gap-2 shrink-0">
                         {client && <Chip tone="ink">{client}</Chip>}
                         <span className="font-mono-main text-[12px] text-ink/40 tabular-nums">{countTasks(mine).open} open</span>

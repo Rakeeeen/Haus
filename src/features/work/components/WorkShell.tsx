@@ -1,3 +1,4 @@
+import { PageFrame } from '@/ui/PageFrame';
 import React from 'react';
 import { PageHeader, type Crumb } from '@/ui/PageHeader';
 
@@ -11,7 +12,7 @@ export const WorkShell: React.FC<{
   roomy?: boolean;
   children: React.ReactNode;
 }> = ({ crumbs, title, navigate, actions, roomy = false, children }) => (
-  <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main flex flex-col transition-colors duration-300">
+  <PageFrame>
     <PageHeader
       crumbs={crumbs}
       title={title}
@@ -20,5 +21,5 @@ export const WorkShell: React.FC<{
       className={`max-w-[1200px] ${roomy ? 'mb-10 md:mb-12' : 'mb-6'}`}
     />
     <main className="w-full max-w-[1200px] mx-auto flex flex-col gap-6">{children}</main>
-  </div>
+  </PageFrame>
 );

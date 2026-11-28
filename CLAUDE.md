@@ -70,6 +70,13 @@ npm run typecheck       # tsc --noEmit — strict, no unused locals/params; must
   `updatedAt`**, and a deletion leaves a marker (`markDeleted`, `<collection>_deleted/{id}`, allowed by firestore.rules). A
   write that skips either is seen only at the weekly full read. The bot reads tasks the same way (`watchChangesSince`). The Firestore
   cache is never trimmed (`CACHE_SIZE_UNLIMITED`) because this relies on it.
+- **Nothing is written before the server answers** (`data/syncedValue.ts`): a device's own copy may be days old (a phone).
+  A change made before then is held and applied to the server's value (`domain/mergeChange.ts`), and after the page has slept
+  it asks again. `ready` means server-confirmed: every write the app makes by itself must wait for it. Count with `prev => next`.
+  A phone asks again after 3 s off the screen (it freezes pages at once). A repeated write (the timer heartbeat) is skipped, not
+  held, while unconfirmed (`isServerCurrent`), and something cleared elsewhere stays cleared (`mergeChange`).
+- A day is closed once and only forward, in a transaction (`data/valuesTransaction.ts`, `domain/dayCloseOut.ts`); so is the
+  focus session saved at Isha. Never close or auto-save from a device's own copy.
 - A write of what a `useFirebaseSync` value already holds is skipped (once Firestore has shown the document): each write is a billed
   read for every other open screen. To see where reads go, type `hausReads()` in the browser console (`data/readMeter.ts`; set
   `localStorage.hausMeter = '1'` and reload to also count every document the server sends); the bot logs its own every hour (`📊`).

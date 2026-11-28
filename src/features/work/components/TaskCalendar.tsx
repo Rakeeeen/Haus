@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { dayKey, monthGrid } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
+import { DayDots, DayList } from '@/features/work/components/CalendarDay';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { Button, IconButton } from '@/ui/Button';
 import { IconArrowLeft as Left, IconChevronRight as Right } from '@/ui/icons';
 
@@ -16,6 +18,9 @@ export const TaskCalendar: React.FC<{
 }> = ({ tasks, onOpen, onAddOnDay, onContextMenu }) => {
   const [cursor, setCursor] = useState(() => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() }; });
   const today = dayKey(new Date());
+  // A phone's cells are too narrow for titles: they show a dot per task, and the tapped day's tasks are listed underneath.
+  const phone = useMediaQuery('(max-width: 639px)');
+  const [chosen, setChosen] = useState(today);
   const weeks = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
   const byDay = useMemo(() => {
     const map = new Map<string, Task[]>();
@@ -36,7 +41,7 @@ export const TaskCalendar: React.FC<{
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-sans-main text-xl font-black uppercase tracking-tight">{title}</h2>
+        <h2 className="font-sans-main text-xl max-sm:text-base font-black uppercase tracking-tight whitespace-nowrap">{title}</h2>
         <div className="spring-group flex items-center gap-2">
           <IconButton size="sm" tone="outline" aria-label="Previous month" onClick={() => move(-1)}><Left size={14} /></IconButton>
           <Button size="sm" tone="outline" onClick={() => { const d = new Date(); setCursor({ year: d.getFullYear(), month: d.getMonth() }); }}>Today</Button>
@@ -46,7 +51,7 @@ export const TaskCalendar: React.FC<{
 
       <div className="card !p-0 overflow-hidden">
         <div className="grid grid-cols-7 border-b border-ink/10">
-          {WEEKDAYS.map((d) => <div key={d} className="px-2 py-2.5 text-center font-mono-main text-[11px] uppercase tracking-[0.2em] text-ink/35">{d}</div>)}
+          {WEEKDAYS.map((d) => <div key={d} className="px-0.5 sm:px-2 py-2.5 text-center font-mono-main text-[10px] sm:text-[11px] uppercase sm:tracking-[0.2em] text-ink/35">{d}</div>)}
         </div>
         {weeks.map((week, wi) => (
           <div key={wi} className="grid grid-cols-7 border-b border-ink/6 last:border-b-0">
@@ -56,12 +61,13 @@ export const TaskCalendar: React.FC<{
               return (
                 <div
                   key={key}
-                  onClick={() => onAddOnDay(key)}
-                  className={`min-h-[104px] p-1.5 border-r border-ink/6 last:border-r-0 cursor-pointer hover:bg-ink/4 transition-colors ${inMonth ? '' : 'opacity-40'}`}
+                  onClick={() => (phone ? setChosen(key) : onAddOnDay(key))}
+                  className={`min-h-[52px] sm:min-h-[104px] p-1 sm:p-1.5 max-sm:flex max-sm:flex-col max-sm:items-center ${phone && key === chosen ? 'bg-ink/8' : ''} border-r border-ink/6 last:border-r-0 cursor-pointer hover:bg-ink/4 transition-colors ${inMonth ? '' : 'opacity-40'}`}
                 >
                   <div className={`font-mono-main text-[12px] mb-1.5 w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sepia text-white font-bold' : 'text-ink/50'}`}>
                     {Number(key.slice(8))}
                   </div>
+                  {phone ? <DayDots tasks={list} /> : (
                   <div className="flex flex-col gap-1">
                     {list.slice(0, SHOWN_PER_DAY).map((task) => (
                       <button
@@ -78,12 +84,14 @@ export const TaskCalendar: React.FC<{
                     ))}
                     {list.length > SHOWN_PER_DAY && <span className="font-mono-main text-[11px] text-ink/40 px-1">+{list.length - SHOWN_PER_DAY} more</span>}
                   </div>
+                  )}
                 </div>
               );
             })}
           </div>
         ))}
       </div>
+      {phone && <DayList day={chosen} tasks={byDay.get(chosen) ?? []} onOpen={onOpen} onAdd={() => onAddOnDay(chosen)} />}
     </div>
   );
 };

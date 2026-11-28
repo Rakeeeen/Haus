@@ -1,3 +1,4 @@
+import { PageFrame } from '@/ui/PageFrame';
 import { pushUndo, valueStep } from '@/lib/undoStack';
 import React, { useState } from 'react';
 import { Button } from '@/ui/Button';
@@ -6,19 +7,21 @@ import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { usePrayer } from '@/data/usePrayer';
 import { currentDayRole } from '@/data/dataScope';
 import { useFridayGate } from '@/data/useFridayGate';
-import { niceTicks } from '@/lib/charts';
-import { ChartTooltip } from '@/ui/ChartTooltip';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine, Cell } from 'recharts';
 import {
   IconRotateCcw as RotateCcw, IconUndo2 as Undo2, IconPlus as Plus,
 } from '@/ui/icons';
-import { FilterSelect, PERIOD_OPTIONS } from '@/ui/FilterSelect';
 import { isWaterClosedFor, closedWaterDayKey } from '@/domain/dayRules';
 import { applyLateGlass } from '@/domain/water';
-import { buildPeriodReports, periodMultiplier, type ReportView } from '@/domain/report';
-import { DotMatrixText } from '@/ui/DotMatrixText';
+import { PixelCount } from '@/ui/PixelCount';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { PageHeader } from '@/ui/PageHeader';
+import { plantThirst } from '@/domain/waterPlant';
+import { Windowsill } from '@/features/water/Windowsill';
+import { WaterAnalytics } from '@/features/water/WaterAnalytics';
+import { Tabs } from '@/ui/Tabs';
 
+
+const PAGE_TABS = [{ value: 'water', label: 'Water' }, { value: 'analytics', label: 'Analytics' }] as const;
 
 interface WaterProps {
   navigate: (to: string) => void;
@@ -28,8 +31,9 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
   const [glasses, setGlasses] = useFirebaseSync<number>('hydration_glasses', 0);
   const [history, setHistory] = useFirebaseSync<Record<string, number>>('hydration_history', {});
   const [lastResetDate] = useFirebaseSync<string>('system_last_reset_date', '');
-  const [reportView, setReportView] = useState<ReportView>('week');
   const goal = 12;
+  const [tab, setTab] = useState<'water' | 'analytics'>('water');
+  const phone = useMediaQuery('(max-width: 639px)');
 
   React.useEffect(() => {
     document.title = `${NAME} — Water`;
@@ -52,7 +56,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
   const addGlass = () => {
     if (isLocked || fridayLocked) return;
     const before = glasses;
-    setGlasses(before + 1);
+    setGlasses((g) => g + 1);
     pushUndo({ label: 'A glass of water', undo: valueStep(setGlasses, before + 1, before) });
   };
 
@@ -64,8 +68,8 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
     if (!isLocked || fridayLocked) return;
     const next = applyLateGlass({ glasses, history }, lastResetDate, closedDayKey);
     const before = { glasses, history };
-    setGlasses(next.glasses);
-    setHistory(next.history);
+    if (next.glasses !== glasses) setGlasses((g) => g + 1);
+    else setHistory((h) => ({ ...h, [closedDayKey]: (h[closedDayKey] || 0) + 1 }));
     pushUndo({ label: 'A late glass of water', undo: valueStep((v: typeof before) => { setGlasses(v.glasses); setHistory(v.history); }, next, before) });
   };
 
@@ -80,39 +84,29 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
     if (isLocked) return;
     if (glasses <= 0) return;
     const before = glasses;
-    setGlasses(before - 1);
+    setGlasses((g) => Math.max(0, g - 1));
     pushUndo({ label: 'Removed a glass', undo: valueStep(setGlasses, before - 1, before) });
   };
 
-  // --- ANALYTICS ---
-  // buildPeriodReports adds today's archived tally (history) to the live counter itself, so it is
-  // given the live counter alone — passing the archived value too would count it twice.
-  const reports = buildPeriodReports(history, glasses);
-  const target = goal * periodMultiplier(reportView);
-
   return (
-    <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main flex flex-col transition-colors duration-300">
+    <PageFrame>
 
-      <PageHeader crumbs={[{ label: 'Home', to: 'home' }, { label: 'Water' }]} title="Water" navigate={navigate} />
+      <PageHeader
+        crumbs={[{ label: 'Home', to: 'home' }, { label: 'Water' }]}
+        title="Water"
+        navigate={navigate}
+        aside={<Tabs layoutId="waterTab" ruled value={tab} onChange={setTab} options={PAGE_TABS} className="md:mb-1" />}
+      />
 
       {/* MAIN CONTENT */}
       <main className="w-full max-w-[1000px] mx-auto flex flex-col gap-6">
 
+        {tab === 'water' && (<>
         {/* HERO COUNTER CARD */}
-        <div className="card !p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-10">
-          <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-8">
-            <div className="flex items-center gap-6">
-              <DotMatrixText text={String(shownGlasses)} />
-              <div className="flex items-center gap-4 self-end pb-1">
-                <span className="font-mono-main text-4xl font-black text-ink/20">/</span>
-                <DotMatrixText
-                  text={String(goal)}
-                  dotSizeClassName="w-1.5 h-1.5 sm:w-2 sm:h-2"
-                  gapClassName="gap-0.5 sm:gap-1"
-                />
-              </div>
-            </div>
-            <span className="font-sans-main text-xs font-bold uppercase tracking-widest text-ink/40">
+        <div className="card !p-6 sm:!p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-10">
+          <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-8 max-sm:items-center max-sm:py-6">
+            <PixelCount value={shownGlasses} of={goal} height={phone ? 'min(24vw, 100px)' : 'clamp(56px, 7vw, 76px)'} />
+            <span className="font-sans-main text-xs font-bold uppercase tracking-widest text-ink/40 max-sm:hidden">
               glasses today
             </span>
           </div>
@@ -153,87 +147,16 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
           </div>
         </div>
 
-        {/* ANALYTICS CARD */}
-        <div className="card">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
-            <h2 className="text-silver font-sans-main text-2xl font-black uppercase tracking-tight">Analytics</h2>
-
-            <FilterSelect label="Period" value={reportView} onChange={setReportView} options={PERIOD_OPTIONS} />
-          </div>
-
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer>
-              <BarChart data={reports[reportView]} margin={{ top: 16, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--ink)" strokeOpacity={0.05} strokeDasharray="0" />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }}
-                  axisLine={false}
-                  tickLine={false}
-                  dy={10}
-                />
-                <YAxis
-                  tick={{ fill: 'var(--ink)', opacity: 0.3, fontSize: 10, fontWeight: 700, fontFamily: 'Geist Mono Digits, General Sans, sans-serif' }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={32}
-                  domain={[0, (dataMax: number) => Math.max(dataMax, target)]}
-                  ticks={(() => {
-                    // Nice round intermediate steps, but the final tick always lands
-                    // exactly on the real goal (12/84/360) instead of overshooting it.
-                    const ticks = niceTicks(target).filter(t => t <= target);
-                    if (ticks[ticks.length - 1] !== target) ticks.push(target);
-                    return ticks;
-                  })()}
-                />
-                <Tooltip
-                  cursor={{ fill: 'var(--ink)', fillOpacity: 0.04 }}
-                  content={
-                    <ChartTooltip
-                      unit="Glasses"
-                      getTipMessage={(val) =>
-                        val >= target ? 'Goal Achieved' : 'Hydration Pending'
-                      }
-                    />
-                  }
-                />
-                <ReferenceLine
-                  y={target}
-                  stroke="var(--ink)"
-                  strokeOpacity={0.15}
-                  strokeDasharray="4 4"
-                  strokeWidth={1}
-                  label={{
-                    value: String(target),
-                    position: 'insideTopRight',
-                    fill: 'var(--ink)',
-                    fontSize: 10,
-                    fontWeight: 900,
-                    opacity: 0.25,
-                    fontFamily: 'Geist Mono Digits, General Sans, sans-serif',
-                  }}
-                />
-                <Bar dataKey="value" maxBarSize={36} radius={[4, 4, 0, 0]}>
-                  {reports[reportView].map((_, i) => (
-                    <Cell key={i} fill="var(--ink)" />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Stats Footer */}
-          <div className="flex items-center justify-between border-t border-ink/5 pt-5 mt-4">
-            <span className="font-mono-main text-[10px] uppercase tracking-widest text-ink/30 font-bold">
-              Daily Target: {goal} Glasses
-            </span>
-            <span className="font-mono-main text-[10px] uppercase tracking-widest text-ink/30 font-bold">
-              {reportView === 'week' ? 'This Week' : reportView === 'month' ? 'This Month' : 'This Year'}
-            </span>
-          </div>
-        </div>
+        <Windowsill
+          history={history}
+          currentKey={isLocked ? closedDayKey : now.toDateString()}
+          glasses={shownGlasses}
+          thirst={plantThirst({ glasses: shownGlasses, times, resting: isLocked || fridayLocked }, now)}
+        />
+        </>)}
+        {tab === 'analytics' && <WaterAnalytics history={history} glasses={glasses} goal={goal} />}
 
       </main>
-    </div>
+    </PageFrame>
   );
 };

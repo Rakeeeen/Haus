@@ -1,3 +1,4 @@
+import { PhoneBackdrop } from '@/ui/PhoneBackdrop';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from '@/ui/Avatar';
@@ -24,6 +25,32 @@ export const Field: React.FC<{ label: string; children: React.ReactNode; classNa
 export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
   <input {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] ${className}`} />
 );
+
+/**
+ * A title that is written on one line but shown whole: it grows downwards as far as it needs. Enter is `onEnter`,
+ * not a new line.
+ */
+export const TitleInput: React.FC<Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange' | 'value'> & { value: string; onChange: (value: string) => void; onEnter?: () => void }> = ({ value, onChange, onEnter, className = '', ...props }) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    // The border is outside scrollHeight.
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\n+/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); } }}
+      className={`${base} block font-sans-main px-4 py-3 text-[16px] leading-relaxed resize-none overflow-hidden ${className}`}
+    />
+  );
+};
 
 export const TextArea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
   <textarea {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] leading-relaxed resize-y min-h-[120px] ${className}`} />
@@ -92,7 +119,7 @@ const LIST = 'z-[10000] max-h-60 overflow-y-auto bg-paper-dark border border-ink
  * The open list, floating over the page from the field's position (below it, or above if there is no room). It is not part
  * of the form's own layout, so opening it never makes a form scroll or a card grow.
  */
-const FloatingList: React.FC<{ anchor: React.RefObject<HTMLDivElement>; listRef: React.RefObject<HTMLUListElement>; multi?: boolean; children: React.ReactNode }> = ({ anchor, listRef, multi = false, children }) => {
+const FloatingList: React.FC<{ anchor: React.RefObject<HTMLDivElement>; listRef: React.RefObject<HTMLUListElement>; onClose: () => void; multi?: boolean; children: React.ReactNode }> = ({ anchor, listRef, onClose, multi = false, children }) => {
   const [at, setAt] = useState<{ left: number; top: number; width: number } | null>(null);
   useLayoutEffect(() => {
     const place = () => {
@@ -110,15 +137,18 @@ const FloatingList: React.FC<{ anchor: React.RefObject<HTMLDivElement>; listRef:
     return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
   });
   return createPortal(
+    <>
+    <PhoneBackdrop onClose={onClose} />
     <ul
       ref={listRef}
       role="listbox"
       aria-multiselectable={multi || undefined}
-      className={`${LIST} fixed`}
+      className={`${LIST} phone-sheet fixed`}
       style={{ left: at?.left ?? 0, top: at?.top ?? 0, width: at?.width ?? 0, visibility: at ? 'visible' : 'hidden' }}
     >
       {children}
-    </ul>,
+    </ul>
+    </>,
     document.body,
   );
 };
@@ -142,7 +172,7 @@ export const SelectMenu: React.FC<{
         <span dir="auto" className="truncate">{current?.label ?? '—'}</span>
       </MenuField>
       {open && (
-        <FloatingList anchor={rootRef} listRef={listRef}>
+        <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)}>
           {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[13px] text-ink/40">Nothing matches.</li>}
           {shown.map((o) => (
             <li key={o.value} role="none">
@@ -180,7 +210,7 @@ export const SelectMulti: React.FC<{
         )}
       </MenuField>
       {open && (
-        <FloatingList anchor={rootRef} listRef={listRef} multi>
+        <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)} multi>
           {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[13px] text-ink/40">Nothing matches.</li>}
           {shown.map((o) => {
             const on = values.includes(o.value);
