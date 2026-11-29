@@ -232,7 +232,7 @@ that order — for him only; the calendar itself is never shown.
 ## The water plant and squared drawings
 
 The plant (`shared/water/PlantVector`) is a hand-drawn icon like the others: it takes the glass's corner on the Water card
-and stands in seven pots on the Water page's "Windowsill". Its parts are drawn in `scripts/illustrations/shapes.py`
+and stands in seven pots on the Water page's "Windowsill" (the current week, Saturday to Friday). Its parts are drawn in `scripts/illustrations/shapes.py`
 (`plant`); where each stands for a day's water is `plantGrowth` in `domain/waterPlant.ts`. The stem grows with every glass,
 leaves pop out on the way, a bud at ten and a flower (`--bloom`) at twelve.
 
@@ -455,6 +455,10 @@ card shows, and the 30 s manual hold), `useZenMode`, `useDockTouch` (hover/press
 - **Sideways rows with a mouse.** Scrollbars are hidden everywhere, so a row that scrolls sideways (the client cards, the
   timeline) uses `ui/useWheelToSide`: a plain wheel over it scrolls it sideways (`horizontalWheel.ts` decides, and lets the page
   scroll again once the row is at its end); a trackpad and Shift + wheel work as they always did.
+
+An installed Chrome app on a Mac has no two-finger back / forward of its own, so `ui/useHistorySwipe` gives it one (only
+there: a browser tab and a Safari web app already have it). It stands aside wherever something else wants the swipe: a
+swipe row, the focus carousel, a sideways scroller that can still move, a dialog or a field.
 
 ## Tests
 

@@ -1,3 +1,5 @@
+import { startOfWeek } from '@/domain/day';
+
 export type ReportView = 'week' | 'month' | 'year';
 
 export interface ReportPoint {
@@ -31,12 +33,10 @@ export function buildPeriodReports(
   const today = todayValue + (history[todayKey] || 0);
 
   // Week — runs Saturday to Friday.
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - ((now.getDay() + 1) % 7));
-  startOfWeek.setHours(0, 0, 0, 0);
+  const saturday = startOfWeek(now);
   const week = WEEK_DAYS.map((name, i) => {
-    const day = new Date(startOfWeek);
-    day.setDate(startOfWeek.getDate() + i);
+    const day = new Date(saturday);
+    day.setDate(saturday.getDate() + i);
     const key = day.toDateString();
     if (key === todayKey) return { name, value: today };
     return { name, value: day > now ? 0 : history[key] || 0 };

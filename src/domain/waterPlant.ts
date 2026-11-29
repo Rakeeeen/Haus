@@ -2,6 +2,7 @@
  * The water plant: today's glasses drawn as a plant in a pot (shared/water/PlantVector draws it). It grows with each
  * glass, buds at ten and flowers when the goal is met. Behind the day's pace its tooltip says it is thirsty.
  */
+import { startOfWeek } from '@/domain/day';
 import { getDayMoments, type PrayerTimes } from '@/domain/devotion/prayer';
 
 export const WATER_GOAL = 12;
@@ -37,18 +38,25 @@ export interface PlantDay {
   key: string;
   date: Date;
   glasses: number;
-  /** The day still being drunk (or just closed): the last pot. */
+  /** The day still being drunk (or just closed). */
   current: boolean;
+  /** A day of this week not reached yet. */
+  ahead: boolean;
 }
 
-/** The seven days ending with the current water day, oldest first; the current one's count is the live one. */
+/**
+ * The current water day's week, Saturday to Friday (the same week the analytics chart shows): each day keeps its place, the
+ * days ahead are empty, and a new Saturday starts a bare sill. The current day's count is the live one.
+ */
 export function plantWeek(history: Readonly<Record<string, number>>, currentKey: string, currentGlasses: number): PlantDay[] {
-  const last = new Date(currentKey);
+  const today = new Date(currentKey);
+  const saturday = startOfWeek(today);
   return Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(last.getFullYear(), last.getMonth(), last.getDate() - (6 - i));
+    const date = new Date(saturday.getFullYear(), saturday.getMonth(), saturday.getDate() + i);
     const key = date.toDateString();
     const current = key === currentKey;
-    return { key, date, current, glasses: current ? currentGlasses : history[key] || 0 };
+    const ahead = date.getTime() > today.getTime();
+    return { key, date, current, ahead, glasses: current ? currentGlasses : ahead ? 0 : history[key] || 0 };
   });
 }
 

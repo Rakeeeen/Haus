@@ -41,3 +41,8 @@ export function getPomoTodayIdx(now: Date = new Date()): number {
 export function isFriday(now: Date = new Date()): boolean {
   return now.getDay() === 5;
 }
+
+/** The Saturday that begins `date`'s week (weeks here run Saturday to Friday), at midnight. */
+export function startOfWeek(date: Date = new Date()): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 1) % 7));
+}

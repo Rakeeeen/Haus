@@ -3,18 +3,18 @@ import { plantWords, plantWeek, WATER_GOAL, type PlantDay } from '@/domain/water
 import { PlantVector } from '@/shared/water/PlantVector';
 
 const Pot: React.FC<{ day: PlantDay; thirst: number }> = ({ day, thirst }) => {
-  const words = plantWords(day.glasses, thirst);
+  const words = day.ahead ? 'Not here yet' : plantWords(day.glasses, thirst);
   return (
     <li className="flex justify-center min-w-0">
       <span role="img" aria-label={words} data-tip={words}
-        className={`flex justify-center w-full text-ink [&_svg]:w-[clamp(36px,7vw,76px)] [&_svg]:h-auto ${day.current ? '' : 'opacity-60'}`}>
+        className={`flex justify-center w-full text-ink [&_svg]:w-[clamp(36px,7vw,76px)] [&_svg]:h-auto ${day.current ? '' : day.ahead ? 'opacity-25' : 'opacity-60'}`}>
         <PlantVector size={76} fillLevel={day.glasses / WATER_GOAL} />
       </span>
     </li>
   );
 };
 
-/** The last seven days as seven pots on a sill, drawn like the Water card's: what each day's water grew. Today's stands out. */
+/** This week (Saturday to Friday) as seven pots on a sill, drawn like the Water card's: what each day's water grew. Today's stands out. */
 export const Windowsill: React.FC<{
   history: Readonly<Record<string, number>>;
   /** The day being drunk (or just closed) and its glasses. */

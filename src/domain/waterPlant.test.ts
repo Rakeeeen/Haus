@@ -27,14 +27,21 @@ describe('plantThirst', () => {
 });
 
 describe('plantWeek', () => {
-  it('gives the seven days ending today, today counted live', () => {
-    const today = at(9).toDateString();
-    const week = plantWeek({ [new Date(2026, 10, 28).toDateString()]: 12, [today]: 1 }, today, 5);
-    expect(week).toHaveLength(7);
-    expect(week[0].date.getDate()).toBe(23);
-    expect(week[5].glasses).toBe(12);
-    expect(week[6]).toMatchObject({ key: today, glasses: 5, current: true });
-    expect(week[4].glasses).toBe(0);
+  const day = (n: number, month = 10) => new Date(2026, month, n).toDateString();
+
+  it('runs Saturday to Friday, each day in its place, the days ahead empty', () => {
+    const today = day(24); // a Tuesday
+    const week = plantWeek({ [day(20)]: 9, [day(23)]: 12, [today]: 1, [day(25)]: 4 }, today, 5);
+    expect(week.map((d) => d.date.getDate())).toEqual([21, 22, 23, 24, 25, 26, 27]);
+    expect(week.map((d) => d.glasses)).toEqual([0, 0, 12, 5, 0, 0, 0]);
+    expect(week.map((d) => d.current)).toEqual([false, false, false, true, false, false, false]);
+    expect(week.map((d) => d.ahead)).toEqual([false, false, false, false, true, true, true]);
+  });
+
+  it('starts bare on a Saturday, and ends full on a Friday', () => {
+    const saturday = plantWeek({ [day(27)]: 12 }, day(28), 2);
+    expect(saturday.map((d) => d.glasses)).toEqual([2, 0, 0, 0, 0, 0, 0]);
+    expect(plantWeek({}, day(27), 3)[6]).toMatchObject({ current: true, glasses: 3, ahead: false });
   });
 });
 

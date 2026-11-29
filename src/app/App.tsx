@@ -25,6 +25,7 @@ import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
 import { usePressHold } from '@/ui/usePressHold';
+import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Notes, NotePage, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
 
@@ -43,6 +44,7 @@ const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 );
 const AppRoutes: React.FC = () => {
   usePressHold();
+  useHistorySwipe();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, role, firstName, approved, accessError, biometricCleared, setBiometricCleared } = useAuth();
