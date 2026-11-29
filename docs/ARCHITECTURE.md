@@ -456,8 +456,8 @@ card shows, and the 30 s manual hold), `useZenMode`, `useDockTouch` (hover/press
   timeline) uses `ui/useWheelToSide`: a plain wheel over it scrolls it sideways (`horizontalWheel.ts` decides, and lets the page
   scroll again once the row is at its end); a trackpad and Shift + wheel work as they always did.
 
-The installed desktop app can hide its title bar (`display_override` in `public/manifest.webmanifest`); `global.css` then
-draws an invisible drag strip along the top.
+An installed app is resumed from memory for days, so `app/useFreshVersion` reloads it, when it comes back to the screen,
+if the site's built files have changed.
 
 An installed Chrome app on a Mac has no two-finger back / forward of its own, so `ui/useHistorySwipe` gives it one (only
 there: a browser tab and a Safari web app already have it). It stands aside wherever something else wants the swipe: a

@@ -167,38 +167,6 @@
     will-change: transform;
   }
 
-  /* The installed desktop app with its title bar hidden (Chrome's window controls overlay, switched on from the arrow in
-     the title bar): only the window's buttons float over the page. Chrome paints a flat block of the theme colour behind
-     them, which can't be removed, so the top of the page is that same flat colour and fades into the texture below: the
-     block has nothing to stand out against. The strip also keeps the window draggable and scrolled content off the buttons. */
-  @media (display-mode: window-controls-overlay) {
-    body::after,
-    #root::after {
-      content: '';
-      position: fixed;
-      left: 0;
-      right: 0;
-      z-index: 10000;
-    }
-    body::after {
-      top: 0;
-      height: env(titlebar-area-height, 0px);
-      background-color: var(--paper);
-      -webkit-app-region: drag;
-      app-region: drag;
-    }
-    #root::after {
-      top: env(titlebar-area-height, 0px);
-      height: 48px;
-      background: linear-gradient(var(--paper), transparent);
-      pointer-events: none;
-    }
-  }
-  /* A narrow window's pages start closer to the top than the strip is tall. */
-  @media (display-mode: window-controls-overlay) and (max-width: 767px) {
-    #root { padding-top: 16px; }
-  }
-
   /* === TEXT SELECTION (brand highlight) === */
   ::selection {
     background: var(--sepia);
