@@ -11,6 +11,7 @@ import { requestDeviceCode, verifyDeviceCode } from '@/data/deviceAuth';
 import { IconSun as Sun, IconMoon as Moon } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
+import { isDarkTheme, setTheme } from '@/lib/theme';
 
 interface Props {
   user: AuthUser;
@@ -32,12 +33,11 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
   const [errorMsg, setErrorMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [codeInput, setCodeInput] = useState('');
-  const [isDark, setIsDark] = useState(() => document.body.classList.contains('dark-theme'));
+  const [isDark, setIsDark] = useState(() => isDarkTheme());
 
   const toggleTheme = () => {
     const next = !isDark;
-    document.body.classList.toggle('dark-theme', next);
-    localStorage.setItem('theme', next ? 'dark' : 'light');
+    setTheme(next);
     setIsDark(next);
   };
 

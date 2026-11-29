@@ -71,6 +71,18 @@ describe('theme', () => {
     setTheme(false);
     expect(isDarkTheme()).toBe(false);
   });
+  it('paints the browser bar from the palette, at once', () => {
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = 'body { --paper: #D6D6D6 } body.dark-theme { --paper: #0A0A0A }';
+    const meta = document.head.appendChild(document.createElement('meta'));
+    meta.name = 'theme-color';
+    setTheme(true);
+    expect(meta.content).toBe('#0A0A0A');
+    setTheme(false);
+    expect(meta.content).toBe('#D6D6D6');
+    style.remove();
+    meta.remove();
+  });
 });
 
 describe('niceTicks', () => {

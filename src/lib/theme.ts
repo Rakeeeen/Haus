@@ -1,9 +1,10 @@
 const STORAGE_KEY = 'theme';
 const DARK_CLASS = 'dark-theme';
 
-/** The phone's status bar takes the page's own colour. */
+/** The phone's status bar, and an installed app's title bar, take the page's own colour. Read from the palette, not from
+ *  `backgroundColor`: that one fades between themes, so right after a switch it is still the old colour. */
 function paintStatusBar(): void {
-  const color = getComputedStyle(document.body).backgroundColor;
+  const color = getComputedStyle(document.body).getPropertyValue('--paper').trim();
   if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
