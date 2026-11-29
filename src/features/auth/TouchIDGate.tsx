@@ -136,7 +136,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
       <IconButton
         tone="ghost"
         onClick={toggleTheme}
-        className="absolute top-5 right-5 z-20"
+        className="absolute top-5 right-5 z-20 [@media(display-mode:window-controls-overlay)]:top-14"
         data-tip={isDark ? 'Switch to light' : 'Switch to dark'}
         aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       >
