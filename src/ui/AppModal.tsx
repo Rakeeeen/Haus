@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Button } from '@/ui/Button';
-import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { SPRING } from '@/ui/springPose';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { AutoHeight } from '@/ui/AutoHeight';
-import { DIALOG_VARIANTS, FLICK_TO_CLOSE, originOf, pickTrigger, PULL_TO_CLOSE, SHEET_VARIANTS, type DialogMotion, type Press } from '@/ui/modalMotion';
+import { attachSheetPull } from '@/ui/sheetPull';
+import { DIALOG_VARIANTS, originOf, pickTrigger, SHEET_VARIANTS, type DialogMotion, type Press } from '@/ui/modalMotion';
 
 interface AppModalProps {
   isOpen: boolean;
@@ -47,7 +48,6 @@ export const AppModal: React.FC<AppModalProps> = ({
 }) => {
   const titleId = useId();
   const phone = useMediaQuery('(max-width: 639px)');
-  const pull = useDragControls();
   const dialogRef = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
   // What the dialog comes out of and goes back into (null: from the middle, as before). Picked once per opening.
@@ -63,6 +63,12 @@ export const AppModal: React.FC<AppModalProps> = ({
   onCloseRef.current = onClose;
 
   useBodyScrollLock(isOpen);
+
+  // On a phone it is a sheet: pulled down from anywhere on it, it closes.
+  useEffect(() => {
+    if (!isOpen || !phone || !dialogRef.current) return;
+    return attachSheetPull(dialogRef.current, () => onCloseRef.current());
+  }, [isOpen, phone]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -86,7 +92,7 @@ export const AppModal: React.FC<AppModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className={`fixed inset-0 z-[9999] flex justify-center ${phone ? 'items-end pt-10' : `p-5 ${tallest ? 'items-start' : 'items-center'}`}`}
+          className={`fixed inset-0 z-[9999] flex justify-center ${phone ? 'items-end pt-10 px-2 pb-2' : `p-5 ${tallest ? 'items-start' : 'items-center'}`}`}
           style={{ background: 'rgba(0,0,0,0.78)', backdropFilter: 'blur(18px)' }}
           onClick={onClose}
         >
@@ -99,18 +105,12 @@ export const AppModal: React.FC<AppModalProps> = ({
             // Comes out of what opened it, small, and settles in the middle; goes back the same way.
             custom={motionOf}
             variants={phone ? SHEET_VARIANTS : DIALOG_VARIANTS}
-            drag={phone ? 'y' : false}
-            dragControls={pull}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 1 }}
-            onDragEnd={(_, info) => { if (info.offset.y > PULL_TO_CLOSE || info.velocity.y > FLICK_TO_CLOSE) onClose(); }}
             initial="initial"
             animate="animate"
             exit="exit"
             transition={{ ...SPRING, opacity: { duration: 0.2 } }}
             onClick={e => e.stopPropagation()}
-            className={`relative w-full outline-none ${phone ? 'rounded-t-[28px] max-h-full overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)]' : `rounded-modal ${maxWidth}`}`}
+            className={`relative w-full outline-none ${phone ? 'phone-dialog max-h-full overflow-y-auto overscroll-contain' : `rounded-modal ${maxWidth}`}`}
             style={{
               marginTop: tallest && !phone ? `max(0px, calc((100dvh - 2.5rem - ${tallest}) / 2))` : undefined,
               background: 'var(--paper-dark)',
@@ -118,8 +118,8 @@ export const AppModal: React.FC<AppModalProps> = ({
             }}
           >
             {phone && (
-              // The head to pull by. (Only this starts the drag, so the form under it still scrolls.)
-              <div className="sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-paper-dark rounded-t-[28px] touch-none" onPointerDown={(e) => pull.start(e)}>
+              // The head: it can be pulled even when the form under it has been scrolled.
+              <div data-pull-head className="sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-paper-dark rounded-t-[28px] touch-none">
                 <span className="h-1.5 w-10 rounded-full bg-ink/20" />
               </div>
             )}

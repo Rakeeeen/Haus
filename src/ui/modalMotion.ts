@@ -59,12 +59,9 @@ export const DIALOG_VARIANTS = {
   }),
 };
 
-/** On a phone the dialog is a sheet from the bottom edge: it slides up, and can be pulled down by its head to close. */
+/** On a phone the dialog is a sheet from the bottom edge: it slides up (pulling it down closes it: ui/sheetPull). */
 export const SHEET_VARIANTS = {
-  initial: ({ still }: DialogMotion) => ({ y: still ? 0 : '100%', opacity: still ? 0 : 1 }),
+  initial: ({ still }: DialogMotion) => ({ y: still ? 0 : '105%', opacity: still ? 0 : 1 }),
   animate: { y: 0, opacity: 1 },
-  exit: ({ still }: DialogMotion) => ({ y: still ? 0 : '100%', opacity: still ? 0 : 1, transition: { duration: 0.22, ease: EXIT_EASE } }),
+  exit: ({ still }: DialogMotion) => ({ y: still ? 0 : '105%', opacity: still ? 0 : 1, transition: { duration: 0.22, ease: EXIT_EASE } }),
 };
-/** A pull this far, or this fast, closes the sheet. */
-export const PULL_TO_CLOSE = 90;
-export const FLICK_TO_CLOSE = 500;

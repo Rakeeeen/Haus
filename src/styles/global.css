@@ -609,14 +609,22 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   [role="tablist"] { scrollbar-width: none; }
   /* A dropdown's list or a picker comes up from the bottom, under the thumb, over a dimmed page. */
   .phone-sheet {
-    position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
+    position: fixed !important; left: var(--sheet-gap) !important; right: var(--sheet-gap) !important; top: auto !important; bottom: var(--sheet-gap) !important;
     width: auto !important; min-width: 0 !important; max-height: 60dvh !important; margin: 0 !important; z-index: 10002 !important;
     overflow-y: auto; overscroll-behavior: contain;
-    border-radius: 24px 24px 0 0 !important; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 28px 28px var(--sheet-round) var(--sheet-round) !important;
+    padding-bottom: calc(0.75rem + max(0px, env(safe-area-inset-bottom, 0px) - var(--sheet-gap))) !important;
     animation: sheetUp var(--spring-duration) var(--spring);
   }
+  /* A dialog, as a sheet (ui/AppModal). Both float just off the screen's edges, their lower corners following the phone's own
+     rounded ones: the home bar's inset is about how round the screen is (none on a square screen). */
+  .phone-dialog {
+    border-radius: 28px 28px var(--sheet-round) var(--sheet-round);
+    padding-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--sheet-gap));
+  }
+  :root { --sheet-gap: 8px; --sheet-round: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px)); }
   .phone-backdrop { display: block !important; }
 }
 .phone-backdrop { display: none; position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.45); }
-@keyframes sheetUp { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes sheetUp { from { translate: 0 calc(100% + 8px); } to { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none !important; } }

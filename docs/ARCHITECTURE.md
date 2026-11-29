@@ -549,7 +549,8 @@ page reads 7 days (one document per guest per day). A guest busy for 8 hours cos
 ## Phones
 
 Everything phone-specific is behind `max-width: 639px` or `pointer: coarse`, so a computer sees none of it (end of
-`styles/global.css`). Dialogs (`AppModal`) are bottom sheets pulled down by their head; a dropdown or picker is a sheet too:
+`styles/global.css`). Dialogs (`AppModal`) are bottom sheets; a dropdown or picker is a sheet too (both float off the edges with the phone's corners, and
+pulling down anywhere on one closes it, `ui/sheetPull`):
 give its panel `phone-sheet` and render `ui/PhoneBackdrop` with it. Anything smaller than a finger takes `tap-wide`. Hover
 styles go inside `@media (hover: hover)`. Home's dock is a two-column grid; the calendar shows dots and a day list.
 
