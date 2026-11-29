@@ -167,6 +167,30 @@
     will-change: transform;
   }
 
+  /* The installed desktop app with its title bar hidden (Chrome's window controls overlay, switched on from the arrow in
+     the title bar): only the window's buttons float over the page. This strip stands where the bar was, so the window can
+     still be dragged and scrolled content doesn't run under the buttons. It wears the page's own texture, so it can't be seen. */
+  @media (display-mode: window-controls-overlay) {
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(titlebar-area-height, 0px);
+      z-index: 10000;
+      background-color: var(--paper);
+      background-image: var(--grain-page), var(--cloud-page);
+      background-size: 256px 256px, 100vw 100vh, 100vw 100vh;
+      -webkit-app-region: drag;
+      app-region: drag;
+    }
+  }
+  /* A narrow window's pages start closer to the top than the strip is tall. */
+  @media (display-mode: window-controls-overlay) and (max-width: 767px) {
+    #root { padding-top: 16px; }
+  }
+
   /* === TEXT SELECTION (brand highlight) === */
   ::selection {
     background: var(--sepia);

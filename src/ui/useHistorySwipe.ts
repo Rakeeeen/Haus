@@ -5,7 +5,7 @@ import { createWheelSwipes, WHEEL_IDLE_MS } from '@/ui/wheelPager';
 /** An installed Chrome app on a Mac: its window has no back / forward swipe of its own. A browser tab and a Safari web app
  *  do, so they are left alone (or one swipe would go back twice). */
 function lacksHistorySwipe(): boolean {
-  return 'userAgentData' in navigator && /Mac/.test(navigator.platform) && !!window.matchMedia?.('(display-mode: standalone)').matches;
+  return 'userAgentData' in navigator && /Mac/.test(navigator.platform) && !!window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)').matches;
 }
 
 /** Whether something under the pointer wants this sideways step for itself, as the browser would judge it. */
