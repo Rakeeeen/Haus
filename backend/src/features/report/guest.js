@@ -20,7 +20,7 @@ export async function collectGuestRaw(uid) {
   return { glasses, hydrationHistory, dailyHistory, pomodoroWeek, pomodoroHistory, pomodoroLogs, tasks };
 }
 
-const isOpen = (t) => t.status === 'todo' || t.status === 'doing';
+const isOpen = (t) => t.status === 'todo' || t.status === 'doing' || t.status === 'hold';
 const titleOf = (t) => (t.title || '').trim() || 'Untitled';
 
 /** A person's tasks as the report shows them: what they finished today, what is open, and what is late. */

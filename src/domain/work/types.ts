@@ -1,6 +1,6 @@
 /** The shapes the work side takes (projects, tasks, comments). No behaviour — just contracts. */
 
-export type TaskStatus = 'todo' | 'doing' | 'done' | 'dropped';
+export type TaskStatus = 'todo' | 'doing' | 'hold' | 'done' | 'dropped';
 export type Priority = 'high' | 'medium' | 'low';
 export type ProjectStatus = 'planning' | 'active' | 'maintenance' | 'paused' | 'done';
 

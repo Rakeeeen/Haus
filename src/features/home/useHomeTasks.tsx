@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useWhoseTasks } from '@/data/useWhoseTasks';
 import { useWorkOptional } from '@/data/useWork';
 import { forMeOf } from '@/domain/work/whose';
-import { dayKey, filterTasks, sortTasks } from '@/domain/work/tasks';
+import { dayKey, filterTasks, OPEN_STATUSES, sortTasks } from '@/domain/work/tasks';
 import { oldestCarried, taskProgress } from '@/domain/work/progress';
 import { useCheer } from '@/features/home/useCheer';
 import { cheerMoment } from '@/domain/work/cheers';
@@ -19,7 +19,7 @@ export function useHomeTasks(now: Date) {
   // until Home was opened afresh.
   const today = dayKey(now);
   const sorted = useMemo(
-    () => (work ? sortTasks(filterTasks(work.tasks, { day: { kind: 'today' }, statuses: ['todo', 'doing'], forMe: forMeOf(whose, work.me) }, now)) : []),
+    () => (work ? sortTasks(filterTasks(work.tasks, { day: { kind: 'today' }, statuses: OPEN_STATUSES, forMe: forMeOf(whose, work.me) }, now)) : []),
     // `now` itself changes every minute; only the day matters here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [work, whose, today],

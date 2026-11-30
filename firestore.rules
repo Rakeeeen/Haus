@@ -234,7 +234,7 @@ service cloud.firestore {
         && d.createdByUid == request.auth.uid
         && d.assigneeUid == request.auth.uid
         && d.title is string && d.title.size() > 0 && d.title.size() <= 300
-        && d.status in ['todo', 'doing', 'done', 'dropped']
+        && d.status in ['todo', 'doing', 'hold', 'done', 'dropped']
         && (d.projectId == null
             ? d.viewerUids == [request.auth.uid]
             : request.auth.uid in get(projectPath(d.projectId)).data.memberUids
@@ -264,7 +264,7 @@ service cloud.firestore {
         && d.createdByUid == request.auth.uid
         && d.updatedByUid == request.auth.uid
         && d.title is string && d.title.size() > 0 && d.title.size() <= 300
-        && d.status in ['todo', 'doing', 'done', 'dropped']
+        && d.status in ['todo', 'doing', 'hold', 'done', 'dropped']
         && d.assigneeUids is list && d.assigneeUids.size() > 0
         && d.assigneeUids.hasOnly(p.memberUids.concat(['owner']))
         && d.viewerUids.toSet() == viewersFor(p, d.assigneeUids, request.auth.uid);

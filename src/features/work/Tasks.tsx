@@ -5,7 +5,7 @@ import { OWNER_KEY } from '@/domain/work/sharing';
 import { isDay, oneOf, useStoredState } from '@/lib/useStoredState';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
-import { addDays, dayKey, filterTasks, type DayFilter } from '@/domain/work/tasks';
+import { addDays, dayKey, filterTasks, type DayFilter, OPEN_STATUSES } from '@/domain/work/tasks';
 import type { Task, TaskStatus } from '@/domain/work/types';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
@@ -36,7 +36,7 @@ const DAYS = [
 ] as const;
 const STATUSES = [
   { value: 'all', label: 'All' }, { value: 'open', label: 'Open' }, { value: 'todo', label: 'To do' },
-  { value: 'doing', label: 'Doing' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' },
+  { value: 'doing', label: 'Doing' }, { value: 'hold', label: 'On hold' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' },
 ] as const;
 
 const VIEW_KEY = 'work_tasks_view';
@@ -72,7 +72,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   // "Today" and "Tomorrow" are worked out each time the page draws, so they follow the real date on their own.
   const day: DayFilter = dayChoice === 'pick' ? { kind: 'day', day: picked }
     : dayChoice === 'tomorrow' ? { kind: 'day', day: addDays(dayKey(new Date()), 1) } : { kind: dayChoice };
-  const statuses: TaskStatus[] | undefined = statusChoice === 'all' ? undefined : statusChoice === 'open' ? ['todo', 'doing'] : [statusChoice];
+  const statuses: TaskStatus[] | undefined = statusChoice === 'all' ? undefined : statusChoice === 'open' ? [...OPEN_STATUSES] : [statusChoice];
   const base = { statuses, projectId: projectChoice === 'all' ? undefined : projectChoice, query, forMe: forMeOf(whose, me) };
   const shown = filterTasks(tasks, { ...base, day });
   const dayBlocks = useDayBlocks(me === OWNER_KEY, view === 'calendar' ? null : singleDayOf(day));

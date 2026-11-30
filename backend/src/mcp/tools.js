@@ -77,7 +77,7 @@ export function createTools(source, now = () => new Date()) {
       name: 'haus_tasks',
       description: 'Tasks, filtered. By default every open task of everyone.',
       inputSchema: object({
-        status: { type: 'string', enum: ['open', 'todo', 'doing', 'done', 'dropped', 'all'] },
+        status: { type: 'string', enum: ['open', 'todo', 'doing', 'hold', 'done', 'dropped', 'all'] },
         day: text('"today", "tomorrow", "overdue", "undated" or YYYY-MM-DD'),
         project: text('Part of a project name'),
         search: text('Part of a title or description'),

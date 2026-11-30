@@ -20,7 +20,7 @@ export function normalTask(task) {
   return { ...task, projectIds, assigneeUids, date: task.date ?? null, endDate: task.endDate ?? null, status: task.status ?? 'todo' };
 }
 
-export const isOpen = (task) => task.status === 'todo' || task.status === 'doing';
+export const isOpen = (task) => task.status === 'todo' || task.status === 'doing' || task.status === 'hold';
 const lastDay = (task) => (task.date === null ? task.endDate : task.endDate && task.endDate > task.date ? task.endDate : task.date);
 export const coversDay = (task, day) => (task.date === null ? lastDay(task) === day : task.date <= day && day <= lastDay(task));
 export const isOverdue = (task, today) => isOpen(task) && lastDay(task) !== null && lastDay(task) < today;

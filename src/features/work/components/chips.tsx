@@ -2,9 +2,9 @@ import React from 'react';
 import { Chip, type ChipTone } from '@/ui/Chip';
 import { projectStatusHint, projectStatusLabel } from '@/domain/work/projects';
 import { statusLabel } from '@/domain/work/tasks';
+import { TASK_TONE } from '@/shared/work/taskTone';
 import type { Priority, ProjectStatus, TaskStatus } from '@/domain/work/types';
 
-const TASK_TONE: Record<TaskStatus, ChipTone> = { todo: 'neutral', doing: 'sepia', done: 'neutral', dropped: 'neutral' };
 const PROJECT_TONE: Record<ProjectStatus, ChipTone> = { active: 'sepia', planning: 'neutral', maintenance: 'neutral', paused: 'neutral', done: 'neutral' };
 const PRIORITY_TONE: Record<Priority, ChipTone> = { high: 'rust', medium: 'neutral', low: 'neutral' };
 const PRIORITY_LABEL: Record<Priority, string> = { high: 'High', medium: 'Medium', low: 'Low' };

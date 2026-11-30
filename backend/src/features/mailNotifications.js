@@ -284,7 +284,7 @@ export async function startMailWatch({ mailer, store, batchMs = BATCH_MS, saveMs
     const state = overdueState;
     // Reading tasks by their changes only, the bot has not seen the open tasks nobody touched lately: read them once a day.
     if (changesOnly && openReadOn !== today && listWhereIn) {
-      for (const task of await listWhereIn('work_tasks', 'status', ['todo', 'doing'])) if (!current.has(task.id)) current.set(task.id, task);
+      for (const task of await listWhereIn('work_tasks', 'status', ['todo', 'doing', 'hold'])) if (!current.has(task.id)) current.set(task.id, task);
       openReadOn = today;
     }
     const byPerson = new Map();

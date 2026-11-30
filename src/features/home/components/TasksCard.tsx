@@ -3,6 +3,7 @@ import React from 'react';
 import { Chip } from '@/ui/Chip';
 import { Avatar } from '@/ui/Avatar';
 import { statusLabel } from '@/domain/work/tasks';
+import { TASK_TONE } from '@/shared/work/taskTone';
 import type { Person } from '@/domain/work/people';
 import { projectLabel } from '@/domain/work/projects';
 import type { Task } from '@/domain/work/types';
@@ -34,7 +35,7 @@ const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, on
         className="shrink-0 w-5 h-5 rounded-full border border-ink/30 hover:border-ink hover:bg-ink/10 transition-colors"
       />
       <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate text-left min-w-0 flex-1">{task.title || 'Untitled'}</span>
-      <Chip tone={task.status === 'doing' ? 'sepia' : 'neutral'} className="shrink-0">{statusLabel(task.status)}</Chip>
+      <Chip tone={TASK_TONE[task.status]} className="shrink-0">{statusLabel(task.status)}</Chip>
       {people.length > 0 && (
         <span className={`flex shrink-0 -space-x-1.5 ${people.length < 2 ? 'max-sm:hidden' : ''}`} aria-label={people.map((p) => p.name).join(', ')}>
           {people.slice(0, 3).map((p) => <Avatar key={p.key} name={p.name} photoUrl={p.photoUrl} size={22} className="ring-2 ring-[var(--paper-dark)]" />)}

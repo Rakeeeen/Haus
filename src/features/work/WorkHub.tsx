@@ -35,7 +35,7 @@ const DAYS = [
   { value: 'all', label: 'All' }, { value: 'today', label: 'Today' }, { value: 'tomorrow', label: 'Tomorrow' },
   { value: 'overdue', label: 'Overdue' }, { value: 'pick', label: 'Pick a date' },
 ] as const;
-const TASK_STATUS_OPTIONS = [{ value: 'todo', label: 'To do' }, { value: 'doing', label: 'Doing' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' }] as const;
+const TASK_STATUS_OPTIONS = [{ value: 'todo', label: 'To do' }, { value: 'doing', label: 'Doing' }, { value: 'hold', label: 'On hold' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' }] as const;
 
 /** The way into the work side: Projects, Tasks, Notes; the projects and the tasks, each narrowed the way you choose. */
 export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
@@ -67,7 +67,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
   const sorted = sortTasks(filterTasks(tasks, { day, statuses: taskStatuses, forMe }));
   const shownTasks = dayBlocks?.order(sorted) ?? sorted;
   const projectName = (id: string | null) => projects.find((p) => p.id === id)?.name ?? null;
-  const open = tasks.filter((t) => (t.status === 'todo' || t.status === 'doing') && (!forMe || t.assigneeUids.includes(forMe))).length;
+  const open = tasks.filter((t) => isOpen(t) && (!forMe || t.assigneeUids.includes(forMe))).length;
 
   return (
     <WorkShell navigate={navigate} crumbs={[{ label: 'Home', to: 'home' }, { label: 'Tasks' }]} title="Tasks">

@@ -11,7 +11,7 @@ const DOTS_SHOWN = 3;
 export const DayDots: React.FC<{ tasks: readonly Task[] }> = ({ tasks }) => (
   <span className="flex items-center gap-0.5" aria-label={tasks.length ? `${tasks.length} tasks` : undefined}>
     {tasks.slice(0, DOTS_SHOWN).map((task) => (
-      <span key={task.id} className={`w-1.5 h-1.5 rounded-full ${task.status === 'doing' ? 'bg-[var(--sepia-mark)]' : task.status === 'todo' ? 'bg-ink' : 'bg-ink/25'}`} />
+      <span key={task.id} className={`w-1.5 h-1.5 rounded-full ${task.status === 'doing' ? 'bg-[var(--sepia-mark)]' : task.status === 'todo' || task.status === 'hold' ? 'bg-ink' : 'bg-ink/25'}`} />
     ))}
     {tasks.length > DOTS_SHOWN && <span className="font-mono-main text-[9px] text-ink/40">+</span>}
   </span>

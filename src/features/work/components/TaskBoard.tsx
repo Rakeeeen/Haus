@@ -163,7 +163,7 @@ export const TaskBoard: React.FC<{
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
-      <div className={`grid grid-cols-1 gap-4 ${columns.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
+      <div className={`grid grid-cols-1 gap-4 ${columns.length === 5 ? 'md:grid-cols-3 lg:grid-cols-5' : 'md:grid-cols-4'}`}>
         {columns.map((c) => (
           <Column key={c.value} status={c.value} label={c.label} blocks={blocks} tasks={(c.value !== 'done' && blocks?.order(groups[c.value])) || groups[c.value]} projectName={projectName} personOf={personOf} canEdit={canEdit}
             onOpen={onOpen} onToggleDone={onToggleDone} onAdd={onAdd} canDelete={canDelete} onDelete={onDelete} onContextMenu={onContextMenu} />

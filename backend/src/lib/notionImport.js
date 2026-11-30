@@ -78,7 +78,7 @@ export function parseRelation(cell) {
 
 const norm = (s) => (s ?? '').replace(/[ً-ٰٟ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().toLowerCase();
 
-const TASK_STATUS = { 'لسه': 'todo', 'شغال': 'doing', 'خلصت': 'done', 'اترمت': 'dropped', 'not started': 'todo', 'to do': 'todo', 'todo': 'todo', 'in progress': 'doing', 'doing': 'doing', 'done': 'done', 'complete': 'done', 'dropped': 'dropped' };
+const TASK_STATUS = { 'لسه': 'todo', 'شغال': 'doing', 'خلصت': 'done', 'اترمت': 'dropped', 'not started': 'todo', 'to do': 'todo', 'todo': 'todo', 'in progress': 'doing', 'doing': 'doing', 'on hold': 'hold', 'done': 'done', 'complete': 'done', 'dropped': 'dropped' };
 const PROJECT_STATUS = {
   'تحت التشغيل': 'active', 'تحت التخطيط': 'planning', 'تحت الصيانه بعد العصريه': 'maintenance', 'على جنب': 'paused', 'علي جنب': 'paused', 'خلصت': 'done',
   'in progress': 'active', 'planning': 'planning', 'maintenance': 'maintenance', 'on hold': 'paused', 'done': 'done', 'completed': 'done',

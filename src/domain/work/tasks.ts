@@ -4,6 +4,7 @@ import type { Priority, Task, TaskStatus } from '@/domain/work/types';
 export const TASK_STATUSES: ReadonlyArray<{ value: TaskStatus; label: string }> = [
   { value: 'todo', label: 'To do' },
   { value: 'doing', label: 'Doing' },
+  { value: 'hold', label: 'On hold' },
   { value: 'done', label: 'Done' },
   { value: 'dropped', label: 'Dropped' },
 ];
@@ -40,8 +41,11 @@ export const addDays = (key: string, days: number): string => {
 export const daysBetween = (from: string, to: string): number =>
   Math.round((parseDayKey(to).getTime() - parseDayKey(from).getTime()) / 86_400_000);
 
+/** The statuses of work still to be done. "hold" is started and set aside for a while (a break, an errand). */
+export const OPEN_STATUSES: readonly TaskStatus[] = ['todo', 'doing', 'hold'];
+
 /** Still to be done: not finished and not dropped. */
-export const isOpen = (task: Task): boolean => task.status === 'todo' || task.status === 'doing';
+export const isOpen = (task: Task): boolean => OPEN_STATUSES.includes(task.status);
 
 /** The last day a task covers: its end date, or its own date if it has no (later) end. */
 export const lastDayOf = (task: Pick<Task, 'date' | 'endDate'>): string | null =>
@@ -88,14 +92,15 @@ const byDate = (a: Task, b: Task): number => {
 const byFinished = (a: Task, b: Task): number => (b.doneAt ?? b.updatedAt ?? '').localeCompare(a.doneAt ?? a.updatedAt ?? '') || compareTasks(a, b);
 
 /**
- * The tasks of each status, in order, ready for the board's columns. To do goes by priority, then date. Doing goes by date, so
+ * The tasks of each status, in order, ready for the board's columns. To do goes by priority, then date. Doing and On hold go by date, so
  * what is due first is on top; Done by when it was finished, the latest on top — so a task moved into either lands where its
  * date puts it, not wherever its priority would.
  */
 export function groupByStatus(tasks: readonly Task[]): Record<TaskStatus, Task[]> {
-  const groups: Record<TaskStatus, Task[]> = { todo: [], doing: [], done: [], dropped: [] };
+  const groups: Record<TaskStatus, Task[]> = { todo: [], doing: [], hold: [], done: [], dropped: [] };
   for (const task of sortTasks(tasks)) groups[task.status].push(task);
   groups.doing.sort(byDate);
+  groups.hold.sort(byDate);
   groups.done.sort(byFinished);
   return groups;
 }

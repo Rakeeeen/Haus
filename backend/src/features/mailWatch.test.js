@@ -255,7 +255,7 @@ describe('a bot that has run before', () => {
     const quiet = { 'work_tasks/old': task({ title: 'Forgotten', status: 'todo', date: '2026-11-10', assigneeUids: ['g1'], createdByUid: 'g1' }) };
     const world = await start({ ...GUESTS, ...saved, ...quiet });
     await world.checkOverdue(MORNING);
-    expect(world.lists).toEqual([['work_tasks', 'status', ['todo', 'doing']]]);
+    expect(world.lists).toEqual([['work_tasks', 'status', ['todo', 'doing', 'hold']]]);
     expect(to('sara@x.co')).toHaveLength(1);
     await world.checkOverdue(new Date('2026-11-12T12:00:00Z'));
     expect(world.lists).toHaveLength(1);
