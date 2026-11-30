@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineCard, linesToTell } from './activityNotifications.js';
+import { lineMessage, linesToTell } from './activityNotifications.js';
 
 const at = (iso) => new Date(iso);
 const entry = (id, iso, extra = {}) => ({ id, at: at(iso), name: 'Mona', type: 'task_status', text: 'Moved a task', ...extra });
@@ -17,10 +17,15 @@ describe('linesToTell', () => {
   });
 });
 
-describe('lineCard', () => {
-  it('names the person and says what they did', () => {
-    const embed = lineCard(entry('a', '2026-11-10T10:00:00Z', { type: 'entered', text: 'Opened Haus' })).toJSON();
-    expect(embed.description).toContain('Mona');
-    expect(embed.description).toContain('Opened Haus');
+describe('lineMessage', () => {
+  it('names the person and says what they did, outside and inside the block', () => {
+    const { content } = lineMessage(entry('a', '2026-11-10T10:00:00Z', { type: 'entered', text: 'Opened Haus' }));
+    expect(content.split('\n')[0]).toBe('Mona: Opened Haus');
+    expect(content).toContain('ACTIVITY');
+  });
+  it('keeps typed text from closing the block or pinging anyone', () => {
+    const message = lineMessage(entry('a', '2026-11-10T10:00:00Z', { text: '```@everyone' }));
+    expect(message.content.match(/```/g)).toHaveLength(2);
+    expect(message.allowedMentions).toEqual({ parse: [] });
   });
 });

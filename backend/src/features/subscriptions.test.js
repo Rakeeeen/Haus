@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cairoClock, isDueAt } from './subscriptions.js';
+import { cairoClock, isDueAt, renewalNotice } from './subscriptions.js';
 
 const sub = (over = {}) => ({ name: 'Netflix', cost: 300, renewalDay: 15, reminderTime: '09:00', intervalMonths: 1, startDate: '2026-01-10', ...over });
 const clock = (year, month, day, hour = 9, minute = 0) => ({ year, month, day, hour, minute });
@@ -62,5 +62,13 @@ describe('cairoClock', () => {
     const { day, hour } = cairoClock(new Date('2026-10-17T17:00:00Z'));
     expect(day).toBe(17);
     expect([19, 20]).toContain(hour);
+  });
+});
+
+describe('renewalNotice', () => {
+  it('says what renews and leaves out a missing bank', () => {
+    const notice = renewalNotice({ name: 'Netflix', cost: 200, bank: '' }, new Date('2026-11-30T12:00:00Z'));
+    expect(notice.text).toContain('Netflix');
+    expect(notice.details).toEqual([['Amount', '200 EGP'], ['Due', '30 Nov']]);
   });
 });

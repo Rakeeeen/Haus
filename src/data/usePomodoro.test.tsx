@@ -133,6 +133,7 @@ describe('the focus timer', () => {
     expect(result.current.logs[0].duration).toBe(10);
     expect(result.current.weekStats[0].minutes).toBe(10);
     expect(result.current).toMatchObject({ mode: 'break', running: true, breakDuration: 2, timeLeft: 120 });
+    expect(sent()).toMatchObject({ type: 'focus_complete', focusMinutes: 25, focusedMinutes: 10, overtimeSeconds: 0 });
   });
 
   it('saving does nothing during a break', () => {

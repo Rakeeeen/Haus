@@ -45,7 +45,7 @@ export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx
       const session = {
         dayIndex: todayIdx,
         entry: { time: clockTime(now), duration: minutes },
-        notification: { id: crypto.randomUUID(), type: 'focus_complete' as const, focusMinutes: focusDuration, overtimeSeconds: live.overtime, at: now.toISOString() },
+        notification: { id: crypto.randomUUID(), type: 'focus_complete' as const, focusMinutes: focusDuration, overtimeSeconds: live.overtime, focusedMinutes: minutes, at: now.toISOString() },
       };
       updateValuesTogether(['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'focus_notification'], (saved) => {
         const next = sessionSavedAtIsha({

@@ -1,32 +1,36 @@
 import { describe, it, expect } from 'vitest';
-import { embedFor, isToAnnounce } from './focusNotifications.js';
+import { noticeFor, isToAnnounce } from './focusNotifications.js';
 
 const event = (over = {}) => ({ id: 'e1', type: 'focus_complete', focusMinutes: 25, overtimeSeconds: 0, at: new Date(1_000_000).toISOString(), ...over });
 
-describe('embedFor', () => {
+describe('noticeFor', () => {
   it('a finished timer asks for a break', () => {
-    expect(embedFor(event({ type: 'focus_timer_up' }))).toMatchObject({ title: '🔔 Focus Session Finished!', description: 'You finished **25m**, take a break.' });
+    expect(noticeFor(event({ type: 'focus_timer_up' }))).toMatchObject({ title: 'Time Up', details: [['Focus', '25m']] });
   });
 
   it('a logged session adds the overtime to the goal', () => {
-    const embed = embedFor(event({ overtimeSeconds: 7 * 60 + 5 }));
-    expect(embed.description).toContain('**32m**');
-    expect(embed.fields).toEqual([
-      { name: 'Base Goal', value: '25m', inline: true },
-      { name: 'Overtime', value: '7m 5s', inline: true },
-    ]);
+    const notice = noticeFor(event({ overtimeSeconds: 7 * 60 + 5 }));
+    expect(notice.text).toContain('32m');
+    expect(notice.details).toEqual([['Goal', '25m'], ['Overtime', '7m 5s']]);
+  });
+
+  it('a session ended early reports the minutes really focused, not the goal', () => {
+    const notice = noticeFor(event({ focusedMinutes: 12 }));
+    expect(notice.text).toContain('12m');
+    expect(notice.text).not.toContain('25m');
+    expect(notice.details).toEqual([['Goal', '25m'], ['Focused', '12m']]);
   });
 
   it('a session with no overtime says so', () => {
-    expect(embedFor(event()).fields[1].value).toBe('0m 0s');
+    expect(noticeFor(event()).details[1]).toEqual(['Overtime', '0m 0s']);
   });
 
   it('the end of a break sends you back to work', () => {
-    expect(embedFor(event({ type: 'break_complete' })).title).toBe('☕ Break Time Over');
+    expect(noticeFor(event({ type: 'break_complete' })).title).toBe('Back to Work');
   });
 
   it('an event it does not know has no message', () => {
-    expect(embedFor(event({ type: 'focus_started' }))).toBeNull();
+    expect(noticeFor(event({ type: 'focus_started' }))).toBeNull();
   });
 });
 

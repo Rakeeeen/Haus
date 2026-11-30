@@ -119,15 +119,19 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [checkpoint, checkpointReady, focusDuration, applyTimer]);
 
   // ── Telling the bot ──────────────────────────────────────────────────────────────────────────────
-  const notifyFocus = useCallback((type: FocusNotification['type'], overtimeSeconds = 0) => {
-    void setNotification({ id: crypto.randomUUID(), type, focusMinutes: focusDuration, overtimeSeconds, at: new Date().toISOString() });
+  const notifyFocus = useCallback((type: FocusNotification['type'], overtimeSeconds = 0, focusedMinutes?: number) => {
+    void setNotification({
+      id: crypto.randomUUID(), type, focusMinutes: focusDuration, overtimeSeconds, at: new Date().toISOString(),
+      // Firestore refuses `undefined`, so the field is only there when there is a number.
+      ...(focusedMinutes === undefined ? {} : { focusedMinutes }),
+    });
   }, [focusDuration, setNotification]);
 
   /** A finished focus session: one more session, a log line, today's minutes, and the bot told with the full time (base + overtime). */
   const recordFinishedSession = useCallback((minutes: number, overtimeSeconds: number, at: Date = new Date()) => {
     setSessions((s) => s + 1);
     setLogs((l) => [{ time: clockTime(at), duration: minutes }, ...l]);
-    notifyFocus('focus_complete', overtimeSeconds);
+    notifyFocus('focus_complete', overtimeSeconds, minutes);
     setWeekStats((week) => recordSession(weekOrSeed(week, POMODORO_WEEKLY_MOCK), todayIdx, minutes));
   }, [todayIdx, setSessions, setLogs, setWeekStats, notifyFocus]);
 

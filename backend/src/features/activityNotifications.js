@@ -1,5 +1,4 @@
 import { getDocument, setDocument, watchCollectionAfter } from '../lib/firestore.js';
-import { card } from '../lib/ui.js';
 
 // Tells Discord what a guest does in Haus. The web app writes a line to `activity_log` for each action (signing in, adding,
 // moving or deleting a task, a comment — see src/data/activityLog.ts); this watches for them and posts each one to a channel.
@@ -11,8 +10,6 @@ import { card } from '../lib/ui.js';
 const MAX_AT_ONCE = 20;
 const RETRY_MS = 60 * 1000;
 
-const ICON = { entered: '🚪', task_created: '➕', task_status: '🔄', task_deleted: '🗑️', comment: '💬' };
-
 /** The lines to tell now: newer than `since`, oldest first. `entries` are `{ id, at: Date, ... }`. */
 export function linesToTell(entries, since) {
   return entries
@@ -20,15 +17,27 @@ export function linesToTell(entries, since) {
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
-/** One line as a Discord card: who, then what they did. */
-export function lineCard(entry) {
-  const embed = card({
-    domain: 'system',
-    big: `${ICON[entry.type] ?? '•'} ${entry.name || 'A guest'}`,
-    headline: entry.text,
-    note: 'Haus · a guest did this',
+const ESC = '\u001b';
+const dim = (text) => `${ESC}[30m${text}${ESC}[0m`;
+const bold = (text) => `${ESC}[1;37m${text}${ESC}[0m`;
+// What people typed must not close the code block early or break its rows.
+const clean = (text) => String(text ?? '').replace(/`/g, "'").replace(/\s+/g, ' ').trim();
+
+/**
+ * One line as a Discord message: who and what as plain words (so the notification shows them), then the same in a
+ * code block. Nothing in it pings anyone.
+ */
+export function lineMessage(entry) {
+  const who = clean(entry.name) || 'A guest';
+  const did = clean(entry.text);
+  const when = new Date(entry.at).toLocaleString('en-GB', {
+    timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
   });
-  return embed.setTimestamp(entry.at);
+  const rows = [['who', who], ['did', did], ['time', when]].map(([label, value]) => `${dim(label.padEnd(6))}${value}`);
+  return {
+    content: [`${who}: ${did}`, '```ansi', bold('ACTIVITY'), ...rows, '```'].join('\n'),
+    allowedMentions: { parse: [] },
+  };
 }
 
 const toEntry = (doc) => {
@@ -57,9 +66,9 @@ export function watchActivity(client, channelId) {
       const channel = await client.channels.fetch(channelId);
       const skipped = Math.max(0, due.length - MAX_AT_ONCE);
       const toSend = due.slice(skipped);
-      if (skipped) await channel.send(`…and ${skipped} earlier ${skipped === 1 ? 'action' : 'actions'} while the bot was off.`);
+      if (skipped) await channel.send(`${skipped} earlier ${skipped === 1 ? 'action' : 'actions'} happened while I was off.`);
       for (const entry of toSend) {
-        await channel.send({ embeds: [lineCard(entry)] });
+        await channel.send(lineMessage(entry));
         since = entry.at.toISOString();
         await setDocument('mail_state', 'activity', { since });
       }

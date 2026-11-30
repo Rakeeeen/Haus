@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { sendEmbed } from '../lib/alerts.js';
-import { NAME } from '../lib/brand.js';
+import { sendTicket } from '../lib/alerts.js';
 import { dashboardConfigured, watchDashboardValue } from '../lib/firestore.js';
 
 // Payit (subscription) renewal reminders. The list lives in Firestore (`finance_subscriptions`, what the Payit page saves);
@@ -120,22 +119,11 @@ function rememberSent(keys, today) {
   }
 }
 
-/** Posts today's reminder for one subscription. */
-async function sendSubscriptionAlert(client, channelId, sub, now = new Date()) {
-  const date = now.toLocaleDateString('en-EG', { timeZone: TIME_ZONE, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const amount = `${sub.cost.toLocaleString('en-EG')} EGP`;
-  await sendEmbed(client, channelId, {
-    title: 'Payit Renewal Due',
-    color: 0xE2583A,
-    description: `**${sub.name}** is renewing today — make sure it's covered.`,
-    fields: [
-      { name: 'Amount', value: `\`${amount}\``, inline: true },
-      { name: 'Bank', value: sub.bank || '—', inline: true },
-      { name: 'Date', value: date, inline: false },
-    ],
-    footer: { text: `${NAME} · Finance · Payit` },
-    thumbnail: { url: 'https://cdn-icons-png.flaticon.com/512/2088/2088617.png' },
-  }, `**Payit Due: ${sub.name}**\n${amount} · ${sub.bank || 'Unknown'}\n${date}`);
+/** The words and ticket of one renewal. */
+export function renewalNotice(sub, now = new Date()) {
+  const due = now.toLocaleDateString('en-GB', { timeZone: TIME_ZONE, day: 'numeric', month: 'short' });
+  const details = [['Amount', `${Number(sub.cost).toLocaleString('en-EG')} EGP`], ['Bank', sub.bank], ['Due', due]];
+  return { text: `${sub.name} renews today. Make sure it is covered.`, title: 'Renewal', details: details.filter(([, value]) => value) };
 }
 
 /** Run once a minute: sends a reminder for every subscription that is due and hasn't been told about today. */
@@ -148,6 +136,6 @@ export async function remindDueSubscriptions(client, channelId, now = new Date()
   for (const sub of due) {
     // Marked before sending: a send that fails or takes long isn't started twice by the next minute.
     rememberSent(new Set([...sent, `${sub.id ?? sub.name}:${today}`]), today);
-    await sendSubscriptionAlert(client, channelId, sub, now);
+    await sendTicket(client, channelId, renewalNotice(sub, now));
   }
 }

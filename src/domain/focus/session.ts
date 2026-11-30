@@ -31,6 +31,8 @@ export interface FocusNotification {
   focusMinutes: number;
   /** Time past the goal, in seconds (0 unless the session ran over). */
   overtimeSeconds: number;
+  /** Minutes actually focused in a saved session — less than the goal when it was ended early. Only on `focus_complete`. */
+  focusedMinutes?: number;
   at: string;             // ISO
 }
 
