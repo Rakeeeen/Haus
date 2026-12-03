@@ -24,7 +24,6 @@ import { GoldPriceRefresher } from '@/app/GoldPriceRefresher';
 import { DesktopTray } from '@/app/DesktopTray';
 import { DesktopSettings } from '@/app/DesktopSettings';
 import { QuitHold } from '@/app/QuitHold';
-import { useDesktopZoom } from '@/app/useDesktopZoom';
 import { isDesktopApp } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -163,7 +162,6 @@ const AppRoutes: React.FC = () => {
 };
 
 const App: React.FC = () => {
-  useDesktopZoom();
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <TooltipLayer />

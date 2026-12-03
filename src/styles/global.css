@@ -53,6 +53,17 @@
   --radius-box: 10px;
 }
 
+/* A squircle (`corner-shape`, below) curves in far less than a circle of the same radius: where a browser draws only the
+   circle (Safari, the Mac app's WebKit), the radius is cut to the circle that leaves the same corner (about 0.6×), so the
+   cards look the same as in Chrome. */
+@supports not (corner-shape: squircle) {
+  :root {
+    --radius-card: 10px;
+    --radius-modal: 11px;
+    --radius-box: 6px;
+  }
+}
+
 /* The runtime palette (:root / body.dark-theme below) exposed to Tailwind, so `text-ink/40`,
    `bg-paper-dark`, `border-ink/10` … generate real CSS and follow dark mode. `inline` keeps
    them as live var() references instead of copying the light-theme values. */
@@ -449,15 +460,6 @@ body.dark-theme [data-active] {
 /* Hide the native cursor globally (ui/CustomCursor draws it) — must be outside @layer to beat Tailwind utilities */
 *, *::before, *::after {
   cursor: none !important;
-}
-
-/* The Mac app's view magnified (a pinch, ⌘ with the wheel: app/useDesktopZoom): the page can't tell where the enlarged
-   pointer is, so the drawn cursor gives way to the Mac's own until the zoom is back to 1. */
-html[data-magnified], html[data-magnified] *, html[data-magnified] *::before, html[data-magnified] *::after {
-  cursor: revert !important;
-}
-html[data-magnified] .custom-cursor-wrapper {
-  display: none !important;
 }
 
 /* The custom pointer's arrow: over something clickable it tilts, as a hand turns a pen towards a

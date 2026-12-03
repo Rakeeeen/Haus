@@ -565,8 +565,9 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
 (`capabilities/default.json`), and only its own commands.
 
 - **The menu bar mark** (`tray.rs`). The stone logo while nothing runs; its menu is "Add a glass", "Start focus" (or
-  Resume / Pause / Take a break / Skip break), Open Haus, Quit Haus. While a session runs it is the pixel clock and the
-  time left (`clock_icon.rs`, the same face and digits as the app). `app/DesktopTray.tsx` (mounted for the owner, only
+  Resume / Pause / Take a break / Skip break), Open Haus, Quit Haus. While a session runs it is a plain clock drawn like the
+  Mac's own menu bar symbols (`clock_icon.rs`, smooth, 18 pt, its hand turning once a minute) and the time left as the
+  status item's own text, in the menu bar's font with digits of one width. `app/DesktopTray.tsx` (mounted for the owner, only
   in the app) sends the state built by `domain/desktopTray.ts`, only when it changes; the app moves the clock itself
   once a second, so it keeps time while the window is hidden and macOS slows the page. A menu click comes back to the
   page as `haus:tray` and is done with the page's own hooks, as Home's cards do it.
@@ -581,22 +582,20 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
 - **Touch ID** (`touch_id.rs`). An app's web view has no passkeys without an Apple entitlement, so `TouchIDGate` asks
   macOS directly (LocalAuthentication; the Mac password works when Touch ID can't).
 - **Settings** (`settings.rs`, `app/DesktopSettings.tsx`): ⌘, or "Settings…" in the menu bar mark opens a dialog in the
-  page (the usual `AppModal`, there before sign-in too): open at login (a macOS login item, `tauri-plugin-autostart`;
-  started that way the app gets `--login` and can stay in the menu bar), and whether the focus clock shows the time
+  page (the usual `AppModal`, there before sign-in too): open at login (`login_item.rs`: macOS's own login item,
+  `SMAppService.mainApp`, which follows the app wherever it is and opens System Settings when it needs approval; a start
+  at login is told by the Apple event Haus was opened with, and can stay in the menu bar. An older launch agent file,
+  `~/Library/LaunchAgents/Haus.plist`, is removed on start), and whether the focus clock shows the time
   beside it. They belong to this Mac, so they are a file in the app's folder, not Firestore.
-- **A browser's window, not a bare web view** (`tune_webview` in `lib.rs`): a two-finger swipe goes back and forward, a
-  pinch magnifies, and the page draws at the screen's full rate (WebKit holds an app's web view to 60 fps unless the
+- **A browser's window, not a bare web view** (`tune_webview` in `lib.rs`): a two-finger swipe goes back and forward, and
+  the page draws at the screen's full rate (WebKit holds an app's web view to 60 fps unless the
   `PreferPageRenderingUpdatesNear60FPSEnabled` feature is switched off; it has no public setter, so it is found by
-  name and skipped if WebKit renames it). Zoom is the magnifying kind only (`zoom.rs`): ⌘ or ⌃ with the mouse
-  wheel and ⌘+ / ⌘− / ⌘0 (`app/useDesktopZoom.ts`, `domain/desktopZoom.ts`) enlarge the view around the pointer as the
-  pinch does. WebKit's `setMagnification:centeredAtPoint:` doesn't keep that point still, so `zoom.rs` hands it the point
-  that does (its comment has the sum). While the view is magnified the page can't place its drawn cursor, so the app
-  tells it (`haus:magnified`) and global.css gives the Mac's own cursor back until the zoom is 1 again.
+  name and skipped if WebKit renames it). There is no zoom: WebKit's magnifying zoom was heavy, and the page's drawn
+  cursor can't follow it.
 - **⌘Q must be held** (`quit.rs`, `app/QuitHold.tsx`), as Chrome's "Warn before quitting": a press shows "Hold ⌘Q to
-  quit", and Haus ends after 0.6 s held; "Quit Haus" clicked in a menu quits at once (the last key press against the
-  last click, `by_keyboard`). The hold is read from the keyboard (CoreGraphics), since macOS doesn't give an
-  app the key-up of a ⌘ shortcut. The app menu's item is `quit-held`: menu ids are shared with the menu bar mark's, whose
-  `quit` ends Haus at once.
+  quit", and Haus ends after 0.6 s held; "Quit Haus" clicked in a menu quits at once. ⌘Q is taken by an `NSEvent` local
+  monitor before the menu sees it (so the menu item is reached only by a click), and letting go of ⌘ or Q cancels. Not
+  CoreGraphics' key state: that needs Input Monitoring, and without it the installed app quit at once.
 - **The page starts below the title bar** (`tune_webview` clears the window's full-size-content flag): under it, the
   page's hidden cursor also hid the Mac's over the close / minimise / zoom buttons.
 - **Closing the window hides it**; the Dock icon or "Open Haus" brings it back, Quit (menu bar or ⌘Q) ends it. Links

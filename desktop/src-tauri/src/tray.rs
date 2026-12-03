@@ -1,6 +1,6 @@
 //! The menu bar mark. Haus's page tells it what to show (`set_tray`, from `app/DesktopTray.tsx`): the menu's items, and the
-//! focus timer while a session runs. It shows the Haus logo when no session runs, and the pixel clock with the time left
-//! while one does. The clock is moved here, from the timer's numbers, once a second, so it keeps time even while the
+//! focus timer while a session runs. It shows the Haus logo when no session runs, and a clock with the time left beside
+//! it while one does. The clock is moved here, from the timer's numbers, once a second, so it keeps time even while the
 //! window is hidden and the page inside it is slowed down by macOS.
 //!
 //! A click on one of the page's items is handed back to the page (`haus:tray`), which does it as its own buttons would.
@@ -92,17 +92,48 @@ fn refresh(app: &AppHandle) {
         return;
     }
     let (rgba, width, height) = match &face {
-        Some((elapsed, text)) => clock_icon::render(*elapsed, text),
+        Some((elapsed, _)) => clock_icon::render(*elapsed),
         None => match Image::from_bytes(LOGO) {
             Ok(logo) => (logo.rgba().to_vec(), logo.width(), logo.height()),
             Err(_) => return,
         },
     };
+    let title = face.map(|(_, text)| text).filter(|text| !text.is_empty());
     // Handed over at its Retina scale: Tauri's own `set_icon` says 1 pixel = 1 point, which draws a 36 px picture at the
     // menu bar's full 22 pt, stretched over 44 screen pixels — too big, and blurred.
     let Ok(icon) = tray_icon::Icon::from_rgba_with_scale(rgba, width, height, clock_icon::SCALE) else { return };
-    if tray.with_inner_tray_icon(move |inner| inner.set_icon_templated(Some(icon))).is_ok() {
+    let drawn = tray.with_inner_tray_icon(move |inner| {
+        inner.set_icon_templated(Some(icon)).is_ok() && {
+            // The time is the status item's own text, in the menu bar's font as the Mac's clock is, with digits of one
+            // width so it doesn't shift as it counts.
+            inner.set_title(title.as_deref());
+            #[cfg(target_os = "macos")]
+            if let Some(item) = inner.ns_status_item() {
+                unsafe { use_menu_bar_digits(objc2::rc::Retained::as_ptr(&item).cast()) };
+            }
+            true
+        }
+    });
+    if drawn.unwrap_or(false) {
         *shown = key;
+    }
+}
+
+/// Sets the status item's text in the menu bar's font, with digits all of one width.
+#[cfg(target_os = "macos")]
+unsafe fn use_menu_bar_digits(item: *const objc2::runtime::AnyObject) {
+    use objc2::msg_send;
+    use objc2::runtime::{AnyClass, AnyObject};
+    let Some(item) = item.as_ref() else { return };
+    let button: *mut AnyObject = msg_send![item, button];
+    let Some(button) = button.as_ref() else { return };
+    let Some(font_class) = AnyClass::get(c"NSFont") else { return };
+    let menu_bar: *mut AnyObject = msg_send![font_class, menuBarFontOfSize: 0.0f64];
+    let size: f64 = menu_bar.as_ref().map(|font| msg_send![font, pointSize]).unwrap_or(13.0);
+    const REGULAR: f64 = 0.0;
+    let font: *mut AnyObject = msg_send![font_class, monospacedDigitSystemFontOfSize: size, weight: REGULAR];
+    if !font.is_null() {
+        let _: () = msg_send![button, setFont: font];
     }
 }
 

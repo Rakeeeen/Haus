@@ -6,15 +6,13 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
-use tauri_plugin_autostart::ManagerExt;
 
-/// The argument the login item starts Haus with, so a start at login can stay in the menu bar.
-pub const LOGIN_ARG: &str = "--login";
+use crate::login_item;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
-    /// Haus starts when the Mac does (kept by macOS as a login item, read back from there).
+    /// Haus starts when the Mac does (kept by macOS as a login item, `login_item.rs`, read back from there).
     pub open_at_login: bool,
     /// Started at login: the window opens (true), or Haus waits in the menu bar (false).
     pub login_shows_window: bool,
@@ -41,7 +39,7 @@ pub fn load(app: &AppHandle) -> Settings {
         .and_then(|path| std::fs::read_to_string(path).ok())
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
-    settings.open_at_login = app.autolaunch().is_enabled().unwrap_or(false);
+    settings.open_at_login = login_item::is_on();
     settings
 }
 
@@ -53,11 +51,6 @@ fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     std::fs::write(path, serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
 }
 
-/// Whether this start was the login item's.
-pub fn started_at_login() -> bool {
-    std::env::args().any(|arg| arg == LOGIN_ARG)
-}
-
 #[tauri::command]
 pub fn get_settings(app: AppHandle, store: State<'_, SettingsStore>) -> Settings {
     let settings = load(&app);
@@ -67,10 +60,8 @@ pub fn get_settings(app: AppHandle, store: State<'_, SettingsStore>) -> Settings
 
 #[tauri::command]
 pub fn set_settings(app: AppHandle, store: State<'_, SettingsStore>, settings: Settings) -> Result<Settings, String> {
-    let autolaunch = app.autolaunch();
-    if settings.open_at_login != autolaunch.is_enabled().unwrap_or(false) {
-        let changed = if settings.open_at_login { autolaunch.enable() } else { autolaunch.disable() };
-        changed.map_err(|e| e.to_string())?;
+    if settings.open_at_login != login_item::is_on() {
+        login_item::set(settings.open_at_login)?;
     }
     save(&app, &settings)?;
     *store.0.lock().unwrap() = settings.clone();

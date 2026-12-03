@@ -1,23 +1,22 @@
 //! Haus on the Mac: the live site (https://haus.rakeeeen.com) in a window of its own, so every deploy reaches the app
 //! without a new download, plus what only an app can do — a mark in the menu bar (`tray`), signing in through the
-//! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,), zoom that magnifies (`zoom`) and
-//! a ⌘Q that must be held (`quit`).
+//! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,) and a ⌘Q that
+//! must be held (`quit`).
 //!
 //! Closing the window hides it: the page keeps running behind the menu bar mark (the focus timer, the water count), and
 //! the Dock icon or "Open Haus" brings it back. "Quit Haus", or ⌘Q held, ends it.
 
 mod clock_icon;
+mod login_item;
 mod quit;
 mod settings;
 mod sign_in;
 mod touch_id;
 mod tray;
-mod zoom;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
-use tauri_plugin_autostart::MacosLauncher;
 
 /// Shows the window and brings Haus to the front.
 pub fn show_main_window(app: &AppHandle) {
@@ -48,8 +47,7 @@ fn open_in_browser(url: &Url) {
 }
 
 /// What WebKit doesn't do in an app's own web view unless asked, though Safari and Chrome do it: draw at the screen's
-/// full rate (120 Hz on ProMotion and fast monitors, not 60), go back and forward with a two-finger swipe, and zoom
-/// with a pinch. The first is a WebKit feature switch with no public setter, so it is found by its name and skipped
+/// full rate (120 Hz on ProMotion and fast monitors, not 60), and go back and forward with a two-finger swipe. The first is a WebKit feature switch with no public setter, so it is found by its name and skipped
 /// quietly if a future WebKit renames it.
 #[cfg(target_os = "macos")]
 fn tune_webview(window: &WebviewWindow) {
@@ -70,7 +68,6 @@ fn tune_webview(window: &WebviewWindow) {
             }
         }
         let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: Bool::YES];
-        let _: () = msg_send![view, setAllowsMagnification: Bool::YES];
 
         let Some(preferences_class) = AnyClass::get(c"WKPreferences") else { return };
         let features_selector = Sel::register(c"_features");
@@ -143,14 +140,13 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 first.remove(&item)?;
             }
         }
-        first.append(&MenuItem::with_id(app, "quit-held", "Quit Haus", true, Some("CmdOrCtrl+Q"))?)?;
+        first.append(&MenuItem::with_id(app, "quit-app", "Quit Haus", true, Some("CmdOrCtrl+Q"))?)?;
     }
     Ok(menu)
 }
 
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![settings::LOGIN_ARG])))
         .manage(tray::TrayStore::default())
         .manage(settings::SettingsStore::default())
         .invoke_handler(tauri::generate_handler![
@@ -158,31 +154,28 @@ pub fn run() {
             sign_in::start_google_sign_in,
             touch_id::touch_id,
             settings::get_settings,
-            settings::set_settings,
-            zoom::magnify
+            settings::set_settings
         ])
         .menu(app_menu)
         .on_menu_event(|app, event| {
             match event.id().as_ref() {
                 "settings" => open_settings(app),
-                // Not "quit": that is the menu bar mark's Quit (tray.rs), which quits at once, and menu ids are shared.
-                "quit-held" => quit::pressed(app),
+                // Reached only by a click: ⌘Q itself is taken before the menu sees it, and must be held (quit.rs).
+                "quit-app" => app.exit(0),
                 _ => {}
-            }
-        })
-        .on_page_load(|_webview, payload| {
-            if payload.event() == PageLoadEvent::Finished {
-                zoom::page_loaded();
             }
         })
         .setup(|app| {
             let handle = app.handle();
+            // Asked first, while the event Haus was started with is still the current one.
+            let at_login = login_item::launched_at_login();
+            login_item::move_from_old_agent();
             let settings = settings::load(handle);
             *app.state::<settings::SettingsStore>().0.lock().unwrap() = settings.clone();
             // Started at login, Haus can wait in the menu bar; opened any other way, its window comes up.
-            create_main_window(handle, !settings::started_at_login() || settings.login_shows_window)?;
+            create_main_window(handle, !at_login || settings.login_shows_window)?;
             tray::create(handle)?;
-            zoom::watch(handle);
+            quit::watch(handle);
             Ok(())
         })
         .on_window_event(|window, event| {
