@@ -7,7 +7,8 @@ import { useDismiss } from '@/ui/useDismiss';
 import { AchievementRow } from '@/features/home/components/AchievementRow';
 import type { GreetingParts } from '@/features/home/useGreeting';
 import { offersMacInstall } from '@/domain/macInstall';
-import { isDesktopApp, MAC_APP_DOWNLOAD_URL, macAppKnown } from '@/lib/desktopShell';
+import { isDesktopApp } from '@/lib/desktopShell';
+import { MacInstallModal } from '@/features/home/components/MacInstallModal';
 
 /** The top line: the greeting (or the evening's journal line), then the profile picture and the menu. */
 export const HomeHeader: React.FC<{
@@ -34,13 +35,13 @@ export const HomeHeader: React.FC<{
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useDismiss(showMenu, () => setShowMenu(false), [menuRef]);
-  // The Mac app, offered only in a browser on a Mac that hasn't got it yet (domain/macInstall.ts).
+  // The Mac app, offered in a browser on a Mac only (domain/macInstall.ts); it opens the steps and the download.
   const offerMacApp = useMemo(() => offersMacInstall({
     userAgent: navigator.userAgent,
     maxTouchPoints: navigator.maxTouchPoints,
     inApp: isDesktopApp(),
-    appKnown: macAppKnown(),
   }), []);
+  const [showMacInstall, setShowMacInstall] = useState(false);
 
   return (
     <header className="w-full max-w-[1400px] mx-auto mb-6 md:mb-12 lg:mb-16 flex flex-row items-center justify-between gap-4 border-b border-ink/10 pb-4 md:pb-6">
@@ -126,7 +127,7 @@ export const HomeHeader: React.FC<{
 
                 {offerMacApp && (
                   <IconButton
-                    onClick={() => { setShowMenu(false); window.location.href = MAC_APP_DOWNLOAD_URL; }}
+                    onClick={() => { setShowMenu(false); setShowMacInstall(true); }}
                     data-tip="Install Haus for Mac"
                     aria-label="Install Haus for Mac"
                   >
@@ -142,6 +143,7 @@ export const HomeHeader: React.FC<{
           </AnimatePresence>
         </div>
       </div>
+      <MacInstallModal isOpen={showMacInstall} onClose={() => setShowMacInstall(false)} />
     </header>
   );
 };

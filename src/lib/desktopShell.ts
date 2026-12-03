@@ -31,15 +31,3 @@ export function onDesktopEvent<T>(name: string, listener: (detail: T) => void): 
 
 /** Where the Mac app is downloaded from: the newest release of the repository on GitHub (`desktop/`, built by hand). */
 export const MAC_APP_DOWNLOAD_URL = 'https://github.com/Rakeeeen/Haus/releases/latest/download/Haus.dmg';
-
-const MAC_APP_KEY = 'hausMacApp';
-
-/** This browser has just signed the Mac app in, so the app is on this Mac: the site stops offering it here. */
-export function rememberMacApp(): void {
-  try { localStorage.setItem(MAC_APP_KEY, '1'); } catch { /* private mode: it is only a hint */ }
-}
-
-/** Whether this browser has signed the Mac app in before. */
-export function macAppKnown(): boolean {
-  try { return localStorage.getItem(MAC_APP_KEY) === '1'; } catch { return false; }
-}

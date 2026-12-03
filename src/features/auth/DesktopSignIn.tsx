@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/ui/Button';
 import { googleTokensByPopup } from '@/data/auth';
 import { desktopCallbackUrl, type DesktopSignInRequest } from '@/domain/desktopSignIn';
@@ -6,7 +6,6 @@ import { IconLogin } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
 import { CustomCursor } from '@/ui/CustomCursor';
-import { rememberMacApp } from '@/lib/desktopShell';
 
 /**
  * The browser half of the Mac app's sign-in (`domain/desktopSignIn.ts`): Google's usual sign-in, then the browser goes back
@@ -16,7 +15,6 @@ export const DesktopSignIn: React.FC<{ request: DesktopSignInRequest }> = ({ req
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // Only the Mac app opens this page, so the app is on this Mac: the site stops offering it in this browser.
-  useEffect(rememberMacApp, []);
 
   const signIn = async () => {
     setBusy(true);

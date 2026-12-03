@@ -576,9 +576,9 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
   `/?desktop-sign-in=<port>&state=<random>`; there Google's usual popup runs (on a second, in-memory Firebase app, so the
   browser itself is not signed in or out), and the browser is sent to `http://127.0.0.1:<port>/callback` with Google's
   tokens. Only a callback with the same `state` is taken; the app signs in with `signInWithCredential`.
-  That page draws Haus's cursor too (the system's is hidden on every page), and remembers in the browser that the app is
-  on this Mac, so the site's "Install Haus for Mac" (the ⋮ menu on Home, `domain/macInstall.ts`: a Mac, not in the app,
-  not known there) stops showing. It downloads the newest GitHub release's `Haus.dmg`.
+  That page draws Haus's cursor too (the system's is hidden on every page). The site's "Install Haus for Mac" (the ⋮
+  menu on Home, `domain/macInstall.ts`: a browser on a Mac, not the app) opens `MacInstallModal`: the first-time steps
+  (drag into Applications, Open Anyway) and the newest GitHub release's `Haus.dmg`.
 - **Touch ID** (`touch_id.rs`). An app's web view has no passkeys without an Apple entitlement, so `TouchIDGate` asks
   macOS directly (LocalAuthentication; the Mac password works when Touch ID can't).
 - **Settings** (`settings.rs`, `app/DesktopSettings.tsx`): ⌘, or "Settings…" in the menu bar mark opens a dialog in the
