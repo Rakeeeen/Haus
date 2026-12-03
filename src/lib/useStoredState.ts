@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 
 /**
- * State that survives a refresh: kept in this browser's localStorage under `key`. `valid` says whether what was stored
+ * State that survives a refresh: kept in this browser's localStorage under `key` (this device only; a screen's
+ * filters and views are kept with the account instead, `data/usePreference.ts`). `valid` says whether what was stored
  * is still a value the screen understands (a choice may be renamed later); if not, `initial` is used. Without storage
  * (a private window) it is plain state.
  */
@@ -26,3 +27,5 @@ export const oneOf = <T extends string>(options: readonly T[]) => (value: unknow
 export const manyOf = <T extends string>(options: readonly T[]) => (value: unknown): value is T[] => Array.isArray(value) && value.every(oneOf(options));
 /** A validator for a "YYYY-MM-DD" day. */
 export const isDay = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+/** A validator for a non-empty string (an id, a person's key). */
+export const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;

@@ -3,6 +3,8 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import { buildFocusReports, focusTargetHours, focusTip } from '@/domain/focus/report';
 import type { ReportView } from '@/domain/report';
 import { usePomodoro } from '@/data/usePomodoro';
+import { usePreference } from '@/data/usePreference';
+import { oneOf } from '@/lib/useStoredState';
 import { niceTicks } from '@/lib/charts';
 import { ChartTooltip } from '@/ui/ChartTooltip';
 import { FilterSelect, PERIOD_OPTIONS } from '@/ui/FilterSelect';
@@ -10,7 +12,7 @@ import { FilterSelect, PERIOD_OPTIONS } from '@/ui/FilterSelect';
 /** The Focus page's second tab: today's totals, and focus hours per day, week or month against the daily target. */
 export const FocusAnalysis: React.FC = () => {
   const { sessions, weekStats, history, todayIdx } = usePomodoro();
-  const [view, setView] = React.useState<ReportView>('week');
+  const [view, setView] = usePreference<ReportView>('focus_report_period', 'week', oneOf<ReportView>(['week', 'month', 'year']));
   const focusMinutesToday = Math.round(weekStats?.[todayIdx]?.minutes || 0);
   const reports = buildFocusReports(history, focusMinutesToday, new Date());
 

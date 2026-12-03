@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { FilterSelect } from '@/ui/FilterSelect';
+import { usePreference } from '@/data/usePreference';
+import { oneOf } from '@/lib/useStoredState';
 import { IconBanknote as Banknote } from '@/ui/icons';
 import { DeleteButton } from '@/features/finance/components/lists';
 import { formatEGP } from '@/domain/finance/money';
@@ -16,7 +18,7 @@ const dayHeading = (date: Date) => date.toLocaleDateString('en-GB', { weekday: '
 
 /** The movements for today / this month / this year, grouped by day with what came in and went out. */
 export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => Promise<void> }> = ({ logs, removeLog }) => {
-  const [range, setRange] = useState<LogRange>('day');
+  const [range, setRange] = usePreference<LogRange>('finance_logs_range', 'day', oneOf<LogRange>(['day', 'month', 'year']));
   const days = groupLogsByDay(logsInRange(logs, range));
 
   return (

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWhoseTasks } from '@/data/useWhoseTasks';
+
+// Choices are kept with the account (data/usePreference); here, in this browser's storage, as they were before.
+vi.mock('@/data/usePreference', async () => ({ usePreference: (await import('@/lib/useStoredState')).useStoredState }));
 
 describe('useWhoseTasks', () => {
   beforeEach(() => localStorage.clear());

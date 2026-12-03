@@ -21,6 +21,8 @@ const work = {
   canEditTask: () => true, canDeleteTask: () => true, isProjectAdmin: () => false, toggleTaskDone: vi.fn(), setTaskStatus: vi.fn(), updateTask: vi.fn(), addTask: vi.fn(), removeTask: vi.fn(),
   addProject: vi.fn(), updateProject: vi.fn(), setSharing: vi.fn(), setClient: vi.fn(), removeProject: vi.fn(),
 };
+// Choices are kept with the account (data/usePreference); here, in this browser's storage, as they were before.
+vi.mock('@/data/usePreference', async () => ({ usePreference: (await import('@/lib/useStoredState')).useStoredState }));
 vi.mock('@/data/useWork', () => ({ useWork: () => work, useWorkOptional: () => work, useComments: () => ({ comments: [], add: vi.fn(), remove: vi.fn() }) }));
 vi.mock('@/data/useMembers', () => ({ useGuests: () => ({ guests: [], error: '', invite: vi.fn(), setActive: vi.fn(), remove: vi.fn() }) }));
 

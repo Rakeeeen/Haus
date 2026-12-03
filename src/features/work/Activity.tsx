@@ -1,9 +1,11 @@
 import { ListHeading } from '@/features/work/components/ListHeading';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { NAME } from '@/constants/brand';
 import { useActivityLog } from '@/data/activityLog';
 import { useGuests } from '@/data/useMembers';
 import { useStepLog } from '@/data/stepLog';
+import { usePreference } from '@/data/usePreference';
+import { isText } from '@/lib/useStoredState';
 import { PeopleNow } from '@/features/work/components/PeopleNow';
 import { byDay, entriesOf } from '@/domain/activity';
 import { parseDayKey } from '@/domain/work/tasks';
@@ -23,7 +25,7 @@ export const Activity: React.FC<{ navigate: (to: string) => void }> = ({ navigat
   const steps = useStepLog();
   const ready = actions.ready && steps.ready;
   const { guests } = useGuests(true);
-  const [who, setWho] = useState('all');
+  const [who, setWho] = usePreference('work_activity_who', 'all', isText);
 
   useEffect(() => { document.title = `${NAME} — Logs`; }, []);
 

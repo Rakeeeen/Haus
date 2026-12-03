@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
+import { usePreference } from '@/data/usePreference';
+import { oneOf } from '@/lib/useStoredState';
 import { groupNotesByProject, noteAuthorKey, noteTitle, notePreview, searchNotes, sortNotes } from '@/domain/work/notes';
 import type { Note } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
@@ -39,7 +41,7 @@ export const NoteRow: React.FC<{ note: Note; projectName: string | null; onOpen:
 export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }) => {
   const { notes, projects, ready, notesReady, loadNotes, addNote } = useWork();
   useEffect(() => { loadNotes?.(); }, [loadNotes]);
-  const [view, setView] = useState<View>('recent');
+  const [view, setView] = usePreference<View>('work_notes_view', 'recent', oneOf<View>(['recent', 'projects']));
   const [query, setQuery] = useState('');
 
   useEffect(() => { document.title = `${NAME} — Notes`; }, []);

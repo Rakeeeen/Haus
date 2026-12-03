@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine, Cell } from 'recharts';
+import { usePreference } from '@/data/usePreference';
+import { oneOf } from '@/lib/useStoredState';
 import { niceTicks } from '@/lib/charts';
 import { ChartTooltip } from '@/ui/ChartTooltip';
 import { FilterSelect, PERIOD_OPTIONS } from '@/ui/FilterSelect';
@@ -7,7 +9,7 @@ import { buildPeriodReports, periodMultiplier, type ReportView } from '@/domain/
 
 /** The glasses over the week, month or year, against the goal. */
 export const WaterAnalytics: React.FC<{ history: Record<string, number>; glasses: number; goal: number }> = ({ history, glasses, goal }) => {
-  const [reportView, setReportView] = useState<ReportView>('week');
+  const [reportView, setReportView] = usePreference<ReportView>('water_report_period', 'week', oneOf<ReportView>(['week', 'month', 'year']));
   // buildPeriodReports adds today's archived tally (history) to the live counter itself, so it is
   // given the live counter alone — passing the archived value too would count it twice.
   const reports = buildPeriodReports(history, glasses);

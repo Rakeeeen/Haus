@@ -29,6 +29,8 @@ const blocks = {
   links: { tasks: { a: { id: '2', day: today, title: 'Rakeeen' }, b: { id: '1', day: today, title: 'Rakeeen' } } },
   ready: true, setTaskBlock: vi.fn(),
 };
+// Choices are kept with the account (data/usePreference); here, in this browser's storage, as they were before.
+vi.mock('@/data/usePreference', async () => ({ usePreference: (await import('@/lib/useStoredState')).useStoredState }));
 vi.mock('@/data/useWork', () => ({ useWork: () => work, useWorkOptional: () => work, useComments: () => ({ comments: [], add: vi.fn(), remove: vi.fn() }) }));
 vi.mock('@/data/useMembers', () => ({ useGuests: () => ({ guests: [], error: '', invite: vi.fn(), setActive: vi.fn(), remove: vi.fn() }) }));
 vi.mock('@/data/useBlocks', () => ({ useBlocks: (enabled: boolean) => (enabled ? blocks : { ...blocks, calendar: { blocks: [], fetchedAt: null }, links: { tasks: {} } }) }));

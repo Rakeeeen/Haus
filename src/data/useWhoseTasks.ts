@@ -1,4 +1,4 @@
-import { useStoredState } from '@/lib/useStoredState';
+import { usePreference } from '@/data/usePreference';
 
 /** Whose tasks to show: 'mine', 'all', or one person's key (see domain/work/whose.ts). */
 export type Whose = string;
@@ -10,7 +10,7 @@ const KEYS: Record<WhoseScope, string> = { hub: 'work_whose', all: 'work_tasks_w
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 
-/** The choice is remembered. The Tasks hub and the Home card share one; the All tasks page has its own, so neither follows the other. */
+/** The choice is remembered with the account (`usePreference`). The Tasks hub and the Home card share one; the All tasks page has its own, so neither follows the other. */
 export function useWhoseTasks(scope: WhoseScope = 'hub'): [Whose, (value: Whose) => void] {
-  return useStoredState<Whose>(KEYS[scope], 'mine', isText);
+  return usePreference<Whose>(KEYS[scope], 'mine', isText);
 }

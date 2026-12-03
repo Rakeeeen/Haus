@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { manyOf, useStoredState } from '@/lib/useStoredState';
+import { manyOf, oneOf } from '@/lib/useStoredState';
+import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
 import { useGuests } from '@/data/useMembers';
 import { useWork } from '@/data/useWork';
@@ -19,11 +20,7 @@ import { WorkShell } from '@/features/work/components/WorkShell';
 type View = 'cards' | 'table' | 'timeline';
 
 const VIEWS = [{ value: 'cards', label: 'Cards' }, { value: 'table', label: 'Table' }, { value: 'timeline', label: 'Timeline' }] as const;
-const VIEW_KEY = 'work_projects_view';
-const readView = (): View => {
-  try { const v = window.localStorage.getItem(VIEW_KEY); if (v === 'cards' || v === 'table' || v === 'timeline') return v; } catch { /* use the default */ }
-  return 'cards';
-};
+const isView = oneOf<View>(['cards', 'table', 'timeline']);
 
 /** Shared by the Projects page and a project's page: how to make or change one. */
 export function useProjectEditing() {
@@ -60,11 +57,10 @@ export function useProjectEditing() {
 export const Projects: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
   const { tasks, privates, ready, setClient, updateProject } = useWork();
   const { role, projects, clients, guests, editing, setEditing, save, remove } = useProjectEditing();
-  const [view, setView] = useState<View>(readView);
-  const [statuses, setStatuses] = useStoredState<ProjectStatus[]>('work_projects_statuses', [], manyOf(PROJECT_STATUSES.map((p) => p.value)));
+  const [view, setView] = usePreference<View>('work_projects_view', 'cards', isView);
+  const [statuses, setStatuses] = usePreference<ProjectStatus[]>('work_projects_statuses', [], manyOf(PROJECT_STATUSES.map((p) => p.value)));
 
   useEffect(() => { document.title = `${NAME} — Projects`; }, []);
-  useEffect(() => { try { window.localStorage.setItem(VIEW_KEY, view); } catch { /* fine */ } }, [view]);
 
   const byProject = useMemo(() => tasksByProject(tasks), [tasks]);
   const tasksOf = (id: string): readonly Task[] => byProject.get(id) ?? [];

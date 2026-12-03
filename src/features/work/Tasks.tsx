@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useWhoseTasks } from '@/data/useWhoseTasks';
 import { forMeOf, validWhose, whoseOptions } from '@/domain/work/whose';
 import { OWNER_KEY } from '@/domain/work/sharing';
-import { isDay, oneOf, useStoredState } from '@/lib/useStoredState';
+import { isDay, isText, oneOf } from '@/lib/useStoredState';
+import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { addDays, dayKey, filterTasks, type DayFilter, OPEN_STATUSES } from '@/domain/work/tasks';
@@ -39,20 +40,16 @@ const STATUSES = [
   { value: 'doing', label: 'Doing' }, { value: 'hold', label: 'On hold' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' },
 ] as const;
 
-const VIEW_KEY = 'work_tasks_view';
-const readView = (): View => {
-  try { const v = window.localStorage.getItem(VIEW_KEY); if (v === 'board' || v === 'table' || v === 'calendar') return v; } catch { /* no storage: use the default */ }
-  return 'board';
-};
+const isView = oneOf<View>(['board', 'table', 'calendar']);
 
 export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
   const { tasks, projects, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, setTaskStatus, toggleTaskDone, me } = useWork();
   const [storedWhose, setWhose] = useWhoseTasks('all');
-  const [view, setView] = useState<View>(readView);
-  const [dayChoice, setDayChoice] = useStoredState<DayChoice>('work_tasks_day', 'all', oneOf(DAYS.map((d) => d.value)));
-  const [picked, setPicked] = useStoredState('work_tasks_picked_day', dayKey(new Date()), isDay);
-  const [statusChoice, setStatusChoice] = useStoredState<StatusChoice>('work_tasks_status', 'all', oneOf(STATUSES.map((s) => s.value)));
-  const [projectChoice, setProjectChoice] = useState<string>('all');
+  const [view, setView] = usePreference<View>('work_tasks_view', 'board', isView);
+  const [dayChoice, setDayChoice] = usePreference<DayChoice>('work_tasks_day', 'all', oneOf(DAYS.map((d) => d.value)));
+  const [picked, setPicked] = usePreference('work_tasks_picked_day', dayKey(new Date()), isDay);
+  const [statusChoice, setStatusChoice] = usePreference<StatusChoice>('work_tasks_status', 'all', oneOf(STATUSES.map((s) => s.value)));
+  const [projectChoice, setProjectChoice] = usePreference<string>('work_tasks_project', 'all', isText);
   // The project list opens with the one chosen last, so the usual one is a click away.
   const { use: projectUse, markUsed } = useProjectUse();
   const chooseProject = (id: string) => { setProjectChoice(id); if (id !== 'all' && id !== 'none') markUsed(id); };
@@ -62,7 +59,6 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   const whose = validWhose(storedWhose, whoseChoices);
 
   useEffect(() => { document.title = `${NAME} — All tasks`; }, []);
-  useEffect(() => { try { window.localStorage.setItem(VIEW_KEY, view); } catch { /* fine */ } }, [view]);
 
   const projectName = useMemo(() => {
     const names = new Map(projects.map((p) => [p.id, p.name]));

@@ -2,7 +2,8 @@ import React, { useEffect, useMemo } from 'react';
 import { useWhoseTasks } from '@/data/useWhoseTasks';
 import { forMeOf, validWhose, whoseOptions } from '@/domain/work/whose';
 import { Avatar } from '@/ui/Avatar';
-import { isDay, manyOf, oneOf, useStoredState } from '@/lib/useStoredState';
+import { isDay, manyOf, oneOf } from '@/lib/useStoredState';
+import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { useProjectUse } from '@/features/work/useProjectUse';
@@ -47,10 +48,10 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
   const whoseChoices = useMemo(() => whoseOptions(editor.people, me), [editor.people, me]);
   const whose = validWhose(storedWhose, whoseChoices);
   // What is chosen here is remembered (even after a refresh); "Today" is remembered as "Today", not as one date.
-  const [projectStatuses, setProjectStatuses] = useStoredState<ProjectStatus[]>('work_hub_project_statuses', [], manyOf(PROJECT_STATUSES.map((s) => s.value)));
-  const [dayChoice, setDayChoice] = useStoredState<DayChoice>('work_hub_day', 'all', oneOf(DAYS.map((d) => d.value)));
-  const [picked, setPicked] = useStoredState('work_hub_picked_day', dayKey(new Date()), isDay);
-  const [taskStatuses, setTaskStatuses] = useStoredState<TaskStatus[]>('work_hub_task_statuses', [], manyOf(TASK_STATUS_OPTIONS.map((s) => s.value)));
+  const [projectStatuses, setProjectStatuses] = usePreference<ProjectStatus[]>('work_hub_project_statuses', [], manyOf(PROJECT_STATUSES.map((s) => s.value)));
+  const [dayChoice, setDayChoice] = usePreference<DayChoice>('work_hub_day', 'all', oneOf(DAYS.map((d) => d.value)));
+  const [picked, setPicked] = usePreference('work_hub_picked_day', dayKey(new Date()), isDay);
+  const [taskStatuses, setTaskStatuses] = usePreference<TaskStatus[]>('work_hub_task_statuses', [], manyOf(TASK_STATUS_OPTIONS.map((s) => s.value)));
 
   useEffect(() => { document.title = `${NAME} — Tasks`; }, []);
 

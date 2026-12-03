@@ -429,6 +429,11 @@ speculatively.
   stay as the first of them (older code and the bot read those). `normalizeTask` fills the list for older tasks (their guest,
   or Hamed). A guest the task is for sees it (`viewersOf`) and may change it (`isMineAsGuest`; `firestore.rules` checks
   `assigneeUids` too). Only Hamed writes `assigneeUids`; a guest's own task is just for them.
+- **Remembered choices go with the account** (`data/usePreference.ts`, `domain/preferences.ts`): a list's filters and
+  view (Tasks, Projects, the Tasks hub, Notes, Activity), the report period of Water, Focus and Finance's logs, whose tasks
+  to show. All of them are one synced value, `preferences` (the person's own `dashboard/` or guest area): one listener,
+  one write per change. What a browser had kept by itself (localStorage, same names) is carried over once and dropped.
+  Device-only on purpose: the theme, the sound, a carousel's page, `useProjectUse` (written on every project opened).
 - **Whose tasks to show** — "Mine" or "Everyone" (what the viewer can see) — is a remembered choice, `data/useWhoseTasks`,
   applied through `filterTasks({ forMe })`. The Tasks home and the Tasks card on Home (and its "due today" count) share one
   (`work_whose`); the All tasks page keeps its own (`work_tasks_whose`), so a choice made on one is not heard on the other.
