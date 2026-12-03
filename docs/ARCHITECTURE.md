@@ -598,12 +598,21 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
   CoreGraphics' key state: that needs Input Monitoring, and without it the installed app quit at once.
 - **The page starts below the title bar** (`tune_webview` clears the window's full-size-content flag): under it, the
   page's hidden cursor also hid the Mac's over the close / minimise / zoom buttons.
+- **Updates of the app itself** (`updater.rs`): Haus → "Check for Updates…" asks the newest GitHub release's
+  `latest.json`; if it names a newer version, a dialog offers "Update", which downloads `Haus.app.tar.gz`, puts it in
+  place of the running app and opens it again (Tauri's updater, `plugins.updater` in `tauri.conf.json`). The site needs
+  none of this: every deploy reaches the app at once. A download is taken only if it is signed with Haus's update key
+  (Tauri's own, free, not Apple's): the public half is in `tauri.conf.json`, the private half only on the Mac that
+  releases (`~/.tauri/haus-updater.key`, outside the repo). Lose it and installed apps can't be updated any more:
+  everyone would install a new DMG once, with a new key.
 - **Closing the window hides it**; the Dock icon or "Open Haus" brings it back, Quit (menu bar or ⌘Q) ends it. Links
   to other sites open in the browser.
 
-Build: `cd desktop && npm install && npm run build` (needs Rust: `brew install rust`). The DMG is in
-`desktop/src-tauri/target/release/bundle/dmg/`; publish it as `Haus.dmg` on a GitHub release (`gh release create`),
-which the site's install button links to. A build pointed at a local site (below) is for testing only: never install it.
+Release: raise the version (`tauri.conf.json`, `Cargo.toml`, `desktop/package.json`), then
+`desktop/scripts/release.sh "what changed"`: it builds, signs the update, and publishes the release `mac-v<version>` with
+`Haus.dmg` (the site's install button), `Haus.app.tar.gz` and `latest.json` (the app's updater). It must be the
+repository's newest release, since both links ask for "latest". A plain build: `cd desktop && npm install && npm run
+build` (needs Rust: `brew install rust`; without the key it still builds, but its update file is unsigned). A build pointed at a local site (below) is for testing only: never install it.
 The app is signed ad-hoc (`bundle.macOS.signingIdentity: "-"`): without it only the binary carries the linker's
 signature, the bundle isn't sealed, and a downloaded copy is "damaged" to macOS. Not notarized, so the first open needs
 System Settings → Privacy & Security → Open Anyway. To try the app against a local site, add

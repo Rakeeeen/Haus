@@ -1,7 +1,7 @@
 //! Haus on the Mac: the live site (https://haus.rakeeeen.com) in a window of its own, so every deploy reaches the app
 //! without a new download, plus what only an app can do — a mark in the menu bar (`tray`), signing in through the
-//! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,) and a ⌘Q that
-//! must be held (`quit`).
+//! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,), updates of
+//! the app itself (`updater`) and a ⌘Q that must be held (`quit`).
 //!
 //! Closing the window hides it: the page keeps running behind the menu bar mark (the focus timer, the water count), and
 //! the Dock icon or "Open Haus" brings it back. "Quit Haus", or ⌘Q held, ends it.
@@ -13,6 +13,7 @@ mod settings;
 mod sign_in;
 mod touch_id;
 mod tray;
+mod updater;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::webview::NewWindowResponse;
@@ -128,13 +129,15 @@ fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
     Ok(())
 }
 
-/// The Mac's usual app menu, with "Settings…" (⌘,) where every Mac app has it: under the app's name, after "About"; and
+/// The Mac's usual app menu, with "Check for Updates…" (`updater.rs`) and "Settings…" (⌘,) where every Mac app has them:
+/// under the app's name, after "About"; and
 /// its own Quit, whose ⌘Q must be held (`quit.rs`) instead of the system's, which quits at once.
 fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::default(app)?;
     if let Some(first) = menu.items()?.first().and_then(|item| item.as_submenu().cloned()) {
         let settings = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
-        first.insert_items(&[&PredefinedMenuItem::separator(app)?, &settings], 1)?;
+        let check_updates = MenuItem::with_id(app, updater::MENU_ID, "Check for Updates…", true, None::<&str>)?;
+        first.insert_items(&[&check_updates, &PredefinedMenuItem::separator(app)?, &settings], 1)?;
         for item in first.items()? {
             if item.as_predefined_menuitem().is_some_and(|quit| quit.text().is_ok_and(|text| text.starts_with("Quit"))) {
                 first.remove(&item)?;
@@ -147,6 +150,8 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(tray::TrayStore::default())
         .manage(settings::SettingsStore::default())
         .invoke_handler(tauri::generate_handler![
@@ -160,6 +165,7 @@ pub fn run() {
         .on_menu_event(|app, event| {
             match event.id().as_ref() {
                 "settings" => open_settings(app),
+                updater::MENU_ID => updater::check(app),
                 // Reached only by a click: ⌘Q itself is taken before the menu sees it, and must be held (quit.rs).
                 "quit-app" => app.exit(0),
                 _ => {}
