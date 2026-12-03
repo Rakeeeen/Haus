@@ -604,7 +604,10 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
 
 Build: `cd desktop && npm install && npm run build` (needs Rust: `brew install rust`). The DMG is in
 `desktop/src-tauri/target/release/bundle/dmg/`; publish it as `Haus.dmg` on a GitHub release (`gh release create`),
-which the site's install button links to. A build pointed at a local site (below) is for testing only: never install it. To try the app against a local site, add
+which the site's install button links to. A build pointed at a local site (below) is for testing only: never install it.
+The app is signed ad-hoc (`bundle.macOS.signingIdentity: "-"`): without it only the binary carries the linker's
+signature, the bundle isn't sealed, and a downloaded copy is "damaged" to macOS. Not notarized, so the first open needs
+System Settings → Privacy & Security → Open Anyway. To try the app against a local site, add
 `--config '{"build":{"frontendDist":"http://localhost:5190/"}}'` to `npx tauri build --bundles app`.
 The DMG opens on Haus's card paper with the dock's hand-drawn arrow (`icons/dmg-background.tiff`, drawn by
 `scripts/icons/build.swift`; the icons' places are `bundle.macOS.dmg` in `tauri.conf.json`). Finder shows a still
