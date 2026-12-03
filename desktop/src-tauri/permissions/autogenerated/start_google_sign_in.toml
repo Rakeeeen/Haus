@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-start-google-sign-in"
+description = "Enables the start_google_sign_in command without any pre-configured scope."
+commands.allow = ["start_google_sign_in"]
+
+[[permission]]
+identifier = "deny-start-google-sign-in"
+description = "Denies the start_google_sign_in command without any pre-configured scope."
+commands.deny = ["start_google_sign_in"]

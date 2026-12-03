@@ -554,3 +554,62 @@ pulling down anywhere on one closes it, `ui/sheetPull`):
 give its panel `phone-sheet` and render `ui/PhoneBackdrop` with it. Anything smaller than a finger takes `tap-wide`. Hover
 styles go inside `@media (hover: hover)`. Home's dock is a two-column grid; the calendar shows dots and a day list.
 
+
+## The Mac app (`desktop/`)
+
+Haus is also a Mac app, downloaded as a DMG (not from the App Store, not signed by Apple: it is Hamed's own, built on
+his Mac, so macOS never quarantines it). It is a Tauri shell (`desktop/src-tauri/`, Rust) around **the live site**:
+the window loads `https://haus.rakeeeen.com`, so every deploy reaches the app without a new download. The site is the
+same for everyone; inside the app, Tauri puts `window.__TAURI__` on the page and `lib/desktopShell.ts` is the only file
+that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's own site may call the app
+(`capabilities/default.json`), and only its own commands.
+
+- **The menu bar mark** (`tray.rs`). The stone logo while nothing runs; its menu is "Add a glass", "Start focus" (or
+  Resume / Pause / Take a break / Skip break), Open Haus, Quit Haus. While a session runs it is the pixel clock and the
+  time left (`clock_icon.rs`, the same face and digits as the app). `app/DesktopTray.tsx` (mounted for the owner, only
+  in the app) sends the state built by `domain/desktopTray.ts`, only when it changes; the app moves the clock itself
+  once a second, so it keeps time while the window is hidden and macOS slows the page. A menu click comes back to the
+  page as `haus:tray` and is done with the page's own hooks, as Home's cards do it.
+- **Sign-in through the browser** (`sign_in.rs`, `domain/desktopSignIn.ts`, `features/auth/DesktopSignIn.tsx`). Google
+  refuses to sign in inside an app's web view. The app listens on a free port of 127.0.0.1 and opens the browser at
+  `/?desktop-sign-in=<port>&state=<random>`; there Google's usual popup runs (on a second, in-memory Firebase app, so the
+  browser itself is not signed in or out), and the browser is sent to `http://127.0.0.1:<port>/callback` with Google's
+  tokens. Only a callback with the same `state` is taken; the app signs in with `signInWithCredential`.
+  That page draws Haus's cursor too (the system's is hidden on every page), and remembers in the browser that the app is
+  on this Mac, so the site's "Install Haus for Mac" (the ⋮ menu on Home, `domain/macInstall.ts`: a Mac, not in the app,
+  not known there) stops showing. It downloads the newest GitHub release's `Haus.dmg`.
+- **Touch ID** (`touch_id.rs`). An app's web view has no passkeys without an Apple entitlement, so `TouchIDGate` asks
+  macOS directly (LocalAuthentication; the Mac password works when Touch ID can't).
+- **Settings** (`settings.rs`, `app/DesktopSettings.tsx`): ⌘, or "Settings…" in the menu bar mark opens a dialog in the
+  page (the usual `AppModal`, there before sign-in too): open at login (a macOS login item, `tauri-plugin-autostart`;
+  started that way the app gets `--login` and can stay in the menu bar), and whether the focus clock shows the time
+  beside it. They belong to this Mac, so they are a file in the app's folder, not Firestore.
+- **A browser's window, not a bare web view** (`tune_webview` in `lib.rs`): a two-finger swipe goes back and forward, a
+  pinch magnifies, and the page draws at the screen's full rate (WebKit holds an app's web view to 60 fps unless the
+  `PreferPageRenderingUpdatesNear60FPSEnabled` feature is switched off; it has no public setter, so it is found by
+  name and skipped if WebKit renames it). Zoom is the magnifying kind only (`zoom.rs`): ⌘ or ⌃ with the mouse
+  wheel and ⌘+ / ⌘− / ⌘0 (`app/useDesktopZoom.ts`, `domain/desktopZoom.ts`) enlarge the view around the pointer as the
+  pinch does. WebKit's `setMagnification:centeredAtPoint:` doesn't keep that point still, so `zoom.rs` hands it the point
+  that does (its comment has the sum). While the view is magnified the page can't place its drawn cursor, so the app
+  tells it (`haus:magnified`) and global.css gives the Mac's own cursor back until the zoom is 1 again.
+- **⌘Q must be held** (`quit.rs`, `app/QuitHold.tsx`), as Chrome's "Warn before quitting": a press shows "Hold ⌘Q to
+  quit", and Haus ends after 0.6 s held; "Quit Haus" clicked in a menu quits at once (the last key press against the
+  last click, `by_keyboard`). The hold is read from the keyboard (CoreGraphics), since macOS doesn't give an
+  app the key-up of a ⌘ shortcut. The app menu's item is `quit-held`: menu ids are shared with the menu bar mark's, whose
+  `quit` ends Haus at once.
+- **The page starts below the title bar** (`tune_webview` clears the window's full-size-content flag): under it, the
+  page's hidden cursor also hid the Mac's over the close / minimise / zoom buttons.
+- **Closing the window hides it**; the Dock icon or "Open Haus" brings it back, Quit (menu bar or ⌘Q) ends it. Links
+  to other sites open in the browser.
+
+Build: `cd desktop && npm install && npm run build` (needs Rust: `brew install rust`). The DMG is in
+`desktop/src-tauri/target/release/bundle/dmg/`; publish it as `Haus.dmg` on a GitHub release (`gh release create`),
+which the site's install button links to. A build pointed at a local site (below) is for testing only: never install it. To try the app against a local site, add
+`--config '{"build":{"frontendDist":"http://localhost:5190/"}}'` to `npx tauri build --bundles app`.
+The DMG opens on Haus's card paper with the dock's hand-drawn arrow (`icons/dmg-background.tiff`, drawn by
+`scripts/icons/build.swift`; the icons' places are `bundle.macOS.dmg` in `tauri.conf.json`). Finder shows a still
+picture there: a DMG window can't animate.
+
+**The mark.** `public/favicon.svg` is the one source of Haus's logo (the daily report reads it too).
+`swift scripts/icons/build.swift` draws every picture of it (favicons, home-screen tiles, the Mac icon and menu bar
+mark, the DMG's window); then `cd desktop && npx tauri icon src-tauri/icons/app-icon.png` makes the Mac icon set.

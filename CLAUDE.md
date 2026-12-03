@@ -6,7 +6,10 @@ Personal life-dashboard for Hamed — water, focus/Pomodoro and finance, with th
 rhythm taken from the real prayer times. React + TypeScript + Vite + Firebase (Firestore + Auth), deployed
 to GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. A companion
 Discord bot lives in `backend/` (Payit reminders, the Discord panels and the daily PDF
-report — not deployed by the same workflow, run separately).
+report — not deployed by the same workflow, run separately). A Mac app lives in `desktop/` (Tauri: the live site in a
+window, a menu bar mark with water/focus and the running focus clock, sign-in through the browser, native Touch ID —
+see "The Mac app" in docs/ARCHITECTURE.md; built by hand into a DMG, not by the workflow). Only `lib/desktopShell.ts`
+talks to it. The logo's one source is `public/favicon.svg`; `swift scripts/icons/build.swift` redraws every icon from it.
 
 **Read `docs/ARCHITECTURE.md` before adding or moving a file.** This file is the
 short version; that one explains the layers and the reasoning.

@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "haus-site",
+  "description": "What Haus's own site, shown in the app's window, may ask the app for: the menu bar, sign-in through the browser, Touch ID, the app's settings, magnifying zoom. No other site gets anything.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://haus.rakeeeen.com/*", "http://localhost:*/*"]
+  },
+  "permissions": [
+    "allow-set-tray",
+    "allow-start-google-sign-in",
+    "allow-touch-id",
+    "allow-get-settings",
+    "allow-set-settings",
+    "allow-magnify"
+  ]
+}

@@ -2,7 +2,8 @@ import { initializeApp } from "firebase/app";
 import { CACHE_SIZE_UNLIMITED, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
-const firebaseConfig = {
+/** Also used by `data/auth.ts` for the Mac app's sign-in helper, a second Firebase app with nothing kept on the device. */
+export const firebaseConfig = {
   apiKey: "AIzaSyDpyaBASLG6ZgWXQND0J4gN6OoJFGhRmb4",
   authDomain: "rakeeen-home.firebaseapp.com",
   projectId: "rakeeen-home",

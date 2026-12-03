@@ -1,11 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IconButton } from '@/ui/Button';
-import { IconCamera as Camera, IconLogOut as LogOut, IconMoon as Moon, IconMoreVertical as MoreVertical, IconPause as Pause, IconPlay as Play, IconSun as Sun, IconUsers as Users } from '@/ui/icons';
+import { IconCamera as Camera, IconInstallMac as InstallMac, IconLogOut as LogOut, IconMoon as Moon, IconMoreVertical as MoreVertical, IconPause as Pause, IconPlay as Play, IconSun as Sun, IconUsers as Users } from '@/ui/icons';
 import { SPRING } from '@/ui/springPose';
 import { useDismiss } from '@/ui/useDismiss';
 import { AchievementRow } from '@/features/home/components/AchievementRow';
 import type { GreetingParts } from '@/features/home/useGreeting';
+import { offersMacInstall } from '@/domain/macInstall';
+import { isDesktopApp, MAC_APP_DOWNLOAD_URL, macAppKnown } from '@/lib/desktopShell';
 
 /** The top line: the greeting (or the evening's journal line), then the profile picture and the menu. */
 export const HomeHeader: React.FC<{
@@ -32,6 +34,13 @@ export const HomeHeader: React.FC<{
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useDismiss(showMenu, () => setShowMenu(false), [menuRef]);
+  // The Mac app, offered only in a browser on a Mac that hasn't got it yet (domain/macInstall.ts).
+  const offerMacApp = useMemo(() => offersMacInstall({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+    inApp: isDesktopApp(),
+    appKnown: macAppKnown(),
+  }), []);
 
   return (
     <header className="w-full max-w-[1400px] mx-auto mb-6 md:mb-12 lg:mb-16 flex flex-row items-center justify-between gap-4 border-b border-ink/10 pb-4 md:pb-6">
@@ -112,6 +121,16 @@ export const HomeHeader: React.FC<{
                     aria-label={paused ? 'Resume Haus for guests' : 'Pause Haus for guests'}
                   >
                     {paused ? <Play size={18} /> : <Pause size={18} />}
+                  </IconButton>
+                )}
+
+                {offerMacApp && (
+                  <IconButton
+                    onClick={() => { setShowMenu(false); window.location.href = MAC_APP_DOWNLOAD_URL; }}
+                    data-tip="Install Haus for Mac"
+                    aria-label="Install Haus for Mac"
+                  >
+                    <InstallMac size={18} />
                   </IconButton>
                 )}
 

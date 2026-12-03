@@ -8,6 +8,7 @@ import {
   isBiometricSupported,
 } from '@/data/webauthn';
 import { requestDeviceCode, verifyDeviceCode } from '@/data/deviceAuth';
+import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 import { IconSun as Sun, IconMoon as Moon } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
@@ -41,8 +42,15 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
     setIsDark(next);
   };
 
+  // The Mac app asks macOS for Touch ID itself (an app's web view has no passkeys): nothing to register, ask at once.
+  const desktop = isDesktopApp();
+
   useEffect(() => {
     async function init() {
+      if (desktop) {
+        setStage('verify');
+        return;
+      }
       if (!isBiometricSupported()) {
         setErrorMsg('This browser does not support Touch ID.');
         setStage('error');
@@ -58,7 +66,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
       }
     }
     init();
-  }, [user.uid]);
+  }, [user.uid, desktop]);
 
   const handleRegister = async () => {
     setBusy(true);
@@ -81,6 +89,12 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
     setBusy(true);
     setErrorMsg('');
     try {
+      if (desktop) {
+        const ok = await desktopCall<boolean>('touch_id', { reason: 'open Haus' }).catch(() => false);
+        if (ok) onCleared();
+        else setErrorMsg('Not recognised. Try again.');
+        return;
+      }
       const result = await verifyTouchID(credentialIds);
       if (result === 'ok') {
         onCleared();
@@ -189,7 +203,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
           </Button>
         )}
 
-        {stage === 'verify' && !busy && (
+        {stage === 'verify' && !busy && !desktop && (
           <Button tone="ghost" size="sm" onClick={() => { setStage('get_code'); setErrorMsg(''); }} className="mt-4">
             No passkey on this device? Get a code
           </Button>

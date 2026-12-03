@@ -21,6 +21,11 @@ import { UndoDeleteBar } from '@/features/work/components/UndoDeleteBar';
 import { DailyResetManager } from '@/app/DailyResetManager';
 import { GuestReporter } from '@/app/GuestReporter';
 import { GoldPriceRefresher } from '@/app/GoldPriceRefresher';
+import { DesktopTray } from '@/app/DesktopTray';
+import { DesktopSettings } from '@/app/DesktopSettings';
+import { QuitHold } from '@/app/QuitHold';
+import { useDesktopZoom } from '@/app/useDesktopZoom';
+import { isDesktopApp } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
@@ -142,6 +147,8 @@ const AppRoutes: React.FC = () => {
       <UndoShortcut />
       <DailyResetManager />
       {role === 'owner' && <GoldPriceRefresher />}
+      {/* The Mac app's menu bar (water, the focus clock). Not mounted in a browser, where its listeners would be reads for nothing. */}
+      {role === 'owner' && isDesktopApp() && <DesktopTray />}
 
       {/* The work side's data: all of it for Hamed, a guest's own part for a guest. */}
       <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /></WorkProvider>
@@ -156,9 +163,13 @@ const AppRoutes: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  useDesktopZoom();
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <TooltipLayer />
+      {/* The Mac app's Settings (⌘,): there before sign-in too, so "open at login" can be set from the first screen. */}
+      {isDesktopApp() && <DesktopSettings />}
+      {isDesktopApp() && <QuitHold />}
       <AuthProvider>
         <PomodoroProvider>
           <AppRoutes />

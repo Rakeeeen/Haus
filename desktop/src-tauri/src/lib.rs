@@ -1,0 +1,202 @@
+//! Haus on the Mac: the live site (https://haus.rakeeeen.com) in a window of its own, so every deploy reaches the app
+//! without a new download, plus what only an app can do — a mark in the menu bar (`tray`), signing in through the
+//! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,), zoom that magnifies (`zoom`) and
+//! a ⌘Q that must be held (`quit`).
+//!
+//! Closing the window hides it: the page keeps running behind the menu bar mark (the focus timer, the water count), and
+//! the Dock icon or "Open Haus" brings it back. "Quit Haus", or ⌘Q held, ends it.
+
+mod clock_icon;
+mod quit;
+mod settings;
+mod sign_in;
+mod touch_id;
+mod tray;
+mod zoom;
+
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
+
+/// Shows the window and brings Haus to the front.
+pub fn show_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// Tells the page something, as a window event `haus:<name>` (`lib/desktopShell.ts` listens with `onDesktopEvent`).
+pub fn tell_page(app: &AppHandle, name: &str, detail: &str) {
+    if let Some(window) = app.get_webview_window("main") {
+        let detail = serde_json::to_string(detail).unwrap_or_default();
+        let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('haus:{name}', {{ detail: {detail} }}))"));
+    }
+}
+
+/// Brings the window up with the settings open in it.
+pub fn open_settings(app: &AppHandle) {
+    show_main_window(app);
+    tell_page(app, "settings", "open");
+}
+
+/// Opens a link in the Mac's browser.
+fn open_in_browser(url: &Url) {
+    let _ = std::process::Command::new("open").arg(url.as_str()).spawn();
+}
+
+/// What WebKit doesn't do in an app's own web view unless asked, though Safari and Chrome do it: draw at the screen's
+/// full rate (120 Hz on ProMotion and fast monitors, not 60), go back and forward with a two-finger swipe, and zoom
+/// with a pinch. The first is a WebKit feature switch with no public setter, so it is found by its name and skipped
+/// quietly if a future WebKit renames it.
+#[cfg(target_os = "macos")]
+fn tune_webview(window: &WebviewWindow) {
+    let _ = window.with_webview(|webview| unsafe {
+        use objc2::msg_send;
+        use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
+        use objc2_foundation::NSString;
+
+        let view = &*(webview.inner() as *mut AnyObject);
+        // The page below the title bar, not under it: there the web view's hidden cursor (Haus draws its own) also hid the
+        // Mac's over the window's close / minimise / zoom buttons.
+        let window: *mut AnyObject = msg_send![view, window];
+        if let Some(window) = window.as_ref() {
+            const FULL_SIZE_CONTENT_VIEW: u64 = 1 << 15;
+            let mask: u64 = msg_send![window, styleMask];
+            if mask & FULL_SIZE_CONTENT_VIEW != 0 {
+                let _: () = msg_send![window, setStyleMask: mask & !FULL_SIZE_CONTENT_VIEW];
+            }
+        }
+        let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: Bool::YES];
+        let _: () = msg_send![view, setAllowsMagnification: Bool::YES];
+
+        let Some(preferences_class) = AnyClass::get(c"WKPreferences") else { return };
+        let features_selector = Sel::register(c"_features");
+        let set_selector = Sel::register(c"_setEnabled:forFeature:");
+        let can_list: Bool = msg_send![preferences_class, respondsToSelector: features_selector];
+        if !can_list.as_bool() {
+            return;
+        }
+        let configuration: *mut AnyObject = msg_send![view, configuration];
+        let preferences: *mut AnyObject = msg_send![configuration, preferences];
+        let Some(preferences) = preferences.as_ref() else { return };
+        let can_set: Bool = msg_send![preferences, respondsToSelector: set_selector];
+        if !can_set.as_bool() {
+            return;
+        }
+        let features: *mut AnyObject = msg_send![preferences_class, _features];
+        let Some(features) = features.as_ref() else { return };
+        let count: usize = msg_send![features, count];
+        for index in 0..count {
+            let feature: *mut AnyObject = msg_send![features, objectAtIndex: index];
+            let key: *mut NSString = msg_send![feature, key];
+            if key.as_ref().is_some_and(|key| key.to_string() == "PreferPageRenderingUpdatesNear60FPSEnabled") {
+                let _: () = msg_send![preferences, _setEnabled: Bool::NO, forFeature: feature];
+            }
+        }
+    });
+}
+
+#[cfg(not(target_os = "macos"))]
+fn tune_webview(_window: &WebviewWindow) {}
+
+fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
+    // The site this build shows: the live one, or a local one while testing (`devUrl`, or `frontendDist` set to a URL).
+    let build = &app.config().build;
+    let mut homes: Vec<Url> = build.dev_url.iter().cloned().collect();
+    if let Some(tauri::utils::config::FrontendDist::Url(url)) = &build.frontend_dist {
+        homes.push(url.clone());
+    }
+    let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("Haus")
+        .inner_size(1280.0, 860.0)
+        .min_inner_size(380.0, 560.0)
+        .visible(visible)
+        // Haus's own pages stay in the window; any other link opens in the browser, as it would from a Mac app.
+        .on_navigation(move |url| {
+            let ours = url.host_str() == Some("haus.rakeeeen.com") || homes.iter().any(|home| home.origin() == url.origin()) || url.scheme() == "about";
+            if !ours {
+                open_in_browser(url);
+            }
+            ours
+        })
+        .on_new_window(|url, _features| {
+            open_in_browser(&url);
+            NewWindowResponse::Deny
+        })
+        .build()?;
+    tune_webview(&window);
+    Ok(())
+}
+
+/// The Mac's usual app menu, with "Settings…" (⌘,) where every Mac app has it: under the app's name, after "About"; and
+/// its own Quit, whose ⌘Q must be held (`quit.rs`) instead of the system's, which quits at once.
+fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::default(app)?;
+    if let Some(first) = menu.items()?.first().and_then(|item| item.as_submenu().cloned()) {
+        let settings = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
+        first.insert_items(&[&PredefinedMenuItem::separator(app)?, &settings], 1)?;
+        for item in first.items()? {
+            if item.as_predefined_menuitem().is_some_and(|quit| quit.text().is_ok_and(|text| text.starts_with("Quit"))) {
+                first.remove(&item)?;
+            }
+        }
+        first.append(&MenuItem::with_id(app, "quit-held", "Quit Haus", true, Some("CmdOrCtrl+Q"))?)?;
+    }
+    Ok(menu)
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![settings::LOGIN_ARG])))
+        .manage(tray::TrayStore::default())
+        .manage(settings::SettingsStore::default())
+        .invoke_handler(tauri::generate_handler![
+            tray::set_tray,
+            sign_in::start_google_sign_in,
+            touch_id::touch_id,
+            settings::get_settings,
+            settings::set_settings,
+            zoom::magnify
+        ])
+        .menu(app_menu)
+        .on_menu_event(|app, event| {
+            match event.id().as_ref() {
+                "settings" => open_settings(app),
+                // Not "quit": that is the menu bar mark's Quit (tray.rs), which quits at once, and menu ids are shared.
+                "quit-held" => quit::pressed(app),
+                _ => {}
+            }
+        })
+        .on_page_load(|_webview, payload| {
+            if payload.event() == PageLoadEvent::Finished {
+                zoom::page_loaded();
+            }
+        })
+        .setup(|app| {
+            let handle = app.handle();
+            let settings = settings::load(handle);
+            *app.state::<settings::SettingsStore>().0.lock().unwrap() = settings.clone();
+            // Started at login, Haus can wait in the menu bar; opened any other way, its window comes up.
+            create_main_window(handle, !settings::started_at_login() || settings.login_shows_window)?;
+            tray::create(handle)?;
+            zoom::watch(handle);
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("Haus could not start")
+        .run(|app, event| {
+            // A click on the Dock icon while the window is hidden.
+            if let RunEvent::Reopen { .. } = event {
+                show_main_window(app);
+            }
+        });
+}

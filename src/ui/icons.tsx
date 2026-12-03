@@ -20,7 +20,7 @@ import {
   Sun01Icon, Moon01Icon, Camera01Icon, MoreVerticalIcon, Logout04Icon,
   Money01Icon, Delete02Icon, PencilEdit01Icon,
   PlayIcon, PauseIcon, Login03Icon,
-  ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon,
+  ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon,
 } from '@hugeicons/core-free-icons';
 
 /** Every plain icon is built from these three constants. Change one here and it changes
@@ -68,6 +68,7 @@ export const IconMoon = createIcon(Moon01Icon as HugeIconData, 'Moon');
 export const IconCamera = createIcon(Camera01Icon as HugeIconData, 'Camera');
 export const IconMoreVertical = createIcon(MoreVerticalIcon as HugeIconData, 'MoreVertical');
 export const IconLogOut = createIcon(Logout04Icon as HugeIconData, 'LogOut');
+export const IconInstallMac = createIcon(ComputerArrowDownIcon as HugeIconData, 'InstallMac');
 export const IconBanknote = createIcon(Money01Icon as HugeIconData, 'Banknote');
 export const IconTrash2 = createIcon(Delete02Icon as HugeIconData, 'Trash2');
 export const IconPencil = createIcon(PencilEdit01Icon as HugeIconData, 'Pencil');

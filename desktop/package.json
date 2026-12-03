@@ -1,0 +1,13 @@
+{
+  "name": "haus-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "tauri": "tauri",
+    "icons": "cd .. && swift scripts/desktop/icons.swift && cd desktop && tauri icon src-tauri/icons/app-icon.png",
+    "build": "tauri build --bundles app,dmg"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

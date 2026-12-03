@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-magnify"
+description = "Enables the magnify command without any pre-configured scope."
+commands.allow = ["magnify"]
+
+[[permission]]
+identifier = "deny-magnify"
+description = "Denies the magnify command without any pre-configured scope."
+commands.deny = ["magnify"]

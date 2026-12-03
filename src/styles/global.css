@@ -451,6 +451,15 @@ body.dark-theme [data-active] {
   cursor: none !important;
 }
 
+/* The Mac app's view magnified (a pinch, ⌘ with the wheel: app/useDesktopZoom): the page can't tell where the enlarged
+   pointer is, so the drawn cursor gives way to the Mac's own until the zoom is back to 1. */
+html[data-magnified], html[data-magnified] *, html[data-magnified] *::before, html[data-magnified] *::after {
+  cursor: revert !important;
+}
+html[data-magnified] .custom-cursor-wrapper {
+  display: none !important;
+}
+
 /* The custom pointer's arrow: over something clickable it tilts, as a hand turns a pen towards a
    button, further to the right; pressed, it squeezes towards its tip. At rest it leans a little to
    the right, so the arrow doesn't lean hard to the left. Both on the system's spring. The origin is the
