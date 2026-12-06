@@ -2,6 +2,7 @@ import { setDoc, type DocumentReference, type DocumentSnapshot } from 'firebase/
 import { onStopAllSharedDocs, reopenSharedDocs, watchDoc } from '@/data/sharedDoc';
 import { storageKey, writeStored } from '@/data/dataScope';
 import { mergeChange, same } from '@/domain/mergeChange';
+import { withoutUndefined } from '@/domain/withoutUndefined';
 
 /**
  * One synced value, shared by every part of the app that uses it.
@@ -112,6 +113,9 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
   /** Local first, then Firestore. */
   const write = async (value: unknown) => {
     const at = new Date().toISOString();
+    // An `undefined` anywhere makes Firestore refuse the whole write: the screen would show the change, then the old value would
+    // come back from the server.
+    value = withoutUndefined(value);
     writeStored(key, value, at);
     publish(value);
     if (!ref) return;

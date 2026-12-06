@@ -41,7 +41,7 @@ export const DebtModal: React.FC<{
       personName: name.trim(),
       amount: evalAmount(amount),
       type,
-      notes: notes.trim() || undefined,
+      ...(notes.trim() ? { notes: notes.trim() } : {}),
     });
     onClose();
   };
