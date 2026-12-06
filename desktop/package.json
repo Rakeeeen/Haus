@@ -1,7 +1,7 @@
 {
   "name": "haus-desktop",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "scripts": {
     "tauri": "tauri",
     "icons": "cd .. && swift scripts/desktop/icons.swift && cd desktop && tauri icon src-tauri/icons/app-icon.png",

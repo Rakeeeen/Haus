@@ -437,6 +437,8 @@ speculatively.
 - **Whose tasks to show** — "Mine" or "Everyone" (what the viewer can see) — is a remembered choice, `data/useWhoseTasks`,
   applied through `filterTasks({ forMe })`. The Tasks home and the Tasks card on Home (and its "due today" count) share one
   (`work_whose`); the All tasks page keeps its own (`work_tasks_whose`), so a choice made on one is not heard on the other.
+  The Tasks home's Status filter (`data/useHubTaskStatuses`) is followed by the Tasks card on Home too, so it lists the
+  statuses chosen there (`homeStatuses`: To do and Doing while none is chosen, On hold and the finished ones only when asked).
 
 ## Speed, and what was removed
 
@@ -465,7 +467,10 @@ An installed app is resumed from memory for days, so `app/useFreshVersion` reloa
 if the site's built files have changed.
 
 An installed Chrome app on a Mac has no two-finger back / forward of its own, so `ui/useHistorySwipe` gives it one (only
-there: a browser tab and a Safari web app already have it). It stands aside wherever something else wants the swipe: a
+there and in the Mac app: a browser tab and a Safari web app already have it). The Mac app turns WebKit's own swipe off —
+it slides a snapshot of the page, which for a single-page app is blank or stale until the page redraws — and says so
+(`window.__hausPageSwipe`, set after each page load), so the page's swipe goes back with Haus's own page transition; an
+older app that still swipes by itself doesn't set it, and the page leaves the swipe alone. It stands aside wherever something else wants the swipe: a
 swipe row, the focus carousel, a sideways scroller that can still move, a dialog or a field.
 
 ## Tests
@@ -592,8 +597,7 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
   at login is told by the Apple event Haus was opened with, and can stay in the menu bar. An older launch agent file,
   `~/Library/LaunchAgents/Haus.plist`, is removed on start), and whether the focus clock shows the time
   beside it. They belong to this Mac, so they are a file in the app's folder, not Firestore.
-- **A browser's window, not a bare web view** (`tune_webview` in `lib.rs`): a two-finger swipe goes back and forward, and
-  the page draws at the screen's full rate (WebKit holds an app's web view to 60 fps unless the
+- **A browser's window, not a bare web view** (`tune_webview` in `lib.rs`): the page draws at the screen's full rate (WebKit holds an app's web view to 60 fps unless the
   `PreferPageRenderingUpdatesNear60FPSEnabled` feature is switched off; it has no public setter, so it is found by
   name and skipped if WebKit renames it). There is no zoom: WebKit's magnifying zoom was heavy, and the page's drawn
   cursor can't follow it.

@@ -4,6 +4,7 @@ import { forMeOf, validWhose, whoseOptions } from '@/domain/work/whose';
 import { Avatar } from '@/ui/Avatar';
 import { isDay, manyOf, oneOf } from '@/lib/useStoredState';
 import { usePreference } from '@/data/usePreference';
+import { useHubTaskStatuses } from '@/data/useHubTaskStatuses';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { useProjectUse } from '@/features/work/useProjectUse';
@@ -12,7 +13,7 @@ import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { byMostOpened } from '@/domain/work/recentProjects';
 import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
 import { addDays, dayKey, filterTasks, isOpen, sortTasks, type DayFilter } from '@/domain/work/tasks';
-import type { ProjectStatus, TaskStatus } from '@/domain/work/types';
+import type { ProjectStatus } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
@@ -51,7 +52,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
   const [projectStatuses, setProjectStatuses] = usePreference<ProjectStatus[]>('work_hub_project_statuses', [], manyOf(PROJECT_STATUSES.map((s) => s.value)));
   const [dayChoice, setDayChoice] = usePreference<DayChoice>('work_hub_day', 'all', oneOf(DAYS.map((d) => d.value)));
   const [picked, setPicked] = usePreference('work_hub_picked_day', dayKey(new Date()), isDay);
-  const [taskStatuses, setTaskStatuses] = usePreference<TaskStatus[]>('work_hub_task_statuses', [], manyOf(TASK_STATUS_OPTIONS.map((s) => s.value)));
+  const [taskStatuses, setTaskStatuses] = useHubTaskStatuses();
 
   useEffect(() => { document.title = `${NAME} — Tasks`; }, []);
 

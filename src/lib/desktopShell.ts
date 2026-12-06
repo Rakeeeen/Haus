@@ -15,6 +15,14 @@ const tauri = (): TauriGlobal | undefined => (window as unknown as { __TAURI__?:
 /** Whether this page is running inside the Mac app. */
 export const isDesktopApp = (): boolean => typeof window !== 'undefined' && typeof tauri()?.core?.invoke === 'function';
 
+/**
+ * Whether the Mac app has left going back / forward with two fingers to the page (it says so by setting this once the page
+ * has loaded; an older app still swipes by itself, and the page must not swipe too — one swipe would go back twice).
+ * WebKit's own swipe slides a snapshot of the page, which for a single-page app like Haus is blank or stale until the page
+ * redraws; the page's own swipe (`ui/useHistorySwipe`) goes back with Haus's own page transition instead.
+ */
+export const appLeavesSwipeToPage = (): boolean => (window as unknown as { __hausPageSwipe?: boolean }).__hausPageSwipe === true;
+
 /** Asks the Mac app to do something (one of the commands in `desktop/src-tauri/src/lib.rs`). */
 export function desktopCall<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
   const shell = tauri();

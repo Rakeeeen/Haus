@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   addDays, blankTask, compareTasks, coversDay, dayKey, filterTasks, groupByStatus, isOverdue, lastDayOf, monthGrid, moveToStatus,
-  nextTaskNo, parseDayKey, sortTasks,
+  homeStatuses, nextTaskNo, parseDayKey, sortTasks,
 } from '@/domain/work/tasks';
 import { normalizeTask } from '@/domain/work/sharing';
 import type { Task } from '@/domain/work/types';
@@ -184,5 +184,14 @@ describe('tasks for someone', () => {
   });
   it('keeps everything with no person asked for', () => {
     expect(filterTasks([mine, hers, both], { day: { kind: 'all' } })).toHaveLength(3);
+  });
+});
+
+describe('homeStatuses', () => {
+  it('follows the statuses chosen in the Tasks page', () => {
+    expect(homeStatuses(['doing', 'hold'])).toEqual(['doing', 'hold']);
+  });
+  it('lists To do and Doing while nothing is chosen', () => {
+    expect(homeStatuses([])).toEqual(['todo', 'doing']);
   });
 });

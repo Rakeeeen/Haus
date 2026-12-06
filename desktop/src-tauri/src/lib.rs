@@ -16,7 +16,7 @@ mod tray;
 mod updater;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::webview::NewWindowResponse;
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 /// Shows the window and brings Haus to the front.
@@ -48,8 +48,8 @@ fn open_in_browser(url: &Url) {
 }
 
 /// What WebKit doesn't do in an app's own web view unless asked, though Safari and Chrome do it: draw at the screen's
-/// full rate (120 Hz on ProMotion and fast monitors, not 60), and go back and forward with a two-finger swipe. The first is a WebKit feature switch with no public setter, so it is found by its name and skipped
-/// quietly if a future WebKit renames it.
+/// full rate (120 Hz on ProMotion and fast monitors, not 60). That is a WebKit feature switch with no public setter, so it is
+/// found by its name and skipped quietly if a future WebKit renames it.
 #[cfg(target_os = "macos")]
 fn tune_webview(window: &WebviewWindow) {
     let _ = window.with_webview(|webview| unsafe {
@@ -68,7 +68,9 @@ fn tune_webview(window: &WebviewWindow) {
                 let _: () = msg_send![window, setStyleMask: mask & !FULL_SIZE_CONTENT_VIEW];
             }
         }
-        let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: Bool::YES];
+        // Back / forward with two fingers is the page's (`ui/useHistorySwipe`): WebKit's own slides a snapshot of the page,
+        // which for a single-page app is blank or stale until it redraws.
+        let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: Bool::NO];
 
         let Some(preferences_class) = AnyClass::get(c"WKPreferences") else { return };
         let features_selector = Sel::register(c"_features");
@@ -169,6 +171,12 @@ pub fn run() {
                 // Reached only by a click: ⌘Q itself is taken before the menu sees it, and must be held (quit.rs).
                 "quit-app" => app.exit(0),
                 _ => {}
+            }
+        })
+        .on_page_load(|webview, payload| {
+            // Tells the page the swipe is its to handle (`lib/desktopShell.ts`, `appLeavesSwipeToPage`).
+            if payload.event() == PageLoadEvent::Finished {
+                let _ = webview.eval("window.__hausPageSwipe = true");
             }
         })
         .setup(|app| {

@@ -42,6 +42,13 @@ export const daysBetween = (from: string, to: string): number =>
   Math.round((parseDayKey(to).getTime() - parseDayKey(from).getTime()) / 86_400_000);
 
 /** The statuses of work still to be done. "hold" is started and set aside for a while (a break, an errand). */
+/**
+ * The statuses Home's big card lists: what is chosen in the Tasks page's Status filter (the same choice, so what is shown
+ * there is shown here), or, while nothing is chosen there, the tasks being worked on — To do and Doing; On hold and the
+ * finished ones wait for the filter to ask for them.
+ */
+export const homeStatuses = (chosen: readonly TaskStatus[]): readonly TaskStatus[] => (chosen.length > 0 ? chosen : ['todo', 'doing']);
+
 export const OPEN_STATUSES: readonly TaskStatus[] = ['todo', 'doing', 'hold'];
 
 /** Still to be done: not finished and not dropped. */
