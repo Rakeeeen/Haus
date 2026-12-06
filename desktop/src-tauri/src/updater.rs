@@ -69,7 +69,25 @@ fn run(app: &AppHandle) {
 
     match tauri::async_runtime::block_on(update.download_and_install(|_, _| {}, || {})) {
         // The new Haus is in place: open it.
-        Ok(()) => app.restart(),
+        Ok(()) => relaunch(app),
         Err(error) => tell(app, "The update didn't install", &format!("Try again in a moment.\n\n{error}"), MessageDialogKind::Warning),
+    }
+}
+
+/// Opens the new Haus through the system (as a click on its icon would) and quits this one. `app.restart()` starts the program
+/// directly instead: the system then still has the old process in the Dock, and a click on it opens a second Haus.
+fn relaunch(app: &AppHandle) {
+    let bundle = std::env::current_exe().ok().and_then(|exe| exe.ancestors().nth(3).map(|path| path.to_path_buf()));
+    match bundle.filter(|path| path.extension().is_some_and(|ext| ext == "app")) {
+        Some(bundle) => {
+            // Waits for this process to be gone, so `open` starts a fresh one rather than showing this one.
+            let _ = std::process::Command::new("/bin/sh")
+                .arg("-c")
+                .arg("sleep 1; /usr/bin/open \"$0\"")
+                .arg(bundle)
+                .spawn();
+            app.exit(0);
+        }
+        None => app.restart(),
     }
 }
