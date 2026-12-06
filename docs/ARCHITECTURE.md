@@ -438,7 +438,8 @@ speculatively.
   applied through `filterTasks({ forMe })`. The Tasks home and the Tasks card on Home (and its "due today" count) share one
   (`work_whose`); the All tasks page keeps its own (`work_tasks_whose`), so a choice made on one is not heard on the other.
   The Tasks home's Status filter (`data/useHubTaskStatuses`) is followed by the Tasks card on Home too, so it lists the
-  statuses chosen there (`homeStatuses`: To do and Doing while none is chosen, On hold and the finished ones only when asked).
+  statuses chosen there (`homeStatuses`: To do and Doing while none is chosen, On hold and the finished ones only when asked). Its dots
+  and its "old task" follow the same statuses (`taskProgress` / `oldestCarried` take them).
 
 ## Speed, and what was removed
 
@@ -470,7 +471,10 @@ An installed Chrome app on a Mac has no two-finger back / forward of its own, so
 there and in the Mac app: a browser tab and a Safari web app already have it). The Mac app turns WebKit's own swipe off —
 it slides a snapshot of the page, which for a single-page app is blank or stale until the page redraws — and says so
 (`window.__hausPageSwipe`, set after each page load), so the page's swipe goes back with Haus's own page transition; an
-older app that still swipes by itself doesn't set it, and the page leaves the swipe alone. It stands aside wherever something else wants the swipe: a
+older app that still swipes by itself doesn't set it, and the page leaves the swipe alone.
+While the fingers pull, `ui/HistorySwipeArrow` (fed by `ui/historySwipeView`) draws Chrome's arrow: a bubble that comes in from
+the side with the fingers, turns solid once the swipe counts, and leaves when they lift; where the Navigation API says
+there is no page that way, nothing is drawn and nothing happens. It stands aside wherever something else wants the swipe: a
 swipe row, the focus carousel, a sideways scroller that can still move, a dialog or a field.
 
 ## Tests

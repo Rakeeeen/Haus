@@ -32,8 +32,9 @@ export function useHomeTasks(now: Date) {
   const dueToday = useMemo(() => dayBlocks?.order(sorted) ?? sorted, [dayBlocks, sorted]);
   // The dots under the counter, the old task shown when today is clear, and the line said when nothing at all is left.
   const forMe = work ? forMeOf(whose, work.me) : undefined;
-  const progress = useMemo(() => taskProgress(work?.tasks ?? [], forMe, now), [work, forMe, today]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const oldTask = useMemo(() => (dueToday.length === 0 ? oldestCarried(work?.tasks ?? [], forMe, now) : null), [work, forMe, dueToday, today]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const statuses = homeStatuses(chosenStatuses);
+  const progress = useMemo(() => taskProgress(work?.tasks ?? [], forMe, now, statuses), [work, forMe, statuses, today]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const oldTask = useMemo(() => (dueToday.length === 0 ? oldestCarried(work?.tasks ?? [], forMe, now, statuses) : null), [work, forMe, statuses, dueToday, today]);  // eslint-disable-line react-hooks/exhaustive-deps
   const cheer = useCheer(work?.ready ? dueToday.length === 0 && oldTask === null : null, cheerMoment(work?.tasks ?? [], forMe, now));
   const { onContextMenu: onTaskMenu, menu: taskMenu } = useTaskMenu(work);
   const projectName = (id: string | null) => work?.projects.find((p) => p.id === id)?.name ?? null;

@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
 import { usePressHold } from '@/ui/usePressHold';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
+import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { useFreshVersion } from '@/app/useFreshVersion';
 import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Notes, NotePage, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
@@ -165,6 +166,7 @@ const App: React.FC = () => {
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <TooltipLayer />
+      <HistorySwipeArrow />
       {/* The Mac app's Settings (⌘,): there before sign-in too, so "open at login" can be set from the first screen. */}
       {isDesktopApp() && <DesktopSettings />}
       {isDesktopApp() && <QuitHold />}

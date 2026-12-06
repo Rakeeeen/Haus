@@ -20,6 +20,11 @@ describe('taskProgress', () => {
   it('counts today\'s done and open, and the older ones waiting', () => {
     expect(taskProgress(tasks, undefined, NOW)).toEqual({ carried: 1, done: 1, open: 3 });
   });
+  it('leaves out the statuses the card doesn\'t list (an On hold task the filter hides)', () => {
+    const held = [t('held-today', { status: 'hold', date: '2026-11-19' }), t('held-old', { status: 'hold', date: '2026-11-10' }), t('doing', { status: 'doing', date: '2026-11-19' })];
+    expect(taskProgress(held, undefined, NOW, ['todo', 'doing'])).toEqual({ carried: 0, done: 0, open: 1 });
+    expect(taskProgress(held, undefined, NOW)).toEqual({ carried: 1, done: 0, open: 2 });
+  });
   it('a task that spans today is today\'s, not late', () => {
     expect(taskProgress([tasks[7]], undefined, NOW)).toEqual({ carried: 0, done: 0, open: 1 });
   });
@@ -29,6 +34,9 @@ describe('oldestCarried', () => {
   it('is the one that has waited longest', () => {
     const list = [t('a', { date: '2026-11-15' }), t('b', { date: '2026-11-02' }), t('c', { date: '2026-11-19' })];
     expect(oldestCarried(list, undefined, NOW)?.id).toBe('b');
+  });
+  it('skips an old task whose status the card doesn\'t list', () => {
+    expect(oldestCarried([t('h', { status: 'hold', date: '2026-11-02' })], undefined, NOW, ['todo', 'doing'])).toBeNull();
   });
   it('is null when nothing is behind', () => {
     expect(oldestCarried([t('c', { date: '2026-11-19' }), t('d', { status: 'done', date: '2026-11-01' })], undefined, NOW)).toBeNull();

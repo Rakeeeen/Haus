@@ -47,7 +47,8 @@ export const daysBetween = (from: string, to: string): number =>
  * there is shown here), or, while nothing is chosen there, the tasks being worked on — To do and Doing; On hold and the
  * finished ones wait for the filter to ask for them.
  */
-export const homeStatuses = (chosen: readonly TaskStatus[]): readonly TaskStatus[] => (chosen.length > 0 ? chosen : ['todo', 'doing']);
+const WORKED_ON: readonly TaskStatus[] = ['todo', 'doing'];
+export const homeStatuses = (chosen: readonly TaskStatus[]): readonly TaskStatus[] => (chosen.length > 0 ? chosen : WORKED_ON);
 
 export const OPEN_STATUSES: readonly TaskStatus[] = ['todo', 'doing', 'hold'];
 
