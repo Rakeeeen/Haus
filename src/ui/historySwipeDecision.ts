@@ -11,3 +11,17 @@ export function historySwipe(travelled: number): 'back' | 'forward' | null {
   if (Math.abs(travelled) < HISTORY_SWIPE_PX) return null;
   return travelled < 0 ? 'back' : 'forward';
 }
+
+/** How much movement (|x| + |y|, wheel px) a gesture needs before its direction is judged. */
+export const AXIS_LOCK_PX = 8;
+
+/**
+ * Which way a gesture is going, judged once and then kept for the whole gesture: sideways ('x') only when it is clearly more
+ * sideways than up and down, so a slightly diagonal scroll stays a scroll. Null while it has hardly moved.
+ */
+export function lockAxis(sumX: number, sumY: number): 'x' | 'y' | null {
+  const x = Math.abs(sumX);
+  const y = Math.abs(sumY);
+  if (x + y < AXIS_LOCK_PX) return null;
+  return x > y * 1.5 ? 'x' : 'y';
+}

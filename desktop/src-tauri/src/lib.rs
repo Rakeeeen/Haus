@@ -1,7 +1,8 @@
 //! Haus on the Mac: the live site (https://haus.rakeeeen.com) in a window of its own, so every deploy reaches the app
 //! without a new download, plus what only an app can do — a mark in the menu bar (`tray`), signing in through the
 //! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,), updates of
-//! the app itself (`updater`) and a ⌘Q that must be held (`quit`).
+//! the app itself (`updater`), a ⌘Q that must be held (`quit`) and the trackpad's finger phases for the page's swipes
+//! (`scroll_phase`).
 //!
 //! Closing the window hides it: the page keeps running behind the menu bar mark (the focus timer, the water count), and
 //! the Dock icon or "Open Haus" brings it back. "Quit Haus", or ⌘Q held, ends it.
@@ -9,6 +10,7 @@
 mod clock_icon;
 mod login_item;
 mod quit;
+mod scroll_phase;
 mod settings;
 mod sign_in;
 mod touch_id;
@@ -176,7 +178,7 @@ pub fn run() {
         .on_page_load(|webview, payload| {
             // Tells the page the swipe is its to handle (`lib/desktopShell.ts`, `appLeavesSwipeToPage`).
             if payload.event() == PageLoadEvent::Finished {
-                let _ = webview.eval("window.__hausPageSwipe = true");
+                let _ = webview.eval("window.__hausPageSwipe = true; document.documentElement.setAttribute('data-page-swipe', '')");
             }
         })
         .setup(|app| {
@@ -190,6 +192,7 @@ pub fn run() {
             create_main_window(handle, !at_login || settings.login_shows_window)?;
             tray::create(handle)?;
             quit::watch(handle);
+            scroll_phase::watch(handle);
             Ok(())
         })
         .on_window_event(|window, event| {

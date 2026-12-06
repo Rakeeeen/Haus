@@ -457,6 +457,9 @@ body.dark-theme [data-active] {
   .spring-group > *, .spring-group > * > .btn { --reach-left: 0px !important; --reach-right: 0px !important; }
 }
 
+/* In the Mac app the page handles back / forward itself (`ui/useHistorySwipe`): a sideways pull must not bounce the page. */
+html[data-page-swipe] { overscroll-behavior-x: none; }
+
 /* Hide the native cursor globally (ui/CustomCursor draws it) — must be outside @layer to beat Tailwind utilities */
 *, *::before, *::after {
   cursor: none !important;

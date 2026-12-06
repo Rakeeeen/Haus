@@ -476,6 +476,12 @@ While the fingers pull, `ui/HistorySwipeArrow` (fed by `ui/historySwipeView`) dr
 the side with the fingers, turns solid once the swipe counts, and leaves when they lift; where the Navigation API says
 there is no page that way, nothing is drawn and nothing happens. It stands aside wherever something else wants the swipe: a
 swipe row, the focus carousel, a sideways scroller that can still move, a dialog or a field.
+In the Mac app the swipe is driven by the trackpad's own phases: `desktop/src-tauri/src/scroll_phase.rs` watches scroll events
+(only looks, never takes them) and tells the page `haus:scroll` "began" / "ended". The page then locks the gesture's direction
+once (`lockAxis`): a sideways gesture is `preventDefault`ed (wheel listener not passive) so it never scrolls the page up or
+down, and so is the coasting after it; an up-and-down one never swipes. The page changes only when the fingers lift, if they
+travelled `HISTORY_SWIPE_PX`. The page also sets `overscroll-behavior-x: none` (`html[data-page-swipe]`). Without phases
+(Chrome app, an older Mac app) the lift is guessed from the wheel steps dying away (`ui/wheelPager`).
 
 ## Tests
 
