@@ -642,3 +642,14 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 .phone-backdrop { display: none; position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.45); }
 @keyframes sheetUp { from { translate: 0 calc(100% + 8px); } to { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none !important; } }
+
+@layer components {
+  /* Arabic reading text (the morning drill, features/drill): Thmanyah only, no tracking (it breaks the joins),
+     and the room its dots and marks need above and below. */
+  .ar {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.75;
+  }
+}

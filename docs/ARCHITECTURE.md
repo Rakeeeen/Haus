@@ -643,3 +643,45 @@ picture there: a DMG window can't animate.
 **The mark.** `public/favicon.svg` is the one source of Haus's logo (the daily report reads it too).
 `swift scripts/icons/build.swift` draws every picture of it (favicons, home-screen tiles, the Mac icon and menu bar
 mark, the DMG's window); then `cd desktop && npx tauri icon src-tauri/icons/app-icon.png` makes the Mac icon set.
+
+## The morning session (`features/drill/`, `domain/drill/`, `constants/drill/`)
+
+Hamed's first opening of Haus each day (the day starts at 04:00, `getLogicalDate`) goes through a short thinking session
+before Haus opens: in `App.tsx` it's the gate after Touch ID, for the owner only. Guests never see it. The full design and the
+research behind it were written up outside the repo; the short version is below.
+
+- **Why this shape.** Brain-training games improve the game, not thinking in general (Simons et al. 2016; Melby-Lervåg
+  et al. 2016). What does carry over is a way of thinking pulled out on purpose from two different cases (Gick & Holyoak;
+  Gentner), retrieved later at spaced gaps, mixed with other ways (interleaving), applied to real work, and checked
+  against what really happened (forecast calibration: Tetlock / Mellers). The session is those pieces, nothing else.
+- **A day's steps** (`planDay`, in this order, each only when it applies):
+  `settle` (forecasts whose day has come) → `weekly` (Fridays, once anything is settled: calibration bands, Brier score,
+  the week's worst miss and why) → `learn` (two unnamed cases from different fields; he writes what they share, then the
+  tool is shown and he ticks which of its points he caught) → `apply` (the tool on one of his own live tasks or projects,
+  read from the work data, never written: not in a done or paused project, not dated over a month back; one day in three
+  a question from life instead) → `review` (an older tool in a new
+  situation, four choices, gaps of 1, 3, 7, 21, 60, 120 days) → `forecast` (one a day, about something outside his hands:
+  a forecast on his own task measures his will, not his judgement. With a gold price in, Haus offers "the 21-karat gram
+  above X a week from now", X at today's price or up to 2% either side; it settles itself (`settleGold`) from Finance's
+  stored price once one from that day or later is in, and is never his to mark. Or he writes his own, which comes back on
+  its morning. He may pass). A step done today stays in the plan, so the count never shrinks under him; a forecast
+  marked today keeps `settle` in the plan until he moves on (`settleList`). The day closes when every step is done.
+- **The library** is 60 tools in six families (`constants/drill/tools/*.ts`), interleaved one family after another
+  (`library.ts`). Every case is a real, checked story. When `REFILL_AT` (7) or fewer new tools are left, the end screen
+  tells him to ask Claude for 60 more; once they're spent, the tool unseen longest comes back. **Adding a batch**: append
+  new tools after the current ones with new ids, never rename or reorder an id (progress is kept under it);
+  `library.test.ts` checks ids, families, two cases from different fields, and that no case names its own tool.
+- **Marking** is his own (no AI grader: no key or cost). Written answers need a dozen characters to go on; the review is
+  the one step with a right answer.
+- **The way out**: holding "اضغط مطوّل للتخطّي" for 2 s opens Haus and keeps the day as `skipped` (the streak breaks).
+  If the server hasn't answered in 6 s, the device's own copy decides, so Haus never stays shut offline.
+- **Storage**: one owner document, `dashboard/morning_drill` (`DrillState`: `days`, `tools`, `forecasts`); the gold price
+  is only read (`dashboard/gold_prices`, kept fresh by `GoldPriceRefresher` once Haus is open). Every write
+  is `prev => next` through `finishStep` / `skipDay` / `settleForecast`, which ignore a step already kept, so two
+  devices count once. `asDrillState` reads an older or empty value as a whole state.
+- **Loading**: the gate (`MorningDrillGate` + `useDrillDue`, which imports only `domain/drill/status.ts`) is in the main
+  bundle and tiny; the session, the library and the plan (`DrillSession`) load only on a morning it is due.
+  `WorkProvider` wraps the gate and the routes alike, so the work lists open once whichever shows.
+- **Arabic**: the session is in Egyptian Arabic, right to left, in Thmanyah (`.ar` in global.css). Arithmetic inside a
+  sentence is wrapped in Unicode left-to-right isolates (`domain/drill/bidi.ts`), otherwise the numbers come out
+  reversed; his own task titles are shown with `dir="auto"`.

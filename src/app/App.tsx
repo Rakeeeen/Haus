@@ -1,8 +1,9 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Home } from '@/features/home/Home';
 import { Login } from '@/features/auth/Login';
 import { TouchIDGate } from '@/features/auth/TouchIDGate';
+import { MorningDrillGate } from '@/features/drill/MorningDrillGate';
 import { NoAccess } from '@/features/auth/NoAccess';
 import { GuestCodeGate } from '@/features/auth/GuestCodeGate';
 import { GuestCodeBanner } from '@/features/auth/GuestCodeBanner';
@@ -55,6 +56,9 @@ const AppRoutes: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, role, firstName, approved, accessError, biometricCleared, setBiometricCleared } = useAuth();
+  // Once per page load: the gate itself lets him straight through when today's drill is already done or skipped.
+  const [drillCleared, setDrillCleared] = useState(false);
+  const clearDrill = useCallback(() => setDrillCleared(true), []);
 
   // Hamed can pause Haus for every guest; a guest's screen follows his switch live.
   const system = useSystemStatus(role === 'guest');
@@ -120,6 +124,10 @@ const AppRoutes: React.FC = () => {
     );
   }
 
+  // Hamed's first opening of the day goes through the morning session (features/drill). Guests never see it. It sits
+  // inside the same WorkProvider as the pages (it applies the day's tool to his tasks), so the work lists open once.
+  const gate = role === 'owner' && !drillCleared;
+
   const routes = (
     // The page goes back to the top once the old one has gone — not in a long smooth scroll beside the swap.
     <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })}>
@@ -141,21 +149,25 @@ const AppRoutes: React.FC = () => {
     </AnimatePresence>
   );
 
+  // While the gate is up only the cursor and the work data are mounted; each element keeps its place, so the WorkProvider
+  // is the same one before and after the gate.
   return (
     <div className="min-h-screen overflow-x-hidden">
       <CustomCursor />
-      <UndoShortcut />
-      <DailyResetManager />
-      {role === 'owner' && <GoldPriceRefresher />}
+      {!gate && <UndoShortcut />}
+      {!gate && <DailyResetManager />}
+      {!gate && role === 'owner' && <GoldPriceRefresher />}
       {/* The Mac app's menu bar (water, the focus clock). Not mounted in a browser, where its listeners would be reads for nothing. */}
-      {role === 'owner' && isDesktopApp() && <DesktopTray />}
+      {!gate && role === 'owner' && isDesktopApp() && <DesktopTray />}
 
       {/* The work side's data: all of it for Hamed, a guest's own part for a guest. */}
-      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /></WorkProvider>
+      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>
+        {gate ? <MorningDrillGate onCleared={clearDrill} /> : <>{routes}<UndoDeleteBar /></>}
+      </WorkProvider>
 
-      <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />
-      {role === 'owner' && <DeviceCodeBanner user={user} />}
-      {role === 'owner' && <GuestCodeBanner />}
+      {!gate && <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />}
+      {!gate && role === 'owner' && <DeviceCodeBanner user={user} />}
+      {!gate && role === 'owner' && <GuestCodeBanner />}
       {role === 'guest' && <GuestEntered uid={user.uid} name={firstName} />}
       {role === 'guest' && <GuestReporter uid={user.uid} name={firstName} />}
     </div>
