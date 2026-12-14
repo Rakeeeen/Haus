@@ -81,6 +81,9 @@ export function logsInRange(logs: FinanceLog[], range: LogRange, now: Date = new
   });
 }
 
+/** What InstaPay took across these movements. */
+export const feesOf = (logs: FinanceLog[]) => Math.round(logs.reduce((sum, log) => sum + (log.fee ?? 0), 0) * 100) / 100;
+
 export interface LogDay {
   /** YYYY-MM-DD in local time */
   key: string;

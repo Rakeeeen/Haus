@@ -1,21 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
-import { evalAmount, formatEGP } from '@/domain/finance/money';
-import { moveError, type MoneyMove } from '@/domain/finance/moves';
+import { instapayFee } from '@/domain/finance/fees';
+import { evalAmount, formatEGP, formatExactEGP } from '@/domain/finance/money';
+import { moveError, totalOf, type MoneyMove } from '@/domain/finance/moves';
 import { BUCKET_ORDER, matchMove } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { BANK_KEYS, BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
 import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/features/finance/components/forms';
+import { FeeField } from '@/features/finance/components/FeeField';
+import { useMoveForm, type BucketChoice, type MoveDraft } from '@/features/finance/components/useMoveForm';
 import { Segmented } from '@/ui/Segmented';
-
-export interface MoveDraft {
-  type: 'deposit' | 'withdraw' | 'match';
-  bank: keyof FinanceBanks | null;
-}
-
-type BucketChoice = keyof FinanceBuckets | 'none';
 
 const TYPE_OPTIONS = [
   { value: 'deposit', label: 'Deposit' },
@@ -23,8 +19,8 @@ const TYPE_OPTIONS = [
   { value: 'match', label: 'Match' },
 ] as const;
 
-/** The dialog's height with every field (a deposit): it hangs from where that would sit, and shorter kinds end higher. */
-const TALLEST = '54rem';
+/** The dialog's height with every field (a withdrawal, which adds the fee): it hangs from where that would sit, and shorter kinds end higher. */
+const TALLEST = '61rem';
 
 const TITLES: Record<MoveDraft['type'], string> = { deposit: 'Add Deposit', withdraw: 'Withdraw', match: 'Match Bank Balance' };
 
@@ -42,19 +38,8 @@ export const MoneyMoveModal: React.FC<{
   buckets: FinanceBuckets;
   onConfirm: (move: MoneyMove) => Promise<void>;
 }> = ({ isOpen, onClose, initial, banks, buckets, onConfirm }) => {
-  const [type, setType] = useState<MoveDraft['type']>(initial.type);
-  const [amount, setAmount] = useState('');
-  const [bank, setBank] = useState<keyof FinanceBanks | null>(initial.bank);
-  const [bucket, setBucket] = useState<BucketChoice>('none');
+  const { type, setType, amount, setAmount, bank, setBank, bucket, setBucket, feeChoice, setFeeChoice } = useMoveForm(isOpen, initial);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setType(initial.type);
-    setBank(initial.bank);
-    setAmount('');
-    setBucket('none');
-  }, [isOpen, initial]);
   useBodyScrollLock(isOpen);
 
   const matching = type === 'match';
@@ -67,7 +52,8 @@ export const MoneyMoveModal: React.FC<{
     move = Number.isFinite(value) ? matchMove(banks, bank, value) : null;
     error = move ? null : amount === '' ? 'Enter the balance' : 'Already matches';
   } else if (bank) {
-    move = { type: type as 'deposit' | 'withdraw', amount: value, bank, bucket: bucket === 'none' ? null : bucket };
+    const fee = type === 'withdraw' && feeChoice === 'instapay' ? instapayFee(value) : 0;
+    move = { type: type as 'deposit' | 'withdraw', amount: value, bank, bucket: bucket === 'none' ? null : bucket, fee };
     error = moveError(move, banks, buckets);
   }
 
@@ -80,7 +66,7 @@ export const MoneyMoveModal: React.FC<{
   ];
 
   const submitLabel = error
-    ?? (matching && move ? `Book ${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` : type === 'deposit' ? 'Confirm Deposit' : 'Confirm Withdrawal');
+    ?? (matching && move ? `Book ${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` : type === 'deposit' ? 'Confirm Deposit' : move?.fee ? `Withdraw ${formatExactEGP(totalOf(move))}` : 'Confirm Withdrawal');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +96,8 @@ export const MoneyMoveModal: React.FC<{
           <ChoiceGrid options={bankOptions} value={bank} onChange={setBank} />
         </Field>
         {/* Only what is below the bank changes between the three, and it fades in: the amount and the bank stay put. */}
-        <motion.div key={matching ? 'match' : 'bucket'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+        <motion.div key={type} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="flex flex-col gap-6">
+          {type === 'withdraw' && <FeeField amount={value} value={feeChoice} onChange={setFeeChoice} />}
           {matching ? (
             <p className="font-mono-main text-[11px] leading-relaxed text-ink/60">The difference is booked untagged — sort it out later with Assign.</p>
           ) : (

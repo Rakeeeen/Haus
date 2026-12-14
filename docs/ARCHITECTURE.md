@@ -285,6 +285,11 @@ sending anything: `npm run report:preview` (writes a PDF to the temp folder); `n
 now. Anything in `data.js` that mirrors `src/domain/` must be changed in both places — except the salary, which both
 read from `src/constants/finance.json`.
 
+**InstaPay fee.** A withdrawal takes InstaPay's charge (0.1%, min 0.50, max 20 EGP; receiving is free) from the same
+bank and bucket, unless "No fee" (cash or card) is picked. The tariff is in `constants/finance.json`; the rule is
+`domain/finance/fees.ts`, mirrored for the bot in `backend/src/lib/fees.js` (a test keeps them in step). A log's
+`amount` is everything that left the bank, `fee` the part of it InstaPay took.
+
 **Running it.** `backend/` is started by the launchd agent `~/Library/LaunchAgents/com.haus.bot.plist` (`start.sh`,
 kept alive, log in `~/Library/Logs/haus-bot.log`). Its plist holds the absolute path of `backend/start.sh`, so if the
 project folder is moved or renamed, edit the path there and run `launchctl bootout` / `bootstrap` again. Restart it with

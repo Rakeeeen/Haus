@@ -5,7 +5,7 @@ import { countdownLabel, goldSummary, rankBanks, rankBuckets, sumOf, upcomingRen
 import type { GoldPrices } from '@/domain/finance/insights';
 import type { Debt, FinanceBanks, FinanceBuckets, GoldAsset, Subscription } from '@/domain/finance/types';
 import { BANK_LABELS, BANK_VECTORS, BUCKET_META, BUCKET_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
-import type { MoveDraft } from '@/features/finance/components/MoneyMoveModal';
+import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { sectionLabel } from '@/features/finance/components/labels';
 

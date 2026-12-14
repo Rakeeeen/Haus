@@ -113,15 +113,15 @@ async function handleAction(id, { respond, client, body }, expireKey) {
     if (isKnownBank(key)) return bankView(key);
   }
   if (id.startsWith('finance:deposit:') || id.startsWith('finance:withdraw:')) {
-    const [, action, key] = id.split(':');
-    if (isKnownBank(key)) return bucketChoiceView(action, key);
+    const [, action, key, flag] = id.split(':');
+    if (isKnownBank(key)) return bucketChoiceView(action, key, flag === 'nofee');
   }
   if (id.startsWith('finance:amount:')) {
-    const [, , action, bankKey, bucketKey] = id.split(':');
+    const [, , action, bankKey, bucketKey, flag] = id.split(':');
     if (isKnownBank(bankKey) && (bucketKey === 'none' || isKnownBucket(bucketKey))) {
       await client.views.open({
         trigger_id: body.trigger_id,
-        view: amountModal({ action, bankKey, bucketKey, responseUrl: body.response_url, expireKey }),
+        view: amountModal({ action, bankKey, bucketKey, flag, responseUrl: body.response_url, expireKey }),
       });
       keepFor(expireKey, respond); // filling in the form shouldn't cost the card its minute
     }
@@ -196,10 +196,10 @@ export function startSlack({ botToken, appToken, ownerId, controlChannelId }) {
   });
 
   app.view('finance:modal', async ({ ack, view }) => {
-    const { action, bankKey, bucketKey, responseUrl, expireKey } = JSON.parse(view.private_metadata);
+    const { action, bankKey, bucketKey, flag, responseUrl, expireKey } = JSON.parse(view.private_metadata);
     const raw = (view.state.values.amount.value.value ?? '').replace(/,/g, '').trim();
     try {
-      const result = await applyBankChange(bankKey, action, Number(raw), bucketKey === 'none' ? null : bucketKey);
+      const result = await applyBankChange(bankKey, action, Number(raw), bucketKey === 'none' ? null : bucketKey, { noFee: flag === 'nofee' });
       if (!result.ok) { await ack({ response_action: 'errors', errors: { amount: result.message } }); return; }
       await ack();
       const respondTo = (payload) => postToResponseUrl(responseUrl, payload);

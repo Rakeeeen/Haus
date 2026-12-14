@@ -4,8 +4,8 @@ import { usePreference } from '@/data/usePreference';
 import { oneOf } from '@/lib/useStoredState';
 import { IconBanknote as Banknote } from '@/ui/icons';
 import { DeleteButton } from '@/features/finance/components/lists';
-import { formatEGP } from '@/domain/finance/money';
-import { groupLogsByDay, logsInRange, type LogRange } from '@/domain/finance/insights';
+import { formatExactEGP } from '@/domain/finance/money';
+import { feesOf, groupLogsByDay, logsInRange, type LogRange } from '@/domain/finance/insights';
 import type { FinanceLog } from '@/domain/finance/types';
 
 const RANGES: Array<{ value: LogRange; label: string }> = [
@@ -19,12 +19,17 @@ const dayHeading = (date: Date) => date.toLocaleDateString('en-GB', { weekday: '
 /** The movements for today / this month / this year, grouped by day with what came in and went out. */
 export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => Promise<void> }> = ({ logs, removeLog }) => {
   const [range, setRange] = usePreference<LogRange>('finance_logs_range', 'day', oneOf<LogRange>(['day', 'month', 'year']));
-  const days = groupLogsByDay(logsInRange(logs, range));
+  const shown = logsInRange(logs, range);
+  const days = groupLogsByDay(shown);
+  const fees = feesOf(shown);
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-sans-main font-black uppercase tracking-wide text-ink text-[13px]">Transaction Logs</h2>
+        <div>
+          <h2 className="font-sans-main font-black uppercase tracking-wide text-ink text-[13px]">Transaction Logs</h2>
+          {fees > 0 && <p className="font-mono-main text-[10px] text-ink/40 mt-1">InstaPay fees: {formatExactEGP(fees)}</p>}
+        </div>
         <FilterSelect label="Showing" value={range} onChange={setRange} options={RANGES} />
       </div>
 
@@ -40,8 +45,8 @@ export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => 
               <div className="flex items-baseline justify-between mb-3 border-b border-ink/12 pb-2">
                 <h3 className="font-mono-main text-[10px] font-bold uppercase tracking-[0.25em] text-ink/60">{dayHeading(day.date)}</h3>
                 <p className="font-mono-main text-[10px] text-ink/40 space-x-4">
-                  {day.deposits > 0 && <span>+{formatEGP(day.deposits)}</span>}
-                  {day.withdrawals > 0 && <span>−{formatEGP(day.withdrawals)}</span>}
+                  {day.deposits > 0 && <span>+{formatExactEGP(day.deposits)}</span>}
+                  {day.withdrawals > 0 && <span>−{formatExactEGP(day.withdrawals)}</span>}
                 </p>
               </div>
               <div className="space-y-2">
@@ -59,10 +64,11 @@ export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => 
                         </p>
                         <p className="font-mono-main text-ink/40 mt-1 text-[11px]">
                           {[log.bank, log.bucket].filter(Boolean).join(' · ') || 'No bucket'}
+                          {log.fee ? ` · fee ${formatExactEGP(log.fee)}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <p className="font-mono-main font-black text-ink text-xl">{sign}{formatEGP(Math.abs(log.amount))}</p>
+                        <p className="font-mono-main font-black text-ink text-xl">{sign}{formatExactEGP(Math.abs(log.amount))}</p>
                         <span className="opacity-0 group-hover:opacity-100 transition-opacity">
                           <DeleteButton onClick={() => removeLog(log.id)} />
                         </span>

@@ -5,7 +5,7 @@ import { Tabs } from '@/ui/Tabs';
 import { useFinance } from '@/features/finance/useFinance';
 import { useGoldPrices } from '@/data/useGoldPrices';
 import { upsertById } from '@/domain/finance/collections';
-import { applyMove, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
+import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
 import {
   BUCKET_ORDER, applyAssignment, applyIncome, freeMoneyOf, remainderOf, repayUrgent, toPercentages,
 } from '@/domain/finance/split';
@@ -18,7 +18,8 @@ import { ThndrHeldModal } from '@/features/finance/components/ThndrHeldModal';
 import { SubscriptionsTab } from '@/features/finance/components/SubscriptionsTab';
 import { DebtModal, DebtsTab } from '@/features/finance/components/DebtsTab';
 import { LogsTab } from '@/features/finance/components/LogsTab';
-import { MoneyMoveModal, type MoveDraft } from '@/features/finance/components/MoneyMoveModal';
+import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
+import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { SplitModal, type SplitResult } from '@/features/finance/components/SplitModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
 import { pushUndo, type Step } from '@/lib/undoStack';
@@ -68,7 +69,8 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     ]);
     await addLog({
       type: move.type,
-      amount: move.amount,
+      amount: totalOf(move),
+      ...(move.fee ? { fee: move.fee } : {}),
       bank: BANK_LABELS[move.bank],
       ...(move.bucket ? { bucket: BUCKET_META[move.bucket].en } : {}),
       mode: move.mode ?? 'manual',

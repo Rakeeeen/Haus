@@ -1,3 +1,4 @@
 {
-  "monthlySalaryEGP": 7000
+  "monthlySalaryEGP": 7000,
+  "instapayFee": { "rate": 0.001, "min": 0.5, "max": 20 }
 }

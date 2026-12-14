@@ -141,27 +141,34 @@ export async function bucketsView() {
 }
 
 /** A deposit/withdraw moves real bank money; the bucket is an optional tag on the same movement. */
-export function bucketChoiceView(action, bankKey) {
+export function bucketChoiceView(action, bankKey, noFee = false) {
   const keys = Object.keys(BUCKET_LABELS);
   const verb = action === 'deposit' ? 'Deposit to' : 'Withdraw from';
+  const flag = noFee ? ':nofee' : '';
+  const out = action === 'withdraw';
+  const feeNote = out ? ` · ${noFee ? 'no fee' : 'InstaPay fee included'}` : '';
   return card({
-    domain: 'finance', headline: `${verb} ${BANK_LABELS[bankKey]} — tag it to a bucket? (optional)`,
+    domain: 'finance', headline: `${verb} ${BANK_LABELS[bankKey]} — tag it to a bucket? (optional)${feeNote}`,
     buttons: [
-      keys.map((k) => button(`finance:amount:${action}:${bankKey}:${k}`, BUCKET_LABELS[k])),
-      [button(`finance:amount:${action}:${bankKey}:none`, 'No Bucket'), button(`finance:bank:${bankKey}`, 'Back')],
+      keys.map((k) => button(`finance:amount:${action}:${bankKey}:${k}${flag}`, BUCKET_LABELS[k])),
+      [
+        button(`finance:amount:${action}:${bankKey}:none${flag}`, 'No Bucket'),
+        ...(out ? [button(`finance:withdraw:${bankKey}${noFee ? '' : ':nofee'}`, noFee ? 'Add InstaPay Fee' : 'Cash / Card (no fee)')] : []),
+        button(`finance:bank:${bankKey}`, 'Back'),
+      ],
     ],
   });
 }
 
 /** The amount form; `meta` is handed back on submit (and carries the message to update afterwards). */
-export function amountModal({ action, bankKey, bucketKey, responseUrl, expireKey }) {
+export function amountModal({ action, bankKey, bucketKey, flag, responseUrl, expireKey }) {
   const title = bucketKey === 'none'
     ? `${BANK_LABELS[bankKey]} · ${action === 'deposit' ? 'Deposit' : 'Withdraw'}`
     : `${BANK_LABELS[bankKey]} → ${BUCKET_LABELS[bucketKey]}`;
   return {
     type: 'modal',
     callback_id: 'finance:modal',
-    private_metadata: JSON.stringify({ action, bankKey, bucketKey, responseUrl, expireKey }),
+    private_metadata: JSON.stringify({ action, bankKey, bucketKey, flag, responseUrl, expireKey }),
     title: text(title.slice(0, 24)),
     submit: text('Save'),
     close: text('Cancel'),

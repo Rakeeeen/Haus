@@ -73,6 +73,8 @@ export interface FinanceLog {
   bucket?: string;
   mode?: 'split' | 'manual' | 'reconcile';
   category?: string;      // 'Salary' | 'Freelance' for split deposits, 'Thndr' for money moved to / from Thndr
+  /** The InstaPay charge inside `amount` (which is everything that left the bank). */
+  fee?: number;
   timestamp: string;      // ISO
 }
 

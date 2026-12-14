@@ -3,6 +3,12 @@ export function formatEGP(n: number): string {
   return `${Math.round(n).toLocaleString('en-EG')} EGP`;
 }
 
+/** Like `formatEGP` but keeps the piastres when there are any: 500.5 → "500.50 EGP". For fees and what they were taken with. */
+export function formatExactEGP(n: number): string {
+  const whole = Number.isInteger(Math.round(n * 100) / 100);
+  return `${n.toLocaleString('en-EG', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 })} EGP`;
+}
+
 /**
  * What a money field keeps of what was typed: Arabic digits (٠١٢٣٤٥٦٧٨٩, and the Persian ۰۱۲…) become 0–9, the Arabic decimal and
  * thousands marks (٫ ٬ ،) become . and ,, and anything that can't be part of a sum (letters in either script) is dropped.

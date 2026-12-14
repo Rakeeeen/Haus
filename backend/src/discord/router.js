@@ -24,7 +24,7 @@ async function updateView(interaction, view, { persistent = false } = {}) {
   else scheduleExpire(interaction.message);
 }
 
-function amountModal(action, bankKey, bucketKey) {
+function amountModal(action, bankKey, bucketKey, flag) {
   const input = new TextInputBuilder()
     .setCustomId('amount')
     .setLabel(`${action === 'deposit' ? 'Deposit' : 'Withdraw'} amount (EGP)`)
@@ -35,7 +35,7 @@ function amountModal(action, bankKey, bucketKey) {
     ? `${BANK_LABELS[bankKey]} · ${action === 'deposit' ? 'Deposit' : 'Withdraw'}`
     : `${BANK_LABELS[bankKey]} → ${BUCKET_LABELS[bucketKey]}`;
   return new ModalBuilder()
-    .setCustomId(`finance:modal:${action}:${bankKey}:${bucketKey}`)
+    .setCustomId(`finance:modal:${action}:${bankKey}:${bucketKey}${flag ? `:${flag}` : ''}`)
     .setTitle(title)
     .addComponents(new ActionRowBuilder().addComponents(input));
 }
@@ -95,13 +95,13 @@ async function handleButton(interaction) {
     if (isKnownBank(key)) return updateView(interaction, await buildBankView(key));
   }
   if (id.startsWith('finance:deposit:') || id.startsWith('finance:withdraw:')) {
-    const [, action, key] = id.split(':');
-    if (isKnownBank(key)) return updateView(interaction, await buildBucketChoiceView(action, key));
+    const [, action, key, flag] = id.split(':');
+    if (isKnownBank(key)) return updateView(interaction, await buildBucketChoiceView(action, key, flag === 'nofee'));
   }
   if (id.startsWith('finance:amount:')) {
-    const [, , action, bankKey, bucketKey] = id.split(':');
+    const [, , action, bankKey, bucketKey, flag] = id.split(':');
     if (isKnownBank(bankKey) && (bucketKey === 'none' || isKnownBucket(bucketKey))) {
-      return interaction.showModal(amountModal(action, bankKey, bucketKey));
+      return interaction.showModal(amountModal(action, bankKey, bucketKey, flag));
     }
   }
 }
@@ -110,10 +110,10 @@ async function handleModal(interaction) {
   const id = interaction.customId;
   if (!id.startsWith('finance:modal:')) return;
 
-  const [, , action, bankKey, bucketKey] = id.split(':');
+  const [, , action, bankKey, bucketKey, flag] = id.split(':');
   const raw = interaction.fields.getTextInputValue('amount').replace(/,/g, '').trim();
   const amount = Number(raw);
-  const result = await applyBankChange(bankKey, action, amount, bucketKey === 'none' ? null : bucketKey);
+  const result = await applyBankChange(bankKey, action, amount, bucketKey === 'none' ? null : bucketKey, { noFee: flag === 'nofee' });
 
   if (!result.ok) {
     // A modal can't be replied to with a normal content+components edit of its

@@ -42,6 +42,26 @@ describe('moveError', () => {
   });
 });
 
+describe('a withdrawal with a fee', () => {
+  const sent = move({ type: 'withdraw', amount: 200, fee: 0.5, bucket: 'tawarr2' });
+
+  it('takes the fee from the same bank and bucket, and owes it back too', () => {
+    const r = applyMove(banks, buckets, sent);
+    expect(r.banks.cib).toBe(799.5);
+    expect(r.buckets.tawarr2).toBe(99.5);
+    expect(urgentDebtFor(sent, 'id')?.amount).toBe(200.5);
+  });
+
+  it('is refused when only the amount fits', () => {
+    expect(moveError(move({ type: 'withdraw', amount: 1000, fee: 1 }), banks, buckets)).toBe("The bank can't cover the fee");
+    expect(moveError(move({ type: 'withdraw', amount: 300, fee: 0.5, bucket: 'tawarr2' }), banks, buckets)).toBe("The bucket can't cover the fee");
+  });
+
+  it('never charges a deposit', () => {
+    expect(applyMove(banks, buckets, move({ fee: 0.5 })).banks.cib).toBe(1100);
+  });
+});
+
 describe('urgentDebtFor', () => {
   const now = new Date('2026-10-10T10:00:00');
   it('logs a debt only when withdrawing from Tawarru\'', () => {

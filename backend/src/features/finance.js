@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { getDashboardValue, setDashboardValue } from '../lib/firestore.js';
+import { instapayFee } from '../lib/fees.js';
 import { formatEGP } from '../lib/format.js';
 import { card, row, ButtonStyle } from '../lib/ui.js';
 import { futureFundOf } from './report/data.js';
@@ -11,6 +12,7 @@ const DEFAULT_BANKS = { cib: 0, ahly_main: 0, ahly_meeza: 0, bm: 0 };
 const BUCKET_LABELS = { tawarr2: "Tawarru'", mustaqbal: 'Future', basmala: 'Basmala', sadaqa: 'Sadaqa' };
 const DEFAULT_BUCKETS = { tawarr2: 0, mustaqbal: 0, basmala: 0, sadaqa: 0 };
 
+const cents = (n) => Math.round(n * 100) / 100;
 const sum = (obj) => Object.values(obj).reduce((a, b) => a + (b || 0), 0);
 const sumBuckets = (buckets) => Object.keys(BUCKET_LABELS)
   .reduce((total, key) => total + (Number(buckets?.[key]) || 0), 0);
@@ -114,18 +116,23 @@ export async function buildBucketsView() {
 // optional tag on that same movement (same amount, both change together),
 // never money by itself. Matches Finance.tsx's handleAddDeposit/handleWithdraw
 // exactly, down to the Tawarru' special case below.
-export async function buildBucketChoiceView(action, bankKey) {
+/** `noFee`: the withdrawal was cash or a card payment, so InstaPay's charge isn't taken with it. */
+export async function buildBucketChoiceView(action, bankKey, noFee = false) {
   const keys = Object.keys(BUCKET_LABELS);
   const verb = action === 'deposit' ? 'Deposit to' : 'Withdraw from';
+  const flag = noFee ? ':nofee' : '';
+  const out = action === 'withdraw';
+  const feeNote = out ? ` · ${noFee ? 'no fee' : 'InstaPay fee included'}` : '';
   return {
     embeds: [card({
       domain: 'finance',
-      headline: `${verb} ${BANK_LABELS[bankKey]} — tag it to a bucket? (optional)`,
+      headline: `${verb} ${BANK_LABELS[bankKey]} — tag it to a bucket? (optional)${feeNote}`,
     })],
     components: [
-      row(keys.map((k) => ({ id: `finance:amount:${action}:${bankKey}:${k}`, label: BUCKET_LABELS[k] }))),
+      row(keys.map((k) => ({ id: `finance:amount:${action}:${bankKey}:${k}${flag}`, label: BUCKET_LABELS[k] }))),
       row([
-        { id: `finance:amount:${action}:${bankKey}:none`, label: 'No Bucket', style: ButtonStyle.Secondary },
+        { id: `finance:amount:${action}:${bankKey}:none${flag}`, label: 'No Bucket', style: ButtonStyle.Secondary },
+        ...(out ? [{ id: `finance:withdraw:${bankKey}${noFee ? '' : ':nofee'}`, label: noFee ? 'Add InstaPay Fee' : 'Cash / Card (no fee)' }] : []),
         { id: `finance:bank:${bankKey}`, label: 'Back' },
       ]),
     ],
@@ -137,16 +144,20 @@ export async function buildBucketChoiceView(action, bankKey) {
  * @param {string|null} bucketKey
  * @returns {{ ok: true } | { ok: false, message: string }}
  */
-export async function applyBankChange(bankKey, type, amount, bucketKey = null) {
+export async function applyBankChange(bankKey, type, amount, bucketKey = null, { noFee = false } = {}) {
   if (!Number.isFinite(amount) || amount <= 0) {
     return { ok: false, message: 'Enter a positive number.' };
   }
 
+  const fee = type === 'withdraw' && !noFee ? instapayFee(amount) : 0;
+  const total = cents(amount + fee);
+  const withFee = fee ? ` with the ${fee.toFixed(2)} fee` : '';
+
   const banks = await getDashboardValue('finance_banks', DEFAULT_BANKS);
   const currentBank = banks[bankKey] || 0;
-  const nextBank = type === 'deposit' ? currentBank + amount : currentBank - amount;
+  const nextBank = cents(type === 'deposit' ? currentBank + total : currentBank - total);
   if (nextBank < 0) {
-    return { ok: false, message: `That would take ${BANK_LABELS[bankKey]} below zero (balance: ${formatEGP(currentBank)}).` };
+    return { ok: false, message: `That would take ${BANK_LABELS[bankKey]} below zero${withFee} (balance: ${formatEGP(currentBank)}).` };
   }
 
   let buckets = null;
@@ -154,9 +165,9 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null) {
   if (bucketKey) {
     buckets = await getDashboardValue('finance_buckets', DEFAULT_BUCKETS);
     const currentBucket = buckets[bucketKey] || 0;
-    nextBucket = type === 'deposit' ? currentBucket + amount : currentBucket - amount;
+    nextBucket = cents(type === 'deposit' ? currentBucket + total : currentBucket - total);
     if (nextBucket < 0) {
-      return { ok: false, message: `That would take ${BUCKET_LABELS[bucketKey]} below zero (balance: ${formatEGP(currentBucket)}).` };
+      return { ok: false, message: `That would take ${BUCKET_LABELS[bucketKey]} below zero${withFee} (balance: ${formatEGP(currentBucket)}).` };
     }
   }
 
@@ -166,7 +177,8 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null) {
   const logs = await getDashboardValue('finance_logs', []);
   await setDashboardValue('finance_logs', [
     {
-      id: randomUUID(), type, amount, bank: BANK_LABELS[bankKey],
+      id: randomUUID(), type, amount: total, bank: BANK_LABELS[bankKey],
+      ...(fee ? { fee } : {}),
       ...(bucketKey ? { bucket: BUCKET_LABELS[bucketKey] } : {}),
       mode: 'manual', timestamp: new Date().toISOString(),
     },
@@ -180,7 +192,7 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null) {
     await setDashboardValue('finance_debts', [
       ...(debts || []),
       {
-        id: randomUUID(), personName: 'Urgent', amount, type: 'owed_by_me',
+        id: randomUUID(), personName: 'Urgent', amount: total, type: 'owed_by_me',
         notes: `Borrowed from Urgent bucket on ${new Date().toLocaleDateString('en-GB')}`,
       },
     ]);
