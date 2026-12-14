@@ -1,6 +1,6 @@
 import React from 'react';
 import { instapayFee } from '@/domain/finance/fees';
-import { formatExactEGP } from '@/domain/finance/money';
+import { formatEGP } from '@/domain/finance/money';
 import { ChoiceGrid, Field } from '@/features/finance/components/forms';
 
 export type FeeChoice = 'instapay' | 'none';
@@ -12,7 +12,7 @@ export const FeeField: React.FC<{ amount: number; value: FeeChoice; onChange: (v
     <Field label="Fee">
       <ChoiceGrid
         options={[
-          { value: 'instapay', label: 'InstaPay', sub: fee ? `+ ${formatExactEGP(fee)}` : '0.1% · min 0.50' },
+          { value: 'instapay', label: 'InstaPay', sub: fee ? `+ ${formatEGP(fee)}` : '0.1% · min 0.50' },
           { value: 'none', label: 'No fee', sub: 'Cash or card' },
         ]}
         value={value}

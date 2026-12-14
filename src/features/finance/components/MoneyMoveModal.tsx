@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { instapayFee } from '@/domain/finance/fees';
-import { evalAmount, formatEGP, formatExactEGP } from '@/domain/finance/money';
+import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { moveError, totalOf, type MoneyMove } from '@/domain/finance/moves';
 import { BUCKET_ORDER, matchMove } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
@@ -66,7 +66,7 @@ export const MoneyMoveModal: React.FC<{
   ];
 
   const submitLabel = error
-    ?? (matching && move ? `Book ${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` : type === 'deposit' ? 'Confirm Deposit' : move?.fee ? `Withdraw ${formatExactEGP(totalOf(move))}` : 'Confirm Withdrawal');
+    ?? (matching && move ? `Book ${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` : type === 'deposit' ? 'Confirm Deposit' : move?.fee ? `Withdraw ${formatEGP(totalOf(move))}` : 'Confirm Withdrawal');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

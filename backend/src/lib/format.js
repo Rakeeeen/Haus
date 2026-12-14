@@ -26,7 +26,8 @@ export function to12Hour(hhmm) {
   return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-/** Egyptian pounds, rounded, with thousands separators: 12345.6 → "12,346 EGP". */
+/** Egyptian pounds with thousands separators, piastres kept when there are any: 255.5 → "255.50 EGP". Mirrors the app. */
 export function formatEGP(value) {
-  return `${Math.round(value).toLocaleString('en-EG')} EGP`;
+  const digits = Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2;
+  return `${value.toLocaleString('en-EG', { minimumFractionDigits: digits, maximumFractionDigits: digits })} EGP`;
 }

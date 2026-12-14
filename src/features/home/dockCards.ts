@@ -1,3 +1,4 @@
+import { formatAmount } from '@/domain/finance/money';
 import { PlantVector } from '@/shared/water/PlantVector';
 import { WATER_GOAL } from '@/domain/waterPlant';
 import type { Task } from '@/domain/work/types';
@@ -34,7 +35,7 @@ export function buildDockCards(input: { isOwner: boolean; glasses: number; dueTo
       id: 'pomodoro', title: 'Your Focus', Vector: FocusVector, route: 'pomodoro', metric: focusMetric,
       subText: focus.overtime ? 'OVERTIME' : focus.paused ? 'PAUSED' : focus.running ? focus.mode.toUpperCase() : 'FOCUSED TODAY',
     },
-    { id: 'finance', title: 'Finance', Vector: FinanceVector, route: 'finance', metric: totalPhysical > 0 ? `${Math.round(totalPhysical).toLocaleString()}` : '—', subText: 'TOTAL BALANCE' },
+    { id: 'finance', title: 'Finance', Vector: FinanceVector, route: 'finance', metric: totalPhysical > 0 ? formatAmount(totalPhysical) : '—', subText: 'TOTAL BALANCE' },
     { id: 'time', title: 'Time', Vector: TimeVector, route: null, metric: null, subText: 'EGYPT' },
   ];
   return cards.filter((card) => isOwner || card.id !== 'finance');

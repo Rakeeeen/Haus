@@ -59,7 +59,7 @@ export const OverviewTab: React.FC<{
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-16 gap-y-12">
 
       {/* The total, and what you do to it */}
-      <section className="order-1 lg:col-start-1 lg:row-start-1 lg:col-span-2 card px-5 sm:px-8 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8">
+      <section className="order-1 lg:col-start-1 lg:row-start-1 lg:col-span-2 card px-5 sm:px-8 py-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-8">
         <div>
           <p className={`${sectionLabel} mb-3`}>Total in banks</p>
           {masked(formatEGP(sumOf(banks)), 'font-mono-main text-4xl md:text-5xl font-black tracking-tight')}
@@ -107,18 +107,18 @@ export const OverviewTab: React.FC<{
                   <div className="text-ink/60 group-hover:text-ink transition-colors duration-500"><Vector balance={balance} /></div>
                   <div>
                     <p className="font-sans-main text-[11px] font-black uppercase tracking-widest text-ink/60">{BUCKET_META[key].en}</p>
-                    {masked(formatEGP(balance), 'font-mono-main text-lg font-black tracking-tight block mt-1.5')}
+                    {masked(formatEGP(key === 'mustaqbal' ? Math.round(balance) : balance), 'font-mono-main text-lg font-black tracking-tight block mt-1.5')}
                     {key === 'mustaqbal' && (
                       <div className="font-mono-main text-[10px] mt-3 space-y-1 text-ink/40">
                         <p className="flex justify-between gap-3"><span>Cash</span>{masked(formatEGP(buckets.mustaqbal || 0), '', 'end')}</p>
-                        <p className="flex justify-between gap-3"><span>Gold</span>{masked(formatEGP(goldValue), '', 'end')}</p>
+                        <p className="flex justify-between gap-3"><span>Gold</span>{masked(formatEGP(Math.round(goldValue)), '', 'end')}</p>
                         <button
                           type="button"
                           onClick={onEditThndr}
                           data-tip="Change Thndr"
                           className="w-full flex justify-between gap-3 cursor-pointer text-left hover:text-ink transition-colors"
                         >
-                          <span>Thndr</span>{masked(formatEGP(thndrValue), '', 'end')}
+                          <span>Thndr</span>{masked(formatEGP(Math.round(thndrValue)), '', 'end')}
                         </button>
                       </div>
                     )}

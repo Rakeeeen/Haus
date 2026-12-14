@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { THNDR_PARTS, egp, signedEgp, duration, countdown } from './data.js';
 import { NAME } from '../../lib/brand.js';
-import { to12Hour } from '../../lib/format.js';
+import { to12Hour, formatEGP } from '../../lib/format.js';
 import { textImage } from '../../lib/textImage.js';
 
 // The daily report as a PDF, kept as quiet as the dashboard itself: no boxes, just hairlines and
@@ -224,12 +224,12 @@ function banksAndBuckets(doc, report, y) {
   label(doc, 'Banks', M, y);
   label(doc, 'Buckets', M + cw + 40, y);
   let ly = y + 14;
-  finance.banks.forEach((b) => { ly = row(doc, b.label, egp(b.balance), M, ly, cw); });
+  finance.banks.forEach((b) => { ly = row(doc, b.label, formatEGP(b.balance), M, ly, cw); });
   doc.font(F.sansBold).fontSize(9.5).fillColor(C.ink).text('Total', M, ly + 6, { lineBreak: false });
-  doc.font(F.sansBold).fontSize(9.5).fillColor(C.ink).text(egp(finance.banksTotal), M, ly + 6, { lineBreak: false, width: cw, align: 'right' });
+  doc.font(F.sansBold).fontSize(9.5).fillColor(C.ink).text(formatEGP(finance.banksTotal), M, ly + 6, { lineBreak: false, width: cw, align: 'right' });
 
   let ry = y + 14;
-  finance.buckets.forEach((b) => { ry = row(doc, b.label, egp(b.balance), M + cw + 40, ry, cw); });
+  finance.buckets.forEach((b) => { ry = row(doc, b.label, formatEGP(b.balance), M + cw + 40, ry, cw); });
   const overdrawn = finance.free < 0;
   doc.font(F.sans).fontSize(9.5).fillColor(C.muted).text(overdrawn ? 'Over-assigned' : 'Free', M + cw + 40, ry + 6, { lineBreak: false });
   doc.font(F.sans).fontSize(9.5).fillColor(overdrawn ? C.warn : C.muted).text(egp(Math.abs(finance.free)), M + cw + 40, ry + 6, { lineBreak: false, width: cw, align: 'right' });
@@ -307,10 +307,10 @@ function debts(doc, report, y) {
     label(doc, name, x, ly);
     let cy = ly + 14;
     (entries.length ? entries : [{ personName: 'Nobody', amount: 0, none: true }]).forEach((e) => {
-      cy = row(doc, e.personName, e.none ? '-' : egp(e.amount), x, cy, w);
+      cy = row(doc, e.personName, e.none ? '-' : formatEGP(e.amount), x, cy, w);
     });
     doc.font(F.sansBold).fontSize(9.5).fillColor(color).text('Total', x, cy + 6, { lineBreak: false });
-    doc.font(F.sansBold).fontSize(9.5).fillColor(color).text(egp(total), x, cy + 6, { lineBreak: false, width: w, align: 'right' });
+    doc.font(F.sansBold).fontSize(9.5).fillColor(color).text(formatEGP(total), x, cy + 6, { lineBreak: false, width: w, align: 'right' });
     return cy + 26;
   };
   return twoColumns(y, list('Owed to me', d.toMe, d.owedToMe, C.gain), list('I owe', d.byMe, d.owedByMe, d.owedByMe > 0 ? C.warn : C.ink));
@@ -347,11 +347,11 @@ function logs(doc, report, y) {
       const out = l.type === 'withdraw';
       doc.font(F.mono).fontSize(8).fillColor(C.muted).text(to12Hour(`${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`), x, cy + 6, { lineBreak: false });
       doc.font(F.sans).fontSize(9.5).fillColor(C.ink).text(out ? 'Withdraw' : 'Deposit', x + 54, cy + 5, { lineBreak: false });
-      doc.font(F.sans).fontSize(9.5).fillColor(out ? C.warn : C.gain).text(`${out ? '-' : '+'}${egp(l.amount)}`, x, cy + 5, { lineBreak: false, width: w, align: 'right' });
+      doc.font(F.sans).fontSize(9.5).fillColor(out ? C.warn : C.gain).text(`${out ? '-' : '+'}${formatEGP(l.amount)}`, x, cy + 5, { lineBreak: false, width: w, align: 'right' });
       line(doc, x, cy + ROW, x + w);
       cy += ROW;
     });
-    note(doc, `in ${egp(today.deposits)}  ·  out ${egp(today.withdrawals)}`, x, cy + 8, { size: 7.5 });
+    note(doc, `in ${formatEGP(today.deposits)}  ·  out ${formatEGP(today.withdrawals)}`, x, cy + 8, { size: 7.5 });
     return cy + 26;
   };
   return twoColumns(y, focusCol, moneyCol);

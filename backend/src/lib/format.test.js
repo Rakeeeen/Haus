@@ -26,7 +26,8 @@ describe('formatDurationText', () => {
 
 describe('formatEGP', () => {
   it('rounds and groups the thousands', () => {
-    expect(formatEGP(12345.6)).toBe('12,346 EGP');
+    expect(formatEGP(12345.6)).toBe('12,345.60 EGP');
+    expect(formatEGP(1520)).toBe('1,520 EGP');
     expect(formatEGP(0)).toBe('0 EGP');
   });
 });

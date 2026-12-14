@@ -63,11 +63,9 @@ describe('a withdrawal with a fee', () => {
 });
 
 describe('urgentDebtFor', () => {
-  const now = new Date('2026-10-10T10:00:00');
   it('logs a debt only when withdrawing from Tawarru\'', () => {
-    const debt = urgentDebtFor(move({ type: 'withdraw', amount: 200, bucket: 'tawarr2' }), 'id-1', now);
-    expect(debt).toMatchObject({ id: 'id-1', personName: 'Urgent', amount: 200, type: 'owed_by_me' });
-    expect(debt?.notes).toContain('10/10/2026');
+    const debt = urgentDebtFor(move({ type: 'withdraw', amount: 200, bucket: 'tawarr2' }), 'id-1');
+    expect(debt).toEqual({ id: 'id-1', personName: 'Urgent', amount: 200, type: 'owed_by_me' });
   });
   it('is null for every other move', () => {
     expect(urgentDebtFor(move({ type: 'deposit', bucket: 'tawarr2' }), 'x')).toBeNull();

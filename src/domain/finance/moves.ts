@@ -47,13 +47,12 @@ export function applyMove(
 }
 
 /** Taking money out of Tawarru' (the urgent fund) is a loan from yourself, so it's logged as a debt. */
-export function urgentDebtFor(move: MoneyMove, id: string, now: Date = new Date()): Debt | null {
+export function urgentDebtFor(move: MoneyMove, id: string): Debt | null {
   if (move.type !== 'withdraw' || move.bucket !== 'tawarr2') return null;
   return {
     id,
     personName: 'Urgent',
     amount: totalOf(move),
     type: 'owed_by_me',
-    notes: `Borrowed from Urgent bucket on ${now.toLocaleDateString('en-GB')}`,
   };
 }

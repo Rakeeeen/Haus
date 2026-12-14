@@ -99,7 +99,7 @@ export const AnimatedValue: React.FC<{ value: number; className?: string }> = ({
         color: flash === 'up' ? 'var(--forest)' : flash === 'down' ? 'var(--rust)' : 'var(--ink)',
       }}
     >
-      {formatEGP(value)}
+      {formatEGP(Math.round(value))}
     </span>
   );
 };

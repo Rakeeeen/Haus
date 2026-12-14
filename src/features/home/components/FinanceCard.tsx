@@ -1,5 +1,6 @@
 import { BigCardTitle } from '@/features/home/components/BigCardTitle';
 import React from 'react';
+import { formatAmount } from '@/domain/finance/money';
 import { MaskedValue, FinanceVector } from '@/features/home/components/visuals';
 
 /** The big card's body for Finance: the physical total, masked like the Finance page itself. */
@@ -19,7 +20,7 @@ export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhys
         {totalPhysical > 0 ? (
           <MaskedValue className="text-4xl sm:text-5xl lg:text-6xl leading-none">
             <span className="font-mono-main font-black text-ink">
-              {Math.round(totalPhysical).toLocaleString()}
+              {formatAmount(totalPhysical)}
             </span>
             <span className="font-mono-main text-2xl font-bold text-ink/40 ml-2">EGP</span>
           </MaskedValue>

@@ -73,7 +73,7 @@ const GoldModal: React.FC<{
         <Field
           label="Purchase price / gram — EGP"
           optional
-          hint={!initial && spot && !purchasePrice ? `Auto-saves spot price (${formatEGP(spot)} / g)` : undefined}
+          hint={!initial && spot && !purchasePrice ? `Auto-saves spot price (${formatEGP(Math.round(spot))} / g)` : undefined}
         >
           <SumInput placeholder={spot ? `Current: ${spot}` : 'e.g. 3800'} value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} />
         </Field>
@@ -105,12 +105,12 @@ export const GoldTab: React.FC<{
           <p className={captionLabel}>Portfolio value</p>
           {prices ? (
             <div>
-              <MaskedValue disabled={!privacyMode} className="font-mono-main text-4xl font-black text-ink">{formatEGP(summary.value)}</MaskedValue>
+              <MaskedValue disabled={!privacyMode} className="font-mono-main text-4xl font-black text-ink">{formatEGP(Math.round(summary.value))}</MaskedValue>
               <p className="font-mono-main text-[10px] text-ink/25 mt-2">{summary.weight.toFixed(2)}g total weight</p>
               {summary.pnl !== null && (
                 <p className="font-mono-main text-[11px] font-bold mt-1" style={{ color: summary.pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>
                   {summary.pnl >= 0 ? '▲ ' : '▼ '}
-                  <MaskedValue disabled={!privacyMode}>{formatEGP(Math.abs(summary.pnl))}</MaskedValue>
+                  <MaskedValue disabled={!privacyMode}>{formatEGP(Math.round(Math.abs(summary.pnl)))}</MaskedValue>
                   {' '}{summary.pnl >= 0 ? 'profit' : 'loss'}
                 </p>
               )}
@@ -163,12 +163,12 @@ export const GoldTab: React.FC<{
                   {g.notes && <p className="font-mono-main italic text-[11px] mt-1 text-ink/40">{g.notes}</p>}
                 </div>
                 <div className="text-right">
-                  <p className="font-mono-main font-black text-xl">{formatEGP(current)}</p>
+                  <p className="font-mono-main font-black text-xl">{formatEGP(Math.round(current))}</p>
                   {paid !== null && (
                     <p className="font-mono-main text-[11px] mt-1 text-ink/40">
                       Paid {formatEGP(paid)}
                       {pnl !== null && (
-                        <span className="font-bold ml-2" style={{ color: pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>{pnl >= 0 ? '+' : ''}{formatEGP(pnl)}</span>
+                        <span className="font-bold ml-2" style={{ color: pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>{pnl >= 0 ? '+' : ''}{formatEGP(Math.round(pnl))}</span>
                       )}
                     </p>
                   )}

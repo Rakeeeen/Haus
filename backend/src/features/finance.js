@@ -105,7 +105,7 @@ export async function buildBucketsView() {
       headline: "How the banks total is split — pick a bank first to move money in or out",
       rows: [
         ...keys.map((k) => [BUCKET_LABELS[k], formatEGP(buckets[k] || 0), true]),
-        ['Future fund', `${formatEGP(future.total)} · cash + gold + Thndr`, false],
+        ['Future fund', `${formatEGP(Math.round(future.total))} · cash + gold + Thndr`, false],
       ],
     })],
     components: [row([{ id: 'finance:home', label: 'Back' }])],
@@ -191,10 +191,7 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null, {
     const debts = await getDashboardValue('finance_debts', []);
     await setDashboardValue('finance_debts', [
       ...(debts || []),
-      {
-        id: randomUUID(), personName: 'Urgent', amount: total, type: 'owed_by_me',
-        notes: `Borrowed from Urgent bucket on ${new Date().toLocaleDateString('en-GB')}`,
-      },
+      { id: randomUUID(), personName: 'Urgent', amount: total, type: 'owed_by_me' },
     ]);
   }
 

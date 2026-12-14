@@ -134,7 +134,7 @@ export async function bucketsView() {
     headline: 'How the banks total is split — pick a bank first to move money in or out',
     fields: [
       ...keys.map((k) => [BUCKET_LABELS[k], formatEGP(buckets[k] || 0)]),
-      ['Future fund', `${formatEGP(future.total)} · cash + gold + Thndr`],
+      ['Future fund', `${formatEGP(Math.round(future.total))} · cash + gold + Thndr`],
     ],
     buttons: [[button('finance:home', 'Back')]],
   });

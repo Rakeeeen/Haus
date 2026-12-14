@@ -1,12 +1,12 @@
-/** Rounds and formats an amount as Egyptian pounds: 1234.5 → "1,235 EGP". */
-export function formatEGP(n: number): string {
-  return `${Math.round(n).toLocaleString('en-EG')} EGP`;
+/** An amount with thousands separators, piastres kept when there are any: 500.5 → "500.50", 1520 → "1,520". */
+export function formatAmount(n: number): string {
+  const digits = Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2;
+  return n.toLocaleString('en-EG', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-/** Like `formatEGP` but keeps the piastres when there are any: 500.5 → "500.50 EGP". For fees and what they were taken with. */
-export function formatExactEGP(n: number): string {
-  const whole = Number.isInteger(Math.round(n * 100) / 100);
-  return `${n.toLocaleString('en-EG', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 })} EGP`;
+/** Egyptian pounds, never rounded to whole ones. For a market-priced estimate (gold, Thndr) pass `Math.round(value)`. */
+export function formatEGP(n: number): string {
+  return `${formatAmount(n)} EGP`;
 }
 
 /**

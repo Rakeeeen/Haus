@@ -2,8 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { evalAmount, formatEGP, normalizeAmountText } from '@/domain/finance/money';
 
 describe('formatEGP', () => {
-  it('rounds to whole pounds with thousands separators', () => {
-    expect(formatEGP(1234.5)).toBe('1,235 EGP');
+  it('keeps the piastres when there are any, with thousands separators', () => {
+    expect(formatEGP(1234.5)).toBe('1,234.50 EGP');
+    expect(formatEGP(255.5)).toBe('255.50 EGP');
+    expect(formatEGP(1520)).toBe('1,520 EGP');
+    expect(formatEGP(0.1 + 0.2 + 0.7)).toBe('1 EGP');
     expect(formatEGP(0)).toBe('0 EGP');
   });
 });
