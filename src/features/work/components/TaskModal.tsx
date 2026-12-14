@@ -13,6 +13,7 @@ import { SwipeRow } from '@/ui/SwipeRow';
 import { byRecentUse } from '@/domain/work/recentProjects';
 import { useProjectUse } from '@/features/work/useProjectUse';
 import { TaskBlockField } from '@/features/work/components/TaskBlockField';
+import { TaskFocusField } from '@/features/work/components/TaskFocusField';
 
 /** What the editor is for: an existing task, or a new one that starts with `defaults`. */
 export type TaskEditing = { kind: 'edit'; task: Task } | { kind: 'new'; defaults: Partial<Task> };
@@ -197,6 +198,8 @@ export const TaskModal: React.FC<{
 
           {/* Hamed's alone: kept with his own settings, never on the task (a guest can read that). */}
           {guestUid === undefined && <TaskBlockField chosen={block} taskId={taskId} date={draft.date} onChange={setBlock} />}
+          {/* Only on a task that is theirs: the focus picker lists the same ones. */}
+          {taskId && draft.assigneeUids.includes(guestUid ?? OWNER_KEY) && <TaskFocusField taskId={taskId} />}
 
           <Field label="Description"><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Details, links, notes…" /></Field>
 

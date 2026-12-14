@@ -1,3 +1,5 @@
+import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
+
 /** Rules for a focus session. */
 
 /**
@@ -40,6 +42,8 @@ export interface FocusNotification {
 export interface FocusLogEntry {
   time: string;
   duration: number;
+  /** The task it was on, when one was picked. */
+  taskId?: string;
 }
 
 /** The week with one more session, of `focusedMinutes`, counted on day `dayIndex`. Doesn't mutate `week`. */
@@ -69,6 +73,9 @@ export interface TimerState {
 export interface FocusCheckpoint extends TimerState {
   /** Which tab (or the bot) wrote it, so a tab can tell its own echo from a change made elsewhere. */
   writtenBy?: string;
+  /** The session's package (domain/focus/packages.ts) and task, so another device or the bot finishes it the same way. */
+  packageId?: string;
+  taskId?: string;
   /** When (ms since 1970) the numbers above were true. A reader adds the seconds since then to a running timer (`advanceTimer`),
    *  which is what lets the heartbeat be slow: nobody has to wait for the next write to know what the timer shows now. */
   at?: number;
@@ -137,22 +144,32 @@ export function closeOutFocusDay(
   };
 }
 
+/** A session that has just finished: which day of the week it counts on, its log line, and what the bot is told. */
+export interface FinishedSession {
+  dayIndex: number;
+  entry: FocusLogEntry;
+  notification: FocusNotification;
+}
+
 /**
- * What saving a session that ran into Isha writes, from what the server holds: null when its checkpoint is already cleared
- * (another device saved it). The session is added to the count, the log and the week, and the bot is told.
+ * What saving a session the app finishes by itself (a package running out, Isha) writes, from what the server holds: null when
+ * another device got there first (the checkpoint is cleared, or already on its break). The session is added to the count, the
+ * log, the week and its task's time, and the timer becomes `nextCheckpoint`.
  */
-export function sessionSavedAtIsha(
-  saved: { checkpoint: unknown; sessions: unknown; logs: FocusLogEntry[] | undefined; week: FocusWeekDay[] | undefined },
-  session: { dayIndex: number; entry: FocusLogEntry; notification: FocusNotification },
+export function sessionSavedOnce(
+  saved: { checkpoint: unknown; sessions: unknown; logs: FocusLogEntry[] | undefined; week: FocusWeekDay[] | undefined; taskTime: TaskTime | undefined },
+  session: FinishedSession,
   seed: FocusWeekDay[],
+  nextCheckpoint: FocusCheckpoint | null = null,
 ) {
-  if (!saved.checkpoint) return null;
+  const current = saved.checkpoint as FocusCheckpoint | null | undefined;
+  if (!current || current.mode === 'break') return null;
   return {
-    checkpoint: null,
+    checkpoint: nextCheckpoint,
     sessions: (Number(saved.sessions) || 0) + 1,
     logs: [session.entry, ...(saved.logs || [])],
     week: recordSession(weekOrSeed(saved.week ?? null, seed), session.dayIndex, session.entry.duration),
     notification: session.notification,
+    taskTime: addTaskTime(saved.taskTime || {}, session.entry.taskId, session.entry.duration),
   };
 }
-

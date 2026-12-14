@@ -1,7 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IconButton } from '@/ui/Button';
-import { IconCamera as Camera, IconInstallMac as InstallMac, IconLogOut as LogOut, IconMoon as Moon, IconMoreVertical as MoreVertical, IconPause as Pause, IconPlay as Play, IconSun as Sun, IconUsers as Users } from '@/ui/icons';
+import { ThemeButton } from '@/ui/ThemeButton';
+import { IconCamera as Camera, IconInstallMac as InstallMac, IconLogOut as LogOut, IconMoreVertical as MoreVertical, IconPause as Pause, IconPlay as Play, IconUsers as Users } from '@/ui/icons';
 import { SPRING } from '@/ui/springPose';
 import { useDismiss } from '@/ui/useDismiss';
 import { AchievementRow } from '@/features/home/components/AchievementRow';
@@ -24,14 +25,12 @@ export const HomeHeader: React.FC<{
   /** Hamed changes his picture by pressing it; a guest has none to press (theirs is their Google photo). */
   onAvatarClick?: () => void;
   isOwner: boolean;
-  isDark: boolean;
-  onToggleTheme: () => void;
   onOpenGuests: () => void;
   /** Hamed's switch for pausing Haus for every guest: `paused` is its state, `onTogglePause` asks to pause (or resumes at once). */
   paused?: boolean;
   onTogglePause?: () => void;
   onLogout: () => void;
-}> = ({ greeting, greetingVisible, journalEntry, onNameClick, photoUrl, initial, uploading, onAvatarClick, isOwner, isDark, onToggleTheme, onOpenGuests, paused = false, onTogglePause, onLogout }) => {
+}> = ({ greeting, greetingVisible, journalEntry, onNameClick, photoUrl, initial, uploading, onAvatarClick, isOwner, onOpenGuests, paused = false, onTogglePause, onLogout }) => {
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useDismiss(showMenu, () => setShowMenu(false), [menuRef]);
@@ -98,13 +97,7 @@ export const HomeHeader: React.FC<{
                 transition={{ ...SPRING, opacity: { duration: 0.2 } }}
                 className="spring-group absolute right-0 mt-2 z-50 bg-paper-dark border border-ink/14 rounded-full p-1.5 flex items-center gap-1.5"
               >
-                <IconButton
-                  onClick={onToggleTheme}
-                  data-tip={isDark ? 'Switch to Light' : 'Switch to Dark'}
-                  aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                >
-                  {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                </IconButton>
+                <ThemeButton />
 
                 {/* Guests (Hamed's alone) */}
                 {isOwner && (

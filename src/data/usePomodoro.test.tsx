@@ -223,3 +223,52 @@ describe('a session left running through Isha', () => {
     expect(sent()).toMatchObject({ type: 'focus_complete' });
   });
 });
+
+describe('focus packages', () => {
+  const settle = () => act(async () => { await Promise.resolve(); });
+  const taskTime = () => store.get('focus_task_time') as Record<string, { minutes: number; sessions: number }> | undefined;
+  beforeEach(() => localStorage.clear());
+
+  it('logs the session when the focus runs out, starts the break by itself, and ends idle', async () => {
+    const { result } = setup();
+    act(() => result.current.choosePackage('25-5'));
+    act(() => result.current.startOnTask('t1'));
+    tick(25 * 60);
+    await settle();
+    expect(result.current).toMatchObject({ mode: 'break', timeLeft: 300, isOvertime: false, sessions: 1 });
+    expect(taskTime()).toEqual({ t1: { minutes: 25, sessions: 1 } });
+    tick(300);
+    expect(result.current).toMatchObject({ mode: 'focus', running: false, timeLeft: 1500, sessions: 1 });
+    expect(store.get('pomodoro_checkpoint')).toBeNull();
+  });
+
+  it('counts what was focused when stopped early, with less break', () => {
+    const { result } = setup();
+    act(() => result.current.choosePackage('45-15'));
+    act(() => result.current.setTask('t1'));
+    act(() => result.current.start());
+    tick(15 * 60);
+    act(() => result.current.saveProgress());
+    expect(result.current).toMatchObject({ mode: 'break', timeLeft: 300, sessions: 1 });
+    expect(taskTime()).toEqual({ t1: { minutes: 15, sessions: 1 } });
+  });
+
+  it('does not log it again when another device already has', async () => {
+    const { result } = setup();
+    act(() => result.current.choosePackage('25-5'));
+    act(() => result.current.start());
+    tick(25 * 60 - 1);
+    // The other device has saved it: the server holds the break (this page has not heard yet).
+    store.set('pomodoro_checkpoint', { mode: 'break', running: true, isOvertime: false, overtime: 0, timeLeft: 300 });
+    tick(2);
+    await settle();
+    expect(store.get('pomodoro_sessions')).toBeUndefined();
+  });
+
+  it('keeps the free session as it was: overtime, not an automatic break', () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    tick(25 * 60 + 5);
+    expect(result.current).toMatchObject({ isOvertime: true, mode: 'focus', sessions: 0 });
+  });
+});

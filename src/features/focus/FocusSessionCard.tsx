@@ -7,14 +7,18 @@ import { PixelClock } from '@/ui/PixelClock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { RulerTimer } from '@/ui/RulerTimer';
 import { FocusControls } from '@/features/focus/FocusControls';
+import { FocusPlanPicker } from '@/features/focus/FocusPlanPicker';
+import { packageOf } from '@/domain/focus/packages';
 import { timerColor } from '@/features/focus/timerColor';
 
 /** The Focus page's main card: what the timer is doing, in three faces you swipe between, and the controls under them. */
 export const FocusSessionCard: React.FC = () => {
-  const { timeLeft, overtime, isOvertime, running, mode, focusDuration, breakDuration } = usePomodoro();
+  const { timeLeft, overtime, isOvertime, running, mode, focusDuration, breakDuration, packageId } = usePomodoro();
   const color = timerColor(mode, isOvertime);
   const sessionSeconds = focusDuration * 60;
   const breakSeconds = breakDuration * 60;
+  const packageBreak = packageOf(packageId).breakMinutes;
+  const started = running || isOvertime || mode === 'break' || timeLeft < sessionSeconds;
 
   const seconds = isOvertime ? overtime : timeLeft;
   const totalMinutes = Math.floor(seconds / 60);
@@ -61,11 +65,13 @@ export const FocusSessionCard: React.FC = () => {
 
       <div className="relative flex justify-center mt-6 select-none">
         <span className="text-[10px] uppercase tracking-[0.2em] font-black text-ink/30">
-          {mode === 'focus' ? `${focusDuration}m focus session` : `${breakDuration}m health break`}
+          {mode === 'break' ? `${breakDuration}m health break` : packageBreak === null ? `${focusDuration}m focus session` : `${focusDuration}m focus · ${packageBreak}m break`}
         </span>
       </div>
 
-      <div className="mt-10"><FocusControls /></div>
+      <div className="mt-8"><FocusPlanPicker started={started} /></div>
+
+      <div className="mt-8"><FocusControls /></div>
     </div>
   );
 };

@@ -1,11 +1,8 @@
 import React from 'react';
 import { Button, IconButton } from '@/ui/Button';
 import { IconPause as Pause, IconPlay as Play, IconRotateCcw as RotateCcw } from '@/ui/icons';
-import { isFocusNightLockedFor } from '@/domain/dayRules';
-import { currentDayRole } from '@/data/dataScope';
-import { useFridayGate } from '@/data/useFridayGate';
+import { useFocusLock } from '@/data/useFocusLock';
 import { usePomodoro } from '@/data/usePomodoro';
-import { usePrayer } from '@/data/usePrayer';
 
 /**
  * What can be pressed on the timer, for the state it is in: start/pause/reset while it counts; stop, take a break, restart in
@@ -14,10 +11,7 @@ import { usePrayer } from '@/data/usePrayer';
  */
 export const FocusControls: React.FC = () => {
   const { timeLeft, isOvertime, running, mode, start, pause, reset, startBreak, startNewSession, skipBreak, saveProgress } = usePomodoro();
-  const { friday, includedToday } = useFridayGate();
-  const fridayLocked = friday && !includedToday;
-  const { times } = usePrayer();
-  const nightLocked = isFocusNightLockedFor(currentDayRole(), times);
+  const { fridayLocked, nightLocked } = useFocusLock();
 
   const atTheEnd = isOvertime || (mode === 'break' && timeLeft === 0);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTimer, CHECKPOINT_MAX_ADVANCE_S } from './timer.js';
+import { advanceTimer, CHECKPOINT_MAX_ADVANCE_S, packageBreakMinutes, packageOf } from './timer.js';
 
 const at = 1_000_000;
 const running = { timeLeft: 600, overtime: 0, isOvertime: false, running: true, mode: 'focus' };
@@ -18,5 +18,14 @@ describe('advanceTimer', () => {
   });
   it('stops carrying a snapshot forward once its tab has gone', () => {
     expect(advanceTimer(running, at, at + 3 * 3_600_000).timeLeft).toBe(600 - CHECKPOINT_MAX_ADVANCE_S);
+  });
+});
+
+describe('focus packages (the bot mirror)', () => {
+  it('knows the packages and their breaks', () => {
+    expect(packageOf('45-15').focusMinutes).toBe(45);
+    expect(packageOf(undefined).focusMinutes).toBe(25);
+    expect(packageBreakMinutes(packageOf('90-20'), 45)).toBe(10);
+    expect(packageBreakMinutes(packageOf('free'), 40)).toBe(8);
   });
 });

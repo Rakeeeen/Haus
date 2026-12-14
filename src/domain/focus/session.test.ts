@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sessionSavedAtIsha,
+import { sessionSavedOnce,
   advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
 } from '@/domain/focus/session';
 
@@ -108,18 +108,19 @@ describe('advanceTimer — a snapshot carried forward to now', () => {
   });
 });
 
-describe('sessionSavedAtIsha', () => {
-  const session = { dayIndex: 0, entry: { time: '7:00 PM', duration: 10 }, notification: { id: 'n', type: 'focus_complete' as const, focusMinutes: 25, overtimeSeconds: 0, at: 'x' } };
+describe('sessionSavedOnce', () => {
+  const session = { dayIndex: 0, entry: { time: '7:00 PM', duration: 10, taskId: 't' }, notification: { id: 'n', type: 'focus_complete' as const, focusMinutes: 25, overtimeSeconds: 0, at: 'x' } };
   const week = [{ day: 'Mon', sessions: 1, minutes: 25 }] as never;
+  const saved = { sessions: 1, logs: undefined, week, taskTime: undefined };
 
-  it('saves once: nothing when another device already cleared the checkpoint', () => {
-    expect(sessionSavedAtIsha({ checkpoint: null, sessions: 1, logs: [], week }, session, week)).toBeNull();
+  it('saves once: nothing when another device already cleared the checkpoint or started the break', () => {
+    expect(sessionSavedOnce({ ...saved, checkpoint: null }, session, week)).toBeNull();
+    expect(sessionSavedOnce({ ...saved, checkpoint: { mode: 'break' } }, session, week)).toBeNull();
   });
 
-  it('adds the session to the count, the log and the day', () => {
-    const next = sessionSavedAtIsha({ checkpoint: {}, sessions: 1, logs: undefined, week }, session, week);
-    expect(next).toMatchObject({ checkpoint: null, sessions: 2, logs: [session.entry] });
+  it('adds the session to the count, the log, the day and its task', () => {
+    const next = sessionSavedOnce({ ...saved, checkpoint: { mode: 'focus' } }, session, week);
+    expect(next).toMatchObject({ checkpoint: null, sessions: 2, logs: [session.entry], taskTime: { t: { minutes: 10, sessions: 1 } } });
     expect(next?.week[0]).toMatchObject({ minutes: 35 });
   });
 });
-

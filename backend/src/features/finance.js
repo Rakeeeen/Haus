@@ -17,7 +17,7 @@ const sum = (obj) => Object.values(obj).reduce((a, b) => a + (b || 0), 0);
 const sumBuckets = (buckets) => Object.keys(BUCKET_LABELS)
   .reduce((total, key) => total + (Number(buckets?.[key]) || 0), 0);
 
-/** Platform-neutral readers — the Discord and Slack cards both draw from these. */
+/** Platform-neutral readers — the Discord cards draw from these. */
 export async function readFinanceSummary() {
   const [banks, buckets] = await Promise.all([
     getDashboardValue('finance_banks', DEFAULT_BANKS),

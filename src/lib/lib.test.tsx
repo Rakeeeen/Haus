@@ -5,7 +5,7 @@ import { niceTicks } from '@/lib/charts';
 import { uploadImage } from '@/lib/cloudinary';
 import { clearDraft, DRAFT_TTL_MS, loadDraft, saveDraft } from '@/lib/draftMemory';
 import { playTaskDone } from '@/lib/sound';
-import { applyStoredTheme, isDarkTheme, setTheme } from '@/lib/theme';
+import { applyStoredTheme, setThemeChoice } from '@/lib/theme';
 import { isDay, manyOf, oneOf, useStoredState } from '@/lib/useStoredState';
 
 beforeEach(() => { localStorage.clear(); document.body.className = ''; });
@@ -61,24 +61,26 @@ describe('draftMemory', () => {
 
 describe('theme', () => {
   it('applies the saved theme, switches, and remembers', () => {
-    expect(applyStoredTheme()).toBe(false);
-    setTheme(true);
-    expect(isDarkTheme()).toBe(true);
+    const isDark = () => document.body.classList.contains('dark-theme');
+    applyStoredTheme();
+    expect(isDark()).toBe(false);
+    setThemeChoice('dark');
+    expect(isDark()).toBe(true);
     expect(localStorage.getItem('theme')).toBe('dark');
     document.body.className = '';
-    expect(applyStoredTheme()).toBe(true);
-    expect(isDarkTheme()).toBe(true);
-    setTheme(false);
-    expect(isDarkTheme()).toBe(false);
+    applyStoredTheme();
+    expect(isDark()).toBe(true);
+    setThemeChoice('light');
+    expect(isDark()).toBe(false);
   });
   it('paints the browser bar from the palette, at once', () => {
     const style = document.head.appendChild(document.createElement('style'));
     style.textContent = 'body { --paper: #D6D6D6 } body.dark-theme { --paper: #0A0A0A }';
     const meta = document.head.appendChild(document.createElement('meta'));
     meta.name = 'theme-color';
-    setTheme(true);
+    setThemeChoice('dark');
     expect(meta.content).toBe('#0A0A0A');
-    setTheme(false);
+    setThemeChoice('light');
     expect(meta.content).toBe('#D6D6D6');
     style.remove();
     meta.remove();

@@ -66,7 +66,7 @@ async function handleButton(interaction) {
     if (result.ok) {
       // Same "session logged" notice the System itself posts on every real
       // save — not ephemeral, not auto-expired, exactly like the real one.
-      await interaction.channel.send({ embeds: [buildSessionLoggedNotice(result.focusGained, result.overtimeSeconds)] }).catch(() => {});
+      await interaction.channel.send({ embeds: [buildSessionLoggedNotice(result.focusGained, result.overtimeSeconds, result.focusMinutes)] }).catch(() => {});
     } else {
       await interaction.followUp({ content: result.message, ephemeral: true });
     }

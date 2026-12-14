@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, IconButton } from '@/ui/Button';
+import { Button } from '@/ui/Button';
 import { signOutUser, type AuthUser } from '@/data/auth';
 import {
   getStoredCredentialIds,
@@ -9,10 +9,9 @@ import {
 } from '@/data/webauthn';
 import { requestDeviceCode, verifyDeviceCode } from '@/data/deviceAuth';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
-import { IconSun as Sun, IconMoon as Moon } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
-import { isDarkTheme, setTheme } from '@/lib/theme';
+import { ThemeButton } from '@/ui/ThemeButton';
 
 interface Props {
   user: AuthUser;
@@ -34,13 +33,6 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
   const [errorMsg, setErrorMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [codeInput, setCodeInput] = useState('');
-  const [isDark, setIsDark] = useState(() => isDarkTheme());
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setTheme(next);
-    setIsDark(next);
-  };
 
   // The Mac app asks macOS for Touch ID itself (an app's web view has no passkeys): nothing to register, ask at once.
   const desktop = isDesktopApp();
@@ -147,15 +139,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden transition-colors duration-300">
 
-      <IconButton
-        tone="ghost"
-        onClick={toggleTheme}
-        className="absolute top-5 right-5 z-20"
-        data-tip={isDark ? 'Switch to light' : 'Switch to dark'}
-        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      >
-        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-      </IconButton>
+      <ThemeButton tone="ghost" className="absolute top-5 right-5 z-20" />
 
       <div className="w-full max-w-md card p-10 md:p-12 relative z-10 text-center">
 

@@ -5,11 +5,10 @@ import { isFocusLocked } from '../lib/prayerTimes.js';
 import { formatDurationText, formatTime } from '../lib/format.js';
 import { card, row, ButtonStyle } from '../lib/ui.js';
 import { NAME } from '../lib/brand.js';
-import { advanceTimer } from '../lib/timer.js';
+import { advanceTimer, packageBreakMinutes, packageOf } from '../lib/timer.js';
 
-// Hardcoded in usePomodoro.tsx too (`focusDuration` is a fixed 25m, never user-set).
-const FOCUS_MINUTES = 25;
-const FOCUS_SECONDS = FOCUS_MINUTES * 60;
+// A session started from Discord is always the free one; one started in the app says its package on the checkpoint.
+const FOCUS_SECONDS = packageOf('free').focusMinutes * 60;
 const DEFAULT_WEEK = Array.from({ length: 7 }, () => ({ sessions: 0, minutes: 0 }));
 
 // Fixed "writer" tag this bot puts on every checkpoint it writes — see
@@ -20,10 +19,6 @@ const DEFAULT_WEEK = Array.from({ length: 7 }, () => ({ sessions: 0, minutes: 0 
 // Pause/Resume/Done from here actually take effect live instead of racing
 // an open tab's own ticking and silently losing, or double-saving, history.
 const WRITER = 'discord-bot';
-
-// Ported from src/domain/focus/session.ts — a break is 20% of the focus time
-// just completed, rounded, never shorter than a minute.
-const breakMinutesFor = (focusGainedMinutes) => Math.max(1, Math.round(focusGainedMinutes * 0.2));
 
 function normalizeWeek(week) {
   return Array.isArray(week) && week.length === 7 ? week : DEFAULT_WEEK;
@@ -175,10 +170,11 @@ export async function doneFocusRemote() {
 
   const timeLeft = cp.timeLeft || 0;
   const overtime = cp.overtime || 0;
+  const pkg = packageOf(cp.packageId);
   const focusGained = cp.isOvertime
-    ? FOCUS_MINUTES + Math.floor(overtime / 60)
-    : Math.max(1, Math.floor((FOCUS_SECONDS - timeLeft + overtime) / 60));
-  const breakMins = breakMinutesFor(focusGained);
+    ? pkg.focusMinutes + Math.floor(overtime / 60)
+    : Math.max(1, Math.floor((pkg.focusMinutes * 60 - timeLeft + overtime) / 60));
+  const breakMins = packageBreakMinutes(pkg, focusGained);
 
   const [sessions, week, logs] = await Promise.all([
     getDashboardValue('pomodoro_sessions', 0),
@@ -189,7 +185,13 @@ export async function doneFocusRemote() {
   await setDashboardValue('pomodoro_sessions', (sessions || 0) + 1);
 
   const nowTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-  await setDashboardValue('pomodoro_logs', [{ time: nowTime, duration: focusGained }, ...(logs || [])]);
+  await setDashboardValue('pomodoro_logs', [{ time: nowTime, duration: focusGained, ...(cp.taskId ? { taskId: cp.taskId } : {}) }, ...(logs || [])]);
+
+  if (cp.taskId) {
+    const taskTime = await getDashboardValue('focus_task_time', {});
+    const spent = taskTime[cp.taskId] || { minutes: 0, sessions: 0 };
+    await setDashboardValue('focus_task_time', { ...taskTime, [cp.taskId]: { minutes: spent.minutes + focusGained, sessions: spent.sessions + 1 } });
+  }
 
   const todayIdx = getPomoTodayIdx();
   const updatedWeek = normalizeWeek(week).map((d, i) =>
@@ -197,24 +199,27 @@ export async function doneFocusRemote() {
   );
   await setDashboardValue('pomodoro_week', updatedWeek);
 
-  await writeCheckpoint({ timeLeft: breakMins * 60, overtime: 0, isOvertime: false, running: true, mode: 'break' });
+  await writeCheckpoint({
+    timeLeft: breakMins * 60, overtime: 0, isOvertime: false, running: true, mode: 'break',
+    ...(cp.packageId ? { packageId: cp.packageId } : {}), ...(cp.taskId ? { taskId: cp.taskId } : {}),
+  });
   // Caller (router.js) uses these to post the same "session logged" notice the
   // real system sends on every save — same fields (base 25m + raw overtime),
   // so a save from here looks like a save from the System, not a lesser copy.
-  return { ok: true, focusGained, overtimeSeconds: overtime };
+  return { ok: true, focusGained, overtimeSeconds: overtime, focusMinutes: pkg.focusMinutes };
 }
 
 // Mirrors the "focus_complete" notification usePomodoro.tsx sends on every
 // real save (startBreak/saveProgress) — same fields, same total, so a save
 // made from here is indistinguishable in the channel from one made in the
 // System, just without that file's emoji (kept out everywhere in this bot).
-export function buildSessionLoggedNotice(focusGained, overtimeSeconds) {
+export function buildSessionLoggedNotice(focusGained, overtimeSeconds, focusMinutes) {
   return new EmbedBuilder()
     .setColor(0x9A9A9A)
     .setTitle('Focus Session Logged')
     .setDescription(`You've logged **${formatDurationText(focusGained)}** of deep work.`)
     .addFields(
-      { name: 'Base Goal', value: formatDurationText(FOCUS_MINUTES), inline: true },
+      { name: 'Base Goal', value: formatDurationText(focusMinutes), inline: true },
       { name: 'Overtime', value: `${Math.floor(overtimeSeconds / 60)}m ${overtimeSeconds % 60}s`, inline: true },
     )
     .setFooter({ text: `${NAME} Productivity System` })

@@ -75,7 +75,15 @@ export interface FinanceLog {
   category?: string;      // 'Salary' | 'Freelance' for split deposits, 'Thndr' for money moved to / from Thndr
   /** The InstaPay charge inside `amount` (which is everything that left the bank). */
   fee?: number;
+  /** Which bank message this records (`smsKey`), so the same one isn't booked twice unnoticed. */
+  sms?: string;
   timestamp: string;      // ISO
+}
+
+/** A bank message waiting to be confirmed. Only the text is kept: what it means is read from it each time. */
+export interface PendingSms {
+  id: string;
+  text: string;
 }
 
 export interface Debt {

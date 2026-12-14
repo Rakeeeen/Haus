@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  bucketMatchError, matchBucket,
   allocationTotal, remainderOf, applyAssignment, applyIncome, assignmentError, incomeError, matchMove, repayUrgent,
   suggestAllocations, toPercentages, freeMoneyOf, urgentDebtTotal,
 } from '@/domain/finance/split';
@@ -107,5 +108,22 @@ describe('matchMove', () => {
   });
   it('null when it already matches', () => {
     expect(matchMove(banks, 'cib', 1000)).toBeNull();
+  });
+});
+
+describe('matching a bucket', () => {
+  const buckets = { tawarr2: 300, mustaqbal: 200, basmala: 0, sadaqa: 0 };
+  const held = { cib: 1000, ahly_main: 0, ahly_meeza: 0, bm: 0 };
+
+  it('says by how much it changes, or nothing when it already holds that', () => {
+    expect(matchBucket(buckets, 'tawarr2', 120.5)).toEqual({ bucket: 'tawarr2', value: 120.5, delta: -179.5 });
+    expect(matchBucket(buckets, 'basmala', 0)).toBeNull();
+    expect(matchBucket(buckets, 'tawarr2', -1)).toBeNull();
+  });
+
+  it('will not fill a bucket past what the banks hold, and always lets money out', () => {
+    expect(bucketMatchError(held, buckets, matchBucket(buckets, 'basmala', 500)!)).toBeNull();
+    expect(bucketMatchError(held, buckets, matchBucket(buckets, 'basmala', 501)!)).toBe('More than the banks hold');
+    expect(bucketMatchError({ ...held, cib: 100 }, buckets, matchBucket(buckets, 'tawarr2', 250)!)).toBeNull();
   });
 });

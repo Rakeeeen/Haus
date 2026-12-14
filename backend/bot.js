@@ -16,7 +16,6 @@ import { remindDueSubscriptions, watchSubscriptions } from './src/features/subsc
 import { afterAttempt, afterGuestAttempt, afterMaghrib, guestsDue, readGuestState, readState, reportDue, writeGuestState, writeState } from './src/features/report/schedule.js';
 import { getMaghrib } from './src/lib/prayerTimes.js';
 import { startServer } from './src/server.js';
-import { startSlack } from './src/slack/app.js';
 
 const CHANNEL_ID = CONTROL_CHANNEL_ID;
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN || 'PUT_YOUR_BOT_TOKEN_HERE';
@@ -24,9 +23,8 @@ const SERVER_PORT = Number(process.env.WEBHOOK_PORT || 3001);
 const TIME_ZONE = { timezone: 'Africa/Cairo' };
 const LOGIN_RETRY_MS = 30_000;
 
-// Discord gets its own HTTP agent. The Slack library installs its own (newer) undici as the process-wide default, and a
-// file upload built by discord.js's undici is refused by that one ("body must be a FormData created by this undici
-// package instance") — which is why the Maghrib report, the only upload, never arrived.
+// Discord gets its own HTTP agent, so a library that swaps Node's process-wide one can't break file uploads (the Maghrib
+// report once never arrived for that reason).
 const client = new Client({ intents: [GatewayIntentBits.Guilds], rest: { agent: new Agent() } });
 
 // Without a listener, an 'error' event (a dropped gateway connection, a handshake timeout) is an
@@ -132,14 +130,4 @@ try {
   watchCalendar();
 } catch (error) {
   console.error('❌ Could not follow the calendar:', error.message);
-}
-
-// The Slack control panel (/firmus) — an alternative to the Discord one, started only when its tokens are set.
-if (process.env.SLACK_BOT_TOKEN && process.env.SLACK_APP_TOKEN) {
-  startSlack({
-    botToken: process.env.SLACK_BOT_TOKEN,
-    appToken: process.env.SLACK_APP_TOKEN,
-    ownerId: process.env.SLACK_OWNER_USER_ID,
-    controlChannelId: process.env.SLACK_CONTROL_CHANNEL_ID,
-  }).catch((error) => console.error('❌ Could not start the Slack control panel:', error.message));
 }

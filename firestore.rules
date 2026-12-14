@@ -86,6 +86,22 @@ service cloud.firestore {
         && request.resource.data.updatedAt is string;
     }
 
+    // ── Bank messages waiting for Hamed's yes ────────────────────────────────────────
+    // His iPhone's Shortcut can't sign in, so it sends the key Haus shows him (dashboard/sms_key). All that key can do is add
+    // one message, and only one holding the words a bank uses for a movement of money, so a one-time code can't get in.
+    match /sms_inbox/{id} {
+      allow read, delete: if isOwner();
+      allow create: if onlyKeys(['text', 'key'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() < 1000
+        && request.resource.data.text.matches('(?s).*(تم تنفيذ تحويل|تم إضافة تحويل|تم خصم|Debited by|من جهة العمل).*')
+        && (isOwner() || (
+          request.resource.data.key is string
+          && request.resource.data.key.size() >= 32
+          && request.resource.data.key == get(/databases/$(database)/documents/dashboard/sms_key).data.value
+        ));
+    }
+
     // ── A guest's own dashboard: the same shape, in their own area ───────────────────
     match /users/{uid}/data/{key} {
       allow read, delete: if isSelf(uid);

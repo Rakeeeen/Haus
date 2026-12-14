@@ -9,7 +9,7 @@ import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { sectionLabel } from '@/features/finance/components/labels';
 
-export type FinanceTab = 'overview' | 'gold' | 'subscriptions' | 'debts' | 'logs';
+export type FinanceTab = 'overview' | 'sms' | 'gold' | 'subscriptions' | 'debts' | 'logs';
 
 /** A quiet summary in the side column that opens its tab. */
 const Glance: React.FC<{ title: string; to: FinanceTab; onOpen: (tab: FinanceTab) => void; children: React.ReactNode }> = ({ title, to, onOpen, children }) => (

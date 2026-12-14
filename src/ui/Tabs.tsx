@@ -7,7 +7,8 @@ import { SPRING } from '@/ui/springPose';
  * on screen so the line only travels within its own.
  */
 export function Tabs<T extends string>({ options, value, onChange, layoutId, ruled = false, className = '' }: {
-  options: ReadonlyArray<{ value: T; label?: string }>;
+  /** `badge`: how many things wait behind that tab; nothing is drawn for 0. */
+  options: ReadonlyArray<{ value: T; label?: string; badge?: number }>;
   value: T;
   onChange: (value: T) => void;
   layoutId: string;
@@ -32,6 +33,11 @@ export function Tabs<T extends string>({ options, value, onChange, layoutId, rul
             className={`relative shrink-0 pb-2.5 font-mono-main text-[10px] uppercase tracking-[0.2em] font-bold cursor-pointer transition-colors duration-200 hover:text-ink ${active ? 'text-ink' : 'text-ink/40'}`}
           >
             {o.label ?? o.value}
+            {!!o.badge && (
+              <span className="ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sepia px-1 text-[9px] tracking-normal tabular-nums text-white">
+                {o.badge}
+              </span>
+            )}
             {active && (
               <motion.span
                 layoutId={layoutId}

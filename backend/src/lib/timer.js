@@ -15,3 +15,20 @@ export function advanceTimer(state, at, now) {
     ? { ...state, overtime: (state.overtime || 0) + elapsed }
     : { ...state, timeLeft: Math.max(0, (state.timeLeft || 0) - elapsed) };
 }
+
+// Ported from src/domain/focus/packages.ts — keep in sync by hand.
+const PACKAGES = {
+  free: { focusMinutes: 25, breakMinutes: null },
+  '25-5': { focusMinutes: 25, breakMinutes: 5 },
+  '45-15': { focusMinutes: 45, breakMinutes: 15 },
+  '90-20': { focusMinutes: 90, breakMinutes: 20 },
+};
+
+/** The package a checkpoint is running; the free session when it says none. */
+export const packageOf = (id) => PACKAGES[id] ?? PACKAGES.free;
+
+/** The break after `focusedMinutes`: a fifth for the free session, a package's own (less when stopped early). */
+export function packageBreakMinutes(pkg, focusedMinutes) {
+  if (pkg.breakMinutes === null) return Math.max(1, Math.round(focusedMinutes * 0.2));
+  return Math.max(1, Math.round(pkg.breakMinutes * Math.min(1, focusedMinutes / pkg.focusMinutes)));
+}

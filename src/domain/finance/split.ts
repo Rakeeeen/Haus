@@ -115,3 +115,17 @@ export function matchMove(banks: FinanceBanks, bank: keyof FinanceBanks, actual:
   if (!Number.isFinite(diff) || diff === 0) return null;
   return { type: diff > 0 ? 'deposit' : 'withdraw', amount: Math.abs(diff), bank, bucket: null, mode: 'reconcile' };
 }
+
+/** A bucket set by hand to what it should hold: the banks don't move, only how their money is divided. */
+export interface BucketMatch { bucket: keyof FinanceBuckets; value: number; delta: number }
+
+export function matchBucket(buckets: FinanceBuckets, bucket: keyof FinanceBuckets, actual: number): BucketMatch | null {
+  const delta = cents(actual - (buckets[bucket] || 0));
+  if (!Number.isFinite(delta) || delta === 0 || actual < 0) return null;
+  return { bucket, value: cents(actual), delta };
+}
+
+/** Why it can't be set: the buckets can't be given more than the banks hold. Taking out of one is always allowed. */
+export function bucketMatchError(banks: FinanceBanks, buckets: FinanceBuckets, match: BucketMatch): string | null {
+  return match.delta > 0 && freeMoneyOf(banks, { ...buckets, [match.bucket]: match.value }) < 0 ? 'More than the banks hold' : null;
+}

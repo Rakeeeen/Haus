@@ -26,6 +26,9 @@ vi.mock('@/features/finance/useFinance', () => ({
     logs: state.logs, addLog: vi.fn(), removeLog: state.removeLog,
   }),
 }));
+vi.mock('@/data/useSmsInbox', () => ({
+  useSmsInbox: () => ({ items: [], drop: vi.fn(), put: vi.fn() }), useSmsKey: () => '', SMS_INBOX_URL: '',
+}));
 vi.mock('@/data/useGoldPrices', () => ({ useGoldPrices: () => null }));
 
 const debt = (over: Partial<Debt>): Debt => ({ id: 'd1', personName: 'Aly', amount: 250, type: 'owed_to_me', ...over });

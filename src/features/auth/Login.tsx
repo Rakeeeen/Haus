@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
-import { Button, IconButton } from '@/ui/Button';
+import { Button } from '@/ui/Button';
 import { signInWithGoogle, signInWithGoogleTokens, type GoogleTokens } from '@/data/auth';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
-import { isDarkTheme, setTheme } from '@/lib/theme';
-import { IconLogin, IconSun as Sun, IconMoon as Moon } from '@/ui/icons';
+import { ThemeButton } from '@/ui/ThemeButton';
+import { IconLogin } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
 
 export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isDark, setIsDark] = useState(isDarkTheme);
-
-  const toggleTheme = () => {
-    setTheme(!isDark);
-    setIsDark(!isDark);
-  };
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -37,15 +31,7 @@ export const Login: React.FC = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden transition-colors duration-300">
       {/* Theme toggle */}
-      <IconButton
-        tone="ghost"
-        onClick={toggleTheme}
-        className="absolute top-5 right-5 z-20"
-        data-tip={isDark ? 'Switch to light' : 'Switch to dark'}
-        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      >
-        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-      </IconButton>
+      <ThemeButton tone="ghost" className="absolute top-5 right-5 z-20" />
       
       <div className="w-full max-w-md card p-10 md:p-12 relative z-10 text-center">
         <div className="flex justify-center mb-8">

@@ -4,13 +4,16 @@ import { PageHeader } from '@/ui/PageHeader';
 import { Tabs } from '@/ui/Tabs';
 import { useFinance } from '@/features/finance/useFinance';
 import { useGoldPrices } from '@/data/useGoldPrices';
+import { useSmsInbox } from '@/data/useSmsInbox';
+import { smsKey } from '@/domain/finance/bankSms';
 import { upsertById } from '@/domain/finance/collections';
 import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
 import {
-  BUCKET_ORDER, applyAssignment, applyIncome, freeMoneyOf, remainderOf, repayUrgent, toPercentages,
+  BUCKET_ORDER, applyAssignment, applyIncome, freeMoneyOf, remainderOf, repayUrgent, toPercentages, type BucketMatch,
 } from '@/domain/finance/split';
+import { pendingDraft, previewSms, smsMove } from '@/domain/finance/smsInbox';
 import { currentThndrValue } from '@/domain/finance/thndr';
-import type { Debt } from '@/domain/finance/types';
+import type { Debt, PendingSms } from '@/domain/finance/types';
 import { BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
 import { OverviewTab, type FinanceTab } from '@/features/finance/components/OverviewTab';
 import { GoldTab } from '@/features/finance/components/GoldTab';
@@ -18,11 +21,12 @@ import { ThndrHeldModal } from '@/features/finance/components/ThndrHeldModal';
 import { SubscriptionsTab } from '@/features/finance/components/SubscriptionsTab';
 import { DebtModal, DebtsTab } from '@/features/finance/components/DebtsTab';
 import { LogsTab } from '@/features/finance/components/LogsTab';
+import { SmsTab } from '@/features/finance/components/SmsTab';
 import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
 import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { SplitModal, type SplitResult } from '@/features/finance/components/SplitModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
-import { pushUndo, type Step } from '@/lib/undoStack';
+import { pushUndo, valueStep, type Step } from '@/lib/undoStack';
 
 interface FinanceProps {
   navigate: (to: string) => void;
@@ -30,7 +34,8 @@ interface FinanceProps {
 
 // Displayed as "Payit" — the tab id itself stays 'subscriptions' (it's just the UI label that changed).
 const TAB_LABELS: Partial<Record<FinanceTab, string>> = { subscriptions: 'Payit' };
-const TAB_OPTIONS = (['overview', 'gold', 'subscriptions', 'debts', 'logs'] as const)
+// SMS sits second, so its count of waiting messages is in sight on a phone without scrolling the tabs.
+const TAB_OPTIONS = (['overview', 'sms', 'gold', 'subscriptions', 'debts', 'logs'] as const)
   .map((value) => ({ value, label: TAB_LABELS[value] }));
 
 export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
@@ -45,6 +50,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     updateBankBalance, updateBucketBalance,
     logs, setLogs, addLog, removeLog,
   } = useFinance();
+  const inbox = useSmsInbox();
 
   const [tab, setTab] = useState<FinanceTab>('overview');
   const [privacyMode, setPrivacyMode] = useState(true);
@@ -61,7 +67,16 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
 
   const saveDebt = (debt: Debt) => setDebts(upsertById(debts ?? [], debt));
 
-  const handleMove = async (move: MoneyMove) => {
+  /** A bucket set by hand (Match): logged like an assignment, since no bank moves. */
+  const setBucketTo = async ({ bucket, value, delta }: BucketMatch) => {
+    await updateBucketBalance(bucket, value);
+    await addLog({ type: 'assign', amount: delta, bank: '', bucket: BUCKET_META[bucket].en, mode: 'reconcile' });
+  };
+
+  /** `from` is the bank message the move was read from: it is marked in the log and leaves the list. */
+  const handleMove = async (move: MoneyMove | null, from?: PendingSms, bucketMatch?: BucketMatch | null) => {
+    if (bucketMatch) await setBucketTo(bucketMatch);
+    if (!move) return;
     const next = applyMove(banks, buckets, move);
     await Promise.all([
       updateBankBalance(move.bank, next.banks[move.bank]),
@@ -75,7 +90,9 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
       ...(move.bucket ? { bucket: BUCKET_META[move.bucket].en } : {}),
       mode: move.mode ?? 'manual',
       ...(move.category ? { category: move.category } : {}),
+      ...(from ? { sms: smsKey(from.text) } : {}),
     });
+    if (from) inbox.drop(from);
     const debt = urgentDebtFor(move, crypto.randomUUID());
     if (debt) await setDebts((prev) => [...(prev || []), debt]);
   };
@@ -145,7 +162,23 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     pushUndo({ label, undo: snapshotStep(parts, before) });
     return result;
   };
-  const handleMoveU = undoable('Money move', ['banks', 'buckets', 'logs', 'debts'], handleMove);
+  // A move read from a bank message: taking it back also puts the message back on the list, and doing it again takes it off.
+  const withMessage = (step: Step, item: PendingSms, waiting: boolean): Step => async () => {
+    const inverse = await step();
+    (waiting ? inbox.put : inbox.drop)(item);
+    return inverse && withMessage(inverse, item, !waiting);
+  };
+  const handleMoveU = (move: MoneyMove | null, from?: PendingSms, bucketMatch?: BucketMatch | null) => {
+    const parts: readonly Part[] = ['banks', 'buckets', 'logs', 'debts'];
+    const step = snapshotStep(parts, pickParts(latest.current, parts));
+    const result = handleMove(move, from, bucketMatch);
+    pushUndo({ label: 'Money move', undo: from ? withMessage(step, from, true) : step });
+    return result;
+  };
+  const dismissSms = (item: PendingSms) => {
+    inbox.drop(item);
+    pushUndo({ label: 'Dismissed a message', undo: valueStep((waiting: boolean) => (waiting ? inbox.put : inbox.drop)(item), false, true) });
+  };
   const handleSplitU = undoable('Split', ['banks', 'buckets', 'logs', 'debts', 'split'], handleSplit);
   const saveDebtU = undoable('Debt change', ['debts'], saveDebt);
   const setDebtsU = undoable('Debt change', ['debts'], setDebts);
@@ -162,7 +195,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         title="Finances"
         navigate={navigate}
         trailing={<PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
-        aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS} className="md:mb-1" />}
+        aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}
         className="max-w-[1400px] mb-10 md:mb-12"
       />
 
@@ -182,6 +215,15 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             onSplit={(mode) => setSplitModal({ open: true, mode })}
             onOpenTab={setTab}
             onEditThndr={() => setThndrOpen(true)}
+          />
+        )}
+        {tab === 'sms' && (
+          <SmsTab
+            previews={inbox.items.map((item) => previewSms(item, banks, logs ?? []))}
+            privacyMode={privacyMode}
+            onConfirm={(item, sms) => handleMoveU(smsMove(sms), item)}
+            onEdit={(item, sms) => openMove(pendingDraft(item, sms))}
+            onDismiss={dismissSms}
           />
         )}
         {tab === 'gold' && (
@@ -234,7 +276,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         initial={moveModal.draft}
         banks={banks}
         buckets={buckets}
-        onConfirm={handleMoveU}
+        onConfirm={(move, bucketMatch) => handleMoveU(move, move ? inbox.items.find((item) => item.id === moveModal.draft.smsId) : undefined, bucketMatch)}
       />
     </div>
   );

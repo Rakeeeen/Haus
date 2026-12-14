@@ -9,7 +9,6 @@ import { NAME } from '@/constants/brand';
 import { SPRING, stagePose } from '@/ui/springPose';
 import { PixelDateTile } from '@/ui/PixelCalendar';
 import { useElementHeight, useMediaQuery } from '@/ui/useElementHeight';
-import { isDarkTheme, setTheme } from '@/lib/theme';
 import { signOutUser } from '@/data/auth';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { useFridayGate } from '@/data/useFridayGate';
@@ -111,8 +110,6 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const avatar = useAvatar();
   const lookerPhoto = isOwner ? avatar.avatarUrl ?? viewer.photoUrl : viewer.photoUrl;
   const peopleOfTask = (task: Task) => peopleOf(task, work?.projects ?? [], { key: lookerKey(isOwner, work?.guestUid ?? null), name: viewer.firstName, photoUrl: lookerPhoto });
-  const [isDark, setIsDark] = useState(isDarkTheme);
-  const toggleTheme = () => { setTheme(!isDark); setIsDark(!isDark); };
   // Logging out stops a running focus session, so it asks first.
   const handleLogout = () => (focus.running ? setDialog('logout') : void signOutUser());
 
@@ -168,8 +165,6 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         uploading={avatar.uploading}
         onAvatarClick={isOwner ? avatar.openPicker : undefined}
         isOwner={isOwner}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
         onOpenGuests={() => setDialog('guests')}
         paused={system.paused}
         onTogglePause={() => (system.paused ? void system.setPaused(false) : setDialog('pause'))}

@@ -8,8 +8,9 @@ const pillClip = (index: number, count: number) => {
 };
 
 /**
- * Two or three joined options; a filled pill slides to the chosen one on the system's spring, and nothing else moves. The pill
- * is a second, filled copy of the row clipped to the choice, so a label changes colour exactly where the pill is.
+ * A few joined options; a filled pill slides to the chosen one, and nothing else moves. The pill is a second, filled copy of
+ * the row clipped to the choice, so a label changes colour exactly where the pill is. It eases to a stop without the system's
+ * spring: a spring's overshoot carried the pill past the row's own edge on a long jump.
  */
 export function Segmented<T extends string | number>({ options, value, onChange }: {
   options: ReadonlyArray<{ value: T; label: string }>;
@@ -36,7 +37,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
         <div
           aria-hidden
           className={`${ROW} absolute inset-0 bg-ink text-paper pointer-events-none motion-reduce:!transition-none`}
-          style={{ clipPath: pillClip(index, options.length), transition: 'clip-path var(--spring-duration) var(--spring)' }}
+          style={{ clipPath: pillClip(index, options.length), transition: 'clip-path 0.35s cubic-bezier(0.23, 1, 0.32, 1)' }}
         >
           {options.map((o) => <span key={String(o.value)} className={LABEL}>{o.label}</span>)}
         </div>

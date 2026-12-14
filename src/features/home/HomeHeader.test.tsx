@@ -8,7 +8,7 @@ import { HomeHeader } from '@/features/home/HomeHeader';
 const base: Omit<React.ComponentProps<typeof HomeHeader>, 'isOwner' | 'onAvatarClick'> = {
   greeting: { before: 'Hello ', name: 'Sara', after: '', achievement: null },
   greetingVisible: true, journalEntry: null, onNameClick: () => {}, photoUrl: 'https://example.com/me.jpg', initial: 'S', uploading: false,
-  isDark: false, onToggleTheme: () => {}, onOpenGuests: () => {}, onLogout: () => {},
+  onOpenGuests: () => {}, onLogout: () => {},
 };
 
 describe('the profile picture', () => {

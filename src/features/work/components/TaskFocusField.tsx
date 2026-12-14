@@ -1,0 +1,40 @@
+import React from 'react';
+import { useFocusLock } from '@/data/useFocusLock';
+import { useTaskFocusTime } from '@/data/useFocusRecord';
+import { usePomodoroOptional } from '@/data/usePomodoro';
+import { taskTimeLabel } from '@/domain/focus/taskTime';
+import { Button } from '@/ui/Button';
+import { Field } from '@/ui/Form';
+
+type Timer = NonNullable<ReturnType<typeof usePomodoroOptional>>;
+
+const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer }) => {
+  const spent = useTaskFocusTime()[taskId];
+  const { fridayLocked, nightLocked } = useFocusLock();
+  const started = timer.running || timer.isOvertime || timer.mode === 'break' || timer.timeLeft < timer.focusDuration * 60;
+  const linked = started && timer.taskId === taskId;
+  const locked = !started && (fridayLocked || nightLocked);
+
+  return (
+    <Field label="Focus">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono-main text-[14px] text-ink/60">{taskTimeLabel(spent)}</span>
+        <Button
+          tone="outline"
+          size="sm"
+          disabled={linked || locked}
+          data-tip={locked ? (nightLocked ? 'Reopens at Fajr' : 'Include today from the Water page first') : undefined}
+          onClick={() => timer.startOnTask(taskId)}
+        >
+          {linked ? 'On the timer' : !started ? 'Start focus' : timer.mode === 'break' ? 'Use for the next session' : 'Move the timer here'}
+        </Button>
+      </div>
+    </Field>
+  );
+};
+
+/** The focus spent on this task, and a way to start a session on it. Nothing where there is no timer. */
+export const TaskFocusField: React.FC<{ taskId: string }> = ({ taskId }) => {
+  const timer = usePomodoroOptional();
+  return timer ? <FocusOnTask taskId={taskId} timer={timer} /> : null;
+};
