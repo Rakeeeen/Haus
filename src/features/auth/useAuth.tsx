@@ -5,6 +5,7 @@ import { fetchInvitation } from '@/data/useMembers';
 import { publishGuestProfile, watchGuestApproval } from '@/data/guestAccess';
 import { OWNER_UID } from '@/constants/owner';
 import { firstNameOf, isApprovalValid, roleOf, type Role } from '@/domain/access';
+import { isBiometricFresh, parseClearedAt } from '@/domain/biometricWindow';
 import { Wordmark } from '@/ui/Wordmark';
 
 interface AuthContextType {
@@ -36,15 +37,24 @@ const AuthContext = createContext<AuthContextType>({
   setBiometricCleared: () => {},
 });
 
+/** Where this device keeps when the fingerprint was last confirmed: the app asks again only once `BIOMETRIC_WINDOW_MS` has passed. */
+const CLEARED_AT_KEY = 'biometric_cleared_at';
+const clearedRecently = () => isBiometricFresh(parseClearedAt(localStorage.getItem(CLEARED_AT_KEY)));
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [role, setRole] = useState<Role>('none');
   const [approved, setApproved] = useState(false);
   const [accessError, setAccessError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [biometricCleared, setBiometricClearedState] = useState(
-    () => sessionStorage.getItem('biometric_cleared') === 'true'
-  );
+  const [biometricCleared, setBiometricClearedState] = useState(clearedRecently);
+
+  // Coming back to the page after the fingerprint has run out asks for it again.
+  useEffect(() => {
+    const recheck = () => { if (document.visibilityState === 'visible' && !clearedRecently()) setBiometricClearedState(false); };
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
+  }, []);
 
   useEffect(() => {
     // A guest's approval is watched for as long as they are signed in.
@@ -60,7 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAccessError(false);
         setLoading(false);
         // Reset biometric when user changes (logout / different account)
-        sessionStorage.removeItem('biometric_cleared');
+        localStorage.removeItem(CLEARED_AT_KEY);
         setBiometricClearedState(false);
         return;
       }
@@ -107,8 +117,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const setBiometricCleared = useCallback((v: boolean) => {
-    if (v) sessionStorage.setItem('biometric_cleared', 'true');
-    else sessionStorage.removeItem('biometric_cleared');
+    if (v) localStorage.setItem(CLEARED_AT_KEY, String(Date.now()));
+    else localStorage.removeItem(CLEARED_AT_KEY);
     setBiometricClearedState(v);
   }, []);
 

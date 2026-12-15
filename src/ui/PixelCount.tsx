@@ -4,7 +4,7 @@ import { isRtl } from '@/lib/lang';
 import { DM } from '@/ui/TimerComponents';
 import { pixelGap, UNLIT_OPACITY } from '@/ui/pixelStyle';
 import { drawsNumerals, NUMERAL_ZERO_MIDDLE, numeralInk, numeralStarts, numeralWidth } from '@/ui/arabicNumerals';
-import { ArabicNumeral, NumeralStar } from '@/ui/ArabicNumeral';
+import { NumeralStar, TurningNumeral } from '@/ui/ArabicNumeral';
 
 const CELL = 10;
 const GAP = pixelGap(CELL);
@@ -35,7 +35,7 @@ const startsOf = (text: string, drawn: boolean) => (drawn ? numeralStarts(text, 
 const digits = (text: string, ink: number, drawn: boolean) => [...text].map((digit, i) => (
   <g key={i} className="pixel-digit" transform={`translate(${startsOf(text, drawn)[i]} 0)`}>
     {drawn
-      ? <ArabicNumeral digit={digit} x={0} y={0} width={numeralWidth(digit, HEIGHT)} height={HEIGHT} fill="var(--ink)" opacity={ink} />
+      ? <TurningNumeral digit={digit} x={0} y={0} width={numeralWidth(digit, HEIGHT)} height={HEIGHT} fill="var(--ink)" opacity={ink} />
       : (DM[digit] ?? DM['0']).flatMap((row, y) => row.map((on, x) => (
         <rect
           key={`${x},${y}`} x={x * STEP} y={y * STEP} width={CELL} height={CELL} fill="var(--ink)" className="motion-reduce:!transition-none"

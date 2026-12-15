@@ -463,7 +463,19 @@
 .pixel-slide { transition: transform var(--spring-duration) var(--spring); }
 .pixel-digit { animation: pixelIn 0.25s ease; }
 @keyframes pixelIn { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit { animation: none; } }
+/* Actions that come up when a row is hovered or reached by keyboard. A touch screen has no hover, so there they are simply shown. */
+.show-on-hover { transition: opacity 0.2s ease; }
+@media (hover: hover) {
+  .show-on-hover { opacity: 0; }
+  .group:hover .show-on-hover, .show-on-hover:focus-within { opacity: 1; }
+}
+
+/* Arabic's digits (ui/ArabicNumeral) turn over the same way, row by row from the top: the new one drawn in, the old one wiped away. */
+.numeral-in { animation: numeralIn 0.3s steps(5, jump-start); }
+.numeral-out { animation: numeralOut 0.3s steps(5, jump-start) forwards; }
+@keyframes numeralIn { from { clip-path: inset(0 -100px 100% -100px); } to { clip-path: inset(0 -100px 0 -100px); } }
+@keyframes numeralOut { from { clip-path: inset(0 -100px 0 -100px); } to { clip-path: inset(100% -100px 0 -100px); } }
+@media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit, .numeral-in { animation: none; } .numeral-out { display: none; } }
 
 /* FocusVector's clock hand — one slow turn, like a real second hand */
 @keyframes focusHandSpin {

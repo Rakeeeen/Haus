@@ -71,7 +71,7 @@ export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => 
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         <p className="font-mono-main font-black text-ink text-xl">{sign}{formatEGP(Math.abs(log.amount))}</p>
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="show-on-hover">
                           <DeleteButton onClick={() => removeLog(log.id)} />
                         </span>
                       </div>

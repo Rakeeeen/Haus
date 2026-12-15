@@ -13,7 +13,7 @@ export const DeleteButton: React.FC<{ onClick: () => void; tip?: string }> = ({ 
 
 /** Edit / delete floating at the right edge of a card row (the row must be `group relative`). */
 export const RowActions: React.FC<{ onEdit?: () => void; onRemove: () => void }> = ({ onEdit, onRemove }) => (
-  <div className="absolute inset-y-0 end-4 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+  <div className="absolute inset-y-0 end-4 flex flex-col items-center justify-center gap-1 show-on-hover">
     {onEdit && <EditButton onClick={onEdit} />}
     <DeleteButton onClick={onRemove} />
   </div>
@@ -31,9 +31,9 @@ export const ListRow: React.FC<{ first?: boolean; children: React.ReactNode }> =
   </div>
 );
 
-/** Edit / delete at the end of a ListRow — shown on hover. */
+/** Edit / delete at the end of a ListRow — shown on hover (always, on a touch screen). */
 export const InlineActions: React.FC<{ onEdit: () => void; onRemove: () => void }> = ({ onEdit, onRemove }) => (
-  <div className="flex items-center gap-1 w-[60px] justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+  <div className="flex items-center gap-1 w-[60px] justify-end show-on-hover">
     <EditButton onClick={onEdit} />
     <DeleteButton onClick={onRemove} />
   </div>

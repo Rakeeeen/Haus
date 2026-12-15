@@ -2,9 +2,9 @@
 export const MONEY = {
   // names that are stored in English and worded on screen
   "Tawarru'": 'الطوارئ', Future: 'المستقبل', Basmala: 'بسملة', Sadaqa: 'صدقة', CIB: 'CIB', 'Ahly Main': 'الأهلي الأساسي', 'Ahly Meeza': 'ميزة الأهلي', 'Banque Misr': 'بنك مصر',
-  Payit: 'Payit', Thndr: 'ثاندر', Urgent: 'طوارئ',
+  Payit: 'الاشتراكات', Thndr: 'ثاندر', Urgent: 'طوارئ',
   // undo
-  'Money move': 'حركة فلوس', Split: 'تقسيم', 'Debt change': 'تعديل دين', 'Payit change': 'تعديل Payit', 'Gold change': 'تعديل دهب', 'Thndr change': 'تعديل ثاندر',
+  'Money move': 'حركة فلوس', Split: 'تقسيم', 'Debt change': 'تعديل دين', 'Payit change': 'تعديل اشتراك', 'Gold change': 'تعديل دهب', 'Thndr change': 'تعديل ثاندر',
   'Dismissed a message': 'رسالة اتشالت', 'Removed a log': 'سطر اتمسح', Finances: 'الفلوس',
   // tabs
   Overview: 'نظرة عامة', SMS: 'الرسايل', Debts: 'الديون', Logs: 'السجل', PRIVATE: 'مخفي', VISIBLE: 'ظاهر',
@@ -35,7 +35,7 @@ export const MONEY = {
   // overview
   'Total in banks': 'اللي في البنوك', 'Money in / out': 'فلوس داخلة / خارجة', 'Split income': 'قسّم الدخل', Banks: 'البنوك', 'Move money in {bank}': 'حرّك فلوس في {bank}',
   Buckets: 'المحافظ', Cash: 'كاش', Gold: 'دهب', 'Change Thndr': 'عدّل ثاندر', 'Free — in the banks, in no bucket': 'فاضي — في البنك ومش في محفظة',
-  'The buckets hold more than the banks do': 'المحافظ فيها أكتر من البنوك', 'Sort out': 'ظبّطها', 'Up next': 'اللي جاي', 'No Payit yet.': 'لسه مفيش Payit.', 'I owe': 'عليا', more: 'كمان',
+  'The buckets hold more than the banks do': 'المحافظ فيها أكتر من البنوك', 'Sort out': 'ظبّطها', 'Up next': 'اللي جاي', 'No Payit yet.': 'لسه مفيش اشتراكات.', 'I owe': 'عليا', more: 'كمان',
   'Always visible here': 'ظاهرة دايما هنا', 'Privacy on': 'الأرقام مخفية', 'Privacy off': 'الأرقام ظاهرة',
   // bank messages
   'Already booked on {date}': 'متسجلة قبل كده يوم {date}', 'The bank says {amount} is left': 'البنك بيقول فاضل {amount}', Before: 'قبل', After: 'بعد', 'InstaPay fee': 'رسوم إنستاباي',
@@ -51,11 +51,11 @@ export const MONEY = {
   'Enter the amount': 'اكتب المبلغ', 'Split is more than the income': 'التقسيم أكبر من الدخل', 'Enter amounts': 'اكتب المبالغ', 'More than your free money': 'أكتر من الفاضي معاك',
   'More than the shortfall': 'أكتر من العجز', 'More than the banks hold': 'أكتر من اللي في البنوك',
   // payit
-  'Due today': 'ميعادها النهاردة', Monthly: 'شهري', Yearly: 'سنوي', 'Edit Payit': 'عدّل Payit', 'Add Payit': 'ضيف Payit', 'e.g. Netflix, Spotify': 'مثلا: Netflix، Spotify',
+  'Due today': 'ميعادها النهاردة', Monthly: 'شهري', Yearly: 'سنوي', 'Edit Payit': 'عدّل الاشتراك', 'Add Payit': 'ضيف اشتراك', 'e.g. Netflix, Spotify': 'مثلا: Netflix، Spotify',
   'Cost — EGP': 'السعر — ج.م', 'Renewal day': 'يوم التجديد', 'Reminder time': 'ميعاد التذكير', 'Billing cycle': 'دورة الدفع', 'Renews in': 'بيتجدد في',
   'The month it bills — every cycle is counted from it.': 'الشهر اللي بيتخصم فيه — كل دورة بتتعد منه.', 'Payment account': 'حساب الدفع',
-  '{n} due today': '{n} ميعادهم النهاردة', '{n} monthly of {all}': '{n} شهري من {all}', '{n} yearly of {all}': '{n} سنوي من {all}', 'Hamed\'s Share': 'نصيب حامد', '− Payit / mo': '− Payit في الشهر',
-  'No Payit added yet.': 'لسه مضفتش Payit.', 'Nothing renews today.': 'مفيش حاجة بتتجدد النهاردة.', 'No monthly Payit.': 'مفيش Payit شهري.', 'No yearly Payit.': 'مفيش Payit سنوي.',
+  '{n} due today': '{n} ميعادهم النهاردة', '{n} monthly of {all}': '{n} شهري من {all}', '{n} yearly of {all}': '{n} سنوي من {all}', 'Hamed\'s Share': 'نصيب حامد', '− Payit / mo': '− الاشتراكات في الشهر',
+  'No Payit added yet.': 'لسه مضفتش اشتراكات.', 'Nothing renews today.': 'مفيش حاجة بتتجدد النهاردة.', 'No monthly Payit.': 'مفيش اشتراكات شهرية.', 'No yearly Payit.': 'مفيش اشتراكات سنوية.',
   'Day {n}': 'يوم {n}', '/mo': '/شهر', "Today's due": 'اللي على النهاردة',
   'Enter a balance': 'اكتب رصيد', 'Withdraw {amount}': 'اسحب {amount}',
   // log modes

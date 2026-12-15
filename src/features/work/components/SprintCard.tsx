@@ -12,6 +12,7 @@ import { Chip } from '@/ui/Chip';
 import { SelectMulti } from '@/ui/Form';
 import { IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
+import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButton';
 import { TaskTable } from '@/features/work/components/TaskTable';
 import { shortDate } from '@/features/work/components/chips';
 import type { PersonOf } from '@/features/work/components/TaskBoard';
@@ -52,7 +53,7 @@ const SprintFigures: React.FC<{ sprint: Sprint }> = ({ sprint }) => {
 };
 
 /** Name, days, goal and how far along, with what can be done to it. */
-const SprintHead: React.FC<{ sprint: Sprint; projectName: string | null; onEdit: () => void; onClose: () => void }> = ({ sprint, projectName, onEdit, onClose }) => {
+const SprintHead: React.FC<{ sprint: Sprint; projectName: string | null; onEdit: () => void; onClose: () => void; onDelete: (sprint: Sprint) => Promise<void> }> = ({ sprint, projectName, onEdit, onClose, onDelete }) => {
   const { sprints, canPlanSprints, startSprint } = useWork();
   const running = sprint.status === 'active';
   const blocked = !canStart(sprint, sprints);
@@ -71,8 +72,9 @@ const SprintHead: React.FC<{ sprint: Sprint; projectName: string | null; onEdit:
           </p>
         </div>
         {canPlanSprints(sprint.projectId) && (
-          <div className="spring-group flex gap-2">
+          <div className="spring-group flex flex-wrap gap-2">
             <Button tone="ghost" size="sm" onClick={onEdit}>{tr('Edit')}</Button>
+            <SprintDeleteButton sprint={sprint} onDelete={onDelete} />
             {running
               ? <Button tone="ink" size="sm" onClick={onClose}>{tr('Close sprint')}</Button>
               : <Button tone="outline" size="sm" disabled={blocked} data-tip={blocked ? tr('Another sprint of this project is running') : undefined} onClick={() => startSprint(sprint)}>{tr('Start sprint')}</Button>}
@@ -112,12 +114,13 @@ export const SprintCard: React.FC<{
   actions: SprintTaskActions;
   onEdit: () => void;
   onClose: () => void;
-}> = ({ sprint, projectName, actions, onEdit, onClose }) => {
+  onDelete: (sprint: Sprint) => Promise<void>;
+}> = ({ sprint, projectName, actions, onEdit, onClose, onDelete }) => {
   const { tasks, canEditTask, canDeleteTask, toggleTaskDone, setTaskStatus, deleteTaskWithUndo } = useWork();
   const mine = tasksOfSprint(tasks, sprint);
   return (
     <article className="flex flex-col gap-3">
-      <SprintHead sprint={sprint} projectName={projectName} onEdit={onEdit} onClose={onClose} />
+      <SprintHead sprint={sprint} projectName={projectName} onEdit={onEdit} onClose={onClose} onDelete={onDelete} />
       {mine.length === 0 ? <p className="font-mono-main text-[14px] text-ink-mute">{tr('No tasks in this sprint yet.')}</p> : (
         <TaskTable tasks={mine} projectName={() => projectName} personOf={actions.personOf} canEdit={canEditTask} onOpen={actions.onOpen}
           onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} canDelete={canDeleteTask} onDelete={deleteTaskWithUndo} onContextMenu={actions.onContextMenu} />

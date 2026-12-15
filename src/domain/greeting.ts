@@ -21,7 +21,7 @@ export function daysSinceActive(history: Record<string, DayTotals>, todayKey: st
 /** Welcome-back line after a gap, only while today is still empty. */
 export function getAbsenceLine(daysAway: number | null, todayEmpty: boolean): string | null {
   if (!todayEmpty || daysAway === null || daysAway < 2) return null;
-  return byLang(`BACK AFTER ${daysAway} DAYS ... THE DASHBOARD MISSED YOU `, `غايب بقالك ${arabicCount(daysAway, DAY)}… الداشبورد وحشته `);
+  return byLang(`BACK AFTER ${daysAway} DAYS ... THE DASHBOARD MISSED YOU `, `بقالك ${arabicCount(daysAway, DAY)} غايب… والداشبورد مشتاقلك `);
 }
 
 const DAYTIME: DayPhase[] = ['morning', 'hunting', 'midday', 'push', 'birdsHome'];
@@ -47,8 +47,8 @@ export function getAchievement(glasses: number, focusMinutes: number): Achieveme
 
 /** Lines that quote today's real numbers back — only when there's something worth praising. */
 export function getProgressLine(glasses: number, focusMinutes: number, phase: DayPhase): string | null {
-  if (focusMinutes >= 120) return byLang(`${Math.floor(focusMinutes / 60)}H OF FOCUS ALREADY ... LOOK AT YOU GO `, `${arabicCount(Math.floor(focusMinutes / 60), HOUR)} تركيز من بدري… إيه الحلاوة دي `);
-  if (glasses >= 8 && EARLY_DAY.includes(phase)) return byLang(`${glasses} GLASSES AND THE DAY IS BARELY WARM ... SHOW OFF `, `${arabicCount(glasses, GLASS)} واليوم لسه بيسخّن… بتستعرض `);
+  if (focusMinutes >= 120) return byLang(`${Math.floor(focusMinutes / 60)}H OF FOCUS ALREADY ... LOOK AT YOU GO `, `${arabicCount(Math.floor(focusMinutes / 60), HOUR)} تركيز لحد دلوقتي… الله عليك `);
+  if (glasses >= 8 && EARLY_DAY.includes(phase)) return byLang(`${glasses} GLASSES AND THE DAY IS BARELY WARM ... SHOW OFF `, `${arabicCount(glasses, GLASS)} واليوم لسه في أوله… بتستعرض `);
   return null;
 }
 
@@ -85,8 +85,8 @@ export function getLiveFocusLine({ elapsedMin, remainingMin, savedTodayMin }: Li
   const todayMin = savedTodayMin + elapsedMin;
   if (remainingMin > 0 && remainingMin <= 5) return byLang(`${Math.ceil(remainingMin)} MIN LEFT ... YOU CAN SEE THE FINISH LINE `, `فاضل ${arabicCount(Math.ceil(remainingMin), MINUTE)}… خط النهاية باين أهو `);
   if (todayMin >= 120) return byLang(`${Math.floor(todayMin / 60)}H OF FOCUS TODAY ... YOUR PHONE IS CRYING SOMEWHERE `, `${arabicCount(Math.floor(todayMin / 60), HOUR)} تركيز النهاردة… موبايلك بيعيط في حتة `);
-  if (elapsedMin >= 30) return byLang(`${Math.floor(elapsedMin / 30) * 30} MIN DEEP ... THE WORLD CAN WAIT `, `بقالك ${Math.floor(elapsedMin / 30) * 30} دقيقة جوه… الدنيا تستنى `);
-  if (elapsedMin >= 10) return byLang('IN THE ZONE ... DO NOT DISTURB, EVEN YOURSELF ', 'داخل في المود… متزعجش نفسك حتى ');
+  if (elapsedMin >= 30) return byLang(`${Math.floor(elapsedMin / 30) * 30} MIN DEEP ... THE WORLD CAN WAIT `, `بقالك ${arabicCount(Math.floor(elapsedMin / 30) * 30, MINUTE)} مركّز… الدنيا تستنى `);
+  if (elapsedMin >= 10) return byLang('IN THE ZONE ... DO NOT DISTURB, EVEN YOURSELF ', 'انت في الزون… ممنوع الإزعاج، حتى من نفسك ');
   return null;
 }
 
@@ -96,10 +96,10 @@ const WEEK_PATTERN_LINES: Record<string, string> = byLang({
   rising: "THINGS ARE LOOKING UP ... KEEP THE STREAK WARM ",
   fading: 'YOU HAVE BEEN QUIET LATELY ... COME SAY HI ',
 }, {
-  momentum: 'تلات أيام حلوة ورا بعض… انت ماشي صح ',
-  slump: 'الأسبوع ده كان هادي… بتحصل، والنهاردة يوم جديد ',
+  momentum: 'تلات أيام حلوة ورا بعض… ماشي صح ',
+  slump: 'الأسبوع ده كان هادي… بيحصل، والنهاردة يوم جديد ',
   rising: 'الأمور بتتحسن… خليك مكمّل ',
-  fading: 'بقالك فترة هادي… تعالى سلّم ',
+  fading: 'بقالك فترة ساكت… تعالى سلّم علينا ',
 });
 
 export interface GreetingInputs {
@@ -145,7 +145,7 @@ export function pickGreetingLine(g: GreetingInputs): string {
   if (g.weather) return g.weather;
   if (g.progress) return g.progress;
   if (waterLow) return byLang('YOUR WATER BOTTLE IS FEELING LONELY ... ', 'إزازة المية حاسة بالوحدة… ');
-  if (noFocus) return byLang('NO FOCUS YET ... THE TIMER IS GETTING BORED ', 'لسه مفيش تركيز… التايمر زهق ');
+  if (noFocus) return byLang('NO FOCUS YET ... THE TIMER IS GETTING BORED ', 'لسه مفيش تركيز… التايمر زهق من الانتظار ');
   if (g.isFriday) return byLang("HAPPY JUMU'AH ... SURAT AL-KAHF IS WAITING ", 'جمعة مباركة… سورة الكهف مستنياك ');
   if (TREND_PHASES.includes(g.phase) && WEEK_PATTERN_LINES[g.weekPattern]) return WEEK_PATTERN_LINES[g.weekPattern];
   if (g.liveFocus && !g.prayerImminent) return g.liveFocus;

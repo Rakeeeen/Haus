@@ -51,7 +51,7 @@ export function weekPatternOf(history: Record<string, DaySnapshot>, now: Date = 
 export function journalEntryFor(dateKey: string, data: DaySnapshot): string {
   const date = new Date(`${dateKey}T12:00:00`);
   const dateText = date.toLocaleDateString(locale('en-US'), { month: 'long', day: 'numeric' });
-  const water = data.water >= 10 ? byLang('water was strong', 'المية كانت قوية') : data.water >= 6 ? byLang('water was decent', 'المية كانت معقولة') : data.water > 0 ? byLang('water was low', 'المية كانت قليلة') : byLang('no water logged', 'مفيش مية متسجلة');
-  const focus = data.focus >= 60 ? byLang(`focus ran ${Math.round(data.focus / 60)}h`, `ركّزت ${arabicCount(Math.round(data.focus / 60), HOUR)}`) : data.focus > 0 ? byLang(`focus ran ${data.focus}m`, `ركّزت ${arabicCount(data.focus, MINUTE)}`) : byLang('no focus', 'مفيش تركيز');
-  return `${dateText} — ${water}, ${focus}.`;
+  const water = data.water >= 10 ? byLang('water was strong', 'شربت مية كتير') : data.water >= 6 ? byLang('water was decent', 'شربت مية معقولة') : data.water > 0 ? byLang('water was low', 'شربت مية قليلة') : byLang('no water logged', 'ما سجّلتش مية');
+  const focus = data.focus >= 60 ? byLang(`focus ran ${Math.round(data.focus / 60)}h`, `وركّزت ${arabicCount(Math.round(data.focus / 60), HOUR)}`) : data.focus > 0 ? byLang(`focus ran ${data.focus}m`, `وركّزت ${arabicCount(data.focus, MINUTE)}`) : byLang('no focus', 'ومفيش تركيز');
+  return `${dateText} — ${water}${byLang(', ', '، ')}${focus}.`;
 }

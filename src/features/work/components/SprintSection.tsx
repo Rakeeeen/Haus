@@ -8,17 +8,26 @@ import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
 import { CloseSprintModal } from '@/features/work/components/CloseSprintModal';
 import { SprintCard, type SprintTaskActions } from '@/features/work/components/SprintCard';
+import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButton';
 import { SprintModal, type SprintEditing } from '@/features/work/components/SprintModal';
 import { shortDate } from '@/features/work/components/chips';
 import { tr } from '@/lib/i18n';
 
-/** A closed sprint in one line: what it managed, and what was learned. */
-const DoneSprint: React.FC<{ sprint: Sprint; projectName: string | null }> = ({ sprint, projectName }) => (
+/** A closed sprint: what it managed, and what was learned — with the way to change or remove it for whoever plans this project's sprints. */
+const DoneSprint: React.FC<{ sprint: Sprint; projectName: string | null; onEdit?: () => void; onDelete?: (sprint: Sprint) => Promise<void> }> = ({ sprint, projectName, onEdit, onDelete }) => (
   <li className="px-5 py-3 border-b border-ink/6 last:border-b-0 flex flex-col gap-1">
-    <p className="font-sans-main text-[16px] font-semibold leading-relaxed flex flex-wrap items-baseline gap-x-3">
-      <span dir="auto">{sprintTitle(sprint)}</span>
-      {projectName && <span dir="auto" className="font-mono-main text-[12px] font-normal text-ink-mute">{projectName}</span>}
-    </p>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="font-sans-main text-[16px] font-semibold leading-relaxed flex flex-wrap items-baseline gap-x-3">
+        <span dir="auto">{sprintTitle(sprint)}</span>
+        {projectName && <span dir="auto" className="font-mono-main text-[12px] font-normal text-ink-mute">{projectName}</span>}
+      </p>
+      {onEdit && onDelete && (
+        <div className="spring-group flex flex-wrap gap-2">
+          <Button tone="ghost" size="sm" onClick={onEdit}>{tr('Edit')}</Button>
+          <SprintDeleteButton sprint={sprint} onDelete={onDelete} />
+        </div>
+      )}
+    </div>
     <p className="font-mono-main text-[12px] text-ink-mute flex flex-wrap gap-x-3">
       <span>{shortDate(sprint.start)} – {shortDate(sprint.end)}</span>
       {sprint.result && <span>{progressLabel(sprint.result)}</span>}
@@ -56,12 +65,16 @@ export const SprintSection: React.FC<{
       {shown.length === 0 && <p className="font-mono-main text-[14px] text-ink-mute">{tr('No sprints yet.')}</p>}
       {open.map((sprint) => (
         <SprintCard key={sprint.id} sprint={sprint} projectName={nameOf(sprint.projectId)} actions={actions}
-          onEdit={() => setEditing({ kind: 'edit', sprint })} onClose={() => setClosing(sprint)} />
+          onEdit={() => setEditing({ kind: 'edit', sprint })} onClose={() => setClosing(sprint)} onDelete={removeSprint} />
       ))}
       {done.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute">{tr('Finished sprints')}</p>
-          <ul className="card !p-0 overflow-hidden">{done.map((s) => <DoneSprint key={s.id} sprint={s} projectName={nameOf(s.projectId)} />)}</ul>
+          <ul className="card !p-0 overflow-hidden">{done.map((s) => (
+            <DoneSprint key={s.id} sprint={s} projectName={nameOf(s.projectId)}
+              onEdit={canPlanSprints(s.projectId) ? () => setEditing({ kind: 'edit', sprint: s }) : undefined}
+              onDelete={canPlanSprints(s.projectId) ? removeSprint : undefined} />
+          ))}</ul>
         </div>
       )}
       <SprintModal editing={editing} projects={plannable.map((p) => ({ value: p.id, label: p.name }))} onClose={() => setEditing(null)}
