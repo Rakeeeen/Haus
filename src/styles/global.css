@@ -470,11 +470,11 @@
   .group:hover .show-on-hover, .show-on-hover:focus-within { opacity: 1; }
 }
 
-/* Arabic's digits (ui/ArabicNumeral) turn over the same way, row by row from the top: the new one drawn in, the old one wiped away. */
-.numeral-in { animation: numeralIn 0.3s steps(5, jump-start); }
-.numeral-out { animation: numeralOut 0.3s steps(5, jump-start) forwards; }
-@keyframes numeralIn { from { clip-path: inset(0 -100px 100% -100px); } to { clip-path: inset(0 -100px 0 -100px); } }
-@keyframes numeralOut { from { clip-path: inset(0 -100px 0 -100px); } to { clip-path: inset(100% -100px 0 -100px); } }
+/* Arabic's digits (ui/ArabicNumeral) turn over the way the squares do: five rows, each fading from the old digit to the new one a little after the row above. */
+.numeral-in { animation: numeralIn 0.18s ease both; }
+.numeral-out { animation: numeralOut 0.18s ease forwards; }
+@keyframes numeralIn { from { opacity: 0; } }
+@keyframes numeralOut { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit, .numeral-in { animation: none; } .numeral-out { display: none; } }
 
 /* FocusVector's clock hand — one slow turn, like a real second hand */
