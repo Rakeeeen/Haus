@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCardSelection } from '@/features/home/useCardSelection';
-import { useNow } from '@/features/home/useNow';
+import { useNow } from '@/ui/useNow';
 import { useZenMode } from '@/features/home/useZenMode';
 import { useDockTouch } from '@/features/home/useDockTouch';
 

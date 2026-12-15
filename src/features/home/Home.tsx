@@ -37,7 +37,7 @@ import { useDailySnapshot } from '@/features/home/useDailySnapshot';
 import { useDockTouch } from '@/features/home/useDockTouch';
 import { useGreeting } from '@/features/home/useGreeting';
 import { useHomeTasks } from '@/features/home/useHomeTasks';
-import { useNow } from '@/features/home/useNow';
+import { useNow } from '@/ui/useNow';
 import { useZenMode } from '@/features/home/useZenMode';
 import { useSwipeCards } from '@/features/home/useSwipeCards';
 

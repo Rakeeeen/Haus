@@ -1,6 +1,6 @@
 import { arabicCount, arabicDuration, SESSION } from '@/domain/arabicCount';
 import { tr, byLang } from '@/lib/i18n';
-import { compareTasks, dayKey, isOpen } from '@/domain/work/tasks';
+import { compareTasks, coversDay, dayKey, isOpen } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
 
 /**
@@ -35,10 +35,14 @@ export function taskTimeLabel(spent: TaskTime[string] | undefined): string {
 
 const LABEL_LENGTH = 48;
 
-/** The tasks a session can be for: the person's open ones, plus the chosen one even if it has been finished since. */
-export function focusTaskOptions(tasks: readonly Task[], me: string, chosen: string | undefined): { value: string; label: string }[] {
+/**
+ * The tasks a session can be for: the person's open ones dated today (a task that spans days counts on each of them), plus
+ * the chosen one even if it has been finished or belongs to another day, so a session is never logged on a hidden task.
+ */
+export function focusTaskOptions(tasks: readonly Task[], me: string, chosen: string | undefined, now: Date = new Date()): { value: string; label: string }[] {
+  const today = dayKey(now);
   return tasks
-    .filter((t) => t.id === chosen || (isOpen(t) && t.assigneeUids.includes(me)))
+    .filter((t) => t.id === chosen || (isOpen(t) && t.assigneeUids.includes(me) && coversDay(t, today)))
     .sort(compareTasks)
     .map((t) => ({ value: t.id, label: t.title.length > LABEL_LENGTH ? `${t.title.slice(0, LABEL_LENGTH - 1)}…` : t.title }));
 }

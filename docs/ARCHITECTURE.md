@@ -477,8 +477,8 @@ speculatively.
 
 `features/home/Home.tsx` (about 270 lines) only connects the pieces; each has its own file beside it. **Logic**: `useGreeting`
 (the header phrase and its fade), `useDailySnapshot` (daily history + the one-line journal), `useCardSelection` (which card the big
-card shows, and the 30 s manual hold), `useZenMode`, `useDockTouch` (hover/press shared by the dock and the big card), `useAvatar`,
-`useNow`. The pure parts — the week's pattern, the journal line — are `domain/dailyJournal.ts`, tested. **Parts**: `HomeHeader`,
+card shows, and the 30 s manual hold), `useZenMode`, `useDockTouch` (hover/press shared by the dock and the big card), `useAvatar`
+(the screen's clock is `ui/useNow`, shared with Focus). The pure parts — the week's pattern, the journal line — are `domain/dailyJournal.ts`, tested. **Parts**: `HomeHeader`,
 `Dock` (+ `dockCards.ts`, the data for its cards), `BigCard`, `FingerprintModal`; the card bodies stay in `components/`.
 - **Sideways rows with a mouse.** Scrollbars are hidden everywhere, so a row that scrolls sideways (the client cards, the
   timeline) uses `ui/useWheelToSide`: a plain wheel over it scrolls it sideways (`horizontalWheel.ts` decides, and lets the page
@@ -535,8 +535,8 @@ before React can re-render, so effects that restart on a state change never get 
   messages are made up: real ones carry names and account numbers. The page no longer shows the Shortcut's address and key
   (it was set up once; to set up another phone, read the key from `dashboard/sms_key` and post to `.../documents/sms_inbox`).
 - **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer is `FocusStage`, with no card: the task it is on
-  (`FocusTaskPicker`), the clock (`FocusFaces`, drawing `ui/TimerFaces`: the pixel
-  clock or the hourglass, shared with Home's card), one row to run it (`FocusControls`: reset, play, and the length,
+  (`FocusTaskPicker`: today's open tasks only, `focusTaskOptions`), the clock (`FocusFaces`, drawing `ui/TimerFaces`:
+  the pixel clock or the hourglass, shared with Home's card), one row to run it (`FocusControls`: reset, play, and the length,
   Done or Skip Break) and today's sessions (`FocusToday`, from `domain/focus/today.ts`). The chart tab is `FocusAnalysis`. The pixel faces live in `ui/`: `PixelDigits`, `PixelClock`
   (the timer's clock), `PixelWallClock` (the Home clock, its emblems in `clockEmblems.ts`), sharing the geometry in `pixelClockFace.tsx`.
 - **Finance's screens** are tested through `features/finance/Finance.test.tsx`, with `useFinance` replaced by plain state.
