@@ -1,3 +1,6 @@
+import { arabicCount, HOUR, MINUTE } from '@/domain/arabicCount';
+import { byLang } from '@/lib/i18n';
+import { locale } from '@/lib/lang';
 /** What a day left behind, for the journal line and the greeting's sense of the week. Pure: the page reads the history and the clock. */
 export interface DaySnapshot { water: number; focus: number; workout: number }
 
@@ -47,8 +50,8 @@ export function weekPatternOf(history: Record<string, DaySnapshot>, now: Date = 
  */
 export function journalEntryFor(dateKey: string, data: DaySnapshot): string {
   const date = new Date(`${dateKey}T12:00:00`);
-  const dateText = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-  const water = data.water >= 10 ? 'water was strong' : data.water >= 6 ? 'water was decent' : data.water > 0 ? 'water was low' : 'no water logged';
-  const focus = data.focus >= 60 ? `focus ran ${Math.round(data.focus / 60)}h` : data.focus > 0 ? `focus ran ${data.focus}m` : 'no focus';
+  const dateText = date.toLocaleDateString(locale('en-US'), { month: 'long', day: 'numeric' });
+  const water = data.water >= 10 ? byLang('water was strong', 'المية كانت قوية') : data.water >= 6 ? byLang('water was decent', 'المية كانت معقولة') : data.water > 0 ? byLang('water was low', 'المية كانت قليلة') : byLang('no water logged', 'مفيش مية متسجلة');
+  const focus = data.focus >= 60 ? byLang(`focus ran ${Math.round(data.focus / 60)}h`, `ركّزت ${arabicCount(Math.round(data.focus / 60), HOUR)}`) : data.focus > 0 ? byLang(`focus ran ${data.focus}m`, `ركّزت ${arabicCount(data.focus, MINUTE)}`) : byLang('no focus', 'مفيش تركيز');
   return `${dateText} — ${water}, ${focus}.`;
 }

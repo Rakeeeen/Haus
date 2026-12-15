@@ -7,17 +7,18 @@ import { useMediaQuery } from '@/ui/useElementHeight';
 import { PixelWallClock } from '@/ui/PixelWallClock';
 import { TimeVector } from '@/features/home/components/visuals';
 import { clockLayout, clockRowsThatFit, HOME_TIME_ZONE, MAX_CLOCK_ROWS, type ClockParts, type WorldClockId } from '@/domain/clock';
+import { byLang, tr } from '@/lib/i18n';
 
 // Seven zones (Germany only for whoever it is given to), all the same size. Every clock keeps the same hands; what sets one apart is
 // the pixel landmark on its face plus its name.
 const WORLD_CLOCKS = {
-  egypt:     { label: 'Egypt',     timeZone: HOME_TIME_ZONE },
-  london:    { label: 'London',    timeZone: 'Europe/London' },
-  dubai:     { label: 'Dubai',     timeZone: 'Asia/Dubai' },
-  saudi:     { label: 'Saudi',     timeZone: 'Asia/Riyadh' },
-  oman:      { label: 'Oman',      timeZone: 'Asia/Muscat' },
-  australia: { label: 'Australia', timeZone: 'Australia/Sydney' },
-  germany:   { label: 'Germany',   timeZone: 'Europe/Berlin' },
+  egypt:     { label: tr('Egypt'),     timeZone: HOME_TIME_ZONE },
+  london:    { label: tr('London'),    timeZone: 'Europe/London' },
+  dubai:     { label: tr('Dubai'),     timeZone: 'Asia/Dubai' },
+  saudi:     { label: tr('Saudi'),     timeZone: 'Asia/Riyadh' },
+  oman:      { label: tr('Oman'),      timeZone: 'Asia/Muscat' },
+  australia: { label: tr('Australia'), timeZone: 'Australia/Sydney' },
+  germany:   { label: tr('Germany'),   timeZone: 'Europe/Berlin' },
 } as const;
 
 type ClockId = keyof typeof WORLD_CLOCKS;
@@ -36,7 +37,7 @@ const LabeledClock: React.FC<{ id: ClockId }> = ({ id }) => {
   return (
     <div className="w-full flex flex-col items-center gap-1.5">
       <PixelWallClock timeZone={timeZone} emblem={CLOCK_EMBLEMS[id]} width="100%" />
-      <span className="font-mono-main text-[8px] sm:text-[9px] font-bold uppercase tracking-wider leading-none">{label}</span>
+      <span className="font-mono-main text-[10px] sm:text-[10px] font-bold uppercase tracking-wider leading-none">{label}</span>
     </div>
   );
 };
@@ -87,7 +88,7 @@ export const TimeCardBody: React.FC<{ clock: ClockParts; /** Clocks for this vie
   return (
     <div ref={body} className="flex-1 min-h-0 flex flex-col justify-between">
       <div ref={header} className="flex justify-between items-start">
-        <BigCardTitle>TIME</BigCardTitle>
+        <BigCardTitle>{tr('TIME')}</BigCardTitle>
         <div className="opacity-60">
           <TimeVector size={36} />
         </div>
@@ -100,14 +101,14 @@ export const TimeCardBody: React.FC<{ clock: ClockParts; /** Clocks for this vie
           </div>
           <div className="flex items-end gap-2">
             <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--silver-flat)" height={homeDigits} flush />
-            <span className="font-mono-main text-[10px] font-bold leading-none pb-0.5">{clock.period}</span>
+            <span className="font-mono-main text-[10px] font-bold leading-none pb-0.5">{byLang(clock.period, clock.period === 'PM' ? 'م' : 'ص')}</span>
           </div>
         </div>
 
         {phone ? (
           <ClockList clocks={layout.cells.map(({ id }) => ({ id, ...WORLD_CLOCKS[id] }))} />
         ) : (
-          <div className="grid items-start gap-x-6 gap-y-5 sm:ml-auto" style={{ gridTemplateColumns: `repeat(${layout.columns}, auto)` }}>
+          <div className="grid items-start gap-x-6 gap-y-5 sm:ms-auto" style={{ gridTemplateColumns: `repeat(${layout.columns}, auto)` }}>
             {layout.cells.map(({ id, col, row }) => (
               <div key={id} ref={id === 'australia' ? probe : undefined} className="w-[clamp(54px,5.6vw,76px)] opacity-55" style={{ gridColumn: col, gridRow: row }}>
                 <LabeledClock id={id} />

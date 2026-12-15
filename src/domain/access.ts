@@ -1,3 +1,5 @@
+import { toLatinDigits } from '@/domain/digits';
+import { tr } from '@/lib/i18n';
 /**
  * Who is using Haus. The owner is one fixed account; a guest is a Google account the owner has invited
  * (a document in /members, keyed by the lower-case email) and not switched off. firestore.rules enforces
@@ -68,13 +70,6 @@ export function codeFromBytes(bytes: ArrayLike<number>, length: number = CODE_LE
   return code;
 }
 
-/** Arabic-Indic (٠–٩), Persian (۰–۹) and full-width (０–９) digits as the plain 0–9 a keyboard in any language can type. */
-const toLatinDigits = (input: string): string =>
-  input.replace(/[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]/g, (digit) => {
-    const code = digit.charCodeAt(0);
-    return String(code >= 0xff10 ? code - 0xff10 : code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
-  });
-
 /**
  * What someone typed, reduced to the code's digits ("4829 1037" → "48291037"), whatever language their keyboard
  * is in: "٤٨٢٩ ١٠٣٧" is the same code.
@@ -99,7 +94,7 @@ export const secondsLeft = (expiresAtMs: number, nowMs: number): number =>
 export type GuestStatus = 'off' | 'invited' | 'signed-in' | 'in';
 
 export const GUEST_STATUS_LABEL: Record<GuestStatus, string> = {
-  off: 'Off', invited: 'Invited', 'signed-in': 'Signed in, no code yet', in: 'In',
+  off: tr('Off'), invited: tr('Invited'), 'signed-in': tr('Signed in, no code yet'), in: tr('In'),
 };
 
 /**

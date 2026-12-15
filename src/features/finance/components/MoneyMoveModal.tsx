@@ -12,22 +12,23 @@ import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/featur
 import { FeeField } from '@/features/finance/components/FeeField';
 import { useMoveForm, type BucketChoice, type MoveDraft } from '@/features/finance/components/useMoveForm';
 import { Segmented } from '@/ui/Segmented';
+import { tr, trStored } from '@/lib/i18n';
 
 const TYPE_OPTIONS = [
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'withdraw', label: 'Withdraw' },
-  { value: 'match', label: 'Match' },
+  { value: 'deposit', label: tr('Deposit') },
+  { value: 'withdraw', label: tr('Withdraw') },
+  { value: 'match', label: tr('Match') },
 ] as const;
 
 /** The dialog's height with every field (a withdrawal, which adds the fee): it hangs from where that would sit, and shorter kinds end higher. */
 const TALLEST = '61rem';
 
-const TITLES: Record<MoveDraft['type'], string> = { deposit: 'Add Deposit', withdraw: 'Withdraw', match: 'Match Balances' };
+const TITLES: Record<MoveDraft['type'], string> = { deposit: tr('Add Deposit'), withdraw: tr('Withdraw'), match: tr('Match Balances') };
 
 const matchLabel = (move: MoneyMove | null, bucketMatch: BucketMatch | null) => {
-  if (move && bucketMatch) return 'Match both';
-  if (bucketMatch) return `Set ${BUCKET_META[bucketMatch.bucket].en} to ${formatEGP(bucketMatch.value)}`;
-  return move ? `Book ${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` : '';
+  if (move && bucketMatch) return tr('Match both');
+  if (bucketMatch) return tr('Set {bucket} to {amount}', { bucket: trStored(BUCKET_META[bucketMatch.bucket].en), amount: formatEGP(bucketMatch.value) });
+  return move ? tr('Book {amount}', { amount: `${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` }) : '';
 };
 
 /**
@@ -55,15 +56,15 @@ export const MoneyMoveModal: React.FC<{
   // What confirming would do, and why it can't yet.
   let move: MoneyMove | null = null;
   let bucketMatch: BucketMatch | null = null;
-  let error: string | null = 'Pick a bank';
+  let error: string | null = tr('Pick a bank');
   if (matching) {
     move = bank && Number.isFinite(value) ? matchMove(banks, bank, value) : null;
     const typed = evalAmount(bucketAmount);
     bucketMatch = bucket !== 'none' && Number.isFinite(typed) ? matchBucket(buckets, bucket, typed) : null;
     const banksAfter = move ? applyMove(banks, buckets, move).banks : banks;
-    if (amount !== '' && !bank) error = 'Pick a bank';
-    else if (bucket !== 'none' && bucketAmount === '') error = 'Enter the bucket balance';
-    else if (!move && !bucketMatch) error = amount === '' && bucketAmount === '' ? 'Enter a balance' : 'Already matches';
+    if (amount !== '' && !bank) error = tr('Pick a bank');
+    else if (bucket !== 'none' && bucketAmount === '') error = tr('Enter the bucket balance');
+    else if (!move && !bucketMatch) error = amount === '' && bucketAmount === '' ? tr('Enter a balance') : tr('Already matches');
     else error = bucketMatch ? bucketMatchError(banksAfter, buckets, bucketMatch) : null;
   } else if (bank) {
     const fee = type === 'withdraw' && feeChoice === 'instapay' ? instapayFee(value) : 0;
@@ -72,15 +73,15 @@ export const MoneyMoveModal: React.FC<{
   }
 
   const bankOptions: Choice<keyof FinanceBanks>[] = BANK_KEYS.map((key) => ({
-    value: key, label: BANK_LABELS[key], sub: formatEGP(banks[key] || 0),
+    value: key, label: trStored(BANK_LABELS[key]), sub: formatEGP(banks[key] || 0),
   }));
   const bucketOptions: Choice<BucketChoice>[] = [
-    { value: 'none', label: 'No bucket' },
-    ...BUCKET_ORDER.map((key) => ({ value: key, label: BUCKET_META[key].en, sub: formatEGP(buckets[key] || 0) })),
+    { value: 'none', label: tr('No bucket') },
+    ...BUCKET_ORDER.map((key) => ({ value: key, label: trStored(BUCKET_META[key].en), sub: formatEGP(buckets[key] || 0) })),
   ];
 
   const submitLabel = error
-    ?? (matching ? matchLabel(move, bucketMatch) : type === 'deposit' ? 'Confirm Deposit' : move?.fee ? `Withdraw ${formatEGP(totalOf(move))}` : 'Confirm Withdrawal');
+    ?? (matching ? matchLabel(move, bucketMatch) : type === 'deposit' ? tr('Confirm Deposit') : move?.fee ? tr('Withdraw {amount}', { amount: formatEGP(totalOf(move)) }) : tr('Confirm Withdrawal'));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,10 +104,10 @@ export const MoneyMoveModal: React.FC<{
         submitLabel={submitLabel}
         tabs={<Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />}
       >
-        <Field label={matching ? 'Balance the bank shows' : 'Amount'} optional={matching}>
+        <Field label={matching ? tr('Balance the bank shows') : tr('Amount')} optional={matching}>
           <AmountInput value={amount} onChange={(e) => setAmount(e.target.value)} required={!matching} autoFocus />
         </Field>
-        <Field label="Bank account">
+        <Field label={tr('Bank account')}>
           <ChoiceGrid options={bankOptions} value={bank} onChange={setBank} />
         </Field>
         {/* Only what is below the bank changes between the three, and it fades in: the amount and the bank stay put. */}
@@ -114,14 +115,14 @@ export const MoneyMoveModal: React.FC<{
           {type === 'withdraw' && <FeeField amount={value} value={feeChoice} onChange={setFeeChoice} />}
           {matching ? (
             <>
-              <p className="font-mono-main text-[11px] leading-relaxed text-ink/60">The bank's difference is booked untagged — sort it out later with Assign.</p>
-              <Field label="Bucket" optional>
+              <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute">{tr('The bank\'s difference is booked untagged — sort it out later with Assign.')}</p>
+              <Field label={tr('Bucket')} optional>
                 <ChoiceGrid options={bucketOptions} value={bucket} onChange={setBucket} />
               </Field>
               {bucket !== 'none' && (
                 <Field
-                  label="Balance the bucket should hold"
-                  hint={bucket === 'mustaqbal' ? 'Cash only: gold and Thndr are counted on top.' : 'Sets the bucket. No bank moves.'}
+                  label={tr('Balance the bucket should hold')}
+                  hint={bucket === 'mustaqbal' ? tr('Cash only: gold and Thndr are counted on top.') : tr('Sets the bucket. No bank moves.')}
                 >
                   <AmountInput value={bucketAmount} onChange={(e) => setBucketAmount(e.target.value)} />
                 </Field>
@@ -129,9 +130,9 @@ export const MoneyMoveModal: React.FC<{
             </>
           ) : (
             <Field
-              label="Bucket"
+              label={tr('Bucket')}
               optional
-              hint={type === 'withdraw' && bucket === 'tawarr2' ? "Taking from Tawarru' is logged as a debt you owe yourself." : undefined}
+              hint={type === 'withdraw' && bucket === 'tawarr2' ? tr('Taking from Tawarru\' is logged as a debt you owe yourself.') : undefined}
             >
               <ChoiceGrid options={bucketOptions} value={bucket} onChange={setBucket} />
             </Field>

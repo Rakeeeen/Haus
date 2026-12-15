@@ -4,6 +4,14 @@
 @font-face { font-family: "Geist Mono Digits"; src: url("../assets/fonts/geist-mono-500.woff2") format("woff2"); font-weight: 100 500; font-display: swap; unicode-range: U+0030-0039, U+0025; }
 @font-face { font-family: "Geist Mono Digits"; src: url("../assets/fonts/geist-mono-700.woff2") format("woff2"); font-weight: 600 900; font-display: swap; unicode-range: U+0030-0039, U+0025; }
 
+/* On the Arabic page every number is drawn in Arabic: 0-9 and % take Thmanyah's own ٠-٩ and ٪ (copies built by
+   scripts/fonts/arabic_digits.py), so the text itself, what is typed and what is copied stay 0-9. */
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-300.woff") format("woff"); font-weight: 100 349; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-400.woff") format("woff"); font-weight: 350 449; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-500.woff") format("woff"); font-weight: 450 599; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-700.woff") format("woff"); font-weight: 600 799; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-900.woff") format("woff"); font-weight: 800 900; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+
 /* === خط ثمانية (Thmanyah Serif Text) === */
 @font-face {
   font-family: "Thmanyah Serif Text";
@@ -73,6 +81,11 @@
   --color-paper-dark: var(--paper-dark);
   --color-ink: var(--ink);
   --color-ink-faded: var(--ink-faded);
+  /* The grey ladder for text (brand: references/color.md). Readable text never goes below ink-mute; ink-faint is only for
+     what is meant to recede (disabled, done, a placeholder, a separator). */
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-ink-faint: var(--ink-faint);
   --color-sepia: var(--sepia);
   --color-rust: var(--rust);
   --color-forest: var(--forest);
@@ -86,6 +99,12 @@
     --paper-dark: #F2F2F2;
     --ink: #141413;
     --ink-faded: #666666;
+    /* Solid, not see-through: where Arabic letters join, see-through ink overlaps itself and shows darker patches. Mixed with
+       the page, so each step reads at least as well on a card (lighter) as on the page. Light is the harder side: 64% is the
+       least that still reads 4.5:1 on the page (4.75; 6.2 on a card). */
+    --ink-soft: color-mix(in srgb, var(--ink) 76%, var(--paper));
+    --ink-mute: color-mix(in srgb, var(--ink) 64%, var(--paper));
+    --ink-faint: color-mix(in srgb, var(--ink) 40%, var(--paper));
     --sepia: #4D14A2;
     /* An actual rust-red — the old value (#809B15) was olive-green, the same family as
        --forest, so anything relying on --rust to read as "negative/warning" (a debt, a
@@ -129,6 +148,9 @@
     --paper-dark: #000000;
     --ink: #EDEDED;
     --ink-faded: #9A9A9A;
+    --ink-soft: color-mix(in srgb, var(--ink) 72%, var(--paper));
+    --ink-mute: color-mix(in srgb, var(--ink) 54%, var(--paper));
+    --ink-faint: color-mix(in srgb, var(--ink) 38%, var(--paper));
     --sepia: #4D14A2;
     --rust: #E2583A;
     --forest: #3AE272;
@@ -258,6 +280,15 @@
   }
 }
 
+/* The Arabic page: the Arabic digits, then Thmanyah, in every family — General Sans left in the list would still draw the
+   spaces and the punctuation between Arabic words, at its own widths. `data-latin` keeps something a person copies by eye
+   (a key, an address) in the Latin fonts. */
+:root:lang(ar) {
+  --font-sans: "Haus Digits", "Thmanyah Serif Text", system-ui, sans-serif;
+  --font-mono: "Haus Digits", "Thmanyah Serif Text", sans-serif;
+  --font-arabic: "Haus Digits", "Thmanyah Serif Text", sans-serif;
+}
+
 @layer utilities {
   .font-sans-main  { font-family: var(--font-sans), sans-serif; }
   .font-mono-main  { font-family: var(--font-mono), monospace; }
@@ -266,6 +297,14 @@
   :lang(ar), [dir="rtl"] {
     font-family: var(--font-arabic), sans-serif;
   }
+
+  /* What someone wrote lines up with the page whatever its first letter (the letters keep their own direction): an Arabic
+     task on the English page starts on the left, an English one on the Arabic page on the right. An empty field takes the
+     page's language, so its placeholder starts on the page's side. Notes keep each block's own side; centred text stays centred. */
+  html[dir='ltr'] [dir='auto']:not(.note-editor *, .text-center, .text-center *) { text-align: left; }
+  html[dir='rtl'] [dir='auto']:not(.note-editor *, .text-center, .text-center *) { text-align: right; }
+  html[dir='rtl'] :is(input, textarea)[dir='auto']:placeholder-shown { direction: rtl; }
+  [data-latin]:lang(ar), [data-latin]:lang(ar) * { font-family: "General Sans", "Thmanyah Serif Text", sans-serif; }
 
   /* A one-line title cut with "…" clips at its box, and Thmanyah's letters reach past it (the tail of a final ر by about an
      eighth of the size), so they came out shaved. The box is given that room and takes none from the layout. */
@@ -340,7 +379,7 @@
     isolation: isolate;
     background: none;
     /* The label rides with the shape: it moves by how far the shape's middle moves, pusher and pushed alike. */
-    translate: calc((var(--reach-right, 0px) - var(--reach-left, 0px)) / 2) 0;
+    translate: calc((var(--reach-right, 0px) - var(--reach-left, 0px)) / 2 * var(--dir, 1)) 0;
     transition: translate var(--spring-duration) var(--spring), color 0.2s ease;
     --chrome-bg: transparent;
     --chrome-border: transparent;
@@ -367,7 +406,7 @@
   .btn:disabled {
     --chrome-bg: color-mix(in srgb, var(--ink) 8%, transparent);
     --chrome-border: transparent;
-    color: color-mix(in srgb, var(--ink) 35%, transparent);
+    color: color-mix(in srgb, var(--ink) 35%, var(--fade, transparent));
   }
 
   .btn-sm {
@@ -378,7 +417,7 @@
     font-weight: 700;
     letter-spacing: 0.2em;
   }
-  .btn-icon-sm, .btn-icon-md, .btn-icon-lg {
+  .btn-icon-sm, .btn-icon-md, .btn-icon-lg, .btn-icon-xl {
     padding: 0;
     flex-shrink: 0;
     width: var(--size);
@@ -388,6 +427,7 @@
   .btn-icon-sm { --size: 1.75rem; }
   .btn-icon-md { --size: 2.5rem; }
   .btn-icon-lg { --size: 3rem; }
+  .btn-icon-xl { --size: 4rem; }
 
   .btn-primary { --chrome-bg: var(--sepia); color: #FFFFFF; }
 
@@ -397,7 +437,7 @@
 
   .btn-outline { color: var(--ink); --chrome-border: color-mix(in srgb, var(--ink) 28%, transparent); }
 
-  .btn-ghost { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+  .btn-ghost { color: color-mix(in srgb, var(--ink) 55%, var(--fade, transparent)); }
 
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--sepia) 84%, #FFFFFF); }
@@ -438,7 +478,11 @@ body.dark-theme [data-active] {
   border-color: rgba(231, 232, 225, 0.38) !important;
 }
 
-/* Buttons side by side share their space, as in Material's button groups. A pressed button's shape reaches
+html[dir='rtl'] { --dir: -1; }
+
+/* In these rules "left" is the side of the button before and "right" of the one after; `--dir` turns the movement around in Arabic.
+
+   Buttons side by side share their space, as in Material's button groups. A pressed button's shape reaches
    towards its neighbour and the neighbour's gives up that edge, so the row keeps its length and the far edges stay
    put. The label moves with its shape (by half what the shape moved), the pusher's and the pushed one's alike; the
    buttons themselves never change size, so nothing reflows. A button with no neighbour has nothing to push, so it
@@ -548,7 +592,7 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
   float: inline-start;
   height: 0;
   pointer-events: none;
-  color: color-mix(in srgb, var(--ink) 28%, transparent);
+  color: color-mix(in srgb, var(--ink) 28%, var(--fade, transparent));
 }
 .note-editor ul, .note-editor ol { padding-inline-start: 1.5em; }
 .note-editor ul { list-style: disc; }
@@ -564,11 +608,11 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .note-editor ul[data-type="taskList"] input[type="checkbox"]:checked { background: var(--forest); border-color: var(--forest); }
-.note-editor ul[data-type="taskList"] li[data-checked="true"] > div { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.note-editor ul[data-type="taskList"] li[data-checked="true"] > div { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 45%, var(--fade, transparent)); }
 .note-editor blockquote {
   border-inline-start: 3px solid color-mix(in srgb, var(--ink) 30%, transparent);
   padding-inline-start: 1em;
-  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: color-mix(in srgb, var(--ink) 72%, var(--fade, transparent));
 }
 .note-editor code { font-family: var(--font-mono), monospace; font-size: 0.9em; padding: 0.1em 0.38em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .note-editor pre { padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); overflow-x: auto; direction: ltr; text-align: left; }
@@ -642,3 +686,36 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 .phone-backdrop { display: none; position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.45); }
 @keyframes sheetUp { from { translate: 0 calc(100% + 8px); } to { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none !important; } }
+
+/* === Arabic ===
+   The page set for Arabic, not the Latin one turned round. Joined letters take no tracking and no italics; Thmanyah needs a
+   taller line; and it reads smaller than General Sans, so every small size moves up, each step staying a step, and the heaviest
+   weight, which fills in small letters, stops at bold. */
+html[lang='ar'] * { letter-spacing: 0 !important; }
+html[lang='ar'] .italic { font-style: normal; }
+html[lang='ar'] body { line-height: 1.6; }
+html[lang='ar'] :is(.truncate, .leading-none) { line-height: 1.5; }
+/* The silver is painted through the letters: a tight line would cut off their dots and tails. */
+html[lang='ar'] .text-silver { line-height: 1.45; padding-block: 0.08em 0.16em; }
+/* Sizes and faded inks are set in the utilities' own layer with no extra weight (`:where`), so a hover or a wider
+   screen's class still wins over them, as in English. `lib/rtl.test.ts` checks that every one in use is listed. */
+@layer utilities {
+  :where(html[lang='ar']) .text-\[10px\] { font-size: 12.5px; }
+  :where(html[lang='ar']) :is(.text-\[12px\], .text-xs) { font-size: 14.5px; }
+  :where(html[lang='ar']) :is(.text-\[14px\], .text-sm) { font-size: 16px; }
+  :where(html[lang='ar']) :is(.text-\[10px\], .text-\[12px\], .text-xs, .text-\[14px\], .text-sm).font-black { font-weight: 700; }
+  @media (width >= 40rem) {
+    :where(html[lang='ar']) .sm\:text-\[10px\] { font-size: 12.5px; }
+    :where(html[lang='ar']) .sm\:text-\[12px\] { font-size: 14.5px; }
+    :where(html[lang='ar']) .sm\:text-\[14px\] { font-size: 16px; }
+  }
+  @media (width >= 64rem) { :where(html[lang='ar']) .lg\:text-\[10px\] { font-size: 12.5px; } }
+
+  /* The grey ladder is solid already (see --ink-mute); only its faintest step is lifted, since faint small Arabic doesn't read
+     where faint Latin capitals do. */
+  :where(html[lang='ar']) :is(.text-ink-faint, .placeholder\:text-ink-faint::placeholder) { color: color-mix(in srgb, var(--ink) 48%, var(--paper)); }
+  :where(html[lang='ar']) .text-rust\/80 { color: color-mix(in srgb, var(--rust) 85%, var(--paper)); }
+}
+/* The same for faded ink written outside the classes: `var(--fade)` is see-through in English and the paper in Arabic. */
+html[lang='ar'] body { --fade: var(--paper); }
+@layer components { :where(html[lang='ar']) .btn { font-size: 0.95rem; } }

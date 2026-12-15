@@ -3,6 +3,7 @@ import { EMPTY_BUCKETS } from '@/domain/finance/defaults';
 import { instapayFee } from '@/domain/finance/fees';
 import { applyMove, moveError, type MoneyMove } from '@/domain/finance/moves';
 import type { FinanceBanks, FinanceLog, PendingSms } from '@/domain/finance/types';
+import { tr } from '@/lib/i18n';
 
 /** The movement a message asks to be booked. Sending by InstaPay costs a fee; receiving and paying by card do not. */
 export const smsMove = (sms: BankSms): MoneyMove => ({
@@ -11,8 +12,8 @@ export const smsMove = (sms: BankSms): MoneyMove => ({
 });
 
 export const smsTitle = (sms: BankSms): string => {
-  if (sms.type === 'deposit') return sms.instant ? 'InstaPay received' : 'Salary';
-  return sms.instant ? 'InstaPay sent' : 'Card payment';
+  if (sms.type === 'deposit') return sms.instant ? tr('InstaPay received') : tr('Salary');
+  return sms.instant ? tr('InstaPay sent') : tr('Card payment');
 };
 
 /** The money window filled in from a waiting message, for when something has to be changed before confirming. */

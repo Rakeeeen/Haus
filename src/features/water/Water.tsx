@@ -19,13 +19,15 @@ import { plantThirst } from '@/domain/waterPlant';
 import { Windowsill } from '@/features/water/Windowsill';
 import { WaterAnalytics } from '@/features/water/WaterAnalytics';
 import { Tabs } from '@/ui/Tabs';
+import { tr } from '@/lib/i18n';
 
 
-const PAGE_TABS = [{ value: 'water', label: 'Water' }, { value: 'analytics', label: 'Analytics' }] as const;
 
 interface WaterProps {
   navigate: (to: string) => void;
 }
+
+const PAGE_TABS = [{ value: 'water', label: tr('Water') }, { value: 'analytics', label: tr('Analytics') }] as const;
 
 export const Water: React.FC<WaterProps> = ({ navigate }) => {
   const [glasses, setGlasses] = useFirebaseSync<number>('hydration_glasses', 0);
@@ -36,7 +38,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
   const phone = useMediaQuery('(max-width: 639px)');
 
   React.useEffect(() => {
-    document.title = `${NAME} — Water`;
+    document.title = `${NAME} — ${tr('Water')}`;
   }, []);
 
   // Day is archived/reset at the real Maghrib time (from the prayer API, refreshed
@@ -57,7 +59,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
     if (isLocked || fridayLocked) return;
     const before = glasses;
     setGlasses((g) => g + 1);
-    pushUndo({ label: 'A glass of water', undo: valueStep(setGlasses, before + 1, before) });
+    pushUndo({ label: tr('A glass of water'), undo: valueStep(setGlasses, before + 1, before) });
   };
 
   // A glass drunk while water is closed still belongs to the day that just closed out.
@@ -70,14 +72,14 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
     const before = { glasses, history };
     if (next.glasses !== glasses) setGlasses((g) => g + 1);
     else setHistory((h) => ({ ...h, [closedDayKey]: (h[closedDayKey] || 0) + 1 }));
-    pushUndo({ label: 'A late glass of water', undo: valueStep((v: typeof before) => { setGlasses(v.glasses); setHistory(v.history); }, next, before) });
+    pushUndo({ label: tr('A late glass of water'), undo: valueStep((v: typeof before) => { setGlasses(v.glasses); setHistory(v.history); }, next, before) });
   };
 
   const reset = () => {
     if (isLocked) return;
     const before = glasses;
     setGlasses(0);
-    if (before > 0) pushUndo({ label: 'Reset the glasses', undo: valueStep(setGlasses, 0, before) });
+    if (before > 0) pushUndo({ label: tr('Reset the glasses'), undo: valueStep(setGlasses, 0, before) });
   };
 
   const undo = () => {
@@ -85,15 +87,15 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
     if (glasses <= 0) return;
     const before = glasses;
     setGlasses((g) => Math.max(0, g - 1));
-    pushUndo({ label: 'Removed a glass', undo: valueStep(setGlasses, before - 1, before) });
+    pushUndo({ label: tr('Removed a glass'), undo: valueStep(setGlasses, before - 1, before) });
   };
 
   return (
     <PageFrame>
 
       <PageHeader
-        crumbs={[{ label: 'Home', to: 'home' }, { label: 'Water' }]}
-        title="Water"
+        crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Water') }]}
+        title={tr('Water')}
         navigate={navigate}
         aside={<Tabs layoutId="waterTab" ruled value={tab} onChange={setTab} options={PAGE_TABS} className="md:mb-1" />}
       />
@@ -106,29 +108,29 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
         <div className="card !p-6 sm:!p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-10">
           <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-8 max-sm:items-center max-sm:py-6">
             <PixelCount value={shownGlasses} of={goal} height={phone ? 'min(24vw, 100px)' : 'clamp(56px, 7vw, 76px)'} />
-            <span className="font-sans-main text-xs font-bold uppercase tracking-widest text-ink/40 max-sm:hidden">
-              glasses today
+            <span className="font-sans-main text-xs font-bold uppercase tracking-widest text-ink-mute max-sm:hidden">
+              {tr('glasses today')}
             </span>
           </div>
 
           <div className="flex flex-col gap-3 min-w-[180px]">
             {fridayLocked ? (
               <Button onClick={includeToday} className="w-full text-center leading-snug">
-                It's Jumu'ah — count today anyway?
+                {tr("It's Jumu'ah — count today anyway?")}
               </Button>
             ) : isLocked ? (
               <Button
                 onClick={addLateGlass}
-                data-tip="Water is closed — this counts toward the day that just ended"
+                data-tip={tr('Water is closed — this counts toward the day that just ended')}
                 className="w-full"
               >
                 <Plus size={16} />
-                Late Glass
+                {tr('Late Glass')}
               </Button>
             ) : (
               <Button onClick={addGlass} className="w-full">
                 <Plus size={16} />
-                Add Glass
+                {tr('Add Glass')}
               </Button>
             )}
             <div
@@ -137,11 +139,11 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
             >
               <Button tone="outline" size="sm" onClick={undo} disabled={isLocked} className="flex-1">
                 <Undo2 size={14} />
-                Undo
+                {tr('Undo')}
               </Button>
               <Button tone="ghost" size="sm" onClick={reset} disabled={isLocked} className="flex-1">
                 <RotateCcw size={14} />
-                Reset
+                {tr('Reset')}
               </Button>
             </div>
           </div>

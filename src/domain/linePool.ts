@@ -1,3 +1,5 @@
+import { AR_BLESSINGS, AR_LINE_POOL } from '@/constants/ar/lines';
+import { byLang } from '@/lib/i18n';
 import type { DayPhase } from '@/domain/devotion/prayer';
 
 /** What a header line is about: love, design & art, or nature. */
@@ -193,11 +195,11 @@ export function pickPoolLine(phase: DayPhase, now: Date = new Date()): string {
     const previousLast = cycleOrder(phase, pool.length, cycle - 1)[pool.length - 1];
     if (order[0] === previousLast) [order[0], order[1]] = [order[1], order[0]];
   }
-  return pool[order[position]][1];
+  return byLang(pool[order[position]][1], AR_LINE_POOL[phase][order[position]]);
 }
 
 /** Short blessings shown next to the achievement vectors — rotated by day, like the pool. */
-const BLESSINGS = ['MASHALLAH ', 'ALHAMDULILLAH ', 'BARAKALLAH FIK '] as const;
+const BLESSINGS: readonly string[] = ['MASHALLAH ', 'ALHAMDULILLAH ', 'BARAKALLAH FIK '];
 export function pickBlessing(now: Date = new Date()): string {
-  return BLESSINGS[((dayNumber(now) % BLESSINGS.length) + BLESSINGS.length) % BLESSINGS.length];
+  return byLang(BLESSINGS, AR_BLESSINGS)[((dayNumber(now) % BLESSINGS.length) + BLESSINGS.length) % BLESSINGS.length];
 }

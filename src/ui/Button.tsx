@@ -19,7 +19,7 @@ export const Button: React.FC<NativeButton & { tone?: Tone; size?: 'sm' | 'md' }
 );
 
 /** Icon only, so it has to say what it does: `aria-label` is required. */
-export const IconButton: React.FC<NativeButton & { tone?: Tone; size?: 'sm' | 'md' | 'lg'; 'aria-label': string }> = ({
+export const IconButton: React.FC<NativeButton & { tone?: Tone; size?: 'sm' | 'md' | 'lg' | 'xl'; 'aria-label': string }> = ({
   tone = 'outline', size = 'md', type = 'button', className = '', ...props
 }) => (
   <button type={type} {...props} className={`btn btn-icon-${size} btn-${tone} ${className}`} />

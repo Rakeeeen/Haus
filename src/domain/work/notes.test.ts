@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  blankNote, canAnswerRequest, canDeleteNote, canEditNote, canRequestEdit, detachedNote, groupNotesByProject, noteAuthorKey, normalizeNote, noteTitle, notePreview, requestId,
+  blankNote, canDeleteNote, canEditNote, canRequestEdit, detachedNote, groupNotesByProject, noteAuthorKey, normalizeNote, noteTitle, notePreview, requestId,
   searchNotes, sortNotes, staleNoteViewers, viewersOfNote,
 } from '@/domain/work/notes';
 import type { Note } from '@/domain/work/types';
@@ -115,12 +115,6 @@ describe('who may change a note', () => {
 });
 
 describe('requests', () => {
-  it('are answered by the note\'s author, or Hamed', () => {
-    expect(canAnswerRequest({ authorKey: 'g1' }, { role: 'guest', uid: 'g1' })).toBe(true);
-    expect(canAnswerRequest({ authorKey: 'g1' }, { role: 'guest', uid: 'g2' })).toBe(false);
-    expect(canAnswerRequest({ authorKey: 'g1' }, { role: 'owner' })).toBe(true);
-    expect(canAnswerRequest({ authorKey: 'owner' }, { role: 'guest', uid: 'g1' })).toBe(false);
-  });
   it('have an id per note and person', () => {
     expect(requestId('n1', 'g2')).toBe('n1_g2');
     expect(noteAuthorKey({})).toBe('owner');

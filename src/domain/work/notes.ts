@@ -1,8 +1,9 @@
 import { OWNER_KEY } from '@/domain/work/sharing';
-import type { Note, NoteEditRequest, Project } from '@/domain/work/types';
+import type { Note, Project } from '@/domain/work/types';
+import { tr } from '@/lib/i18n';
 
 /** A note's title, or what to call it while it has none. */
-export const noteTitle = (note: Pick<Note, 'title'>): string => note.title.trim() || 'Untitled';
+export const noteTitle = (note: Pick<Note, 'title'>): string => note.title.trim() || tr('Untitled');
 
 /**
  * The first words of a note as plain text, for a list: the Markdown marks (headings, bold, lists, checkboxes, links)
@@ -42,7 +43,7 @@ export function groupNotesByProject(
     groups.set(key, [...(groups.get(key) ?? []), note]);
   }
   return [...groups.entries()]
-    .map(([projectId, list]) => ({ projectId, label: projectId ? projectName(projectId) ?? '' : 'No project', notes: list }))
+    .map(([projectId, list]) => ({ projectId, label: projectId ? projectName(projectId) ?? '' : tr('No project'), notes: list }))
     .sort((a, b) => (a.projectId === null ? 1 : b.projectId === null ? -1 : a.label.localeCompare(b.label)));
 }
 
@@ -79,10 +80,6 @@ export function canDeleteNote(note: Pick<Note, 'authorUid'>, viewer: NoteViewer)
 /** Whether a guest who can only read a note may ask to change it. */
 export const canRequestEdit = (note: Pick<Note, 'authorUid' | 'editorUids'>, viewer: NoteViewer): boolean =>
   viewer.role === 'guest' && !canEditNote(note, viewer);
-
-/** Whether `viewer` answers requests about this note: its author, or Hamed (for all of them). */
-export const canAnswerRequest = (request: Pick<NoteEditRequest, 'authorKey'>, viewer: NoteViewer): boolean =>
-  viewer.role === 'owner' || request.authorKey === viewer.uid;
 
 /** The id of a request: one per note and person. */
 export const requestId = (noteId: string, requesterUid: string): string => `${noteId}_${requesterUid}`;

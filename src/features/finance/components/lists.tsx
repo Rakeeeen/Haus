@@ -1,18 +1,19 @@
 import React from 'react';
 import { IconButton } from '@/ui/Button';
 import { IconPencil as Pencil, IconTrash2 as Trash2 } from '@/ui/icons';
+import { tr } from '@/lib/i18n';
 
 /** The small round edit / delete pair; only the bin warms to rust on hover. */
 const EditButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label="Edit"><Pencil size={13} /></IconButton>
+  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Edit')}><Pencil size={13} /></IconButton>
 );
 export const DeleteButton: React.FC<{ onClick: () => void; tip?: string }> = ({ onClick, tip }) => (
-  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label="Delete" data-tip={tip} className="hover:!text-rust"><Trash2 size={13} /></IconButton>
+  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Delete')} data-tip={tip} className="hover:!text-rust"><Trash2 size={13} /></IconButton>
 );
 
 /** Edit / delete floating at the right edge of a card row (the row must be `group relative`). */
 export const RowActions: React.FC<{ onEdit?: () => void; onRemove: () => void }> = ({ onEdit, onRemove }) => (
-  <div className="absolute inset-y-0 right-4 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+  <div className="absolute inset-y-0 end-4 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
     {onEdit && <EditButton onClick={onEdit} />}
     <DeleteButton onClick={onRemove} />
   </div>
@@ -40,6 +41,6 @@ export const InlineActions: React.FC<{ onEdit: () => void; onRemove: () => void 
 
 export const EmptyState: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="card text-center">
-    <p className="font-mono-main text-xs text-ink/25">{children}</p>
+    <p className="font-mono-main text-xs text-ink-mute">{children}</p>
   </div>
 );

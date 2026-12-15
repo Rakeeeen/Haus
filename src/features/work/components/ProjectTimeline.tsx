@@ -4,6 +4,7 @@ import { addDays, daysBetween, dayKey } from '@/domain/work/tasks';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { useWheelToSide } from '@/ui/useWheelToSide';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
+import { tr } from '@/lib/i18n';
 
 const PX_PER_DAY = 3;
 const ROW_HEIGHT = 40;
@@ -31,7 +32,7 @@ export const ProjectTimeline: React.FC<ProjectViewProps> = ({ projects, tasksOf,
     .sort((a, b) => (a.span.from < b.span.from ? -1 : a.span.from > b.span.from ? 1 : 0)),
   [projects, tasksOf, today]);
 
-  if (rows.length === 0) return <p className="font-mono-main text-[13px] text-ink/40 py-10 text-center">No projects here.</p>;
+  if (rows.length === 0) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('No projects here.')}</p>;
 
   const from = addDays(rows[0].span.from, -14);
   const to = addDays(rows.reduce((max, r) => (r.span.to > max ? r.span.to : max), today), 60);
@@ -45,7 +46,7 @@ export const ProjectTimeline: React.FC<ProjectViewProps> = ({ projects, tasksOf,
   return (
     <div ref={chartRef} className="card !p-0 overflow-x-auto">
       <div className="flex" style={{ width: namesWidth + width, height }}>
-        <div className="sticky left-0 z-20 shrink-0 bg-paper-dark border-r border-ink/10" style={{ width: namesWidth }}>
+        <div className="sticky start-0 z-20 shrink-0 bg-paper-dark border-e border-ink/10" style={{ width: namesWidth }}>
           {rows.map(({ project }, i) => (
             <button
               key={project.id}
@@ -53,24 +54,24 @@ export const ProjectTimeline: React.FC<ProjectViewProps> = ({ projects, tasksOf,
               onClick={() => onOpen(project.id)}
               dir="auto"
               style={{ position: 'absolute', top: HEADER_HEIGHT + i * rowHeight, height: rowHeight, width: namesWidth }}
-              className="px-4 text-left font-sans-main text-[14px] max-sm:text-[13px] font-semibold leading-relaxed max-sm:leading-snug max-sm:px-3 truncate max-sm:whitespace-normal max-sm:break-words hover:underline"
+              className="px-4 text-start font-sans-main text-[14px] max-sm:text-[14px] font-semibold leading-relaxed max-sm:leading-snug max-sm:px-3 truncate max-sm:whitespace-normal max-sm:break-words hover:underline"
             >{project.name}</button>
           ))}
         </div>
         <div className="relative shrink-0" style={{ width }}>
           {months.map((m) => (
-            <div key={m.key} className="absolute top-0 bottom-0 border-l border-ink/8" style={{ left: Math.max(0, m.offset * PX_PER_DAY) }}>
-              {labelled.has(m.key) && <span className="absolute top-2 left-2 font-mono-main text-[11px] uppercase tracking-widest text-ink/35 whitespace-nowrap">{m.label}</span>}
+            <div key={m.key} className="absolute top-0 bottom-0 border-s border-ink/8" style={{ insetInlineStart: Math.max(0, m.offset * PX_PER_DAY) }}>
+              {labelled.has(m.key) && <span className="absolute top-2 start-2 font-mono-main text-[12px] uppercase tracking-widest text-ink-mute whitespace-nowrap">{m.label}</span>}
             </div>
           ))}
           {/* The today line starts under the month labels, so it never cuts through one. */}
-          <div className="absolute bottom-0 w-px bg-rust/70 z-10" style={{ left: x(today), top: HEADER_HEIGHT - 6 }}>
-            <span className="absolute bottom-1.5 left-1.5 font-mono-main text-[11px] uppercase tracking-widest text-rust">Today</span>
+          <div className="absolute bottom-0 w-px bg-rust/70 z-10" style={{ insetInlineStart: x(today), top: HEADER_HEIGHT - 6 }}>
+            <span className="absolute bottom-1.5 start-1.5 font-mono-main text-[12px] uppercase tracking-widest text-rust">{tr('Today')}</span>
           </div>
           {rows.map(({ project, span, progress }, i) => (
-            <div key={project.id} onClick={() => onOpen(project.id)} data-tip={project.name} className="absolute cursor-pointer" style={{ top: HEADER_HEIGHT + i * rowHeight + (rowHeight - 24) / 2, left: x(span.from) }}>
+            <div key={project.id} onClick={() => onOpen(project.id)} data-tip={project.name} className="absolute cursor-pointer" style={{ top: HEADER_HEIGHT + i * rowHeight + (rowHeight - 24) / 2, insetInlineStart: x(span.from) }}>
               <div className={`relative h-6 rounded-full overflow-hidden ${isWorkedOn(project) ? 'bg-sepia/25' : 'bg-ink/12'}`} style={{ width: Math.max(PX_PER_DAY * 4, (daysBetween(span.from, span.to) + 1) * PX_PER_DAY) }}>
-                <div className="absolute inset-y-0 left-0 bg-sepia/60" style={{ width: `${progress * 100}%` }} />
+                <div className="absolute inset-y-0 start-0 bg-sepia/60" style={{ width: `${progress * 100}%` }} />
               </div>
             </div>
           ))}

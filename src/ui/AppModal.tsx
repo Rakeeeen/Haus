@@ -7,6 +7,7 @@ import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { attachSheetPull } from '@/ui/sheetPull';
 import { DIALOG_VARIANTS, originOf, pickTrigger, SHEET_VARIANTS, type DialogMotion, type Press } from '@/ui/modalMotion';
+import { tr } from '@/lib/i18n';
 
 interface AppModalProps {
   isOpen: boolean;
@@ -139,8 +140,8 @@ export const AppModal: React.FC<AppModalProps> = ({
                     {title}
                   </span>
                 )}
-                <Button tone="outline" size="sm" onClick={onClose} className="ml-auto">
-                  {phone ? 'Close' : 'ESC'}
+                <Button tone="outline" size="sm" onClick={onClose} className="ms-auto">
+                  {phone ? tr('Close') : 'ESC'}
                 </Button>
               </div>
             )}
@@ -159,20 +160,20 @@ export const AppModal: React.FC<AppModalProps> = ({
                 )}
                 <p
                   className="font-mono-main leading-relaxed mb-8"
-                  style={{ fontSize: 12, color: 'color-mix(in srgb, var(--ink) 55%, transparent)' }}
+                  style={{ fontSize: 12, color: 'color-mix(in srgb, var(--ink) 55%, var(--fade, transparent))' }}
                 >
                   {confirm.message}
                 </p>
                 <div className="spring-group flex gap-3 justify-end">
                   <Button tone="outline" size="sm" onClick={onClose}>
-                    {confirm.cancelText ?? 'Cancel'}
+                    {confirm.cancelText ?? tr('Cancel')}
                   </Button>
                   <Button
                     tone={confirm.variant === 'info' ? 'primary' : 'danger'}
                     size="sm"
                     onClick={() => { confirm.onConfirm(); onClose(); }}
                   >
-                    {confirm.confirmText ?? 'Confirm'}
+                    {confirm.confirmText ?? tr('Confirm')}
                   </Button>
                 </div>
               </div>

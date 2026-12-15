@@ -7,9 +7,10 @@ const task = (id: string, extra: Partial<Task> = {}) =>
 
 describe('time on tasks', () => {
   it('adds a session to the task, and nothing for a session with no task', () => {
-    const once = addTaskTime({}, 'a', 25);
-    expect(addTaskTime(once, 'a', 10)).toEqual({ a: { minutes: 35, sessions: 2 } });
-    expect(addTaskTime(once, undefined, 10)).toBe(once);
+    const at = new Date(2026, 11, 15, 10);
+    const once = addTaskTime({}, 'a', 25, at);
+    expect(addTaskTime(once, 'a', 10, at)).toEqual({ a: { minutes: 35, sessions: 2, days: { '2026-12-15': 35 } } });
+    expect(addTaskTime(once, undefined, 10, at)).toBe(once);
   });
 
   it('reads as hours, minutes and sessions', () => {

@@ -3,12 +3,13 @@ import { AppModal } from '@/ui/AppModal';
 import { formatEGP, evalAmount } from '@/domain/finance/money';
 import { AmountInput, Field, ModalForm } from '@/features/finance/components/forms';
 import { Segmented } from '@/ui/Segmented';
+import { tr } from '@/lib/i18n';
 
 type Mode = 'add' | 'take';
 
 const OPTIONS = [
-  { value: 'add', label: 'Add' },
-  { value: 'take', label: 'Take out' },
+  { value: 'add', label: tr('Add') },
+  { value: 'take', label: tr('Take out') },
 ] as const;
 
 /** What Thndr holds after the change; null when the amount can't be used. */
@@ -39,7 +40,7 @@ export const ThndrHeldModal: React.FC<{
   }, [isOpen]);
 
   const next = thndrAfter(mode, current, evalAmount(amount));
-  const error = amount === '' ? 'Enter the amount' : next === null ? 'Check the amount' : null;
+  const error = amount === '' ? tr('Enter the amount') : next === null ? tr('Check the amount') : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,15 +55,15 @@ export const ThndrHeldModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title="Thndr" raw maxWidth="max-w-sm">
+    <AppModal isOpen={isOpen} onClose={onClose} title={tr('Thndr')} raw maxWidth="max-w-sm">
       <ModalForm
         onSubmit={submit}
         tone={mode === 'take' ? 'danger' : 'primary'}
         disabled={!!error || saving}
-        submitLabel={error ?? `Thndr becomes ${formatEGP(next!)}`}
+        submitLabel={error ?? tr('Thndr becomes {amount}', { amount: formatEGP(next!) })}
       >
         <Segmented options={OPTIONS} value={mode} onChange={setMode} />
-        <Field label="Amount" hint={`Now ${formatEGP(current)} — part of the Future fund.`}>
+        <Field label={tr('Amount')} hint={tr('Now {amount} — part of the Future fund.', { amount: formatEGP(current) })}>
           <AmountInput value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus />
         </Field>
       </ModalForm>

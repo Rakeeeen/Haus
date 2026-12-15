@@ -1,0 +1,66 @@
+import React from 'react';
+import { FocusCarousel } from '@/ui/FocusCarousel';
+import { HourglassFace } from '@/ui/HourglassFace';
+import { PixelClock } from '@/ui/PixelClock';
+import { PixelDigits } from '@/ui/PixelDigits';
+import { useMediaQuery } from '@/ui/useElementHeight';
+
+/** What a running timer shows, worked out by whoever owns it. */
+export interface TimerReading {
+  /** Seconds on the clock: what's left, or the overtime so far. */
+  seconds: number;
+  /** Seconds into the whole stretch, for the dial's hand. */
+  elapsed: number;
+  /** How much of the hourglass's sand is in each chamber, 0–1. */
+  sand: { upper: number; lower: number };
+  mode: 'focus' | 'break';
+  running: boolean;
+  overtime: boolean;
+}
+
+/** `page` is the Focus page's large clock; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
+const SIZES = {
+  page: {
+    face: 'w-full min-h-[220px] sm:min-h-[232px] flex items-center justify-center max-sm:flex-col gap-5 sm:gap-10',
+    digits: 'min-w-0 flex-1 max-w-[360px] max-sm:flex-none max-sm:w-full',
+    dial: { wide: 'clamp(108px, 18vw, 180px)', phone: 'clamp(108px, 18vw, 180px)' },
+    glass: { wide: 'clamp(128px, 20vw, 200px)', phone: 'clamp(128px, 20vw, 200px)' },
+  },
+  card: {
+    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-6',
+    digits: 'min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full',
+    dial: { wide: 'clamp(84px, 14vw, 128px)', phone: '148px' },
+    glass: { wide: 'clamp(104px, 14vw, 140px)', phone: '156px' },
+  },
+};
+
+/** Two faces of the same clock — the pixel dial and the hourglass — each beside the digits, swiped between. */
+export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: keyof typeof SIZES }> = ({ reading, color, size }) => {
+  const { seconds, elapsed, sand, mode, running, overtime } = reading;
+  const look = SIZES[size];
+  const at = useMediaQuery('(max-width: 639px)') ? 'phone' : 'wide';
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  const digits = <div className={look.digits}><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>;
+
+  return (
+    <FocusCarousel
+      persistKey="focus_face"
+      dotColor={color}
+      pages={[
+        <div key="dial" className={look.face}>
+          <div className="shrink-0">
+            <PixelClock elapsedSeconds={elapsed} mode={mode} running={running} isOvertime={overtime} width={look.dial[at]} />
+          </div>
+          {digits}
+        </div>,
+        <div key="hourglass" className={`${look.face} text-ink`}>
+          <div className="shrink-0">
+            <HourglassFace {...sand} mode={mode} running={running} overtime={overtime} color={color} size={look.glass[at]} />
+          </div>
+          {digits}
+        </div>,
+      ]}
+    />
+  );
+};

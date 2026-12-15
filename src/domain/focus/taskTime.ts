@@ -1,23 +1,36 @@
-import { compareTasks, isOpen } from '@/domain/work/tasks';
+import { arabicCount, arabicDuration, SESSION } from '@/domain/arabicCount';
+import { tr, byLang } from '@/lib/i18n';
+import { compareTasks, dayKey, isOpen } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
 
-/** All the focus ever spent on each task, by task id. Kept with its owner's own values, not on the task. */
-export type TaskTime = Record<string, { minutes: number; sessions: number }>;
+/**
+ * All the focus ever spent on each task, by task id. Kept with its owner's own values, not on the task. `days` splits the
+ * minutes by the day they were spent ("YYYY-MM-DD"), so a sprint can count its own; time from before it was kept has none.
+ */
+export type TaskTime = Record<string, { minutes: number; sessions: number; days?: Record<string, number> }>;
 
-/** `all` with one more session on `taskId`; unchanged when the session had no task. */
-export function addTaskTime(all: TaskTime, taskId: string | undefined, minutes: number): TaskTime {
+/** `all` with one more session on `taskId`, spent at `at`; unchanged when the session had no task. */
+export function addTaskTime(all: TaskTime, taskId: string | undefined, minutes: number, at: Date = new Date()): TaskTime {
   if (!taskId) return all;
   const before = all[taskId] ?? { minutes: 0, sessions: 0 };
-  return { ...all, [taskId]: { minutes: before.minutes + minutes, sessions: before.sessions + 1 } };
+  const day = dayKey(at);
+  const days = { ...before.days, [day]: (before.days?.[day] ?? 0) + minutes };
+  return { ...all, [taskId]: { minutes: before.minutes + minutes, sessions: before.sessions + 1, days } };
+}
+
+/** Minutes of focus, short: "2h 15m". */
+export function durationLabel(total: number): string {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  const time = [hours && `${hours}h`, (minutes || !hours) && `${minutes}m`].filter(Boolean).join(' ');
+  return byLang(time, arabicDuration(total));
 }
 
 /** A task's time as it reads: "2h 15m · 4 sessions". */
 export function taskTimeLabel(spent: TaskTime[string] | undefined): string {
-  if (!spent) return 'No focus yet';
-  const hours = Math.floor(spent.minutes / 60);
-  const minutes = spent.minutes % 60;
-  const time = [hours && `${hours}h`, (minutes || !hours) && `${minutes}m`].filter(Boolean).join(' ');
-  return `${time} · ${spent.sessions} ${spent.sessions === 1 ? 'session' : 'sessions'}`;
+  if (!spent) return tr('No focus yet');
+  const sessions = spent.sessions === 1 ? '1 session' : `${spent.sessions} sessions`;
+  return `${durationLabel(spent.minutes)} · ${byLang(sessions, arabicCount(spent.sessions, SESSION))}`;
 }
 
 const LABEL_LENGTH = 48;

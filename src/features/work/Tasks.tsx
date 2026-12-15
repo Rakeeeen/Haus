@@ -8,6 +8,7 @@ import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { addDays, dayKey, filterTasks, type DayFilter, OPEN_STATUSES } from '@/domain/work/tasks';
 import type { Task, TaskStatus } from '@/domain/work/types';
+import { matchesSprint, sortSprints, sprintTitle, type SprintChoice } from '@/domain/work/sprints';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
 import { FilterSelect } from '@/ui/FilterSelect';
@@ -25,25 +26,26 @@ import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { useDayBlocks } from '@/shared/work/useDayBlocks';
 import { singleDayOf } from '@/domain/work/blocks';
+import { tr } from '@/lib/i18n';
 
 type View = 'board' | 'table' | 'calendar';
 type DayChoice = 'today' | 'tomorrow' | 'overdue' | 'all' | 'undated' | 'pick';
 type StatusChoice = 'all' | 'open' | TaskStatus;
 
-const VIEWS = [{ value: 'board', label: 'Board' }, { value: 'table', label: 'Table' }, { value: 'calendar', label: 'Calendar' }] as const;
+const VIEWS = [{ value: 'board', label: tr('Board') }, { value: 'table', label: tr('Table') }, { value: 'calendar', label: tr('Calendar') }] as const;
 const DAYS = [
-  { value: 'today', label: 'Today' }, { value: 'tomorrow', label: 'Tomorrow' }, { value: 'overdue', label: 'Overdue' }, { value: 'all', label: 'All' },
-  { value: 'undated', label: 'No date' }, { value: 'pick', label: 'Pick a date' },
+  { value: 'today', label: tr('Today') }, { value: 'tomorrow', label: tr('Tomorrow') }, { value: 'overdue', label: tr('Overdue') }, { value: 'all', label: tr('All') },
+  { value: 'undated', label: tr('No date') }, { value: 'pick', label: tr('Pick a date') },
 ] as const;
 const STATUSES = [
-  { value: 'all', label: 'All' }, { value: 'open', label: 'Open' }, { value: 'todo', label: 'To do' },
-  { value: 'doing', label: 'Doing' }, { value: 'hold', label: 'On hold' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' },
+  { value: 'all', label: tr('All') }, { value: 'open', label: tr('Open') }, { value: 'todo', label: tr('To do') },
+  { value: 'doing', label: tr('Doing') }, { value: 'hold', label: tr('On hold') }, { value: 'done', label: tr('Done') }, { value: 'dropped', label: tr('Dropped') },
 ] as const;
 
 const isView = oneOf<View>(['board', 'table', 'calendar']);
 
 export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
-  const { tasks, projects, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, setTaskStatus, toggleTaskDone, me } = useWork();
+  const { tasks, sprints, projects, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, setTaskStatus, toggleTaskDone, me } = useWork();
   const [storedWhose, setWhose] = useWhoseTasks('all');
   const [view, setView] = usePreference<View>('work_tasks_view', 'board', isView);
   const [dayChoice, setDayChoice] = usePreference<DayChoice>('work_tasks_day', 'all', oneOf(DAYS.map((d) => d.value)));
@@ -53,12 +55,13 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   // The project list opens with the one chosen last, so the usual one is a click away.
   const { use: projectUse, markUsed } = useProjectUse();
   const chooseProject = (id: string) => { setProjectChoice(id); if (id !== 'all' && id !== 'none') markUsed(id); };
+  const [sprintChoice, setSprintChoice] = usePreference<SprintChoice>('work_tasks_sprint', 'all', isText);
   const [query, setQuery] = useState('');
   const editor = useTaskEditor(author, authorPhoto);
   const whoseChoices = useMemo(() => whoseOptions(editor.people, me), [editor.people, me]);
   const whose = validWhose(storedWhose, whoseChoices);
 
-  useEffect(() => { document.title = `${NAME} — All tasks`; }, []);
+  useEffect(() => { document.title = `${NAME} — ${tr('All tasks')}`; }, []);
 
   const projectName = useMemo(() => {
     const names = new Map(projects.map((p) => [p.id, p.name]));
@@ -70,9 +73,12 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
     : dayChoice === 'tomorrow' ? { kind: 'day', day: addDays(dayKey(new Date()), 1) } : { kind: dayChoice };
   const statuses: TaskStatus[] | undefined = statusChoice === 'all' ? undefined : statusChoice === 'open' ? [...OPEN_STATUSES] : [statusChoice];
   const base = { statuses, projectId: projectChoice === 'all' ? undefined : projectChoice, query, forMe: forMeOf(whose, me) };
-  const shown = filterTasks(tasks, { ...base, day });
+  // A sprint that has since been removed narrows nothing.
+  const sprint: SprintChoice = ['all', 'active', 'none'].includes(sprintChoice) || sprints.some((s) => s.id === sprintChoice) ? sprintChoice : 'all';
+  const inSprint = tasks.filter((t) => matchesSprint(t, sprint, sprints));
+  const shown = filterTasks(inSprint, { ...base, day });
   const dayBlocks = useDayBlocks(me === OWNER_KEY, view === 'calendar' ? null : singleDayOf(day));
-  const calendarTasks = filterTasks(tasks, { ...base, day: { kind: 'all' } });
+  const calendarTasks = filterTasks(inSprint, { ...base, day: { kind: 'all' } });
 
   const dayForNew = day.kind === 'day' ? day.day : dayKey(new Date());
   const openNew = (defaults: Partial<Task> = {}) => editor.open({ kind: 'new', defaults: { date: dayForNew, ...defaults } });
@@ -83,24 +89,35 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   return (
     <WorkShell
       navigate={navigate}
-      crumbs={[{ label: 'Home', to: 'home' }, { label: 'Tasks', to: 'work' }, { label: 'All tasks' }]}
-      title="All tasks"
-      actions={<Button onClick={() => openNew()}><Plus size={16} />New task</Button>}
+      crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('All tasks') }]}
+      title={tr('All tasks')}
+      actions={<Button onClick={() => openNew()}><Plus size={16} />{tr('New task')}</Button>}
     >
       <Tabs options={VIEWS} value={view} onChange={setView} layoutId="work-tasks-view" ruled />
 
       <div className="spring-group phone-grid flex flex-wrap items-center gap-3">
-        <FilterSelect label="Whose" options={whoseChoices} value={whose} onChange={setWhose} />
-        {view !== 'calendar' && <FilterSelect label="Day" options={DAYS} value={dayChoice} onChange={setDayChoice} />}
-        {view !== 'calendar' && dayChoice === 'pick' && <DatePicker ariaLabel="Day" allowClear={false} value={picked} onChange={(d) => d && setPicked(d)} />}
-        <FilterSelect label="Status" options={STATUSES} value={statusChoice} onChange={setStatusChoice} />
+        <FilterSelect label={tr('Whose')} options={whoseChoices} value={whose} onChange={setWhose} />
+        {view !== 'calendar' && <FilterSelect label={tr('Day')} options={DAYS} value={dayChoice} onChange={setDayChoice} />}
+        {view !== 'calendar' && dayChoice === 'pick' && <DatePicker ariaLabel={tr('Day')} allowClear={false} value={picked} onChange={(d) => d && setPicked(d)} />}
+        <FilterSelect label={tr('Status')} options={STATUSES} value={statusChoice} onChange={setStatusChoice} />
         <FilterSelect
-          label="Project"
-          options={[{ value: 'all', label: 'All' }, { value: 'none', label: 'No project' }, ...byRecentUse(projects, projectUse).map((p) => ({ value: p.id, label: p.name }))]}
+          label={tr('Project')}
+          options={[{ value: 'all', label: tr('All') }, { value: 'none', label: tr('No project') }, ...byRecentUse(projects, projectUse).map((p) => ({ value: p.id, label: p.name }))]}
           value={projectChoice}
           onChange={chooseProject}
         />
-        <SearchField value={query} onChange={setQuery} label="Search tasks" />
+        {sprints.length > 0 && (
+          <FilterSelect
+            label={tr('Sprint')}
+            options={[
+              { value: 'all', label: tr('All') }, { value: 'active', label: tr('Running now') }, { value: 'none', label: tr('No sprint') },
+              ...sortSprints(sprints).filter((s) => s.status !== 'done' || s.id === sprint).map((s) => ({ value: s.id, label: `${projectName(s.projectId) ?? ''} · ${sprintTitle(s)}` })),
+            ]}
+            value={sprint}
+            onChange={setSprintChoice}
+          />
+        )}
+        <SearchField value={query} onChange={setQuery} label={tr('Search tasks')} />
       </div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
 

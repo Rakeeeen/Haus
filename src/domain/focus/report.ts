@@ -1,4 +1,5 @@
 import { buildPeriodReports, periodMultiplier, type ReportView } from '@/domain/report';
+import { tr } from '@/lib/i18n';
 
 export interface FocusReportPoint {
   name: string;
@@ -31,7 +32,7 @@ export function buildFocusReports(
 /** The line under a bar of the focus chart: how the hours compare with the target for that view. */
 export function focusTip(hours: number, view: ReportView): string {
   const target = focusTargetHours(view);
-  if (hours >= target) return 'Elite Focus!';
-  if (hours >= target * 0.7) return 'Almost there!';
-  return 'Keep pushing';
+  if (hours >= target) return tr('Elite Focus!');
+  if (hours >= target * 0.7) return tr('Almost there!');
+  return tr('Keep pushing');
 }

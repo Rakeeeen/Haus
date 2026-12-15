@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useCallback, useEffect, useRef } from 'react';
 import { collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
@@ -43,8 +44,8 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
         viewerUids: viewersOf({ assigneeUids, createdByUid: uid }, [run]),
       };
       // The rules know no `projectIds` on a guest's task, nor an end date that is not set.
-      const { projectIds: _ids, endDate, ...others } = body;
-      await setDoc(ref, clean({ ...others, ...(endDate ? { endDate } : {}) }));
+      const { projectIds: _ids, endDate, sprintId, ...others } = body;
+      await setDoc(ref, clean({ ...others, ...(endDate ? { endDate } : {}), ...(sprintId ? { sprintId } : {}) }));
       note('task_created', createdText(title), ref.id);
       return ref.id;
     }
@@ -57,7 +58,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     const viewerUids = viewersOf(withProjects, projectsIn(projectsRef.current, projectIds));
     // A guest's task is in one project at most, and has no end date unless they set one: the rules know no other fields.
     const body = uid
-      ? (({ projectIds: _ids, assigneeUids: _who, endDate, ...others }) => ({ ...others, ...(endDate ? { endDate } : {}) }))(withProjects)
+      ? (({ projectIds: _ids, assigneeUids: _who, endDate, sprintId: _sprint, ...others }) => ({ ...others, ...(endDate ? { endDate } : {}) }))(withProjects)
       : withProjects;
     await setDoc(ref, clean({ ...body, viewerUids }));
     note('task_created', createdText(title), ref.id);
@@ -87,7 +88,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       // An end date goes in only when it is set (or being cleared): sending an empty one would add a field the rules don't expect.
       const names: readonly string[] = run ? ADMIN_TASK_FIELDS : GUEST_TASK_FIELDS;
       const allowed = Object.fromEntries(Object.entries(fields)
-        .filter(([k]) => names.includes(k) && (k !== 'endDate' || stamped.endDate || current?.endDate)));
+        .filter(([k]) => names.includes(k) && (k !== 'endDate' || stamped.endDate || current?.endDate) && (k !== 'sprintId' || stamped.sprintId || current?.sprintId)));
       await setDoc(doc(db, TASKS, id), clean(allowed), { merge: true });
       if (current && stamped.status && stamped.status !== current.status) note('task_status', statusChangeText(current.title, current.status, stamped.status), id);
       return;
@@ -111,7 +112,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
   const stepsRef = useRef<{ removeStep: (id: string) => Step; addStep: (task: Task) => Step }>({ removeStep: () => async () => {}, addStep: () => async () => {} });
   const addTask = useCallback(async (input: NewTask, options?: { record?: boolean }) => {
     const id = await makeTask(input);
-    if (options?.record !== false) pushUndo({ label: `Added “${input.title || 'Untitled'}”`, undo: stepsRef.current.removeStep(id) });
+    if (options?.record !== false) pushUndo({ label: tr('Added “{title}”', { title: input.title || tr('Untitled') }), undo: stepsRef.current.removeStep(id) });
     return id;
   }, [makeTask]);
   /** Writes `put` over a task's fields, and hands back the step that writes `then` — and so on, back and forth. */
@@ -125,9 +126,9 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     if (options?.record === false || !before) return;
     const keys = Object.keys(patch).filter((k) => k !== 'updatedAt');
     const pick = (from: object) => Object.fromEntries(keys.map((k) => [k, (from as Record<string, unknown>)[k]])) as Partial<Omit<Task, 'id'>>;
-    const name = before.title || 'Untitled';
+    const name = before.title || tr('Untitled');
     pushUndo({
-      label: patch.status && patch.status !== before.status ? `Moved “${name}” to ${statusLabel(patch.status)}` : `Edited “${name}”`,
+      label: patch.status && patch.status !== before.status ? tr('Moved “{title}” to {status}', { title: name, status: statusLabel(patch.status) }) : tr('Edited “{title}”', { title: name }),
       undo: fieldsStep(id, pick(before), pick(patch)),
     });
   }, [writeTask, fieldsStep]);
@@ -154,7 +155,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     if (!gone) return;
     if (options?.remember !== false) writeLog(rememberDeleted(readLog(), gone));
     note('task_deleted', deletedText(gone.title), id);
-    if (options?.record !== false) pushUndo({ label: `Deleted “${gone.title || 'Untitled'}”`, undo: stepsRef.current.addStep(gone) });
+    if (options?.record !== false) pushUndo({ label: tr('Deleted “{title}”', { title: gone.title || tr('Untitled') }), undo: stepsRef.current.addStep(gone) });
   }, [note, readLog, writeLog]);
 
   /** Deletes a task for good, and hands back the step that brings it back (as a new task, with a new id: see `asNewTask`). */
@@ -177,7 +178,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       const entry = restorableDeleted(readLog())[0];
       if (!entry) return null;
       await addStep(entry.task)();
-      return entry.task.title || 'Untitled';
+      return entry.task.title || tr('Untitled');
     });
     return () => setUndoFallback(null);
   }, [readLog, addStep]);

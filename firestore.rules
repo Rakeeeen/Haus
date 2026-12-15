@@ -50,6 +50,10 @@ service cloud.firestore {
       return /databases/$(database)/documents/work_notes/$(id);
     }
 
+    function sprintPath(id) {
+      return /databases/$(database)/documents/work_sprints/$(id);
+    }
+
     function codePath(uid) {
       return /databases/$(database)/documents/guest_codes/$(uid);
     }
@@ -273,7 +277,7 @@ service cloud.firestore {
       let d = request.resource.data;
       let p = get(projectPath(d.projectId)).data;
       return onlyKeys(['no', 'title', 'status', 'priority', 'date', 'endDate', 'projectId', 'assignee', 'assigneeUid', 'assigneeUids', 'createdByUid',
-                       'updatedByUid', 'viewerUids', 'tags', 'description', 'createdAt', 'updatedAt', 'doneAt'])
+                       'updatedByUid', 'viewerUids', 'tags', 'description', 'createdAt', 'updatedAt', 'doneAt', 'sprintId'])
         && d.projectId is string
         && request.auth.uid in p.get('adminUids', [])
         && d.no == 0
@@ -281,6 +285,7 @@ service cloud.firestore {
         && d.updatedByUid == request.auth.uid
         && d.title is string && d.title.size() > 0 && d.title.size() <= 300
         && d.status in ['todo', 'doing', 'hold', 'done', 'dropped']
+        && d.get('sprintId', '') is string
         && d.assigneeUids is list && d.assigneeUids.size() > 0
         && d.assigneeUids.hasOnly(p.memberUids.concat(['owner']))
         && d.viewerUids.toSet() == viewersFor(p, d.assigneeUids, request.auth.uid);
@@ -297,9 +302,10 @@ service cloud.firestore {
         && before.get('projectIds', []).size() <= 1
         && request.auth.uid in p.get('adminUids', [])
         && changed.hasOnly(['title', 'status', 'priority', 'date', 'endDate', 'description', 'tags', 'doneAt', 'updatedAt',
-                            'assignee', 'assigneeUid', 'assigneeUids', 'viewerUids', 'updatedByUid'])
+                            'assignee', 'assigneeUid', 'assigneeUids', 'viewerUids', 'updatedByUid', 'sprintId'])
         && d.updatedByUid == request.auth.uid
         && d.title is string && d.title.size() <= 300
+        && (d.get('sprintId', null) == null || d.sprintId is string)
         && (!changed.hasAny(['assigneeUids', 'viewerUids'])
             || (d.assigneeUids is list && d.assigneeUids.size() > 0
                 && d.assigneeUids.hasOnly(p.memberUids.concat(['owner']))
@@ -391,6 +397,37 @@ service cloud.firestore {
         && request.resource.data.authorKey == get(notePath(request.resource.data.noteId)).data.get('authorUid', 'owner')
         && request.resource.data.authorKey != request.auth.uid;
       allow delete: if isOwner() || (isApprovedGuest() && (resource.data.requesterUid == request.auth.uid || resource.data.authorKey == request.auth.uid));
+    }
+
+    // ── Sprints: a project's fixed stretches of work ────────────────────────────────
+    // Read by the project's members (`viewerUids`, kept equal to them); planned, closed and removed by Hamed or an admin
+    // of the project (src/domain/work/sprints.ts).
+    function runsProject(projectId) {
+      return request.auth.uid in get(projectPath(projectId)).data.get('adminUids', []);
+    }
+
+    function adminSprintOk(d) {
+      return onlyKeys(['projectId', 'no', 'name', 'goal', 'start', 'end', 'status', 'learned', 'result', 'viewerUids', 'createdAt', 'updatedAt', 'closedAt'])
+        && d.status in ['planned', 'active', 'done']
+        && d.name is string && d.name.size() <= 100
+        && d.goal is string && d.goal.size() <= 500
+        && d.learned is string && d.learned.size() <= 2000
+        && d.viewerUids.toSet() == get(projectPath(d.projectId)).data.memberUids.toSet();
+    }
+
+    match /work_sprints/{id} {
+      allow read: if isOwner() || (isApprovedGuest() && request.auth.uid in resource.data.viewerUids);
+      allow create: if isOwner() || (isApprovedGuest() && runsProject(request.resource.data.projectId) && adminSprintOk(request.resource.data));
+      allow update: if isOwner() || (isApprovedGuest() && runsProject(resource.data.projectId)
+        && request.resource.data.projectId == resource.data.projectId && adminSprintOk(request.resource.data));
+      allow delete: if isOwner() || (isApprovedGuest() && runsProject(resource.data.projectId));
+    }
+
+    match /work_sprints_deleted/{id} {
+      allow read: if isOwner();
+      allow create, update: if (isOwner() || isApprovedGuest()) && onlyKeys(['at'])
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40
+        && !exists(sprintPath(id));
     }
 
     // ── Markers of what was deleted ──────────────────────────────────────────────────

@@ -4,16 +4,18 @@ import { createPortal } from 'react-dom';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { useDismiss } from '@/ui/useDismiss';
+import { LIST_PANEL, LIST_ROW } from '@/ui/menuStyle';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
+import { tr } from '@/lib/i18n';
 
 /** The form pieces the work screens share: a labelled field, a text input, a text area and a dropdown. */
-const base = 'w-full outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box';
+const base = 'w-full outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink';
 
 export const Field: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className = '' }) => (
   // A div, not a label: a label hands its :hover and clicks to the first control inside, which lit "To do" when
   // "Done" was hovered in a row of buttons.
   <div role="group" aria-label={label} className={`block ${className}`}>
-    <span className="font-sans-main uppercase tracking-widest block mb-2 text-[12px] font-semibold text-ink/40">{label}</span>
+    <span className="font-sans-main uppercase tracking-widest block mb-2 text-[12px] font-semibold text-ink-mute">{label}</span>
     {children}
   </div>
 );
@@ -23,7 +25,7 @@ export const Field: React.FC<{ label: string; children: React.ReactNode; classNa
  * character's width, which pulls the words of a title far apart.
  */
 export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
-  <input {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] ${className}`} />
+  <input {...props} className={`${base} rounded-full ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-5 py-3 text-[16px] ${className}`} />
 );
 
 /**
@@ -47,13 +49,13 @@ export const TitleInput: React.FC<Omit<React.TextareaHTMLAttributes<HTMLTextArea
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/\n+/g, ' '))}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); } }}
-      className={`${base} block font-sans-main px-4 py-3 text-[16px] leading-relaxed resize-none overflow-hidden ${className}`}
+      className={`${base} rounded-[26px] block font-sans-main px-5 py-3 text-[16px] leading-relaxed resize-none overflow-hidden ${className}`}
     />
   );
 };
 
 export const TextArea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
-  <textarea {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-4 py-3 text-[16px] leading-relaxed resize-y min-h-[120px] ${className}`} />
+  <textarea {...props} className={`${base} ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} rounded-[22px] px-5 py-3 text-[16px] leading-relaxed resize-y min-h-[120px] ${className}`} />
 );
 
 export interface MenuOption { value: string; label: string; photoUrl?: string | null; withAvatar?: boolean }
@@ -71,7 +73,7 @@ function useOpenMenu() {
 }
 
 // One fixed height, so the field is the same size closed (a name), open (the box you type in) and with a photo in it.
-const BOX = `${base} h-[52px] px-4 pr-10 text-[16px] text-left flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed`;
+const BOX = `${base} rounded-full h-[52px] px-5 pe-11 text-[16px] text-start flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed`;
 
 /**
  * The field of a dropdown: closed, it names what is chosen; open, the same place takes what you type to narrow the list
@@ -89,10 +91,10 @@ const MenuField: React.FC<{
           dir="auto"
           value={typed}
           aria-label={ariaLabel}
-          placeholder="Type to find…"
+          placeholder={tr('Type to find…')}
           onChange={(e) => onType(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onEnter(); } }}
-          className="w-full bg-transparent outline-none text-[16px] placeholder:text-ink/35"
+          className="w-full bg-transparent outline-none text-[16px] placeholder:text-ink-faint"
         />
       </div>
     ) : (
@@ -106,14 +108,14 @@ const MenuField: React.FC<{
       aria-hidden
       disabled={disabled}
       onClick={onToggle}
-      className="absolute right-0 top-0 h-full w-11 flex items-center justify-center text-ink/40 disabled:opacity-50"
+      className="absolute end-0 top-0 h-full w-11 flex items-center justify-center text-ink-mute disabled:opacity-50"
     >
       <ChevronDown size={14} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </button>
   </div>
 );
 
-const LIST = 'z-[10000] max-h-60 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box shadow-[0_12px_32px_rgba(0,0,0,0.18)]';
+const LIST = `z-[10000] max-h-60 overflow-y-auto ${LIST_PANEL} shadow-[0_12px_32px_rgba(0,0,0,0.18)]`;
 
 /**
  * The open list, floating over the page from the field's position (below it, or above if there is no room). It is not part
@@ -152,7 +154,7 @@ const FloatingList: React.FC<{ anchor: React.RefObject<HTMLDivElement>; listRef:
     document.body,
   );
 };
-const ROW = 'w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 font-mono-main text-[14px] transition-colors hover:bg-ink/5';
+const ROW = `${LIST_ROW} flex items-center gap-2.5 font-mono-main text-[14px]`;
 
 /** A form dropdown in the system's own style (never the browser's): a short list that scrolls inside itself, and is found by typing. */
 export const SelectMenu: React.FC<{
@@ -173,10 +175,10 @@ export const SelectMenu: React.FC<{
       </MenuField>
       {open && (
         <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)}>
-          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[13px] text-ink/40">Nothing matches.</li>}
+          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
           {shown.map((o) => (
             <li key={o.value} role="none">
-              <button role="option" aria-selected={o.value === value} type="button" onClick={() => pick(o.value)} className={`${ROW} ${o.value === value ? 'text-ink font-bold' : 'text-ink/60'}`}>
+              <button role="option" aria-selected={o.value === value} type="button" onClick={() => pick(o.value)} className={`${ROW} ${o.value === value ? 'text-ink font-bold' : 'text-ink-mute'}`}>
                 {o.withAvatar && <Avatar name={o.label} photoUrl={o.photoUrl} size={22} />}
                 <span dir="auto" className="truncate">{o.label}</span>
               </button>
@@ -191,7 +193,7 @@ export const SelectMenu: React.FC<{
 /** Like SelectMenu, but several can be chosen: each line switches on or off, and the list stays open until you close it. */
 export const SelectMulti: React.FC<{
   options: readonly MenuOption[]; values: readonly string[]; onChange: (values: string[]) => void; disabled?: boolean; ariaLabel: string; empty?: string;
-}> = ({ options, values, onChange, disabled = false, ariaLabel, empty = 'None' }) => {
+}> = ({ options, values, onChange, disabled = false, ariaLabel, empty = tr('None') }) => {
   const { open, setOpen, rootRef, listRef } = useOpenMenu();
   const [typed, setTyped] = useState('');
   const chosen = options.filter((o) => values.includes(o.value));
@@ -202,7 +204,7 @@ export const SelectMulti: React.FC<{
   return (
     <div ref={rootRef} className="relative">
       <MenuField open={open} disabled={disabled} ariaLabel={ariaLabel} typed={typed} onType={setTyped} onToggle={toggle} onEnter={() => shown[0] && toggleValue(shown[0].value)}>
-        {chosen.length === 0 ? <span className="text-ink/45">{empty}</span> : (
+        {chosen.length === 0 ? <span className="text-ink-mute">{empty}</span> : (
           <>
             {chosen[0].withAvatar && <Avatar name={chosen[0].label} photoUrl={chosen[0].photoUrl} size={22} />}
             <span dir="auto" className="truncate">{chosen.map((o) => o.label).join(', ')}</span>
@@ -211,12 +213,12 @@ export const SelectMulti: React.FC<{
       </MenuField>
       {open && (
         <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)} multi>
-          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[13px] text-ink/40">Nothing matches.</li>}
+          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
           {shown.map((o) => {
             const on = values.includes(o.value);
             return (
               <li key={o.value} role="none">
-                <button role="option" aria-selected={on} type="button" onClick={() => toggleValue(o.value)} className={`${ROW} ${on ? 'text-ink font-bold' : 'text-ink/60'}`}>
+                <button role="option" aria-selected={on} type="button" onClick={() => toggleValue(o.value)} className={`${ROW} ${on ? 'text-ink font-bold' : 'text-ink-mute'}`}>
                   <span aria-hidden className="shrink-0 w-4">{on ? '■' : '□'}</span>
                   {o.withAvatar && <Avatar name={o.label} photoUrl={o.photoUrl} size={22} />}
                   <span dir="auto" className="truncate">{o.label}</span>
@@ -226,7 +228,7 @@ export const SelectMulti: React.FC<{
           })}
           {values.length > 0 && (
             <li>
-              <button type="button" onClick={() => onChange([])} className="w-full text-left px-3.5 py-2.5 border-t border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink/45 hover:bg-ink/5 transition-colors">Clear</button>
+              <button type="button" onClick={() => onChange([])} className="w-full text-start px-3.5 py-2.5 border-t border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute hover:bg-ink/5 transition-colors">{tr('Clear')}</button>
             </li>
           )}
         </FloatingList>

@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { SelectMenu } from '@/ui/Form';
 import { NoteEditor } from '@/features/work/components/NoteEditor';
 import { WorkShell } from '@/features/work/components/WorkShell';
+import { tr } from '@/lib/i18n';
 
 const SAVE_AFTER_MS = 800;
 
@@ -26,7 +27,7 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
   const pending = useRef<{ title?: string; markdown?: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { document.title = `${NAME} — ${note ? noteTitle(note) : 'Note'}`; }, [note]);
+  useEffect(() => { document.title = `${NAME} — ${note ? noteTitle(note) : tr('Note')}`; }, [note]);
 
   useEffect(() => {
     if (note && loaded.current !== note.id) { loaded.current = note.id; setTitle(note.title); }
@@ -58,10 +59,10 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
   const asked = !!note && myRequests.some((r) => r.noteId === note.id);
   const author = note?.authorName ?? 'Hamed';
 
-  const crumbs = [{ label: 'Home', to: 'home' }, { label: 'Tasks', to: 'work' }, { label: 'Notes', to: 'work/notes' }];
+  const crumbs = [{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Notes'), to: 'work/notes' }];
 
   if (ready && notesReady && !note) {
-    return <WorkShell navigate={navigate} crumbs={crumbs} title="Not found"><p className="font-mono-main text-[13px] text-ink/50">There is no such note — it may have been deleted.</p></WorkShell>;
+    return <WorkShell navigate={navigate} crumbs={crumbs} title={tr('Not found')}><p className="font-mono-main text-[14px] text-ink-mute">{tr('There is no such note — it may have been deleted.')}</p></WorkShell>;
   }
   if (!note) return <WorkShell navigate={navigate} crumbs={crumbs} title="…"><span /></WorkShell>;
 
@@ -69,8 +70,8 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
     <WorkShell
       navigate={navigate}
       crumbs={[...crumbs, { label: noteTitle({ title }) }]}
-      title="Note"
-      actions={editable ? <span className="font-mono-main text-[12px] uppercase tracking-widest text-ink/35">{status === 'saving' ? 'Saving…' : 'Saved'}</span> : undefined}
+      title={tr('Note')}
+      actions={editable ? <span className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute">{status === 'saving' ? tr('Saving…') : tr('Saved')}</span> : undefined}
     >
       <div className="card flex flex-col gap-6 max-w-[820px] w-full mx-auto !p-6 sm:!p-10">
         <input
@@ -78,29 +79,29 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
           value={title}
           readOnly={!editable}
           onChange={(e) => { if (!editable) return; setTitle(e.target.value); queue({ title: e.target.value }); }}
-          placeholder="Untitled"
-          aria-label="Title"
-          className="w-full bg-transparent outline-none font-sans-main text-3xl sm:text-4xl font-black leading-[1.5] py-1 placeholder:text-ink/20"
+          placeholder={tr('Untitled')}
+          aria-label={tr('Title')}
+          className="w-full bg-transparent outline-none font-sans-main text-3xl sm:text-4xl font-black leading-[1.5] py-1 placeholder:text-ink-faint"
         />
         {role === 'owner' ? (
           <div className="max-w-[320px]">
             <SelectMenu
-              ariaLabel="Project"
+              ariaLabel={tr('Project')}
               value={note.projectId ?? ''}
               onChange={(v) => updateNote(note.id, { projectId: v || null })}
-              options={[{ value: '', label: 'No project' }, ...[...projects].sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ value: p.id, label: p.name }))]}
+              options={[{ value: '', label: tr('No project') }, ...[...projects].sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ value: p.id, label: p.name }))]}
             />
           </div>
         ) : (
-          <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-wider text-ink/40">{projects.find((p) => p.id === note.projectId)?.name ?? 'No project'}</p>
+          <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-wider text-ink-mute">{projects.find((p) => p.id === note.projectId)?.name ?? tr('No project')}</p>
         )}
         {!editable && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-3">
-            <p dir="auto" className="font-mono-main text-[13px] text-ink/60">
-              {asked ? `Waiting for ${author} to let you edit this note.` : `You can read this note. ${author} wrote it, so changing it needs their permission.`}
+            <p dir="auto" className="font-mono-main text-[14px] text-ink-mute">
+              {asked ? tr('Waiting for {author} to let you edit this note.', { author }) : tr('You can read this note. {author} wrote it, so changing it needs their permission.', { author })}
             </p>
             {canRequestEdit(note) && !asked && (
-              <Button size="sm" disabled={asking} onClick={() => { setAsking(true); requestEdit(note).finally(() => setAsking(false)); }}>Ask to edit</Button>
+              <Button size="sm" disabled={asking} onClick={() => { setAsking(true); requestEdit(note).finally(() => setAsking(false)); }}>{tr('Ask to edit')}</Button>
             )}
           </div>
         )}
@@ -108,7 +109,7 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
         {canDeleteNote(note) && (
           <div className="flex justify-end pt-4 border-t border-ink/8">
             <Button tone="danger" size="sm" onClick={() => (sure ? removeNote(note.id).then(() => navigate('work/notes', true)) : setSure(true))}>
-              {sure ? 'Sure? Delete' : 'Delete note'}
+              {sure ? tr('Sure? Delete') : tr('Delete note')}
             </Button>
           </div>
         )}

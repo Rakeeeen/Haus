@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { plantWords, plantGrowth, plantThirst, plantWeek } from '@/domain/waterPlant';
+import { plantMood, plantGrowth, plantThirst, plantWeek } from '@/domain/waterPlant';
 
 const times = { Fajr: '05:00', Maghrib: '17:00' } as never;
 const at = (hour: number) => new Date(2026, 10, 29, hour);
 
-describe('plantWords', () => {
-  it('counts the glasses and says when it flowers or is thirsty', () => {
-    expect(plantWords(2)).toBe('2 of 12 glasses');
-    expect(plantWords(2, 0.8)).toBe('2 of 12 glasses · thirsty');
-    expect(plantWords(14, 0.8)).toBe('14 of 12 glasses · in bloom');
+describe('plantMood', () => {
+  it('flowers when the goal is met, and is thirsty when well behind', () => {
+    expect(plantMood(2)).toBeNull();
+    expect(plantMood(2, 0.8)).toBe('thirsty');
+    expect(plantMood(14, 0.8)).toBe('bloom');
   });
 });
 

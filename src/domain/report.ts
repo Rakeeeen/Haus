@@ -1,4 +1,5 @@
 import { startOfWeek } from '@/domain/day';
+import { tr } from '@/lib/i18n';
 
 export type ReportView = 'week' | 'month' | 'year';
 
@@ -12,8 +13,8 @@ export function periodMultiplier(view: ReportView): number {
   return view === 'month' ? 7 : view === 'year' ? 30 : 1;
 }
 
-const WEEK_DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEK_DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const;
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /**
  * Daily totals for the charts: this week (Saturday first), this month in four week-long
@@ -34,7 +35,8 @@ export function buildPeriodReports(
 
   // Week — runs Saturday to Friday.
   const saturday = startOfWeek(now);
-  const week = WEEK_DAYS.map((name, i) => {
+  const week = WEEK_DAYS.map((weekday, i) => {
+    const name = tr(weekday);
     const day = new Date(saturday);
     day.setDate(saturday.getDate() + i);
     const key = day.toDateString();
@@ -56,7 +58,7 @@ export function buildPeriodReports(
 
   return {
     week,
-    month: monthTotals.map((value, i) => ({ name: `Week ${i + 1}`, value })),
-    year: MONTH_NAMES.map((name, i) => ({ name, value: yearTotals[i] })),
+    month: monthTotals.map((value, i) => ({ name: tr('Week {n}', { n: i + 1 }), value })),
+    year: MONTH_NAMES.map((month, i) => ({ name: tr(month), value: yearTotals[i] })),
   };
 }

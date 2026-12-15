@@ -1,3 +1,4 @@
+import { locale } from '@/lib/lang';
 import { useCallback } from 'react';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { updateValuesTogether } from '@/data/valuesTransaction';
@@ -9,7 +10,7 @@ import {
 } from '@/domain/focus/session';
 
 /** The time of day as a focus log line shows it. */
-export const clockTime = (at: Date) => at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+export const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /** A finished session of `minutes`, as it is logged and as the bot is told. */
 export function finishedSession(
@@ -60,7 +61,7 @@ export function useFocusRecord() {
     setLogs((l) => [entry, ...l]);
     void setNotification(notification);
     setWeekStats((week) => recordSession(weekOrSeed(week, POMODORO_WEEKLY_MOCK), dayIndex, entry.duration));
-    if (entry.taskId) setTaskTime((all) => addTaskTime(all, entry.taskId, entry.duration));
+    if (entry.taskId) setTaskTime((all) => addTaskTime(all, entry.taskId, entry.duration, new Date(notification.at)));
   }, [setSessions, setLogs, setWeekStats, setTaskTime, setNotification]);
 
   return {

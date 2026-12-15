@@ -1,6 +1,7 @@
 import React from 'react';
 import { isRtlText } from '@/domain/work/text';
 import { IconArrowLeft as ArrowLeft, IconChevronRight as ChevronRight } from '@/ui/icons';
+import { tr } from '@/lib/i18n';
 
 export interface Crumb {
   label: string;
@@ -25,17 +26,17 @@ export const PageHeader: React.FC<{
 }> = ({ crumbs, title, navigate, trailing, aside, className = 'max-w-[1000px] mb-6 sm:mb-12' }) => (
   <header className={`w-full mx-auto ${className}`}>
     <div className="flex items-center justify-between gap-4 mb-4 sm:mb-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap min-w-0">
+      <nav aria-label={tr('Breadcrumb')} className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap min-w-0">
         {crumbs.map((crumb, i) => (
           <React.Fragment key={crumb.label}>
-            {i > 0 && <ChevronRight size={12} className="text-ink/20" />}
+            {i > 0 && <ChevronRight size={12} className="text-ink-faint rtl:-scale-x-100" />}
             {crumb.to !== undefined ? (
-              <button onClick={() => navigate(crumb.to as string)} className="flex shrink-0 items-center gap-2 text-ink/40 hover:text-ink transition-colors group">
-                {i === 0 && <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />}
+              <button onClick={() => navigate(crumb.to as string)} className="flex shrink-0 items-center gap-2 text-ink-mute hover:text-ink transition-colors group">
+                {i === 0 && <ArrowLeft size={16} className="rtl:-scale-x-100 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform" />}
                 <span className="font-mono-main text-[10px] uppercase tracking-[0.25em] font-bold">{crumb.label}</span>
               </button>
             ) : (
-              <span aria-current="page" className="max-sm:truncate max-sm:min-w-0 font-mono-main text-[10px] uppercase tracking-[0.25em] font-bold text-ink/50">{crumb.label}</span>
+              <span aria-current="page" className="max-sm:truncate max-sm:min-w-0 font-mono-main text-[10px] uppercase tracking-[0.25em] font-bold text-ink-mute">{crumb.label}</span>
             )}
           </React.Fragment>
         ))}

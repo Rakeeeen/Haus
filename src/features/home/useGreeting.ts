@@ -6,9 +6,10 @@ import {
   daysSinceActive, getAbsenceLine, getAchievement, getLiveFocusLine, getProgressLine, getWeatherLine, pickHeader, type Achievement,
   type Weather,
 } from '@/domain/greeting';
+import { byLang } from '@/lib/i18n';
 
 /** The names Hamed is greeted by, in turn. */
-const OWNER_NAMES = ['Hamed', 'Ghorab', 'Shahyn', 'Rakeeen'];
+const OWNER_NAMES = byLang(['Hamed', 'Ghorab', 'Shahyn', 'Rakeeen'], ['غوراب', 'بومي', 'حامد', 'ركين', 'شاهين']);
 // Remembered across visits to Home, so the name doesn't change on every remount.
 let persistedOwnerName = OWNER_NAMES[Math.floor(Math.random() * OWNER_NAMES.length)];
 
@@ -67,7 +68,8 @@ export function useGreeting(input: GreetingInput) {
       isFriday: now.getDay() === 5,
       now,
     });
-    return { before, name: greetingName.toUpperCase(), after: '', achievement };
+    // Arabic calls by name: "… يا حامد".
+    return { before: byLang(before, `${before}يا `), name: greetingName.toUpperCase(), after: '', achievement };
   };
 
   const parts = build();

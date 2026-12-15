@@ -48,7 +48,7 @@ export const MaskedValue: React.FC<{ children: React.ReactNode; className?: stri
 // Priority indicator — a hand-drawn arrow pointing at the card that matters now, with the
 // same line boil as the section icons.
 export const SidebarActiveVector: React.FC = () => (
-  <SketchSvg size={22} className="text-ink/80">
+  <SketchSvg size={22} className="text-ink-soft">
     <Boil frames={ARROW_ICON.frames} />
   </SketchSvg>
 );

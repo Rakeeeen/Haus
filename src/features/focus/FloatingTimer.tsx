@@ -4,6 +4,7 @@ import { usePomodoro } from '@/data/usePomodoro';
 import { formatTime } from '@/lib/format';
 import { PixelClock } from '@/ui/PixelClock';
 import { useMediaQuery } from '@/ui/useElementHeight';
+import { tr } from '@/lib/i18n';
 
 interface FloatingTimerProps {
   onNavigate: () => void;
@@ -32,9 +33,9 @@ export const FloatingTimer: React.FC<FloatingTimerProps> = ({ onNavigate }) => {
   return (
     <button
       onClick={onNavigate}
-      className="fixed bottom-8 right-8 max-sm:right-2 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 flex items-center justify-center transition-opacity duration-200 hover:opacity-80 outline-none group bg-transparent rounded-full w-[170px] h-[170px] max-sm:w-[112px] max-sm:h-[112px] cursor-pointer shadow-none border-none"
-      data-tip="Return to Pomodoro"
-      aria-label="Return to Pomodoro"
+      className="fixed bottom-8 end-8 max-sm:end-2 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 flex items-center justify-center transition-opacity duration-200 hover:opacity-80 outline-none group bg-transparent rounded-full w-[170px] h-[170px] max-sm:w-[112px] max-sm:h-[112px] cursor-pointer shadow-none border-none"
+      data-tip={tr('Return to Pomodoro')}
+      aria-label={tr('Return to Pomodoro')}
     >
       <div className="relative w-full h-full flex flex-col items-center justify-center gap-3 max-sm:gap-2">
         <PixelClock
@@ -44,7 +45,7 @@ export const FloatingTimer: React.FC<FloatingTimerProps> = ({ onNavigate }) => {
           isOvertime={isOvertime}
           width={phone ? '72px' : '104px'}
         />
-        <span className="text-[11px] font-black transition-colors duration-500 tabular-nums leading-none text-ink">
+        <span className="text-[12px] font-black transition-colors duration-500 tabular-nums leading-none text-ink">
           {displayTime}
         </span>
       </div>

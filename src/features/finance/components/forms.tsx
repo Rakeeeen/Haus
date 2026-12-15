@@ -1,21 +1,22 @@
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { evalAmount, normalizeAmountText } from '@/domain/finance/money';
+import { tr } from '@/lib/i18n';
 
 /**
  * The finance modals' form pieces. Every add/edit modal is built from these, so a field,
  * a choice grid or a submit bar looks and behaves the same everywhere.
  */
 
-const inputBase = 'w-full font-mono-main outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box';
+const inputBase = 'w-full font-mono-main outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-full';
 
 export const Field: React.FC<{ label: string; optional?: boolean; hint?: string; children: React.ReactNode }> = ({ label, optional, hint, children }) => (
   <div>
-    <label className="font-sans-main uppercase tracking-widest block mb-3 text-[10px] font-semibold text-ink/40">
-      {label}{optional && <span className="opacity-50"> (optional)</span>}
+    <label className="font-sans-main uppercase tracking-widest block mb-3 text-[10px] font-semibold text-ink-mute">
+      {label}{optional && <span className="opacity-50"> {tr('(optional)')}</span>}
     </label>
     {children}
-    {hint && <p className="font-mono-main text-[9px] text-ink/25 mt-2">{hint}</p>}
+    {hint && <p className="font-mono-main text-[10px] text-ink-mute mt-2">{hint}</p>}
   </div>
 );
 
@@ -38,7 +39,7 @@ const Result: React.FC<{ value: unknown; large?: boolean }> = ({ value, large })
   return (
     <p
       aria-live="polite"
-      className={`font-mono-main font-black text-ink text-right mt-2 truncate transition-opacity duration-150 ease-out ${large ? 'h-8 text-[22px] leading-8' : 'h-5 text-[14px] leading-5'} ${result === null ? 'opacity-0' : 'opacity-100'}`}
+      className={`font-mono-main font-black text-ink text-end mt-2 truncate transition-opacity duration-150 ease-out ${large ? 'h-8 text-[24px] leading-8' : 'h-5 text-[14px] leading-5'} ${result === null ? 'opacity-0' : 'opacity-100'}`}
     >
       {result === null ? '\u00a0' : `= ${result}`}
     </p>
@@ -63,15 +64,15 @@ export const SumInput: React.FC<Omit<InputProps, 'type' | 'inputMode'>> = ({ cla
 export const TextInput: React.FC<InputProps> = ({ look = 'text', className = '', ...props }) => (
   <input
     {...props}
-    className={`${inputBase} ${look === 'amount' ? 'px-4 py-3.5 text-[22px] font-bold' : 'px-4 py-3 text-[15px]'} ${className}`}
+    className={`${inputBase} ${look === 'amount' ? 'px-4 py-3.5 text-[24px] font-bold' : 'px-4 py-3 text-[16px]'} ${className}`}
   />
 );
 
-/** Money entry with an EGP prefix. */
+/** Money entry: the currency stands where it is read, before the number in English and after it in Arabic. */
 export const AmountInput: React.FC<Omit<InputProps, 'look' | 'type'>> = (props) => (
   <div>
     <div className="relative">
-    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono-main select-none text-[11px] text-ink/25">EGP</span>
+    <span className="absolute start-4 rtl:start-auto rtl:end-4 top-1/2 -translate-y-1/2 font-mono-main select-none text-[12px] text-ink-mute">{tr('EGP')}</span>
     <input
       {...props}
       onChange={cleaned(props.onChange)}
@@ -79,7 +80,7 @@ export const AmountInput: React.FC<Omit<InputProps, 'look' | 'type'>> = (props) 
       inputMode="decimal"
       autoComplete="off"
       placeholder="0.00"
-      className={`${inputBase} pl-[50px] pr-4 py-4 text-[28px] font-bold`}
+      className={`${inputBase} ps-[50px] pe-4 rtl:ps-4 rtl:pe-[50px] py-4 text-[28px] font-bold`}
     />
     </div>
     <Result value={props.value} large />
@@ -92,7 +93,7 @@ export interface Choice<T> { value: T; label: string; sub?: string }
 const inRows = <T,>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
 const TILE_CHOSEN = 'text-paper [--chrome-bg:var(--ink)] [--chrome-border:var(--ink)]';
-const TILE_OTHER = 'text-ink/60 hover:text-ink [--chrome-border:color-mix(in_srgb,var(--ink)_16%,transparent)] hover:[--chrome-bg:color-mix(in_srgb,var(--ink)_5%,transparent)]';
+const TILE_OTHER = 'text-ink-mute hover:text-ink [--chrome-border:color-mix(in_srgb,var(--ink)_16%,transparent)] hover:[--chrome-bg:color-mix(in_srgb,var(--ink)_5%,transparent)]';
 
 /**
  * Pick one from a grid of tiles. Each row is a row of buttons like any in the system, so a held tile pushes the ones beside
@@ -115,10 +116,10 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
               type="button"
               aria-pressed={value === o.value}
               onClick={() => onChange(o.value)}
-              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide py-3 border border-transparent rounded-full ${o.sub ? 'text-left px-5' : `text-center whitespace-nowrap ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
+              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide py-3 border border-transparent rounded-full ${o.sub ? 'text-start px-5' : `text-center whitespace-nowrap ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
             >
               <span className="block text-[10px]">{o.label}</span>
-              {o.sub && <span className="block text-[9px] opacity-60 normal-case tracking-normal font-mono-main mt-0.5">{o.sub}</span>}
+              {o.sub && <span className="block text-[10px] opacity-60 normal-case tracking-normal font-mono-main mt-0.5">{o.sub}</span>}
             </button>
           ))}
         </div>

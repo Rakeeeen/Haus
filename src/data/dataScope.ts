@@ -36,16 +36,6 @@ export function storageKey(key: string): string {
   return scope.kind === 'guest' ? `guest:${scope.uid}:${key}` : key;
 }
 
-/** The value last stored locally for `key` (read straight from localStorage, which is never behind a render). */
-export function readStored<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(storageKey(key));
-    return raw === null ? fallback : (JSON.parse(raw) as T);
-  } catch {
-    return fallback;
-  }
-}
-
 /** Stores `value` for `key` locally, stamped, the same way a synced value is. */
 export function writeStored(key: string, value: unknown, at: string = new Date().toISOString()) {
   window.localStorage.setItem(storageKey(key), JSON.stringify(value));

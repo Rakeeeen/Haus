@@ -1,9 +1,11 @@
-import type { Note, NoteEditRequest, Project, ProjectPrivate, Task, TaskStatus } from '@/domain/work/types';
+import type { Note, NoteEditRequest, Project, ProjectPrivate, Sprint, Task, TaskStatus } from '@/domain/work/types';
+import type { SprintFields } from '@/domain/work/sprints';
 
 /** The shape of the work data (data/useWork.tsx provides it) and the names the files under data/work share. */
 export const PROJECTS = 'work_projects';
 export const PRIVATES = 'work_projects_private';
 export const TASKS = 'work_tasks';
+export const SPRINTS = 'work_sprints';
 export const NOTES = 'work_notes';
 export const NOTE_REQUESTS = 'note_edit_requests';
 
@@ -13,7 +15,7 @@ export const clean = <T extends object>(value: T): T => JSON.parse(JSON.stringif
 /** The fields a guest may change on a task (firestore.rules allows exactly these). */
 export const GUEST_TASK_FIELDS = ['title', 'status', 'priority', 'date', 'endDate', 'description', 'tags', 'doneAt', 'updatedAt'] as const;
 /** What a project's admin may change on a task of that project: the same, and who it is for (with who may then see it, and who changed it). */
-export const ADMIN_TASK_FIELDS = [...GUEST_TASK_FIELDS, 'assignee', 'assigneeUid', 'assigneeUids', 'viewerUids', 'updatedByUid'] as const;
+export const ADMIN_TASK_FIELDS = [...GUEST_TASK_FIELDS, 'assignee', 'assigneeUid', 'assigneeUids', 'viewerUids', 'updatedByUid', 'sprintId'] as const;
 /** What a project's admin may change on the project itself (never who is on it). */
 export const ADMIN_PROJECT_FIELDS = ['name', 'status', 'priority', 'date', 'endDate', 'updatedAt'] as const;
 
@@ -29,6 +31,8 @@ export interface WorkContextType {
   me: string;
   projects: Project[];
   tasks: Task[];
+  /** Every sprint this person may see: all for Hamed, those of a guest's projects. */
+  sprints: Sprint[];
   /** Who each project is for — Hamed's only. */
   privates: Record<string, ProjectPrivate>;
   /** Notes: all of them for Hamed; for a guest those of their projects and their own. Read from Firestore only once a screen asks (`loadNotes`): a page that does not show notes never pays for them. */
@@ -68,6 +72,16 @@ export interface WorkContextType {
   setClient: (projectId: string, client: string | null) => Promise<void>;
   /** Removes the project and its client record; its tasks stay, with no project. */
   removeProject: (id: string) => Promise<void>;
+  /** May this person plan this project's sprints? Hamed any; a guest the projects they run. */
+  canPlanSprints: (projectId: string) => boolean;
+  addSprint: (projectId: string, fields: SprintFields) => Promise<string>;
+  updateSprint: (id: string, fields: Partial<SprintFields>) => Promise<void>;
+  /** Starts a planned sprint, unless another of its project is running. */
+  startSprint: (sprint: Sprint) => Promise<void>;
+  /** Closes it: what is unfinished moves to the next sprint (made if there is none) or back to the backlog. */
+  closeSprint: (sprint: Sprint, options: CloseSprint) => Promise<void>;
+  /** Removes the sprint; its tasks stay, in none. */
+  removeSprint: (sprint: Sprint) => Promise<void>;
   addNote: (projectId?: string | null) => Promise<string>;
   /** A guest changes only the text and title (a note's project is Hamed's to move). */
   updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId'>>) => Promise<void>;
@@ -85,6 +99,14 @@ export interface WorkContextType {
   requestEdit: (note: Note) => Promise<void>;
   /** Answers a request: yes puts the guest among the note's editors; either way the request is taken away. */
   answerEdit: (request: NoteEditRequest, allow: boolean) => Promise<void>;
+}
+
+export interface CloseSprint {
+  carry: 'next' | 'backlog';
+  /** "What did you learn?" */
+  learned: string;
+  /** The focus spent on the sprint, by whoever closes it. */
+  minutes: number;
 }
 
 /** How long a swiped-away task can still be brought back. */

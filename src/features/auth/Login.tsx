@@ -6,6 +6,7 @@ import { ThemeButton } from '@/ui/ThemeButton';
 import { IconLogin } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { tr } from '@/lib/i18n';
 
 export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -22,7 +23,7 @@ export const Login: React.FC = () => {
     } catch (err) {
       console.error(err);
       const message = err instanceof Error ? err.message : String(err);
-      setError(message === 'cancelled' ? 'Sign-in was cancelled.' : message === 'timeout' ? 'The browser took too long. Try again.' : 'Login failed: ' + message);
+      setError(message === 'cancelled' ? tr('Sign-in was cancelled.') : message === 'timeout' ? tr('The browser took too long. Try again.') : tr('Login failed: {message}', { message }));
     } finally {
       setLoading(false);
     }
@@ -31,7 +32,7 @@ export const Login: React.FC = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden transition-colors duration-300">
       {/* Theme toggle */}
-      <ThemeButton tone="ghost" className="absolute top-5 right-5 z-20" />
+      <ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />
       
       <div className="w-full max-w-md card p-10 md:p-12 relative z-10 text-center">
         <div className="flex justify-center mb-8">
@@ -41,11 +42,11 @@ export const Login: React.FC = () => {
         </div>
         
         <div className="mb-10">
-          <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight">Vault gatekeeper</h1>
+          <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight">{tr('Vault gatekeeper')}</h1>
         </div>
 
         {error && (
-          <div className="bg-rust/10 border border-rust text-rust text-[11px] font-black px-4 py-3 mb-8 rounded-box">
+          <div className="bg-rust/10 border border-rust text-rust text-[12px] font-black px-4 py-3 mb-8 rounded-box">
              {error}
           </div>
         )}
@@ -53,13 +54,13 @@ export const Login: React.FC = () => {
         {/* In the Mac app it stays clickable while it waits: a browser tab closed by mistake is opened again. */}
         <Button onClick={handleGoogleLogin} disabled={loading && !isDesktopApp()} className="w-full">
           {loading && isDesktopApp() ? (
-            <span>FINISH IN YOUR BROWSER…</span>
+            <span>{tr('FINISH IN YOUR BROWSER…')}</span>
           ) : loading ? (
              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
           ) : (
             <>
-              <IconLogin size={20} />
-              <span>CONTINUE WITH GOOGLE</span>
+              <IconLogin size={20} className="rtl:-scale-x-100" />
+              <span>{tr('CONTINUE WITH GOOGLE')}</span>
             </>
           )}
         </Button>

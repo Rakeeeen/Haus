@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { getApps, initializeApp } from 'firebase/app';
 import {
   browserPopupRedirectResolver, GoogleAuthProvider, inMemoryPersistence, initializeAuth, onAuthStateChanged, signInWithCredential,
@@ -30,7 +31,7 @@ export async function googleTokensByPopup(): Promise<GoogleTokens> {
   const result = await signInWithPopup(helperAuth, new GoogleAuthProvider());
   const credential = GoogleAuthProvider.credentialFromResult(result);
   await signOut(helperAuth);
-  if (!credential?.idToken) throw new Error('Google sent no sign-in.');
+  if (!credential?.idToken) throw new Error(tr('Google sent no sign-in.'));
   return { idToken: credential.idToken, accessToken: credential.accessToken ?? null };
 }
 

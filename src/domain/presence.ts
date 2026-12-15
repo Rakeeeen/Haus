@@ -1,3 +1,6 @@
+import { arabicDuration } from '@/domain/arabicCount';
+import { byLang, tr } from '@/lib/i18n';
+import { locale } from '@/lib/lang';
 import { clock12 } from '@/domain/clock';
 
 /**
@@ -28,9 +31,17 @@ const ONLINE_WITHIN_MS = 6 * 60_000;
 /** How long to wait before writing presence again, given when it was last written. */
 export const presenceWait = (lastAt: number, now: number = Date.now()): number => Math.max(0, lastAt + PRESENCE_GAP_MS - now);
 
+export const PAGE_AR: Record<string, string> = {
+  Home: 'الرئيسية', Water: 'المية', Focus: 'التركيز', Tasks: 'التاسكات', 'All tasks': 'كل التاسكات', Projects: 'المشاريع', Notes: 'النوتس',
+  Finance: 'الفلوس', 'A project': 'مشروع', 'A note': 'نوت', Haus: 'هاوس',
+};
+
+/** A page's name is stored in English by the person's device; it is worded here for the screen. */
+export const pageShown = (page: string): string => byLang(page, PAGE_AR[page] ?? page);
+
 const PAGES: Record<string, string> = {
   '': 'Home', water: 'Water', pomodoro: 'Focus', work: 'Tasks', 'work/tasks': 'All tasks', 'work/projects': 'Projects',
-  'work/notes': 'Notes', finance: 'Finance',
+  'work/sprints': 'Sprints', 'work/notes': 'Notes', finance: 'Finance',
 };
 
 /** The name of the page at `pathname` ("/work/projects/abc" → "A project"). */
@@ -45,19 +56,19 @@ export const isOnline = (at: string, now: Date = new Date()): boolean => now.get
 
 /** Where someone is, in a few words: online and on which page, or offline and since when. */
 export function presenceLine(presence: Pick<Presence, 'at' | 'page'> | undefined, now: Date = new Date()): string {
-  if (!presence) return 'Offline';
-  if (isOnline(presence.at, now)) return `Online · ${presence.page}`;
+  if (!presence) return tr('Offline');
+  if (isOnline(presence.at, now)) return tr('Online · {page}', { page: pageShown(presence.page) });
   const at = new Date(presence.at);
-  const day = at.toDateString() === now.toDateString() ? '' : `${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, `;
-  return `Offline · seen ${day}${clock12(at)}`;
+  const day = at.toDateString() === now.toDateString() ? '' : `${at.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}, `;
+  return tr('Offline · seen {when}', { when: `${day}${clock12(at)}` });
 }
 
 export const waterPercent = (glasses: number): number => Math.round((Math.min(WATER_GOAL, Math.max(0, glasses)) / WATER_GOAL) * 100);
 
 export function focusLine(p: Pick<Presence, 'focusRunning' | 'focusMode' | 'focusMinutes'>): string {
-  const today = `${p.focusMinutes}m today`;
-  if (!p.focusRunning) return `Not focusing · ${today}`;
-  return `${p.focusMode === 'break' ? 'On a break' : 'Focusing now'} · ${today}`;
+  const today = byLang(`${p.focusMinutes}m today`, `${arabicDuration(p.focusMinutes)} النهاردة`);
+  if (!p.focusRunning) return `${tr('Not focusing')} · ${today}`;
+  return `${p.focusMode === 'break' ? tr('On a break') : tr('Focusing now')} · ${today}`;
 }
 
 export const openedText = (page: string) => `Opened ${page}`;

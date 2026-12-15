@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import React from 'react';
 import type { TaskProgress } from '@/domain/work/progress';
 
@@ -24,19 +25,19 @@ export const TaskDots: React.FC<{ progress: TaskProgress }> = ({ progress }) => 
     ...Array<Kind>(progress.done).fill('done'),
     ...Array<Kind>(progress.open).fill('open'),
   ];
-  if (dots.length === 0) return <span className="font-mono-main text-[16px] lg:text-[18px] font-black block h-6 lg:h-[27px] leading-6 lg:leading-[27px] text-ink/30">—</span>;
+  if (dots.length === 0) return <span className="font-mono-main text-[16px] lg:text-[18px] font-black block h-6 lg:h-[27px] leading-6 lg:leading-[27px] text-ink-mute">—</span>;
   const shown = dots.slice(0, MAX_DOTS);
   const extra = dots.length - shown.length;
   return (
     <span
       className="flex items-center gap-1 h-6 lg:h-[27px]"
       role="img"
-      aria-label={`${progress.done} done, ${progress.open} left today${progress.carried ? `, ${progress.carried} from before` : ''}`}
+      aria-label={tr('{done} done, {open} left today', { done: progress.done, open: progress.open }) + (progress.carried ? tr(', {carried} from before', { carried: progress.carried }) : '')}
     >
       {shown.map((kind, i) => (
         <span key={i} className={`block w-2 h-2 rounded-full transition-[background-color,border-color] duration-500 ease-out ${DOT[kind]}`} />
       ))}
-      {extra > 0 && <span className="font-mono-main text-[8px] font-bold text-ink/40 leading-none ml-0.5">+{extra}</span>}
+      {extra > 0 && <span className="font-mono-main text-[10px] font-bold text-ink-mute leading-none ms-0.5">+{extra}</span>}
     </span>
   );
 };

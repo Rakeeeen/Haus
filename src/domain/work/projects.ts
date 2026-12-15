@@ -1,12 +1,14 @@
+import { locale } from '@/lib/lang';
 import { addDays, daysBetween, lastDayOf, parseDayKey, dayKey } from '@/domain/work/tasks';
 import type { Priority, Project, ProjectStatus, Task } from '@/domain/work/types';
+import { tr } from '@/lib/i18n';
 
 export const PROJECT_STATUSES: ReadonlyArray<{ value: ProjectStatus; label: string; hint: string }> = [
-  { value: 'active', label: 'In progress', hint: 'Being worked on now' },
-  { value: 'planning', label: 'Planning', hint: 'Not started yet — still being planned' },
-  { value: 'maintenance', label: 'Maintenance', hint: 'Delivered, and still looked after: fixes and updates' },
-  { value: 'paused', label: 'On hold', hint: 'Stopped for now, waiting on something' },
-  { value: 'done', label: 'Done', hint: 'Finished and closed' },
+  { value: 'active', label: tr('In progress'), hint: tr('Being worked on now') },
+  { value: 'planning', label: tr('Planning'), hint: tr('Not started yet — still being planned') },
+  { value: 'maintenance', label: tr('Maintenance'), hint: tr('Delivered, and still looked after: fixes and updates') },
+  { value: 'paused', label: tr('On hold'), hint: tr('Stopped for now, waiting on something') },
+  { value: 'done', label: tr('Done'), hint: tr('Finished and closed') },
 ];
 
 export const projectStatusHint = (status: ProjectStatus) => PROJECT_STATUSES.find((s) => s.value === status)?.hint ?? '';
@@ -85,7 +87,7 @@ export function groupProjects(
     .sort(([a], [b]) => (by === 'status' ? order.indexOf(a) - order.indexOf(b) : a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
     .map(([key, list]) => ({
       key,
-      label: by === 'status' ? projectStatusLabel(key as ProjectStatus) : key || 'No client',
+      label: by === 'status' ? projectStatusLabel(key as ProjectStatus) : key || tr('No client'),
       projects: list,
     }));
 }
@@ -136,7 +138,7 @@ export function monthStarts(from: string, to: string): Array<{ key: string; labe
     const key = dayKey(cursor);
     out.push({
       key,
-      label: cursor.toLocaleDateString('en-GB', { month: 'short', ...(cursor.getMonth() === 0 || out.length === 0 ? { year: '2-digit' } : {}) }),
+      label: cursor.toLocaleDateString(locale(), { month: 'short', ...(cursor.getMonth() === 0 || out.length === 0 ? { year: '2-digit' } : {}) }),
       offset: daysBetween(from, key),
     });
     cursor.setMonth(cursor.getMonth() + 1);

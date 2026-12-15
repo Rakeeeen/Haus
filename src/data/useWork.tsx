@@ -10,11 +10,12 @@ import { TASKS, type WorkContextType, type WorkScope } from '@/data/work/contrac
 import { useWorkLists } from '@/data/work/useWorkLists';
 import { useTaskWrites } from '@/data/work/useTaskWrites';
 import { useProjectWrites } from '@/data/work/useProjectWrites';
+import { useSprintWrites } from '@/data/work/useSprintWrites';
 import { useNoteWrites } from '@/data/work/useNoteWrites';
 import { useDeleteWithUndo } from '@/data/work/useDeleteWithUndo';
 
 export { UNDO_MS } from '@/data/work/contract';
-export type { NewProject, NewTask, WorkScope } from '@/data/work/contract';
+export type { CloseSprint, NewProject, NewTask, WorkScope } from '@/data/work/contract';
 
 /**
  * Projects, tasks and comments, kept live from Firestore. Each kind is its own collection (a task or a project is a
@@ -29,18 +30,19 @@ const WorkContext = createContext<WorkContextType | null>(null);
 export const WorkProvider: React.FC<{ scope: WorkScope; children: React.ReactNode }> = ({ scope, children }) => {
   const uid = scope.kind === 'guest' ? scope.uid : null;
   const guestName = scope.kind === 'guest' ? scope.name : null;
-  const { projects, tasks, privates, notes, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef } = useWorkLists(uid);
+  const { projects, tasks, sprints, privates, notes, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef } = useWorkLists(uid);
   const { canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, toggleTaskDone, removeTask, stepsRef } = useTaskWrites({ uid, guestName, tasksRef, projectsRef });
-  const { addProject, updateProject, setSharing, setClient, removeProject } = useProjectWrites({ uid, tasksRef, projectsRef });
+  const { addProject, updateProject, setSharing, setClient, removeProject } = useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef });
+  const { canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint } = useSprintWrites({ uid, tasksRef, projectsRef, sprintsRef });
   const { addNote, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, requestEdit, answerEdit } = useNoteWrites({ uid, guestName, projectsRef, notesRef });
   const { hiddenIds, pendingDelete, deleteTaskWithUndo, undoDelete } = useDeleteWithUndo({ removeTask, stepsRef });
   const visibleTasks = useMemo(() => (hiddenIds.length ? tasks.filter((t) => !hiddenIds.includes(t.id)) : tasks), [tasks, hiddenIds]);
 
   const value = useMemo<WorkContextType>(() => ({
-    role: scope.kind, guestUid: uid, me: uid ?? OWNER_KEY, projects, tasks: visibleTasks, privates, notes, notesReady, loadNotes, ready: answered.projects && answered.tasks, canEditTask, canDeleteTask, isProjectAdmin,
+    role: scope.kind, guestUid: uid, me: uid ?? OWNER_KEY, projects, tasks: visibleTasks, sprints, canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint, privates, notes, notesReady, loadNotes, ready: answered.projects && answered.tasks, canEditTask, canDeleteTask, isProjectAdmin,
     addTask, updateTask, setTaskStatus, toggleTaskDone, removeTask, deleteTaskWithUndo, undoDelete, pendingDelete, addProject, updateProject, setSharing, setClient, removeProject, addNote, updateNote, removeNote,
     canEditNote, canDeleteNote, canRequestEdit, requestsToAnswer: requestLists.toAnswer, myRequests: requestLists.mine, requestEdit, answerEdit,
-  }), [scope.kind, uid, projects, visibleTasks, privates, notes, notesReady, loadNotes, answered, canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, toggleTaskDone, removeTask, deleteTaskWithUndo, undoDelete, pendingDelete, addProject, updateProject, setSharing, setClient, removeProject, addNote, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, requestLists, requestEdit, answerEdit]);
+  }), [scope.kind, uid, projects, visibleTasks, sprints, canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint, privates, notes, notesReady, loadNotes, answered, canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, toggleTaskDone, removeTask, deleteTaskWithUndo, undoDelete, pendingDelete, addProject, updateProject, setSharing, setClient, removeProject, addNote, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, requestLists, requestEdit, answerEdit]);
 
   return <WorkContext.Provider value={value}>{children}</WorkContext.Provider>;
 };

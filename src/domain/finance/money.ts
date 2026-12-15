@@ -1,12 +1,15 @@
+import { toLatinDigits } from '@/domain/digits';
+import { byLang } from '@/lib/i18n';
 /** An amount with thousands separators, piastres kept when there are any: 500.5 → "500.50", 1520 → "1,520". */
 export function formatAmount(n: number): string {
   const digits = Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2;
+  // The same marks in both languages: Thmanyah has no ٬ or ٫, and a borrowed glyph opens a gap inside the number.
   return n.toLocaleString('en-EG', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** Egyptian pounds, never rounded to whole ones. For a market-priced estimate (gold, Thndr) pass `Math.round(value)`. */
 export function formatEGP(n: number): string {
-  return `${formatAmount(n)} EGP`;
+  return byLang(`${formatAmount(n)} EGP`, `\u2066${formatAmount(n)}\u2069 ج.م`);
 }
 
 /**
@@ -14,9 +17,7 @@ export function formatEGP(n: number): string {
  * thousands marks (٫ ٬ ،) become . and ,, and anything that can't be part of a sum (letters in either script) is dropped.
  */
 export function normalizeAmountText(text: string): string {
-  return text
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+  return toLatinDigits(text)
     .replace(/\u066B/g, '.')
     .replace(/[\u066C\u060C]/g, ',')
     .replace(/[^0-9+\-*/×÷x().,\s−–]/gi, '');

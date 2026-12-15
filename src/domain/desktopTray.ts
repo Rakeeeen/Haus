@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * What the Mac app's menu bar mark shows (`desktop/src-tauri/src/tray.rs` draws it; `app/DesktopTray.tsx` sends this):
  * the Haus logo and a short menu (a glass of water, the focus timer) when no session runs, and the pixel clock with the
@@ -45,25 +46,25 @@ export interface TrayInput {
 }
 
 function waterItem({ glasses, goal, closed }: TrayInput['water']): TrayItem {
-  if (closed) return { id: 'water.add', label: 'Water closed until Fajr', enabled: false };
-  if (glasses >= goal) return { id: 'water.add', label: `Water done · ${glasses}/${goal}`, enabled: false };
-  return { id: 'water.add', label: `Add a glass · ${glasses}/${goal}`, enabled: true };
+  if (closed) return { id: 'water.add', label: tr('Water closed until Fajr'), enabled: false };
+  if (glasses >= goal) return { id: 'water.add', label: tr('Water done · {n}/{goal}', { n: glasses, goal }), enabled: false };
+  return { id: 'water.add', label: tr('Add a glass · {n}/{goal}', { n: glasses, goal }), enabled: true };
 }
 
 function focusItem(focus: TrayInput['focus']): TrayItem {
-  if (focus.isOvertime) return { id: 'focus.break', label: 'Take a break', enabled: true };
+  if (focus.isOvertime) return { id: 'focus.break', label: tr('Take a break'), enabled: true };
   if (focus.running) {
     return focus.mode === 'focus'
-      ? { id: 'focus.pause', label: 'Pause focus', enabled: true }
-      : { id: 'focus.skipBreak', label: 'Skip break', enabled: true };
+      ? { id: 'focus.pause', label: tr('Pause focus'), enabled: true }
+      : { id: 'focus.skipBreak', label: tr('Skip break'), enabled: true };
   }
   // Started and set aside (time has gone, some is left): carry on, whatever the hour — as the Home card does.
   if (focus.timeLeft > 0 && focus.timeLeft < focus.totalSecs) {
-    return { id: 'focus.resume', label: focus.mode === 'focus' ? 'Resume focus' : 'Resume break', enabled: true };
+    return { id: 'focus.resume', label: focus.mode === 'focus' ? tr('Resume focus') : tr('Resume break'), enabled: true };
   }
-  if (focus.locked === 'night') return { id: 'focus.start', label: 'Focus closed until Fajr', enabled: false };
-  if (focus.locked === 'friday') return { id: 'focus.start', label: 'No focus on Friday', enabled: false };
-  return { id: 'focus.start', label: 'Start focus', enabled: true };
+  if (focus.locked === 'night') return { id: 'focus.start', label: tr('Focus closed until Fajr'), enabled: false };
+  if (focus.locked === 'friday') return { id: 'focus.start', label: tr('No focus on Friday'), enabled: false };
+  return { id: 'focus.start', label: tr('Start focus'), enabled: true };
 }
 
 /** The menu bar's state for this water count and timer. */

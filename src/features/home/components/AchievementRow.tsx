@@ -5,7 +5,7 @@ import type { Achievement } from '@/domain/greeting';
 
 /** A finished daily goal: one small card-vector per glass / hour, fading in one after another. */
 export const AchievementRow: React.FC<{ achievement: Achievement; size?: number }> = ({ achievement, size = 22 }) => (
-  <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 align-middle mr-3">
+  <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 align-middle me-3">
     {Array.from({ length: achievement.count }, (_, i) => (
       <motion.span
         key={i}

@@ -81,7 +81,7 @@ export function staleViewers(
 export function normalizeTask(raw: Partial<Task> & { id: string }): Task {
   const task: Task = {
     no: 0, title: '', status: 'todo', priority: null, date: null, endDate: null, projectId: null, projectIds: [], assignee: null,
-    assigneeUid: null, assigneeUids: [], createdByUid: null, viewerUids: [], tags: [], description: '', createdAt: '', updatedAt: '', doneAt: null,
+    assigneeUid: null, assigneeUids: [], createdByUid: null, viewerUids: [], tags: [], description: '', createdAt: '', updatedAt: '', doneAt: null, sprintId: null,
     ...raw,
   };
   // Older tasks (and a guest's, which the rules keep to one project) have only `projectId`.

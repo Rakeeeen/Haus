@@ -1,3 +1,5 @@
+import { arabicCount, MONTH } from '@/domain/arabicCount';
+import { toLatinDigits } from '@/domain/digits';
 import React, { useEffect, useState } from 'react';
 import { FilterSelect } from '@/ui/FilterSelect';
 import { AppModal } from '@/ui/AppModal';
@@ -14,20 +16,21 @@ import { ChoiceGrid, Field, ModalForm, SumInput, TextInput } from '@/features/fi
 import { EmptyState, RowActions } from '@/features/finance/components/lists';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { captionLabel } from '@/features/finance/components/labels';
+import { tr, trStored, byLang } from '@/lib/i18n';
 
 type BankKey = keyof FinanceBanks;
 const bankKeyOf = (name: string): BankKey => BANK_KEYS.find((k) => BANK_LABELS[k] === name) ?? 'cib';
 
 const SUB_FILTERS: Array<{ value: SubFilter; label: string }> = [
-  { value: 'day', label: 'Due today' },
-  { value: 'month', label: 'Monthly' },
-  { value: 'year', label: 'Yearly' },
+  { value: 'day', label: tr('Due today') },
+  { value: 'month', label: tr('Monthly') },
+  { value: 'year', label: tr('Yearly') },
 ];
 
 const CYCLES = [1, 3, 12] as const;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+const MONTHS = [tr('Jan'), tr('Feb'), tr('Mar'), tr('Apr'), tr('May'), tr('Jun'), tr('Jul'), tr('Aug'), tr('Sep'), tr('Oct'), tr('Nov'), tr('Dec')] as const;
 const pad2 = (n: number) => String(n).padStart(2, '0');
-const cycleName = (interval: number) => (interval === 1 ? 'Monthly' : interval === 12 ? 'Yearly' : `Every ${interval} months`);
+const cycleName = (interval: number) => (interval === 1 ? tr('Monthly') : interval === 12 ? tr('Yearly') : byLang(`Every ${interval} months`, `كل ${arabicCount(interval, MONTH)}`));
 
 const SubscriptionModal: React.FC<{ isOpen: boolean; onClose: () => void; initial: Subscription | null; onSave: (sub: Subscription) => void }> = ({ isOpen, onClose, initial, onSave }) => {
   const [name, setName] = useState('');
@@ -71,32 +74,32 @@ const SubscriptionModal: React.FC<{ isOpen: boolean; onClose: () => void; initia
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? 'Edit Payit' : 'Add Payit'} raw maxWidth="max-w-sm">
-      <ModalForm onSubmit={submit} scrollable submitLabel={initial ? 'Save Changes' : 'Add Payit'}>
-        <Field label="Name">
-          <TextInput type="text" placeholder="e.g. Netflix, Spotify" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? tr('Edit Payit') : tr('Add Payit')} raw maxWidth="max-w-sm">
+      <ModalForm onSubmit={submit} scrollable submitLabel={initial ? tr('Save Changes') : tr('Add Payit')}>
+        <Field label={tr('Name')}>
+          <TextInput type="text" placeholder={tr('e.g. Netflix, Spotify')} value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
         </Field>
-        <Field label="Cost — EGP">
-          <SumInput look="amount" placeholder="e.g. 250" value={cost} onChange={(e) => setCost(e.target.value)} required />
+        <Field label={tr('Cost — EGP')}>
+          <SumInput look="amount" placeholder={tr('e.g. {n}', { n: 250 })} value={cost} onChange={(e) => setCost(e.target.value)} required />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Renewal day">
-            <TextInput type="number" min="1" max="31" placeholder="e.g. 15" value={day} onChange={(e) => setDay(e.target.value)} required />
+          <Field label={tr('Renewal day')}>
+            <TextInput inputMode="numeric" placeholder={tr('e.g. {n}', { n: 15 })} value={day} onChange={(e) => setDay(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 2))} required />
           </Field>
-          <Field label="Reminder time">
-            <TimePicker value={time} onChange={setTime} ariaLabel="Reminder time" />
+          <Field label={tr('Reminder time')}>
+            <TimePicker value={time} onChange={setTime} ariaLabel={tr('Reminder time')} />
           </Field>
         </div>
-        <Field label="Billing cycle">
-          <ChoiceGrid columns={3} options={CYCLES.map((iv) => ({ value: iv, label: iv === 1 ? 'Monthly' : iv === 12 ? 'Yearly' : `${iv} months` }))} value={cycle} onChange={setCycle} />
+        <Field label={tr('Billing cycle')}>
+          <ChoiceGrid columns={3} options={CYCLES.map((iv) => ({ value: iv, label: iv === 1 ? tr('Monthly') : iv === 12 ? tr('Yearly') : byLang(`${iv} months`, arabicCount(iv, MONTH)) }))} value={cycle} onChange={setCycle} />
         </Field>
         {cycle > 1 && (
-          <Field label="Renews in" hint="The month it bills — every cycle is counted from it.">
+          <Field label={tr('Renews in')} hint={tr('The month it bills — every cycle is counted from it.')}>
             <ChoiceGrid columns={4} options={MONTHS.map((label, i) => ({ value: i, label }))} value={month} onChange={setMonth} />
           </Field>
         )}
-        <Field label="Payment account">
-          <ChoiceGrid options={BANK_KEYS.map((k) => ({ value: k, label: BANK_LABELS[k] }))} value={bank} onChange={setBank} />
+        <Field label={tr('Payment account')}>
+          <ChoiceGrid options={BANK_KEYS.map((k) => ({ value: k, label: trStored(BANK_LABELS[k]) }))} value={bank} onChange={setBank} />
         </Field>
       </ModalForm>
     </AppModal>
@@ -118,10 +121,10 @@ export const SubscriptionsTab: React.FC<{
   const inWindow = subscriptions.filter((sub) => subMatchesFilter(sub, filter, now));
   const rows = upcomingRenewals(inWindow, now);
   const total = inWindow.reduce((s, sub) => s + sub.cost, 0);
-  const totalLabel = filter === 'day' ? "Today's due" : filter === 'month' ? 'Monthly' : 'Yearly';
+  const totalLabel = filter === 'day' ? tr("Today's due") : filter === 'month' ? tr('Monthly') : tr('Yearly');
   const countLabel = filter === 'day'
-    ? `${inWindow.length} due today`
-    : `${inWindow.length} ${filter === 'month' ? 'monthly' : 'yearly'} of ${subscriptions.length}`;
+    ? tr('{n} due today', { n: inWindow.length })
+    : tr(filter === 'month' ? '{n} monthly of {all}' : '{n} yearly of {all}', { n: inWindow.length, all: subscriptions.length });
 
   const share = shareAfterSubscriptions(MONTHLY_SALARY_EGP, subscriptions);
 
@@ -138,30 +141,30 @@ export const SubscriptionsTab: React.FC<{
                 <MaskedValue disabled={!privacyMode}>{formatEGP(total)}</MaskedValue>
               </p>
             </div>
-            <p className="font-mono-main text-xs text-ink/25">{countLabel}</p>
+            <p className="font-mono-main text-xs text-ink-mute">{countLabel}</p>
           </div>
 
           <div className="card p-6 flex items-baseline justify-between">
             <div>
-              <p className={`${captionLabel} mb-1`}>Hamed's Share</p>
+              <p className={`${captionLabel} mb-1`}>{tr('Hamed\'s Share')}</p>
               <p className="font-mono-main text-3xl font-black" style={share < 0 ? { color: 'var(--rust)' } : undefined}>
                 <MaskedValue disabled={!privacyMode}>{formatEGP(share)}</MaskedValue>
               </p>
             </div>
-            <p className="font-mono-main text-xs text-ink/25">{formatEGP(MONTHLY_SALARY_EGP)} − Payit / mo</p>
+            <p className="font-mono-main text-xs text-ink-mute">{formatEGP(MONTHLY_SALARY_EGP)} {tr('− Payit / mo')}</p>
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between">
-        <FilterSelect label="Showing" value={filter} onChange={setFilter} options={SUB_FILTERS} />
-        <ActionButton onClick={() => setModal({ open: true, sub: null })}>Add</ActionButton>
+        <FilterSelect label={tr('Showing')} value={filter} onChange={setFilter} options={SUB_FILTERS} />
+        <ActionButton onClick={() => setModal({ open: true, sub: null })}>{tr('Add')}</ActionButton>
       </div>
 
       {subscriptions.length === 0 ? (
-        <EmptyState>No Payit added yet.</EmptyState>
+        <EmptyState>{tr('No Payit added yet.')}</EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState>{filter === 'day' ? 'Nothing renews today.' : `No ${filter === 'month' ? 'monthly' : 'yearly'} Payit.`}</EmptyState>
+        <EmptyState>{filter === 'day' ? tr('Nothing renews today.') : tr(filter === 'month' ? 'No monthly Payit.' : 'No yearly Payit.')}</EmptyState>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {rows.map(({ sub, daysLeft, next }) => {
@@ -172,14 +175,14 @@ export const SubscriptionsTab: React.FC<{
                 <RowActions onEdit={() => setModal({ open: true, sub })} onRemove={() => setSubscriptions(removeById(subscriptions, sub.id))} />
                 <div>
                   <p className="font-sans-main font-black text-ink text-base">{sub.name}</p>
-                  <p className="font-mono-main text-ink/40 mt-1 text-[11px]">
-                    {sub.bank} · {interval > 1 ? `${sub.renewalDay} ${MONTHS[next.getMonth()]}` : `Day ${sub.renewalDay}`}{sub.reminderTime ? ` · ${to12Hour(sub.reminderTime)}` : ''} · {cycleName(interval)}
+                  <p className="font-mono-main text-ink-mute mt-1 text-[12px]">
+                    {trStored(sub.bank)} · {interval > 1 ? `${sub.renewalDay} ${MONTHS[next.getMonth()]}` : tr('Day {n}', { n: sub.renewalDay })}{sub.reminderTime ? ` · ${to12Hour(sub.reminderTime)}` : ''} · {cycleName(interval)}
                   </p>
-                  <p className="font-mono-main font-bold mt-1 text-[11px]" style={{ color: soon ? 'var(--rust)' : 'var(--ink)', opacity: soon ? 1 : 0.35 }}>{countdownLabel(daysLeft)}</p>
+                  <p className="font-mono-main font-bold mt-1 text-[12px]" style={{ color: soon ? 'var(--rust)' : 'var(--ink)', opacity: soon ? 1 : 0.35 }}>{countdownLabel(daysLeft)}</p>
                 </div>
-                <div className="text-right pr-8">
+                <div className="text-end pe-8">
                   <p className="font-mono-main font-black text-xl">{formatEGP(sub.cost)}</p>
-                  {interval > 1 && <p className="font-mono-main text-ink/25 mt-0.5 text-[10px]">≈ {formatEGP(Math.round(sub.cost / interval))} /mo</p>}
+                  {interval > 1 && <p className="font-mono-main text-ink-mute mt-0.5 text-[10px]">≈ {formatEGP(Math.round(sub.cost / interval))} {tr('/mo')}</p>}
                 </div>
               </div>
             );

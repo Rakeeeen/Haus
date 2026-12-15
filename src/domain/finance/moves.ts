@@ -1,4 +1,5 @@
 import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
+import { tr } from '@/lib/i18n';
 
 export interface MoneyMove {
   type: 'deposit' | 'withdraw';
@@ -21,14 +22,14 @@ export const totalOf = (move: MoneyMove) => (move.type === 'withdraw' ? cents(mo
 
 /** Why a move can't be made, or null when it can. Mirrors the Discord bot's rules. */
 export function moveError(move: MoneyMove, banks: FinanceBanks, buckets: FinanceBuckets): string | null {
-  if (!Number.isFinite(move.amount) || move.amount <= 0) return 'Enter an amount';
+  if (!Number.isFinite(move.amount) || move.amount <= 0) return tr('Enter an amount');
   if (move.type === 'withdraw') {
     const total = totalOf(move);
     const held = cents(banks[move.bank] || 0);
-    if (total > held) return move.amount > held ? 'More than the bank holds' : 'The bank can\'t cover the fee';
+    if (total > held) return move.amount > held ? tr('More than the bank holds') : tr('The bank can\'t cover the fee');
     if (!move.bucket) return null;
     const tagged = cents(buckets[move.bucket] || 0);
-    if (total > tagged) return move.amount > tagged ? 'More than the bucket holds' : 'The bucket can\'t cover the fee';
+    if (total > tagged) return move.amount > tagged ? tr('More than the bucket holds') : tr('The bucket can\'t cover the fee');
   }
   return null;
 }

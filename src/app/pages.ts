@@ -13,6 +13,7 @@ const loaders = {
   workHub: () => import('@/features/work/WorkHub'),
   tasks: () => import('@/features/work/Tasks'),
   projects: () => import('@/features/work/Projects'),
+  sprints: () => import('@/features/work/Sprints'),
   notes: () => import('@/features/work/Notes'),
   notePage: () => import('@/features/work/NotePage'),
   activity: () => import('@/features/work/Activity'),
@@ -25,6 +26,7 @@ export const Finance = lazy(() => loaders.finance().then((m) => ({ default: m.Fi
 export const WorkHub = lazy(() => loaders.workHub().then((m) => ({ default: m.WorkHub })));
 export const Tasks = lazy(() => loaders.tasks().then((m) => ({ default: m.Tasks })));
 export const Projects = lazy(() => loaders.projects().then((m) => ({ default: m.Projects })));
+export const Sprints = lazy(() => loaders.sprints().then((m) => ({ default: m.Sprints })));
 export const Notes = lazy(() => loaders.notes().then((m) => ({ default: m.Notes })));
 export const NotePage = lazy(() => loaders.notePage().then((m) => ({ default: m.NotePage })));
 export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
@@ -33,7 +35,7 @@ export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ defau
 /** Quietly fetches the pages this person can open (Finance and Activity are Hamed's), the small ones first and the notes editor last. */
 export function preloadPages(isOwner: boolean): void {
   preloadWhenIdle([
-    loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage,
+    loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
     ...(isOwner ? [loaders.finance, loaders.activity] : []),
     loaders.notes, loaders.notePage,
   ]);

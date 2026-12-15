@@ -1,13 +1,15 @@
+import { locale } from '@/lib/lang';
 import React from 'react';
 import { Chip, type ChipTone } from '@/ui/Chip';
 import { projectStatusHint, projectStatusLabel } from '@/domain/work/projects';
 import { statusLabel } from '@/domain/work/tasks';
 import { TASK_TONE } from '@/shared/work/taskTone';
 import type { Priority, ProjectStatus, TaskStatus } from '@/domain/work/types';
+import { tr } from '@/lib/i18n';
 
 const PROJECT_TONE: Record<ProjectStatus, ChipTone> = { active: 'sepia', planning: 'neutral', maintenance: 'neutral', paused: 'neutral', done: 'neutral' };
 const PRIORITY_TONE: Record<Priority, ChipTone> = { high: 'rust', medium: 'neutral', low: 'neutral' };
-const PRIORITY_LABEL: Record<Priority, string> = { high: 'High', medium: 'Medium', low: 'Low' };
+const PRIORITY_LABEL: Record<Priority, string> = { high: tr('High'), medium: tr('Medium'), low: tr('Low') };
 
 export const TaskStatusChip: React.FC<{ status: TaskStatus }> = ({ status }) => <Chip tone={TASK_TONE[status]}>{statusLabel(status)}</Chip>;
 export const ProjectStatusChip: React.FC<{ status: ProjectStatus }> = ({ status }) => (
@@ -26,5 +28,5 @@ export function shortDate(key: string | null, now: Date = new Date()): string {
   if (!key) return '';
   const [y, m, d] = key.split('-').map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) });
+  return date.toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) });
 }

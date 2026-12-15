@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ContextMenu } from '@/ui/ContextMenu';
 import { asNewTask } from '@/domain/work/deletedTasks';
@@ -36,7 +37,7 @@ export function useTaskMenu(work: Work | null, open?: (task: Task) => void) {
       setPriority: (priority) => quietly(work.updateTask(task.id, { priority })),
       // A new day replaces an end date that would now come before it.
       setDate: (date) => quietly(work.updateTask(task.id, { date, endDate: null })),
-      duplicate: () => quietly(work.addTask({ ...asNewTask(task), title: `${task.title} (copy)`, status: 'todo', doneAt: null })),
+      duplicate: () => quietly(work.addTask({ ...asNewTask(task), title: tr('{title} (copy)', { title: task.title }), status: 'todo', doneAt: null })),
       copyTitle: () => { void navigator.clipboard?.writeText(task.title).catch(() => {}); },
       remove: () => work.deleteTaskWithUndo(task),
     });

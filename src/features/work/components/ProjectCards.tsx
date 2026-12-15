@@ -10,6 +10,7 @@ import { ProgressBar } from '@/ui/ProgressBar';
 import { useWheelToSide } from '@/ui/useWheelToSide';
 import { PriorityChip, ProjectStatusChip } from '@/features/work/components/chips';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
+import { tr } from '@/lib/i18n';
 
 const ProjectCard: React.FC<{ project: Project; tasks: readonly Task[]; client?: string | null; draggable: boolean; onOpen: () => void; overlay?: boolean }> = ({ project, tasks, client = null, draggable, onOpen, overlay = false }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: project.id, disabled: !draggable || overlay });
@@ -22,7 +23,7 @@ const ProjectCard: React.FC<{ project: Project; tasks: readonly Task[]; client?:
       style={{ opacity: isDragging ? 0 : 1, touchAction: 'manipulation' }}
       className={`rounded-box border border-ink/12 bg-paper-dark p-3.5 cursor-pointer select-none transition-colors ${overlay ? 'rotate-1' : 'hover:border-ink/35'}`}
     >
-      <p dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed mb-2.5 text-left break-words">{project.name}</p>
+      <p dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed mb-2.5 text-start break-words">{project.name}</p>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         {/* The status is the heading of the block the card is in, so it is not repeated here. */}
         <PriorityChip priority={project.priority} />
@@ -45,7 +46,7 @@ const StatusBlock: React.FC<{ status: ProjectStatus; count: number; dropping: bo
     <section ref={setNodeRef} className={`rounded-card transition-colors ${dropping ? `p-3 -m-3 ${isOver ? 'bg-ink/8' : 'bg-ink/4'}` : ''}`}>
       <div className="flex items-center gap-3 mb-3">
         <ProjectStatusChip status={status} />
-        <span className="font-mono-main text-[13px] text-ink/40 tabular-nums">{count}</span>
+        <span className="font-mono-main text-[14px] text-ink-mute tabular-nums">{count}</span>
       </div>
       {children}
     </section>
@@ -120,7 +121,7 @@ export const ProjectCards: React.FC<ProjectViewProps & {
     onMoveClient(id, to || null);
   };
 
-  if (projects.length === 0 && !withClients) return <p className="font-mono-main text-[13px] text-ink/40 py-10 text-center">No projects here.</p>;
+  if (projects.length === 0 && !withClients) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('No projects here.')}</p>;
   return (
     <DndContext sensors={sensors} onDragStart={(e) => setDragging(projects.find((p) => p.id === e.active.id) ?? null)} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="flex flex-col gap-8">
@@ -131,15 +132,15 @@ export const ProjectCards: React.FC<ProjectViewProps & {
               return (
                 <ClientColumn key={key} id={`client:${key}`}>
                   <div className="flex items-center justify-between px-1 pb-1">
-                    <Chip tone={key ? 'ink' : 'neutral'}><span dir="auto" className="truncate max-w-[170px]">{key || 'No client'}</span></Chip>
-                    <span className="font-mono-main text-[13px] text-ink/40 tabular-nums">{mine.length}</span>
+                    <Chip tone={key ? 'ink' : 'neutral'}><span dir="auto" className="truncate max-w-[170px]">{key || tr('No client')}</span></Chip>
+                    <span className="font-mono-main text-[14px] text-ink-mute tabular-nums">{mine.length}</span>
                   </div>
                   <AutoHeight>
                     <div className="flex flex-col gap-2.5">
                       {mine.map((project) => (
                         <ProjectCard key={project.id} project={project} tasks={tasksOf(project.id)} draggable={canDrag} onOpen={() => onOpen(project.id)} />
                       ))}
-                      {onNew && <Button tone="ghost" size="sm" onClick={() => onNew(key || null)} className="justify-start !px-2"><Plus size={12} /> New project</Button>}
+                      {onNew && <Button tone="ghost" size="sm" onClick={() => onNew(key || null)} className="justify-start !px-2"><Plus size={12} /> {tr('New project')}</Button>}
                     </div>
                   </AutoHeight>
                 </ClientColumn>
@@ -155,7 +156,7 @@ export const ProjectCards: React.FC<ProjectViewProps & {
           if (list.length === 0 && !dropping) return null;
           return (
             <StatusBlock key={status} status={status} count={list.length} dropping={dropping}>
-              {list.length === 0 && <p className="font-mono-main text-[12px] text-ink/35 py-3">Drop a project here</p>}
+              {list.length === 0 && <p className="font-mono-main text-[12px] text-ink-mute py-3">{tr('Drop a project here')}</p>}
               <AutoHeight>
                 <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
                   {list.map((project) => (

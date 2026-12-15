@@ -15,11 +15,9 @@ const THIRSTY_FROM = 0.25;
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
-/** What a day's plant says, for its tooltip and screen readers. `thirst` is from 0 (watered) to 1 (see `plantThirst`). */
-export function plantWords(glasses: number, thirst = 0): string {
-  const count = Math.max(0, glasses || 0);
-  const mood = count >= WATER_GOAL ? ' · in bloom' : thirst >= THIRSTY_FROM ? ' · thirsty' : '';
-  return `${count} of ${WATER_GOAL} glasses${mood}`;
+/** What a day's plant has to say for itself. `thirst` is from 0 (watered) to 1 (see `plantThirst`). */
+export function plantMood(glasses: number, thirst = 0): 'bloom' | 'thirsty' | null {
+  return glasses >= WATER_GOAL ? 'bloom' : thirst >= THIRSTY_FROM ? 'thirsty' : null;
 }
 
 /**

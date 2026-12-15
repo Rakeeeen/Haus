@@ -4,6 +4,7 @@ import { blockPickingDay, blocksOn, blockTime, findBlock } from '@/domain/work/b
 import { dayKey } from '@/domain/work/tasks';
 import { Field, SelectMenu } from '@/ui/Form';
 import { shortDate } from '@/features/work/components/chips';
+import { tr } from '@/lib/i18n';
 
 /**
  * Which block a task is in: one of the blocks of its day — today's, or the day it starts when that is ahead. Each is named
@@ -23,16 +24,16 @@ export const TaskBlockField: React.FC<{
   const saved = taskId ? links.tasks[taskId] : undefined;
   const value = chosen ?? (saved?.day === day ? findBlock(saved, blocks)?.id ?? '' : '');
   return (
-    <Field label={day === dayKey(new Date()) ? "Block — today's" : `Block — ${shortDate(day)}`}>
+    <Field label={day === dayKey(new Date()) ? tr('Block — today\'s') : tr('Block — {day}', { day: shortDate(day) })}>
       {blocks.length === 0 ? (
-        <p className="font-mono-main text-[12px] text-ink/40">{calendar.blocks.length ? 'The calendar has no blocks that day yet.' : 'Blocks appear here once the bot has read your calendar.'}</p>
+        <p className="font-mono-main text-[12px] text-ink-mute">{calendar.blocks.length ? tr('The calendar has no blocks that day yet.') : tr('Blocks appear here once the bot has read your calendar.')}</p>
       ) : (
         <SelectMenu
-          ariaLabel="Block"
+          ariaLabel={tr('Block')}
           value={value}
           disabled={!ready}
           onChange={onChange}
-          options={[{ value: '', label: 'No block' }, ...blocks.map((b) => ({ value: b.id, label: `${blockTime(b.start)} – ${blockTime(b.end)} · ${b.title}` }))]}
+          options={[{ value: '', label: tr('No block') }, ...blocks.map((b) => ({ value: b.id, label: `${blockTime(b.start)} – ${blockTime(b.end)} · ${b.title}` }))]}
         />
       )}
     </Field>

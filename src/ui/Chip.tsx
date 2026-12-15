@@ -4,8 +4,8 @@ import React from 'react';
 export type ChipTone = 'neutral' | 'ink' | 'sepia' | 'forest' | 'rust';
 
 const TONE: Record<ChipTone, string> = {
-  neutral: 'text-ink/55 bg-ink/6',
-  ink: 'text-ink/75 border border-ink/25',
+  neutral: 'text-ink-mute bg-ink/6',
+  ink: 'text-ink-soft border border-ink/25',
   // --sepia-mark is the purple that stays readable on dark (the plain --sepia is dark on dark).
   sepia: 'text-[var(--sepia-mark)] bg-[color-mix(in_srgb,var(--sepia-mark)_14%,transparent)]',
   forest: 'text-forest bg-forest/10',

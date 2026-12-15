@@ -1,4 +1,8 @@
+import { arabicCount, MINUTE } from '@/domain/arabicCount';
+import { byLang } from '@/lib/i18n';
 import { getDayMoments, type PrayerTimes } from '@/domain/devotion/prayer';
+
+const PRAYER_AR = { DHUHR: 'الضهر', ASR: 'العصر', MAGHRIB: 'المغرب', ISHA: 'العشا' } as const;
 
 /** Hijri calendar date as the prayer API reports it. */
 export interface HijriDate { day: number; month: number }
@@ -36,36 +40,36 @@ export function getOccasionLine(
   const day = hijri?.day ?? 0;
 
   // Festivals — all day.
-  if (month === 10 && day >= 1 && day <= 3) return 'EID MUBARAK ... GO EAT SOMETHING SWEET ';
-  if (month === 12 && day === 9) return 'DAY OF ARAFAH ... FASTING AND DUA, THE BEST COMBO ';
-  if (month === 12 && day >= 10 && day <= 13) return 'EID AL-ADHA MUBARAK ... MAY THE DAY BE EASY ON YOU ';
+  if (month === 10 && day >= 1 && day <= 3) return byLang('EID MUBARAK ... GO EAT SOMETHING SWEET ', 'عيد مبارك ... روح كُل حاجة حلوة ');
+  if (month === 12 && day === 9) return byLang('DAY OF ARAFAH ... FASTING AND DUA, THE BEST COMBO ', 'يوم عرفة ... صيام ودعاء، أحلى اتنين ');
+  if (month === 12 && day >= 10 && day <= 13) return byLang('EID AL-ADHA MUBARAK ... MAY THE DAY BE EASY ON YOU ', 'عيد أضحى مبارك ... يومك يبقى خفيف ');
 
   // Ramadan.
   if (month === 9) {
-    if (t >= fajr - 45 * MIN && t < fajr) return 'SUHOOR TIME ... EAT NOW, THANK YOURSELF AT NOON ';
-    if (t >= maghrib - 45 * MIN && t < maghrib) return `IFTAR IN ${minutesLeft(maghrib - t)} MIN ... THE DATES ARE STARING AT YOU `;
-    if (t >= maghrib && t < maghrib + 30 * MIN) return 'BISMILLAH ... GO ON, EAT ';
-    if (t >= isha && t < isha + 90 * MIN) return 'TARAWEEH TIME ... THE NIGHT IS BEAUTIFUL, STAND IN IT ';
-    if (day >= 21 && t >= isha + 90 * MIN) return 'THE LAST TEN NIGHTS ... ANY OF THEM COULD BE THE ONE ';
+    if (t >= fajr - 45 * MIN && t < fajr) return byLang('SUHOOR TIME ... EAT NOW, THANK YOURSELF AT NOON ', 'وقت السحور ... كُل دلوقتي وهتشكر نفسك الضهر ');
+    if (t >= maghrib - 45 * MIN && t < maghrib) return byLang(`IFTAR IN ${minutesLeft(maghrib - t)} MIN ... THE DATES ARE STARING AT YOU `, `الفطار بعد ${arabicCount(minutesLeft(maghrib - t), MINUTE)} ... البلح بيبصلك `);
+    if (t >= maghrib && t < maghrib + 30 * MIN) return byLang('BISMILLAH ... GO ON, EAT ', 'بسم الله ... يلا كُل ');
+    if (t >= isha && t < isha + 90 * MIN) return byLang('TARAWEEH TIME ... THE NIGHT IS BEAUTIFUL, STAND IN IT ', 'وقت التراويح ... الليلة حلوة، قوم صلّيها ');
+    if (day >= 21 && t >= isha + 90 * MIN) return byLang('THE LAST TEN NIGHTS ... ANY OF THEM COULD BE THE ONE ', 'العشر الأواخر ... أي ليلة فيهم ممكن تكون هي ');
   }
 
   // Friday.
   if (isFriday) {
-    if (t >= dhuhr - 60 * MIN && t < dhuhr) return `JUMU'AH IN ${minutesLeft(dhuhr - t)} MIN ... SHOWER, SCENT, ARRIVE EARLY `;
-    if (t >= maghrib - 60 * MIN && t < maghrib) return 'THE HOUR OF DUA ... ASK FOR EVERYTHING BEFORE MAGHRIB ';
+    if (t >= dhuhr - 60 * MIN && t < dhuhr) return byLang(`JUMU'AH IN ${minutesLeft(dhuhr - t)} MIN ... SHOWER, SCENT, ARRIVE EARLY `, `الجمعة بعد ${arabicCount(minutesLeft(dhuhr - t), MINUTE)} ... اغتسل واتعطّر وروح بدري `);
+    if (t >= maghrib - 60 * MIN && t < maghrib) return byLang('THE HOUR OF DUA ... ASK FOR EVERYTHING BEFORE MAGHRIB ', 'ساعة الإجابة ... اطلب كل اللي نفسك فيه قبل المغرب ');
   }
 
   // A prayer is close.
   for (const [name, when] of [['DHUHR', dhuhr], ['ASR', asr], ['MAGHRIB', maghrib], ['ISHA', isha]] as const) {
     if (name === 'DHUHR' && isFriday) continue; // Jumu'ah line owns that window
-    if (t >= when - 15 * MIN && t < when) return `${name} IN ${minutesLeft(when - t)} MIN ... FINISH THAT SENTENCE AND GO `;
+    if (t >= when - 15 * MIN && t < when) return byLang(`${name} IN ${minutesLeft(when - t)} MIN ... FINISH THAT SENTENCE AND GO `, `${PRAYER_AR[name]} بعد ${arabicCount(minutesLeft(when - t), MINUTE)} ... خلّص الجملة دي وقوم `);
   }
 
   // Just after sunrise.
-  if (t >= sunrise && t < sunrise + 20 * MIN) return 'SUNRISE ... MORNING ADHKAR FIRST, EMAILS LATER ';
+  if (t >= sunrise && t < sunrise + 20 * MIN) return byLang('SUNRISE ... MORNING ADHKAR FIRST, EMAILS LATER ', 'الشروق ... أذكار الصباح الأول، والإيميلات بعدين ');
   if (t >= sunrise + 20 * MIN && t < dhuhr - 60 * MIN) {
-    if (day >= 13 && day <= 15 && month !== 9) return 'WHITE DAYS ... A FAST WOULD LOOK GOOD ON YOU ';
-    if (t < sunrise + 100 * MIN) return "DUHA IS OPEN ... TWO RAKAHS AND YOU'RE SET ";
+    if (day >= 13 && day <= 15 && month !== 9) return byLang('WHITE DAYS ... A FAST WOULD LOOK GOOD ON YOU ', 'الأيام البيض ... الصيام هيليق عليك ');
+    if (t < sunrise + 100 * MIN) return byLang("DUHA IS OPEN ... TWO RAKAHS AND YOU'RE SET ", 'الضحى فاتح ... ركعتين وانت تمام ');
   }
   return null;
 }

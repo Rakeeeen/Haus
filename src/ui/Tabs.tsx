@@ -30,18 +30,18 @@ export function Tabs<T extends string>({ options, value, onChange, layoutId, rul
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`relative shrink-0 pb-2.5 font-mono-main text-[10px] uppercase tracking-[0.2em] font-bold cursor-pointer transition-colors duration-200 hover:text-ink ${active ? 'text-ink' : 'text-ink/40'}`}
+            className={`relative shrink-0 pb-2.5 font-mono-main text-[10px] uppercase tracking-[0.2em] font-bold cursor-pointer transition-colors duration-200 hover:text-ink ${active ? 'text-ink' : 'text-ink-mute'}`}
           >
             {o.label ?? o.value}
             {!!o.badge && (
-              <span className="ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sepia px-1 text-[9px] tracking-normal tabular-nums text-white">
+              <span className="ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sepia px-1 text-[10px] tracking-normal tabular-nums text-white">
                 {o.badge}
               </span>
             )}
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute left-0 right-0 -bottom-px h-0.5 bg-ink"
+                className="absolute start-0 end-0 -bottom-px h-0.5 bg-ink"
                 transition={SPRING}
               />
             )}

@@ -1,3 +1,4 @@
+import { byLang } from '@/lib/i18n';
 /**
  * A month's fingerprint: two closed lines round a centre, one for water and one for focus, a point per day, further out the more
  * there was that day. Kept apart (not added into one score) and drawn as outlines, so months have different silhouettes.
@@ -44,5 +45,6 @@ export function monthRings(
 export function monthTip(days: Record<string, FingerprintDay>): string {
   const all = Object.values(days);
   const average = (pick: (d: FingerprintDay) => number) => all.reduce((sum, d) => sum + (pick(d) || 0), 0) / (all.length || 1);
-  return `Grey: water, ${Math.round(average((d) => d.water))} glasses a day · Purple: focus, ${Math.round(average((d) => d.focus))} min a day`;
+  const water = Math.round(average((d) => d.water)), focus = Math.round(average((d) => d.focus));
+  return byLang(`Grey: water, ${water} glasses a day · Purple: focus, ${focus} min a day`, `الرمادي: المية، ${water} كوباية في اليوم · البنفسجي: التركيز، ${focus} دقيقة في اليوم`);
 }

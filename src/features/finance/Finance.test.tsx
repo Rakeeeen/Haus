@@ -27,7 +27,7 @@ vi.mock('@/features/finance/useFinance', () => ({
   }),
 }));
 vi.mock('@/data/useSmsInbox', () => ({
-  useSmsInbox: () => ({ items: [], drop: vi.fn(), put: vi.fn() }), useSmsKey: () => '', SMS_INBOX_URL: '',
+  useSmsInbox: () => ({ items: [], drop: vi.fn(), put: vi.fn() }),
 }));
 vi.mock('@/data/useGoldPrices', () => ({ useGoldPrices: () => null }));
 

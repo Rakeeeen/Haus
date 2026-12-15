@@ -18,7 +18,7 @@ export const ChartTooltip: React.FC<ChartTooltipProps> = ({ active, payload, lab
       >
         <p className="text-ink font-black text-3xl mb-1">{label}</p>
         <p className="text-ink font-black text-xl">{val} {unit}</p>
-        <p className="text-[10px] text-ink/40 uppercase tracking-[0.3em] mt-4 font-black">
+        <p className="text-[10px] text-ink-mute uppercase tracking-[0.3em] mt-4 font-black">
           {getTipMessage(val)}
         </p>
       </div>

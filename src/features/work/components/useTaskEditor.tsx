@@ -15,7 +15,7 @@ import { TaskModal, type Assignee, type TaskEditing } from '@/features/work/comp
  * Returns the opener and the modal to put on the page.
  */
 export function useTaskEditor(author: string, authorPhoto: string | null = null) {
-  const { role, guestUid, projects, tasks, canEditTask, canDeleteTask, deleteTaskWithUndo, isProjectAdmin, addTask, updateTask, removeTask } = useWork();
+  const { role, guestUid, projects, tasks, sprints, canPlanSprints, canEditTask, canDeleteTask, deleteTaskWithUndo, isProjectAdmin, addTask, updateTask, removeTask } = useWork();
   const [editing, setEditing] = useState<TaskEditing | null>(null);
   const { guests } = useGuests(role === 'owner');
   const { calendar, setTaskBlock } = useBlocks(role === 'owner');
@@ -68,6 +68,8 @@ export function useTaskEditor(author: string, authorPhoto: string | null = null)
     <TaskModal
       editing={editing}
       projects={projects}
+      sprints={sprints}
+      canPlan={canPlanSprints}
       author={author}
       guestUid={guestUid ?? undefined}
       canEdit={canEdit}

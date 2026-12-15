@@ -7,6 +7,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import { Button } from '@/ui/Button';
+import { tr } from '@/lib/i18n';
 
 /**
  * The page editor of a note: Markdown in, Markdown out, with what Notion's has — type "/" for blocks, "# " "- " "[] " "> "
@@ -14,12 +15,13 @@ import { Button } from '@/ui/Button';
  * can follow each other on a page. It is only for typing; where the text is kept and when it is saved is the page's job.
  */
 
-// Each block takes the direction of its own first letter (dir="auto"), as a Notion page does.
+// Each line of text takes the direction of its own first letter (dir="auto"), as a Notion page does. Lists and quotes keep
+// the page's side: `auto` on them finds no text of their own (their lines have `dir`) and would always fall to the left.
 const AutoDirection = Extension.create({
   name: 'autoDirection',
   addGlobalAttributes() {
     return [{
-      types: ['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote'],
+      types: ['paragraph', 'heading'],
       attributes: { dir: { default: 'auto', parseHTML: () => 'auto', renderHTML: () => ({ dir: 'auto' }) } },
     }];
   },
@@ -28,16 +30,16 @@ const AutoDirection = Extension.create({
 interface SlashItem { title: string; hint: string; run: (editor: Editor, range: Range) => void }
 
 const SLASH_ITEMS: readonly SlashItem[] = [
-  { title: 'Text', hint: 'Plain paragraph', run: (e, r) => e.chain().focus().deleteRange(r).setParagraph().run() },
-  { title: 'Heading 1', hint: 'Big title', run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 1 }).run() },
-  { title: 'Heading 2', hint: 'Section', run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 2 }).run() },
-  { title: 'Heading 3', hint: 'Small section', run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 3 }).run() },
-  { title: 'Bulleted list', hint: 'A list with dots', run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
-  { title: 'Numbered list', hint: 'A list with numbers', run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
-  { title: 'To-do list', hint: 'Things to tick', run: (e, r) => e.chain().focus().deleteRange(r).toggleTaskList().run() },
-  { title: 'Quote', hint: 'Set a passage apart', run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
-  { title: 'Code', hint: 'Monospace block', run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
-  { title: 'Divider', hint: 'A line across the page', run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
+  { title: tr('Text'), hint: tr('Plain paragraph'), run: (e, r) => e.chain().focus().deleteRange(r).setParagraph().run() },
+  { title: tr('Heading {n}', { n: 1 }), hint: tr('Big title'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 1 }).run() },
+  { title: tr('Heading {n}', { n: 2 }), hint: tr('Section'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 2 }).run() },
+  { title: tr('Heading {n}', { n: 3 }), hint: tr('Small section'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 3 }).run() },
+  { title: tr('Bulleted list'), hint: tr('A list with dots'), run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
+  { title: tr('Numbered list'), hint: tr('A list with numbers'), run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
+  { title: tr('To-do list'), hint: tr('Things to tick'), run: (e, r) => e.chain().focus().deleteRange(r).toggleTaskList().run() },
+  { title: tr('Quote'), hint: tr('Set a passage apart'), run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
+  { title: tr('Code'), hint: tr('Monospace block'), run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
+  { title: tr('Divider'), hint: tr('A line across the page'), run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
 ];
 
 interface Menu { items: SlashItem[]; selected: number; left: number; top: number; command: (item: SlashItem) => void }
@@ -93,7 +95,7 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
       Markdown,
       TaskList,
       TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder: 'Write, or type / for blocks…' }),
+      Placeholder.configure({ placeholder: tr('Write, or type / for blocks…') }),
       AutoDirection,
       SlashCommand,
     ],
@@ -114,17 +116,17 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
   return (
     <div>
       {editor && editable && (
-        <div className="spring-group flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-ink/10">
-          {tool('B', editor.isActive('bold'), () => editor.chain().focus().toggleBold().run(), 'Bold')}
-          {tool('I', editor.isActive('italic'), () => editor.chain().focus().toggleItalic().run(), 'Italic')}
-          {tool('S', editor.isActive('strike'), () => editor.chain().focus().toggleStrike().run(), 'Strikethrough')}
+        <div data-latin className="spring-group flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-ink/10">
+          {tool('B', editor.isActive('bold'), () => editor.chain().focus().toggleBold().run(), tr('Bold'))}
+          {tool('I', editor.isActive('italic'), () => editor.chain().focus().toggleItalic().run(), tr('Italic'))}
+          {tool('S', editor.isActive('strike'), () => editor.chain().focus().toggleStrike().run(), tr('Strikethrough'))}
           {tool('H1', editor.isActive('heading', { level: 1 }), () => editor.chain().focus().toggleHeading({ level: 1 }).run(), 'Heading 1')}
           {tool('H2', editor.isActive('heading', { level: 2 }), () => editor.chain().focus().toggleHeading({ level: 2 }).run(), 'Heading 2')}
-          {tool('•', editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run(), 'Bulleted list')}
-          {tool('1.', editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run(), 'Numbered list')}
-          {tool('☐', editor.isActive('taskList'), () => editor.chain().focus().toggleTaskList().run(), 'To-do list')}
-          {tool('❝', editor.isActive('blockquote'), () => editor.chain().focus().toggleBlockquote().run(), 'Quote')}
-          {tool('</>', editor.isActive('codeBlock'), () => editor.chain().focus().toggleCodeBlock().run(), 'Code')}
+          {tool('•', editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run(), tr('Bulleted list'))}
+          {tool('1.', editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run(), tr('Numbered list'))}
+          {tool('☐', editor.isActive('taskList'), () => editor.chain().focus().toggleTaskList().run(), tr('To-do list'))}
+          {tool('❝', editor.isActive('blockquote'), () => editor.chain().focus().toggleBlockquote().run(), tr('Quote'))}
+          {tool('</>', editor.isActive('codeBlock'), () => editor.chain().focus().toggleCodeBlock().run(), tr('Code'))}
         </div>
       )}
       <EditorContent editor={editor} />
@@ -139,10 +141,10 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
               <button
                 type="button"
                 onMouseDown={(e) => { e.preventDefault(); menu.command(item); }}
-                className={`w-full text-left px-3 py-2 rounded-[8px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
+                className={`w-full text-start px-3 py-2 rounded-[8px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
               >
-                <span className="block font-sans-main text-[15px] font-semibold">{item.title}</span>
-                <span className="block font-mono-main text-[11px] uppercase tracking-wider text-ink/40">{item.hint}</span>
+                <span className="block font-sans-main text-[16px] font-semibold">{item.title}</span>
+                <span className="block font-mono-main text-[12px] uppercase tracking-wider text-ink-mute">{item.hint}</span>
               </button>
             </li>
           ))}

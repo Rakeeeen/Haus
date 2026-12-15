@@ -12,6 +12,7 @@ import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { clock12 } from '@/domain/clock';
 import { captionLabel } from '@/features/finance/components/labels';
+import { byLang, tr } from '@/lib/i18n';
 
 type Carat = 24 | 21;
 
@@ -62,23 +63,23 @@ const GoldModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? 'Edit Gold' : 'Add Gold Asset'} raw maxWidth="max-w-sm">
-      <ModalForm onSubmit={submit} submitLabel={initial ? 'Save Changes' : 'Add Asset'}>
-        <Field label="Weight in grams">
-          <SumInput look="amount" placeholder="e.g. 10.500" value={quantity} onChange={(e) => setQuantity(e.target.value)} required autoFocus />
+    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? tr('Edit Gold') : tr('Add Gold Asset')} raw maxWidth="max-w-sm">
+      <ModalForm onSubmit={submit} submitLabel={initial ? tr('Save Changes') : tr('Add Asset')}>
+        <Field label={tr('Weight in grams')}>
+          <SumInput look="amount" placeholder={tr('e.g. {n}', { n: '10.500' })} value={quantity} onChange={(e) => setQuantity(e.target.value)} required autoFocus />
         </Field>
-        <Field label="Carat">
+        <Field label={tr('Carat')}>
           <Segmented options={[{ value: 24, label: '24K' }, { value: 21, label: '21K' }]} value={carat} onChange={setCarat} />
         </Field>
         <Field
-          label="Purchase price / gram — EGP"
+          label={tr('Purchase price / gram — EGP')}
           optional
-          hint={!initial && spot && !purchasePrice ? `Auto-saves spot price (${formatEGP(Math.round(spot))} / g)` : undefined}
+          hint={!initial && spot && !purchasePrice ? tr('Auto-saves spot price ({price} / g)', { price: formatEGP(Math.round(spot)) }) : undefined}
         >
-          <SumInput placeholder={spot ? `Current: ${spot}` : 'e.g. 3800'} value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} />
+          <SumInput placeholder={spot ? tr('Current: {n}', { n: spot }) : tr('e.g. {n}', { n: 3800 })} value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} />
         </Field>
-        <Field label="Notes / label" optional>
-          <TextInput type="text" placeholder="Optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <Field label={tr('Notes / label')} optional>
+          <TextInput type="text" placeholder={tr('Optional')} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </ModalForm>
     </AppModal>
@@ -102,52 +103,52 @@ export const GoldTab: React.FC<{
       {/* Portfolio first; the spot price it's valued at beside it */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card p-6 md:col-span-2 flex flex-col justify-between gap-4">
-          <p className={captionLabel}>Portfolio value</p>
+          <p className={captionLabel}>{tr('Portfolio value')}</p>
           {prices ? (
             <div>
               <MaskedValue disabled={!privacyMode} className="font-mono-main text-4xl font-black text-ink">{formatEGP(Math.round(summary.value))}</MaskedValue>
-              <p className="font-mono-main text-[10px] text-ink/25 mt-2">{summary.weight.toFixed(2)}g total weight</p>
+              <p className="font-mono-main text-[10px] text-ink-mute mt-2">{summary.weight.toFixed(2)}{tr('g total weight')}</p>
               {summary.pnl !== null && (
-                <p className="font-mono-main text-[11px] font-bold mt-1" style={{ color: summary.pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>
+                <p className="font-mono-main text-[12px] font-bold mt-1" style={{ color: summary.pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>
                   {summary.pnl >= 0 ? '▲ ' : '▼ '}
                   <MaskedValue disabled={!privacyMode}>{formatEGP(Math.round(Math.abs(summary.pnl)))}</MaskedValue>
-                  {' '}{summary.pnl >= 0 ? 'profit' : 'loss'}
+                  {' '}{summary.pnl >= 0 ? tr('profit') : tr('loss')}
                 </p>
               )}
             </div>
           ) : (
             <div>
-              <p className="font-mono-main text-4xl font-black text-ink/25">—</p>
-              <p className="font-mono-main text-[9px] text-ink/25 mt-1">Prices offline</p>
+              <p className="font-mono-main text-4xl font-black text-ink-mute">—</p>
+              <p className="font-mono-main text-[10px] text-ink-mute mt-1">{tr('Prices offline')}</p>
             </div>
           )}
         </div>
 
         <div className="card p-6">
-          <p className={`${captionLabel} mb-4`}>Spot / gram</p>
+          <p className={`${captionLabel} mb-4`}>{tr('Spot / gram')}</p>
           {prices ? (
             <div className="space-y-3">
               {([['24K', prices.price24], ['21K', prices.price21]] as const).map(([k, value]) => (
                 <div key={k} className="flex justify-between items-baseline">
-                  <span className="font-mono-main text-xs font-bold text-ink/40">{k}</span>
+                  <span className="font-mono-main text-xs font-bold text-ink-mute">{k}</span>
                   <AnimatedValue value={value} className="font-mono-main text-xl font-black" />
                 </div>
               ))}
-              <p className="font-mono-main text-[9px] text-ink/25 pt-1">Updated {updatedAt(prices.fetchedAt)}</p>
+              <p className="font-mono-main text-[10px] text-ink-mute pt-1">{tr('Updated')} {updatedAt(prices.fetchedAt)}</p>
             </div>
           ) : (
-            <p className="font-mono-main text-xs text-ink/25">— not fetched yet</p>
+            <p className="font-mono-main text-xs text-ink-mute">{tr('— not fetched yet')}</p>
           )}
         </div>
       </div>
 
       <div className="flex justify-between items-center">
-        <p className={captionLabel}>Assets</p>
-        <ActionButton onClick={() => setModal({ open: true, asset: null })}>Add</ActionButton>
+        <p className={captionLabel}>{tr('Assets')}</p>
+        <ActionButton onClick={() => setModal({ open: true, asset: null })}>{tr('Add')}</ActionButton>
       </div>
 
       {gold.length === 0 ? (
-        <EmptyState>No gold assets added yet.</EmptyState>
+        <EmptyState>{tr('No gold assets added yet.')}</EmptyState>
       ) : (
         <ListCard>
           {gold.map((g, i) => {
@@ -158,17 +159,17 @@ export const GoldTab: React.FC<{
               <ListRow key={g.id} first={i === 0}>
                 <div className="flex-1 min-w-0">
                   <p className="font-mono-main font-black text-xl">
-                    {g.quantity}g <span className="font-bold text-xs ml-1 text-ink/40">{g.carat}K</span>
+                    {byLang(`${g.quantity}g`, `${g.quantity} جم`)} <span className="font-bold text-xs ms-1 text-ink-mute">{byLang(`${g.carat}K`, `عيار ${g.carat}`)}</span>
                   </p>
-                  {g.notes && <p className="font-mono-main italic text-[11px] mt-1 text-ink/40">{g.notes}</p>}
+                  {g.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{g.notes}</p>}
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <p className="font-mono-main font-black text-xl">{formatEGP(Math.round(current))}</p>
                   {paid !== null && (
-                    <p className="font-mono-main text-[11px] mt-1 text-ink/40">
-                      Paid {formatEGP(paid)}
+                    <p className="font-mono-main text-[12px] mt-1 text-ink-mute">
+                      {tr('Paid')} {formatEGP(paid)}
                       {pnl !== null && (
-                        <span className="font-bold ml-2" style={{ color: pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>{pnl >= 0 ? '+' : ''}{formatEGP(Math.round(pnl))}</span>
+                        <span className="font-bold ms-2" style={{ color: pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>{pnl >= 0 ? '+' : ''}{formatEGP(Math.round(pnl))}</span>
                       )}
                     </p>
                   )}

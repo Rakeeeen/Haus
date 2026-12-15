@@ -5,6 +5,7 @@ import { usePomodoroOptional } from '@/data/usePomodoro';
 import { taskTimeLabel } from '@/domain/focus/taskTime';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Form';
+import { tr } from '@/lib/i18n';
 
 type Timer = NonNullable<ReturnType<typeof usePomodoroOptional>>;
 
@@ -16,17 +17,17 @@ const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer
   const locked = !started && (fridayLocked || nightLocked);
 
   return (
-    <Field label="Focus">
+    <Field label={tr('Focus')}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-mono-main text-[14px] text-ink/60">{taskTimeLabel(spent)}</span>
+        <span className="font-mono-main text-[14px] text-ink-mute">{taskTimeLabel(spent)}</span>
         <Button
           tone="outline"
           size="sm"
           disabled={linked || locked}
-          data-tip={locked ? (nightLocked ? 'Reopens at Fajr' : 'Include today from the Water page first') : undefined}
+          data-tip={locked ? (nightLocked ? tr('Reopens at Fajr') : tr('Include today from the Water page first')) : undefined}
           onClick={() => timer.startOnTask(taskId)}
         >
-          {linked ? 'On the timer' : !started ? 'Start focus' : timer.mode === 'break' ? 'Use for the next session' : 'Move the timer here'}
+          {linked ? tr('On the timer') : !started ? tr('Start focus') : timer.mode === 'break' ? tr('Use for the next session') : tr('Move the timer here')}
         </Button>
       </div>
     </Field>

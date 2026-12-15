@@ -7,10 +7,13 @@
 export function wheelToScrollLeft(
   wheel: { deltaX: number; deltaY: number; shiftKey: boolean },
   row: { scrollLeft: number; scrollWidth: number; clientWidth: number },
+  /** A right-to-left row counts its `scrollLeft` from 0 down to -max, and turning the wheel down goes on leftwards. */
+  rtl = false,
 ): number | null {
   const max = row.scrollWidth - row.clientWidth;
   if (max <= 0) return null;
   if (wheel.shiftKey || Math.abs(wheel.deltaX) >= Math.abs(wheel.deltaY) || wheel.deltaY === 0) return null;
-  const next = Math.min(max, Math.max(0, row.scrollLeft + wheel.deltaY));
+  const sign = rtl ? -1 : 1;
+  const next = sign * Math.min(max, Math.max(0, row.scrollLeft * sign + wheel.deltaY));
   return next === row.scrollLeft ? null : next;
 }

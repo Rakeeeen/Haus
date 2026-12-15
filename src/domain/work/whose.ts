@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Whose tasks a screen shows: the viewer's own ("mine"), everything they can see ("all"), or one particular person's
  * (that person's key — a guest's uid, or `OWNER_KEY` for Hamed).
@@ -14,8 +15,8 @@ export function forMeOf(whose: string, me: string): string | undefined {
 /** "Mine", "Everyone", then each person the viewer can pick by name (never the viewer twice). */
 export function whoseOptions(people: ReadonlyArray<{ key: string; name: string }>, me: string): Array<{ value: string; label: string }> {
   return [
-    { value: WHOSE_MINE, label: 'Mine' },
-    { value: WHOSE_ALL, label: 'Everyone' },
+    { value: WHOSE_MINE, label: tr('Mine') },
+    { value: WHOSE_ALL, label: tr('Everyone') },
     ...people.filter((p) => p.key !== me).map((p) => ({ value: p.key, label: p.name })),
   ];
 }

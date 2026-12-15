@@ -24,20 +24,20 @@ export const Toast: React.FC<{
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } }}
       transition={{ ...SPRING, opacity: { duration: 0.18 } }}
-      className="pointer-events-auto relative flex items-center gap-3.5 min-w-[260px] max-w-[min(92vw,440px)] pl-2.5 pr-5 py-2.5 rounded-card bg-paper-dark border border-ink/14 text-ink shadow-[0_18px_48px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.08)] overflow-hidden"
+      className="pointer-events-auto relative flex items-center gap-3.5 min-w-[260px] max-w-[min(92vw,440px)] ps-2.5 pe-5 py-2.5 rounded-card bg-paper-dark border border-ink/14 text-ink shadow-[0_18px_48px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.08)] overflow-hidden"
     >
       <span className="shrink-0 grid place-items-center w-12 h-12 rounded-full bg-ink/5">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink/40">{caption}</span>
-        <span dir="auto" className={`block font-sans-main text-[15px] font-semibold leading-snug truncate ${dim ? 'text-ink/50' : ''}`}>{text}</span>
+        <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink-mute">{caption}</span>
+        <span dir="auto" className={`block font-sans-main text-[16px] font-semibold leading-snug truncate ${dim ? 'text-ink-mute' : ''}`}>{text}</span>
       </span>
       {action && (
         <button
           type="button"
           onClick={action.onClick}
-          className="shrink-0 -mr-2 rounded-full px-4 py-2 font-mono-main text-[11px] font-bold uppercase tracking-[0.18em] bg-ink text-paper hover:opacity-85 transition-opacity cursor-pointer"
+          className="shrink-0 -me-2 rounded-full px-4 py-2 font-mono-main text-[12px] font-bold uppercase tracking-[0.18em] bg-ink text-paper hover:opacity-85 transition-opacity cursor-pointer"
         >
-          {action.label}{action.hint && <span className="ml-2 opacity-50 normal-case tracking-normal font-medium">{action.hint}</span>}
+          {action.label}{action.hint && <span className="ms-2 opacity-50 normal-case tracking-normal font-medium">{action.hint}</span>}
         </button>
       )}
       {ms !== undefined && (
@@ -46,7 +46,7 @@ export const Toast: React.FC<{
           initial={{ scaleX: 1 }}
           animate={{ scaleX: 0 }}
           transition={{ duration: ms / 1000, ease: 'linear' }}
-          className="absolute left-0 right-0 bottom-0 h-[2px] bg-ink/20 origin-left"
+          className="absolute start-0 end-0 bottom-0 h-[2px] bg-ink/20 origin-left rtl:origin-right"
         />
       )}
     </motion.div>

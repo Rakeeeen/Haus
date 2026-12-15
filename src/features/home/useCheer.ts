@@ -1,3 +1,5 @@
+import { AR_CHEERS } from '@/constants/ar/lines';
+import { byLang } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { CHEERS, cheerFor, drawCheer, validBag, type CheerBag } from '@/domain/work/cheers';
 
@@ -34,5 +36,5 @@ export function useCheer(clear: boolean | null, moment: string): string {
     setBag(next);
   }, [clear, moment]);
 
-  return CHEERS[bag.current];
+  return byLang(CHEERS, AR_CHEERS)[bag.current];
 }

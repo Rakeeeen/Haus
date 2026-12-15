@@ -1,3 +1,5 @@
+import { isRtl } from '@/lib/lang';
+
 const ROW = 'grid grid-flow-col auto-cols-fr p-1';
 const LABEL = 'font-sans-main font-bold uppercase tracking-wide py-2.5 text-[12px] text-center whitespace-nowrap';
 
@@ -18,6 +20,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
   onChange: (value: T) => void;
 }) {
   const index = options.findIndex((o) => o.value === value);
+  const rtl = isRtl();
   return (
     <div role="group" className="relative bg-ink/5 border border-ink/12 rounded-full">
       <div className={ROW}>
@@ -27,7 +30,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
             type="button"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`${LABEL} cursor-pointer rounded-full text-ink/55 hover:text-ink transition-colors`}
+            className={`${LABEL} cursor-pointer rounded-full text-ink-mute hover:text-ink transition-colors`}
           >
             {o.label}
           </button>
@@ -37,7 +40,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
         <div
           aria-hidden
           className={`${ROW} absolute inset-0 bg-ink text-paper pointer-events-none motion-reduce:!transition-none`}
-          style={{ clipPath: pillClip(index, options.length), transition: 'clip-path 0.35s cubic-bezier(0.23, 1, 0.32, 1)' }}
+          style={{ clipPath: pillClip(rtl ? options.length - 1 - index : index, options.length), transition: 'clip-path 0.35s cubic-bezier(0.23, 1, 0.32, 1)' }}
         >
           {options.map((o) => <span key={String(o.value)} className={LABEL}>{o.label}</span>)}
         </div>

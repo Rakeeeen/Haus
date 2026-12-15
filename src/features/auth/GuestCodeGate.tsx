@@ -8,14 +8,15 @@ import { CODE_LENGTH, firstNameOf, formatCode, normalizeCode } from '@/domain/ac
 import { Button } from '@/ui/Button';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { tr } from '@/lib/i18n';
 
 type State = 'asking' | 'waiting' | 'wrong' | 'error';
 
 const MESSAGE: Record<State, string> = {
-  asking: 'Telling Hamed you’re here…',
-  waiting: 'Hamed has been told. Ask him for the 8-digit code, then type it here.',
-  wrong: 'That code didn’t work — it may have run out. Check it, or ask again for a new one.',
-  error: 'Couldn’t reach Hamed. Check your connection and ask again.',
+  asking: tr('Telling Hamed you’re here…'),
+  waiting: tr('Hamed has been told. Ask him for the 8-digit code, then type it here.'),
+  wrong: tr('That code didn’t work — it may have run out. Check it, or ask again for a new one.'),
+  error: tr('Couldn’t reach Hamed. Check your connection and ask again.'),
 };
 
 /**
@@ -79,8 +80,8 @@ export const GuestCodeGate: React.FC<{ user: AuthUser }> = ({ user }) => {
         <div className="flex justify-center mb-8 text-ink">
           <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
         </div>
-        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">Enter code</h1>
-        <p className={`font-mono-main text-[11px] leading-relaxed mb-8 ${state === 'wrong' || state === 'error' ? 'text-rust' : 'text-ink/60'}`}>
+        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">{tr('Enter code')}</h1>
+        <p className={`font-mono-main text-[12px] leading-relaxed mb-8 ${state === 'wrong' || state === 'error' ? 'text-rust' : 'text-ink-mute'}`}>
           {MESSAGE[state]}
         </p>
 
@@ -97,13 +98,13 @@ export const GuestCodeGate: React.FC<{ user: AuthUser }> = ({ user }) => {
             autoFocus
             disabled={busy}
             placeholder="0000 0000"
-            aria-label="8-digit code"
+            aria-label={tr('8-digit code')}
             className="w-full text-center font-mono-main text-3xl font-black tracking-[0.2em] outline-none bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box px-4 py-4 disabled:opacity-60"
           />
-          <p className="font-mono-main text-[10px] text-ink/40 h-4">{busy ? 'Checking…' : ''}</p>
+          <p className="font-mono-main text-[10px] text-ink-mute h-4">{busy ? tr('Checking…') : ''}</p>
           <div className="spring-group flex gap-3">
-            <Button tone="ghost" onClick={ask} disabled={busy || state === 'asking'} className="flex-1">Ask again</Button>
-            <Button tone="outline" onClick={() => signOutUser()} className="flex-1">Sign out</Button>
+            <Button tone="ghost" onClick={ask} disabled={busy || state === 'asking'} className="flex-1">{tr('Ask again')}</Button>
+            <Button tone="outline" onClick={() => signOutUser()} className="flex-1">{tr('Sign out')}</Button>
           </div>
         </div>
       </div>

@@ -16,10 +16,11 @@ import { ProjectTable } from '@/features/work/components/ProjectTable';
 import { ProjectTimeline } from '@/features/work/components/ProjectTimeline';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
+import { tr } from '@/lib/i18n';
 
 type View = 'cards' | 'table' | 'timeline';
 
-const VIEWS = [{ value: 'cards', label: 'Cards' }, { value: 'table', label: 'Table' }, { value: 'timeline', label: 'Timeline' }] as const;
+const VIEWS = [{ value: 'cards', label: tr('Cards') }, { value: 'table', label: tr('Table') }, { value: 'timeline', label: tr('Timeline') }] as const;
 const isView = oneOf<View>(['cards', 'table', 'timeline']);
 
 /** Shared by the Projects page and a project's page: how to make or change one. */
@@ -60,7 +61,7 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
   const [view, setView] = usePreference<View>('work_projects_view', 'cards', isView);
   const [statuses, setStatuses] = usePreference<ProjectStatus[]>('work_projects_statuses', [], manyOf(PROJECT_STATUSES.map((p) => p.value)));
 
-  useEffect(() => { document.title = `${NAME} — Projects`; }, []);
+  useEffect(() => { document.title = `${NAME} — ${tr('Projects')}`; }, []);
 
   const byProject = useMemo(() => tasksByProject(tasks), [tasks]);
   const tasksOf = (id: string): readonly Task[] => byProject.get(id) ?? [];
@@ -71,13 +72,13 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
   return (
     <WorkShell
       navigate={navigate}
-      crumbs={[{ label: 'Home', to: 'home' }, { label: 'Tasks', to: 'work' }, { label: 'Projects' }]}
-      title="Projects"
-      actions={role === 'owner' ? <Button onClick={() => setEditing({ kind: 'new', client: null })}><Plus size={16} />New project</Button> : undefined}
+      crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Projects') }]}
+      title={tr('Projects')}
+      actions={role === 'owner' ? <Button onClick={() => setEditing({ kind: 'new', client: null })}><Plus size={16} />{tr('New project')}</Button> : undefined}
     >
       <Tabs options={VIEWS} value={view} onChange={setView} layoutId="work-projects-view" ruled />
       <div className="spring-group flex flex-wrap items-center gap-3">
-        <FilterMulti label="Show" options={PROJECT_STATUSES} values={statuses} onChange={setStatuses} />
+        <FilterMulti label={tr('Show')} options={PROJECT_STATUSES} values={statuses} onChange={setStatuses} />
       </div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
 

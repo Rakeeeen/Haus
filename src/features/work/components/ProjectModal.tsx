@@ -10,6 +10,7 @@ import { PRIORITIES } from '@/domain/work/tasks';
 import type { Invitation } from '@/domain/access';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import type { Priority, Project, ProjectStatus } from '@/domain/work/types';
+import { tr, shownName } from '@/lib/i18n';
 
 export type ProjectEditing = { kind: 'edit'; project: Project; client: string | null } | { kind: 'new'; client: string | null };
 
@@ -100,7 +101,7 @@ export const ProjectModal: React.FC<{
   const personOf = (key: string) => (key === OWNER_KEY ? owner.name : signedIn.find((g) => g.uid === key)?.name || signedIn.find((g) => g.uid === key)?.email || '');
   // Who can lead: Hamed and the guests who have signed in. A guest who leads is on the project and runs it.
   const leadOptions = [
-    { value: OWNER_KEY, label: owner.name, photoUrl: owner.photoUrl, withAvatar: true },
+    { value: OWNER_KEY, label: shownName(owner.name), photoUrl: owner.photoUrl, withAvatar: true },
     ...signedIn.map((g) => ({ value: g.uid as string, label: g.name || g.email, photoUrl: g.photoUrl, withAvatar: true })),
   ];
   const setLeads = (leads: string[]) => setDraft((d) => {
@@ -122,8 +123,8 @@ export const ProjectModal: React.FC<{
 
   const save = () => {
     if (!draft || !editing) return;
-    if (!draft.name.trim()) { setError('Give the project a name'); return; }
-    if (draft.date && draft.endDate && draft.endDate < draft.date) { setError('The end is before the start'); return; }
+    if (!draft.name.trim()) { setError(tr('Give the project a name')); return; }
+    if (draft.date && draft.endDate && draft.endDate < draft.date) { setError(tr('The end is before the start')); return; }
     // Who is on the project is written with their names and photos, so a guest (who can't read the guest list) can name them.
     const named = Object.fromEntries([
       [OWNER_KEY, { name: owner.name, photoUrl: owner.photoUrl }],
@@ -135,55 +136,55 @@ export const ProjectModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={editing !== null} onClose={onClose} title={editing?.kind === 'edit' ? 'Project' : 'New project'}>
+    <AppModal isOpen={editing !== null} onClose={onClose} title={editing?.kind === 'edit' ? tr('Project') : tr('New project')}>
       {draft && editing && (
-        <div className="flex flex-col gap-5 sm:max-h-[72vh] sm:overflow-y-auto sm:pr-1">
+        <div className="flex flex-col gap-5 sm:max-h-[72vh] sm:overflow-y-auto sm:pe-1">
           {restored && (
-            <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[13px] text-ink/60">
-              <span>Picked up where you left off.</span>
-              <Button tone="ghost" size="sm" onClick={() => { clearDraft(DRAFT_KEY); setRestored(false); setDraft(draftOf(editing, owner, guests)); }}>Start over</Button>
+            <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">
+              <span>{tr('Picked up where you left off.')}</span>
+              <Button tone="ghost" size="sm" onClick={() => { clearDraft(DRAFT_KEY); setRestored(false); setDraft(draftOf(editing, owner, guests)); }}>{tr('Start over')}</Button>
             </div>
           )}
-          <Field label="Name">
+          <Field label={tr('Name')}>
             <TextInput font="sans" dir="auto" autoFocus={editing.kind === 'new'} value={draft.name} onChange={(e) => set('name', e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
           </Field>
-          <Field label="Status"><ChooseRow<ProjectStatus> options={PROJECT_STATUSES} value={draft.status} onChange={(v) => set('status', v)} /></Field>
-          <Field label="Priority">
-            <ChooseRow<Priority | 'none'> options={[...PRIORITIES, { value: 'none', label: 'None' }]} colors={PRIORITY_COLOR} value={draft.priority ?? 'none'} onChange={(v) => set('priority', v === 'none' ? null : v)} />
+          <Field label={tr('Status')}><ChooseRow<ProjectStatus> options={PROJECT_STATUSES} value={draft.status} onChange={(v) => set('status', v)} /></Field>
+          <Field label={tr('Priority')}>
+            <ChooseRow<Priority | 'none'> options={[...PRIORITIES, { value: 'none', label: tr('None') }]} colors={PRIORITY_COLOR} value={draft.priority ?? 'none'} onChange={(v) => set('priority', v === 'none' ? null : v)} />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {!limited && <Field label="Client">
+            {!limited && <Field label={tr('Client')}>
               <SelectMenu
-                ariaLabel="Client"
+                ariaLabel={tr('Client')}
                 value={newClient ? NEW : draft.client ?? ''}
                 onChange={(v) => { if (v === NEW) { setNewClient(true); set('client', null); } else { setNewClient(false); set('client', v || null); } }}
-                options={[{ value: '', label: 'No client' }, ...clients.map((c) => ({ value: c, label: c })), ...(draft.client && !clients.includes(draft.client) && !newClient ? [{ value: draft.client, label: draft.client }] : []), { value: NEW, label: '+ New client…' }]}
+                options={[{ value: '', label: tr('No client') }, ...clients.map((c) => ({ value: c, label: c })), ...(draft.client && !clients.includes(draft.client) && !newClient ? [{ value: draft.client, label: draft.client }] : []), { value: NEW, label: tr('+ New client…') }]}
               />
-              {newClient && <TextInput font="sans" dir="auto" autoFocus className="mt-2" value={draft.client ?? ''} onChange={(e) => set('client', e.target.value || null)} placeholder="The new client's name" />}
+              {newClient && <TextInput font="sans" dir="auto" autoFocus className="mt-2" value={draft.client ?? ''} onChange={(e) => set('client', e.target.value || null)} placeholder={tr('The new client\'s name')} />}
             </Field>}
-            {!limited && <Field label="Lead">
-              <SelectMulti ariaLabel="Lead" empty="No lead" values={draft.leads} onChange={setLeads} options={leadOptions} />
+            {!limited && <Field label={tr('Lead')}>
+              <SelectMulti ariaLabel={tr('Lead')} empty={tr('No lead')} values={draft.leads} onChange={setLeads} options={leadOptions} />
             </Field>}
-            <Field label="Start"><DatePicker flow ariaLabel="Start" value={draft.date} onChange={(d) => set('date', d)} /></Field>
-            <Field label="End"><DatePicker flow ariaLabel="End" value={draft.endDate} onChange={(d) => set('endDate', d)} /></Field>
+            <Field label={tr('Start')}><DatePicker flow ariaLabel={tr('Start')} value={draft.date} onChange={(d) => set('date', d)} /></Field>
+            <Field label={tr('End')}><DatePicker flow ariaLabel={tr('End')} value={draft.endDate} onChange={(d) => set('endDate', d)} /></Field>
           </div>
 
-          {!limited && <Field label="Guests on this project">
+          {!limited && <Field label={tr('Guests on this project')}>
             {guests.length === 0 ? (
-              <p className="font-mono-main text-[12px] text-ink/40">Invite someone from the Guests list on Home first.</p>
+              <p className="font-mono-main text-[12px] text-ink-mute">{tr('Invite someone from the Guests list on Home first.')}</p>
             ) : (
               <div className="flex flex-col gap-3">
                 <SelectMulti
-                  ariaLabel="Guests on this project"
-                  empty="Nobody"
+                  ariaLabel={tr('Guests on this project')}
+                  empty={tr('Nobody')}
                   values={draft.memberUids}
                   onChange={setMembers}
                   options={signedIn.map((g) => ({ value: g.uid as string, label: g.name || g.email, photoUrl: g.photoUrl, withAvatar: true }))}
                 />
                 <div className="spring-group flex gap-2">
-                  <Button size="sm" tone={draft.guestsSeeAll ? 'outline' : 'ink'} onClick={() => set('guestsSeeAll', false)}>Only their own tasks</Button>
-                  <Button size="sm" tone={draft.guestsSeeAll ? 'ink' : 'outline'} onClick={() => set('guestsSeeAll', true)}>Everyone's tasks</Button>
+                  <Button size="sm" tone={draft.guestsSeeAll ? 'outline' : 'ink'} onClick={() => set('guestsSeeAll', false)}>{tr('Only their own tasks')}</Button>
+                  <Button size="sm" tone={draft.guestsSeeAll ? 'ink' : 'outline'} onClick={() => set('guestsSeeAll', true)}>{tr('Everyone\'s tasks')}</Button>
                 </div>
               </div>
             )}
@@ -193,10 +194,10 @@ export const ProjectModal: React.FC<{
             {editing.kind === 'edit' && !limited && (
               <Button tone="danger" disabled={busy}
                 onClick={() => (sure ? run(async () => { await onDelete(editing.project); onClose(); }) : setSure(true))}>
-                {sure ? 'Sure? Delete' : 'Delete'}
+                {sure ? tr('Sure? Delete') : tr('Delete')}
               </Button>
             )}
-            <Button disabled={busy} onClick={save}>{editing.kind === 'edit' ? 'Save' : 'Add project'}</Button>
+            <Button disabled={busy} onClick={save}>{editing.kind === 'edit' ? tr('Save') : tr('Add project')}</Button>
           </div>
         </div>
       )}

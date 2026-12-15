@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
 import { onDesktopEvent } from '@/lib/desktopShell';
+import { tr } from '@/lib/i18n';
 
 /** As `HOLD` in `desktop/src-tauri/src/quit.rs`: how long ⌘Q must be held. */
 const HOLD_MS = 600;
@@ -42,7 +43,7 @@ export function QuitHold() {
           className="fixed inset-0 z-[100000] flex items-center justify-center pointer-events-none"
         >
           <div className="bg-paper-dark border border-ink/12 rounded-full px-7 pt-4 pb-3.5 flex flex-col items-center gap-3">
-            <span className="font-sans-main font-bold uppercase tracking-widest text-[12px] text-ink">Hold ⌘Q to quit</span>
+            <span className="font-sans-main font-bold uppercase tracking-widest text-[12px] text-ink">{tr('Hold ⌘Q to quit')}</span>
             <span className="relative block w-28 h-[3px] rounded-full bg-ink/10 overflow-hidden">
               <motion.span
                 className="absolute inset-0 rounded-full bg-ink"

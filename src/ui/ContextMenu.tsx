@@ -1,8 +1,10 @@
+import { dirSign, isRtl } from '@/lib/lang';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDismiss } from '@/ui/useDismiss';
 import { IconChevronRight as ChevronRight } from '@/ui/icons';
+import { MENU_PANEL, MENU_ROW, MENU_TONE } from '@/ui/menuStyle';
 
 /** What a context menu can hold. */
 export type MenuItem =
@@ -15,8 +17,8 @@ const MARGIN = 8;
 const WIDTH = 264;
 
 /** The lines look and measure like the dropdowns' (see FilterSelect), so every list in the system reads the same. */
-const ROW = 'w-full flex items-center justify-between gap-6 text-left px-3.5 py-2.5 whitespace-nowrap font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold transition-colors outline-none cursor-pointer disabled:opacity-35 disabled:cursor-default';
-const PANEL = 'bg-paper-dark border border-ink/14 rounded-box shadow-[0_16px_40px_rgba(0,0,0,0.2)]';
+const ROW = MENU_ROW;
+const PANEL = MENU_PANEL;
 
 type Placed = { left: number; top: number; originX: number; originY: number; w: number; h: number };
 
@@ -54,7 +56,10 @@ export const ContextMenu: React.FC<{
     const box = measure.current;
     if (!box) return;
     const { offsetWidth: w, offsetHeight: h } = box;
-    const left = at.x + w + MARGIN > window.innerWidth ? Math.max(MARGIN, at.x - w) : at.x;
+    // Right to left, the menu opens leftwards from the pointer.
+    const left = isRtl()
+      ? (at.x - w < MARGIN ? Math.min(at.x, window.innerWidth - w - MARGIN) : at.x - w)
+      : (at.x + w + MARGIN > window.innerWidth ? Math.max(MARGIN, at.x - w) : at.x);
     const top = at.y + h + MARGIN > window.innerHeight ? Math.max(MARGIN, at.y - h) : at.y;
     setPlace({ left, top, originX: at.x - left, originY: at.y - top, w, h });
   }, [at, items.length]);
@@ -65,8 +70,10 @@ export const ContextMenu: React.FC<{
     const panel = measureFly.current;
     if (!panel) return;
     const w = panel.offsetWidth, h = panel.offsetHeight;
-    const right = place.left + place.w + 4;
-    const left = right + w + MARGIN > window.innerWidth ? Math.max(MARGIN, place.left - w - 4) : right;
+    const after = place.left + place.w + 4, before = place.left - w - 4;
+    const left = isRtl()
+      ? (before < MARGIN ? Math.min(after, window.innerWidth - w - MARGIN) : before)
+      : (after + w + MARGIN > window.innerWidth ? Math.max(MARGIN, before) : after);
     setSubPlace({ left, top: Math.max(MARGIN, Math.min(sub.top, window.innerHeight - h - MARGIN)), w, h });
   }, [sub, place]);
 
@@ -89,14 +96,14 @@ export const ContextMenu: React.FC<{
   const lines = () => Array.from(root.current?.querySelectorAll<HTMLButtonElement>('[data-line]:not(:disabled)') ?? []);
   const onKeyDown = (e: React.KeyboardEvent) => {
     const inFlyout = flyout.current?.contains(document.activeElement);
-    if (e.key === 'ArrowLeft' && inFlyout) {
+    if (e.key === (isRtl() ? 'ArrowRight' : 'ArrowLeft') && inFlyout) {
       e.preventDefault();
       const index = sub?.index;
       setSub(null);
       requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>(`[data-line="${index}"]`)?.focus());
       return;
     }
-    if (e.key === 'ArrowRight' && !inFlyout) {
+    if (e.key === (isRtl() ? 'ArrowLeft' : 'ArrowRight') && !inFlyout) {
       const active = document.activeElement as HTMLElement | null;
       const index = active?.dataset.line !== undefined ? Number(active.dataset.line) : -1;
       if (index >= 0 && items[index]?.kind === 'submenu') {
@@ -134,12 +141,12 @@ export const ContextMenu: React.FC<{
           disabled={item.disabled}
           onMouseEnter={(e) => { if (!item.disabled) showSub(i, e.currentTarget.getBoundingClientRect().top); }}
           onClick={(e) => showSub(i, e.currentTarget.getBoundingClientRect().top)}
-          className={`${ROW} ${sub?.index === i ? 'bg-ink/5 text-ink' : 'text-ink/70 hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5'}`}
+          className={`${ROW} ${sub?.index === i ? 'bg-ink/5 text-ink' : 'text-ink-soft hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5'}`}
         >
           <span>{item.label}</span>
-          <span className="flex items-center gap-2 text-ink/40 font-medium">
+          <span className="flex items-center gap-2 text-ink-mute font-medium">
             {item.value}
-            <ChevronRight size={12} />
+            <ChevronRight size={12} className="rtl:-scale-x-100" />
           </span>
         </button>
       );
@@ -153,10 +160,10 @@ export const ContextMenu: React.FC<{
         disabled={item.disabled}
         onMouseEnter={() => setSub(null)}
         onClick={() => { item.onSelect(); onClose(); }}
-        className={`${ROW} ${item.danger ? 'text-rust hover:bg-rust/10 focus-visible:bg-rust/10' : 'text-ink/70 hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5'}`}
+        className={`${ROW} ${MENU_TONE[item.danger ? 'danger' : 'plain']}`}
       >
         <span>{item.label}</span>
-        {item.hint && <span className="text-ink/35 font-medium normal-case tracking-normal">{item.hint}</span>}
+        {item.hint && <span className="text-ink-mute font-medium normal-case tracking-normal">{item.hint}</span>}
       </button>
     );
   });
@@ -166,13 +173,13 @@ export const ContextMenu: React.FC<{
       {at && !place && (
         // Laid out out of sight first, to know its size and where it fits; then the real one drops in.
         <div ref={measure} aria-hidden style={{ position: 'fixed', width: WIDTH, left: at.x, top: at.y, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
-          <div className="overflow-hidden rounded-box">{rows}</div>
+          <div className="overflow-hidden rounded-[16px]">{rows}</div>
         </div>
       )}
       {at && place && open && open.kind === 'submenu' && !subPlace && (
         <div ref={measureFly} aria-hidden style={{ position: 'fixed', minWidth: 200, left: -9999, top: 0, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
-          <div className="overflow-hidden rounded-box">
-            {open.options.map((o) => <div key={o.value} className={`${ROW} text-ink/60`}><span>{o.active ? '● ' : '○ '}{o.label}</span></div>)}
+          <div className="overflow-hidden rounded-[16px]">
+            {open.options.map((o) => <div key={o.value} className={`${ROW} text-ink-mute`}><span>{o.active ? '● ' : '○ '}{o.label}</span></div>)}
           </div>
         </div>
       )}
@@ -192,7 +199,7 @@ export const ContextMenu: React.FC<{
           style={{ position: 'fixed', width: WIDTH, left: place.left, top: place.top, transformOrigin: `${place.originX}px ${place.originY}px` }}
           className={`z-[10002] ${PANEL}`}
         >
-          <div className="overflow-hidden rounded-box">{rows}</div>
+          <div className="overflow-hidden rounded-[16px]">{rows}</div>
         </motion.div>
       )}
       {at && open && open.kind === 'submenu' && subPlace && (
@@ -202,15 +209,15 @@ export const ContextMenu: React.FC<{
           role="menu"
           onKeyDown={onKeyDown}
           onContextMenu={(e) => e.preventDefault()}
-          // The list slides out from the line it belongs to, from its left edge.
-          initial={{ opacity: 0, scale: 0.92, x: -10 }}
+          // The list slides out from the line it belongs to, from the edge that touches it.
+          initial={{ opacity: 0, scale: 0.92, x: -10 * dirSign() }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
           transition={MENU_SPRING}
-          style={{ position: 'fixed', minWidth: 200, left: subPlace.left, top: subPlace.top, transformOrigin: 'left top' }}
+          style={{ position: 'fixed', minWidth: 200, left: subPlace.left, top: subPlace.top, transformOrigin: isRtl() ? 'right top' : 'left top' }}
           className={`z-[10003] ${PANEL}`}
         >
-          <div className="overflow-hidden rounded-box">
+          <div className="overflow-hidden rounded-[16px]">
             {open.options.map((o) => (
               <button
                 key={o.value}
@@ -219,7 +226,7 @@ export const ContextMenu: React.FC<{
                 aria-checked={!!o.active}
                 disabled={open.disabled}
                 onClick={() => { open.onPick(o.value); onClose(); }}
-                className={`${ROW} ${o.active ? 'text-ink' : 'text-ink/60'} hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5`}
+                className={`${ROW} ${o.active ? 'text-ink' : 'text-ink-mute'} hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5`}
               >
                 <span>{o.active ? '● ' : '○ '}{o.label}</span>
               </button>

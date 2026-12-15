@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { Wordmark } from '@/ui/Wordmark';
+import { tr } from '@/lib/i18n';
 
 interface Props {
   children: React.ReactNode;
@@ -51,10 +52,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return (
       <div className="min-h-screen bg-paper flex flex-col items-center justify-center gap-6 px-6 text-center">
         <Wordmark className="text-sepia font-black text-2xl" />
-        <p className="font-mono-main text-xs uppercase tracking-[0.25em] text-ink/50 max-w-xs">
-          Something glitched. Reloading…
+        <p className="font-mono-main text-xs uppercase tracking-[0.25em] text-ink-mute max-w-xs">
+          {tr('Something glitched. Reloading…')}
         </p>
-        <Button onClick={() => window.location.reload()}>Reload now</Button>
+        <Button onClick={() => window.location.reload()}>{tr('Reload now')}</Button>
       </div>
     );
   }

@@ -1,4 +1,5 @@
 import { breakMinutesFor } from '@/domain/focus/session';
+import { tr } from '@/lib/i18n';
 
 /**
  * How a session is run. `free` is the open one: 25 minutes, then overtime until a break is asked for, the break a fifth of what
@@ -6,7 +7,7 @@ import { breakMinutesFor } from '@/domain/focus/session';
  * The Discord bot mirrors this (backend/src/lib/timer.js).
  */
 export const FOCUS_PACKAGES = [
-  { id: 'free', label: 'Free', focusMinutes: 25, breakMinutes: null },
+  { id: 'free', label: tr('Free'), focusMinutes: 25, breakMinutes: null },
   { id: '25-5', label: '25/5', focusMinutes: 25, breakMinutes: 5 },
   { id: '45-15', label: '45/15', focusMinutes: 45, breakMinutes: 15 },
   { id: '90-20', label: '90/20', focusMinutes: 90, breakMinutes: 20 },

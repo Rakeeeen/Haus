@@ -16,3 +16,9 @@ export function getPomoTodayIdx(now = new Date()) {
 export function isFriday(now = new Date()) {
   return now.getDay() === 5;
 }
+
+/** The calendar day a focus session belongs to, "YYYY-MM-DD" (the same key the website uses). */
+export function getPomoDayKey(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

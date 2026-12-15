@@ -5,13 +5,15 @@ import { metered } from '@/data/readMeter';
 import { syncCollection } from '@/data/deltaSync';
 import { normalizeNote, staleNoteViewers } from '@/domain/work/notes';
 import { normalizeProject, normalizeTask } from '@/domain/work/sharing';
-import type { Note, NoteEditRequest, Project, ProjectPrivate, Task } from '@/domain/work/types';
-import { NOTES, NOTE_REQUESTS, PRIVATES, PROJECTS, TASKS, type DocList } from '@/data/work/contract';
+import { normalizeSprint } from '@/domain/work/sprints';
+import type { Note, NoteEditRequest, Project, ProjectPrivate, Sprint, Task } from '@/domain/work/types';
+import { NOTES, NOTE_REQUESTS, PRIVATES, PROJECTS, SPRINTS, TASKS, type DocList } from '@/data/work/contract';
 
 /** Everything read from Firestore, kept live: what this person may see, as lists. */
 export function useWorkLists(uid: string | null) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [sprints, setSprints] = useState<Sprint[]>([]);
   const [privates, setPrivates] = useState<Record<string, ProjectPrivate>>({});
   const [notes, setNotes] = useState<Note[]>([]);
   const [notesWanted, setNotesWanted] = useState(false);
@@ -26,6 +28,8 @@ export function useWorkLists(uid: string | null) {
   projectsRef.current = projects;
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const sprintsRef = useRef(sprints);
+  sprintsRef.current = sprints;
   useEffect(() => {
     const fail = (name: string) => (error: Error) => console.warn(`Could not listen to ${name}:`, error.message);
     const mine = (name: string, field: string): Query => (uid ? query(collection(db, name), where(field, 'array-contains', uid)) : collection(db, name));
@@ -46,6 +50,11 @@ export function useWorkLists(uid: string | null) {
     stops.push(uid
       ? onSnapshot(mine(TASKS, 'viewerUids'), metered(TASKS, (snap) => showTasks(snap.docs)), fail(TASKS))
       : syncCollection(TASKS, showTasks, fail(TASKS)));
+    // Sprints are few; Hamed's are read by their changes too, a guest's are those of the projects they are on.
+    const showSprints = (docs: DocList) => setSprints(docs.map((d) => normalizeSprint({ ...(d.data() as Partial<Sprint>), id: d.id })));
+    stops.push(uid
+      ? onSnapshot(mine(SPRINTS, 'viewerUids'), metered(SPRINTS, (snap) => showSprints(snap.docs)), fail(SPRINTS))
+      : syncCollection(SPRINTS, showSprints, fail(SPRINTS)));
     // Who each project is for, and the notes, are Hamed's alone.
     if (!uid) {
       stops.push(syncCollection(PRIVATES, (docs) => {
@@ -95,5 +104,5 @@ export function useWorkLists(uid: string | null) {
     if (count > 0) batch.commit().catch((error) => console.warn('Could not update who reads the notes:', error.message));
   }, [uid, notes, notesReady, projects, answered.projects]);
 
-  return { projects, tasks, privates, notes, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef };
+  return { projects, tasks, sprints, privates, notes, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef };
 }

@@ -11,7 +11,7 @@
  * screen.
  *
  * Exceptions (not built through createIcon, but still import these same constants rather than
- * hardcoding their own): the Pomodoro focus ring (src/ui/TimerComponents.tsx, scales with its own
+ * hardcoding their own): the Pomodoro focus ring (scales with its own
  * size), Recharts chart internals, and the wordmark.
  */
 import React from 'react';

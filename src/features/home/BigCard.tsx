@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { startMargin } from '@/lib/lang';
 import { MIN_PRESS_MS, SPRING, type stagePose } from '@/ui/springPose';
 import type { DockTouch } from '@/features/home/useDockTouch';
 import type { useSwipeCards } from '@/features/home/useSwipeCards';
@@ -37,7 +38,7 @@ export const BigCard: React.FC<{
   >
     <motion.div
       initial={false}
-      animate={{ marginTop: -stage.edges.top, marginBottom: -stage.edges.bottom, marginLeft: -stage.edges.left }}
+      animate={{ marginTop: -stage.edges.top, marginBottom: -stage.edges.bottom, [startMargin()]: -stage.edges.left }}
       transition={SPRING}
       onMouseEnter={() => touch.setStageTouch('hover')}
       onMouseLeave={() => touch.setStageTouch(null)}
@@ -48,7 +49,7 @@ export const BigCard: React.FC<{
     >
       {zenActive && (
         <div
-          className="absolute inset-y-0 left-0 w-10 z-10"
+          className="absolute inset-y-0 start-0 w-10 z-10"
           onMouseEnter={zenEdgeArmed ? onExitZen : undefined}
           onClick={(e) => e.stopPropagation()}
         />

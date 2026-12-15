@@ -3,8 +3,9 @@ import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import type { GuestStatus, Invitation } from '@/domain/access';
 import { GuestList } from '@/features/home/components/GuestList';
+import { tr } from '@/lib/i18n';
 
-const input = 'w-full font-mono-main outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box px-4 py-3 text-[14px]';
+const input = 'w-full font-mono-main outline-none transition-colors bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-full px-5 py-3 text-[14px]';
 
 /**
  * The owner's guest list: who is invited to Haus, with a switch to turn someone off without
@@ -37,15 +38,14 @@ export const GuestsModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title="Guests">
-      <p className="font-mono-main text-[10px] leading-relaxed text-ink/50 mb-5">
-        A guest signs in with the Google account of the email you invite. They get their own water, focus and time —
-        never your finance.
+    <AppModal isOpen={isOpen} onClose={onClose} title={tr('Guests')}>
+      <p className="font-mono-main text-[10px] leading-relaxed text-ink-mute mb-5">
+        {tr('A guest signs in with the Google account of the email you invite. They get their own water, focus and time — never your finance.')}
       </p>
 
       <form onSubmit={invite} className="flex flex-col gap-3 mb-6">
-        <input className={input} type="email" placeholder="Google email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Guest's Google email" />
-        <Button type="submit" disabled={busy || !email.trim()} className="w-full">Invite</Button>
+        <input className={input} type="email" placeholder={tr('Google email')} value={email} onChange={(e) => setEmail(e.target.value)} aria-label={tr('Guest\'s Google email')} />
+        <Button type="submit" disabled={busy || !email.trim()} className="w-full">{tr('Invite')}</Button>
       </form>
 
       {(problem || error) && <p className="font-mono-main text-[10px] text-rust mb-4 break-words">{problem || error}</p>}

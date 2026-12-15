@@ -2,13 +2,14 @@ import { BigCardTitle } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { formatAmount } from '@/domain/finance/money';
 import { MaskedValue, FinanceVector } from '@/features/home/components/visuals';
+import { tr } from '@/lib/i18n';
 
 /** The big card's body for Finance: the physical total, masked like the Finance page itself. */
 export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhysical }) => (
   <div className="flex-1 flex flex-col justify-between">
     <div className="flex justify-between items-start">
       <div>
-        <BigCardTitle>FINANCE</BigCardTitle>
+        <BigCardTitle>{tr('FINANCE')}</BigCardTitle>
       </div>
       <div className="text-ink">
         <FinanceVector size={36} />
@@ -22,7 +23,7 @@ export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhys
             <span className="font-mono-main font-black text-ink">
               {formatAmount(totalPhysical)}
             </span>
-            <span className="font-mono-main text-2xl font-bold text-ink/40 ml-2">EGP</span>
+            <span className="font-mono-main text-2xl font-bold text-ink-mute ms-2">{tr('EGP')}</span>
           </MaskedValue>
         ) : (
           <span className="font-mono-main text-4xl sm:text-5xl lg:text-6xl font-black text-ink leading-none">—</span>

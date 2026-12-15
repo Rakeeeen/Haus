@@ -9,6 +9,7 @@ import {
 import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { BANK_KEYS, BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
 import { AmountInput, ChoiceGrid, Field, ModalForm, SumInput } from '@/features/finance/components/forms';
+import { tr, trStored, percent } from '@/lib/i18n';
 
 export type SplitResult =
   | { kind: 'income'; bank: keyof FinanceBanks; amount: number; allocations: Allocations; repayUrgent: boolean }
@@ -72,7 +73,7 @@ export const SplitModal: React.FC<{
   const showRepay = mode === 'income' && (allocations.tawarr2 || 0) > 0 && urgentOwed > 0;
 
   const error = mode === 'income'
-    ? (bank ? incomeError({ bank, amount: base, allocations }) : 'Pick a bank')
+    ? (bank ? incomeError({ bank, amount: base, allocations }) : tr('Pick a bank'))
     : assignmentError(buckets, free, allocations);
 
   const submit = async (e: React.FormEvent) => {
@@ -90,27 +91,27 @@ export const SplitModal: React.FC<{
     }
   };
 
-  const title = mode === 'income' ? 'Split Income' : taking ? 'Take From Buckets' : 'Assign Money';
+  const title = mode === 'income' ? tr('Split Income') : taking ? tr('Take From Buckets') : tr('Assign Money');
   const hint = mode === 'assign'
     ? taking
-      ? `The buckets hold ${formatEGP(Math.abs(free))} more than the banks — pick the buckets that money came out of.`
-      : `You have ${formatEGP(free)} free (in banks, in no bucket). Move some of it into buckets.`
+      ? tr('The buckets hold {amount} more than the banks — pick the buckets that money came out of.', { amount: formatEGP(Math.abs(free)) })
+      : tr('You have {amount} free (in banks, in no bucket). Move some of it into buckets.', { amount: formatEGP(free) })
     : undefined;
-  const remainderLabel = left < 0 ? 'Over by' : taking ? 'Still to sort' : 'Stays free';
+  const remainderLabel = left < 0 ? tr('Over by') : taking ? tr('Still to sort') : tr('Stays free');
 
   return (
     <AppModal isOpen={isOpen} onClose={onClose} title={title} raw maxWidth="max-w-md">
-      <ModalForm onSubmit={submit} scrollable disabled={!!error || saving} submitLabel={error ?? (mode === 'income' ? 'Split' : taking ? 'Take out' : 'Assign')}>
-        {hint && <p className="font-mono-main text-[11px] leading-relaxed text-ink/60">{hint}</p>}
+      <ModalForm onSubmit={submit} scrollable disabled={!!error || saving} submitLabel={error ?? (mode === 'income' ? tr('Split') : taking ? tr('Take out') : tr('Assign'))}>
+        {hint && <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute">{hint}</p>}
 
         {mode === 'income' && (
           <>
-            <Field label="Amount received">
+            <Field label={tr('Amount received')}>
               <AmountInput value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus required />
             </Field>
-            <Field label="Landed in">
+            <Field label={tr('Landed in')}>
               <ChoiceGrid
-                options={BANK_KEYS.map((key) => ({ value: key, label: BANK_LABELS[key] }))}
+                options={BANK_KEYS.map((key) => ({ value: key, label: trStored(BANK_LABELS[key]) }))}
                 value={bank}
                 onChange={setBank}
               />
@@ -118,24 +119,24 @@ export const SplitModal: React.FC<{
           </>
         )}
 
-        <Field label={taking ? 'Take from' : 'Split across'}>
+        <Field label={taking ? tr('Take from') : tr('Split across')}>
           <div className="flex flex-col gap-2">
             {BUCKET_ORDER.map((key) => {
               const value = allocations[key] || 0;
               return (
                 <div key={key} className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="font-sans-main text-[11px] font-bold uppercase tracking-wide">{BUCKET_META[key].en}</p>
-                    <p className="font-mono-main text-[9px] text-ink/40">{formatEGP(buckets[key] || 0)}</p>
+                    <p className="font-sans-main text-[12px] font-bold uppercase tracking-wide">{trStored(BUCKET_META[key].en)}</p>
+                    <p className="font-mono-main text-[10px] text-ink-mute">{formatEGP(buckets[key] || 0)}</p>
                   </div>
                   {base > 0 && value > 0 && (
-                    <span className="font-mono-main text-[10px] w-10 text-right text-ink/40">{Math.round((value / base) * 100)}%</span>
+                    <span className="font-mono-main text-[10px] w-10 text-end text-ink-mute">{percent(Math.round((value / base) * 100))}</span>
                   )}
                   <SumInput
                     placeholder="0"
                     value={texts[key]}
                     onChange={(e) => setTyped({ ...texts, [key]: e.target.value })}
-                    className="!w-28 !py-2 !text-[14px] text-right"
+                    className="!w-28 !py-2 !text-[14px] text-end"
                   />
                 </div>
               );
@@ -143,7 +144,7 @@ export const SplitModal: React.FC<{
           </div>
         </Field>
 
-        <p className={`font-mono-main text-[11px] flex justify-between ${left < 0 ? 'text-rust' : 'text-ink/60'}`}>
+        <p className={`font-mono-main text-[12px] flex justify-between ${left < 0 ? 'text-rust' : 'text-ink-mute'}`}>
           <span>{remainderLabel}</span>
           <span className="font-bold">{formatEGP(Math.abs(left))}</span>
         </p>
@@ -152,9 +153,9 @@ export const SplitModal: React.FC<{
           <button
             type="button"
             onClick={() => setRepay((r) => !r)}
-            className={`cursor-pointer text-left px-5 py-3 border rounded-full transition-colors font-mono-main text-[11px] ${repay ? 'bg-ink text-paper border-ink' : 'bg-transparent text-ink/40 border-ink/12 hover:bg-ink/5 hover:text-ink'}`}
+            className={`cursor-pointer text-start px-5 py-3 border rounded-full transition-colors font-mono-main text-[12px] ${repay ? 'bg-ink text-paper border-ink' : 'bg-transparent text-ink-mute border-ink/12 hover:bg-ink/5 hover:text-ink'}`}
           >
-            {repay ? '✓ ' : ''}Also clear the Urgent debt ({formatEGP(Math.min(allocations.tawarr2 || 0, urgentOwed))} of {formatEGP(urgentOwed)})
+            {repay ? '✓ ' : ''}{tr('Also clear the Urgent debt (')}{formatEGP(Math.min(allocations.tawarr2 || 0, urgentOwed))} {tr('of')} {formatEGP(urgentOwed)})
           </button>
         )}
       </ModalForm>

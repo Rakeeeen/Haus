@@ -1,18 +1,19 @@
 import { isFor, OWNER_KEY } from '@/domain/work/sharing';
 import type { Priority, Task, TaskStatus } from '@/domain/work/types';
+import { tr } from '@/lib/i18n';
 
 export const TASK_STATUSES: ReadonlyArray<{ value: TaskStatus; label: string }> = [
-  { value: 'todo', label: 'To do' },
-  { value: 'doing', label: 'Doing' },
-  { value: 'hold', label: 'On hold' },
-  { value: 'done', label: 'Done' },
-  { value: 'dropped', label: 'Dropped' },
+  { value: 'todo', label: tr('To do') },
+  { value: 'doing', label: tr('Doing') },
+  { value: 'hold', label: tr('On hold') },
+  { value: 'done', label: tr('Done') },
+  { value: 'dropped', label: tr('Dropped') },
 ];
 
 export const PRIORITIES: ReadonlyArray<{ value: Priority; label: string }> = [
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
+  { value: 'high', label: tr('High') },
+  { value: 'medium', label: tr('Medium') },
+  { value: 'low', label: tr('Low') },
 ];
 
 const PRIORITY_RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
@@ -173,7 +174,7 @@ export function blankTask(no: number, day: string | null, now: Date = new Date()
   const at = now.toISOString();
   return {
     no, title: '', status: 'todo', priority: null, date: day, endDate: null, projectId: null, projectIds: [], assignee: null,
-    assigneeUid: null, assigneeUids: [OWNER_KEY], createdByUid: null, viewerUids: [], tags: [], description: '', createdAt: at, updatedAt: at, doneAt: null,
+    assigneeUid: null, assigneeUids: [OWNER_KEY], createdByUid: null, viewerUids: [], tags: [], description: '', createdAt: at, updatedAt: at, doneAt: null, sprintId: null,
   };
 }
 

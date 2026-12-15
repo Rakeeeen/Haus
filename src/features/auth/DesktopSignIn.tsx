@@ -6,6 +6,7 @@ import { IconLogin } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
 import { CustomCursor } from '@/ui/CustomCursor';
+import { tr } from '@/lib/i18n';
 
 /**
  * The browser half of the Mac app's sign-in (`domain/desktopSignIn.ts`): Google's usual sign-in, then the browser goes back
@@ -39,11 +40,11 @@ export const DesktopSignIn: React.FC<{ request: DesktopSignInRequest }> = ({ req
         <div className="flex justify-center mb-8 text-ink">
           <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
         </div>
-        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-3">Haus for Mac</h1>
-        <p className="text-[12px] font-mono-main text-ink/50 mb-10">Sign in here, then go back to the app.</p>
+        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-3">{tr('Haus for Mac')}</h1>
+        <p className="text-[12px] font-mono-main text-ink-mute mb-10">{tr('Sign in here, then go back to the app.')}</p>
 
         {error && (
-          <div className="bg-rust/10 border border-rust text-rust text-[11px] font-black px-4 py-3 mb-8 rounded-box">{error}</div>
+          <div className="bg-rust/10 border border-rust text-rust text-[12px] font-black px-4 py-3 mb-8 rounded-box">{error}</div>
         )}
 
         <Button onClick={signIn} disabled={busy} className="w-full">
@@ -51,12 +52,12 @@ export const DesktopSignIn: React.FC<{ request: DesktopSignInRequest }> = ({ req
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
           ) : (
             <>
-              <IconLogin size={20} />
-              <span>CONTINUE WITH GOOGLE</span>
+              <IconLogin size={20} className="rtl:-scale-x-100" />
+              <span>{tr('CONTINUE WITH GOOGLE')}</span>
             </>
           )}
         </Button>
-        <Button tone="ghost" size="sm" onClick={cancel} className="mt-6">Cancel</Button>
+        <Button tone="ghost" size="sm" onClick={cancel} className="mt-6">{tr('Cancel')}</Button>
       </div>
     </div>
   );

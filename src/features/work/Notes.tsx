@@ -14,6 +14,7 @@ import { shortDate } from '@/features/work/components/chips';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { NoteRequests } from '@/features/work/components/NoteRequests';
+import { byLang, tr } from '@/lib/i18n';
 
 type View = 'recent' | 'projects';
 
@@ -25,13 +26,13 @@ export const NoteRow: React.FC<{ note: Note; projectName: string | null; onOpen:
   return (
   <div onClick={onOpen} className="px-5 py-4 border-b border-ink/6 last:border-b-0 cursor-pointer hover:bg-ink/4 transition-colors">
     <div className="flex items-baseline justify-between gap-4">
-      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed text-left truncate max-sm:whitespace-normal max-sm:break-words">{noteTitle(note)}</span>
-      <span className="font-mono-main text-[11px] uppercase tracking-wider text-ink/35 shrink-0">{shortDate(note.updatedAt.slice(0, 10))}</span>
+      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed text-start truncate max-sm:whitespace-normal max-sm:break-words">{noteTitle(note)}</span>
+      <span className="font-mono-main text-[12px] uppercase tracking-wider text-ink-mute shrink-0">{shortDate(note.updatedAt.slice(0, 10))}</span>
     </div>
-    <p dir="auto" className="font-mono-main text-[13px] text-ink/45 mt-1 line-clamp-2">{notePreview(note.markdown) || 'Empty'}</p>
+    <p dir="auto" className="font-mono-main text-[14px] text-ink-mute mt-1 line-clamp-2">{notePreview(note.markdown) || tr('Empty')}</p>
     {(projectName || byOther || !canEditNote(note)) && (
-      <p dir="auto" className="font-mono-main text-[11px] uppercase tracking-wider text-ink/35 mt-1.5">
-        {[projectName, byOther ? `by ${note.authorName ?? 'Hamed'}` : null, canEditNote(note) ? null : 'view only'].filter(Boolean).join(' · ')}
+      <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-wider text-ink-mute mt-1.5">
+        {[projectName, byOther ? `${tr('by {name}', { name: note.authorName ?? byLang('Hamed', 'حامد') })}` : null, canEditNote(note) ? null : tr('view only')].filter(Boolean).join(' · ')}
       </p>
     )}
   </div>
@@ -44,7 +45,7 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
   const [view, setView] = usePreference<View>('work_notes_view', 'recent', oneOf<View>(['recent', 'projects']));
   const [query, setQuery] = useState('');
 
-  useEffect(() => { document.title = `${NAME} — Notes`; }, []);
+  useEffect(() => { document.title = `${NAME} — ${tr('Notes')}`; }, []);
 
   const names = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects]);
   const projectName = (id: string | null) => (id ? names.get(id) ?? null : null);
@@ -55,19 +56,19 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
   return (
     <WorkShell
       navigate={navigate}
-      crumbs={[{ label: 'Home', to: 'home' }, { label: 'Tasks', to: 'work' }, { label: 'Notes' }]}
-      title="Notes"
-      actions={<Button onClick={create}><Plus size={16} />New note</Button>}
+      crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Notes') }]}
+      title={tr('Notes')}
+      actions={<Button onClick={create}><Plus size={16} />{tr('New note')}</Button>}
     >
-      <Tabs options={[{ value: 'recent', label: 'Recent' }, { value: 'projects', label: 'By project' }]} value={view} onChange={setView} layoutId="work-notes-view" ruled />
-      <div><SearchField value={query} onChange={setQuery} label="Search notes" placeholder="Search notes" /></div>
+      <Tabs options={[{ value: 'recent', label: tr('Recent') }, { value: 'projects', label: tr('By project') }]} value={view} onChange={setView} layoutId="work-notes-view" ruled />
+      <div><SearchField value={query} onChange={setQuery} label={tr('Search notes')} placeholder={tr('Search notes')} /></div>
       <hr className="border-0 border-t border-ink/10 w-full my-2" />
       <NoteRequests />
 
       {!(ready && notesReady) ? (
         <WorkLoading />
       ) : found.length === 0 ? (
-        <p className="font-mono-main text-[13px] text-ink/40 py-10 text-center">{notes.length === 0 ? 'No notes yet.' : 'Nothing found.'}</p>
+        <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{notes.length === 0 ? tr('No notes yet.') : tr('Nothing found.')}</p>
       ) : view === 'recent' ? (
         <AutoHeight>
           <div className="card !p-0 overflow-hidden">
@@ -78,7 +79,7 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
         <div className="flex flex-col gap-6">
           {groupNotesByProject(found, (id) => names.get(id) ?? null).map((group) => (
             <div key={group.projectId ?? 'none'}>
-              <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold text-ink/50 mb-2.5">{group.label} <span className="text-ink/30">{group.notes.length}</span></p>
+              <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold text-ink-mute mb-2.5">{group.label} <span className="text-ink-mute">{group.notes.length}</span></p>
               <AutoHeight>
                 <div className="card !p-0 overflow-hidden">
                   {group.notes.map((note) => <NoteRow key={note.id} note={note} projectName={null} onOpen={() => navigate(`work/notes/${note.id}`)} />)}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { DM } from '@/ui/TimerComponents';
 import { BASE_TILE_COLUMNS, layoutDayTile } from '@/ui/dayTileLayout';
+import { drawsNumerals, numeralStarts, numeralsWidth, numeralWidth } from '@/ui/arabicNumerals';
+import { ArabicNumeral } from '@/ui/ArabicNumeral';
 
 // Same cells and tones as the pixel clocks' face: a rim ring around an inside, with the
 // 5-row day number in the exact middle. The tile is 13 rows tall; its width adapts to the
@@ -28,7 +30,8 @@ export const PixelDateTile: React.FC<{ date: { day: number; monthName: string };
     const first = Math.min(...lit);
     return { rows, first, width: Math.max(...lit) - first + 1 };
   });
-  const { columns, starts } = layoutDayTile(glyphs.map((g) => g.width));
+  const drawn = drawsNumerals();
+  const { columns, starts } = drawn ? { columns: BASE_TILE_COLUMNS, starts: [] } : layoutDayTile(glyphs.map((g) => g.width));
 
   const cells: React.ReactNode[] = [];
   for (let r = 0; r < ROWS; r++) {
@@ -37,7 +40,15 @@ export const PixelDateTile: React.FC<{ date: { day: number; monthName: string };
       cells.push(<rect key={`${r},${c}`} x={c * STEP} y={r * STEP} width={CELL} height={CELL} fill={isRim ? RIM : FACE} />);
     }
   }
-  glyphs.forEach(({ rows, first }, i) => {
+  if (drawn) {
+    // Arabic sets its number in Thmanyah, a little taller than Latin's five rows (its strokes are finer), centred on the tile.
+    const height = 6.5 * STEP;
+    const day = digits.join('');
+    const starts = numeralStarts(day, height, (columns * STEP - GAP - numeralsWidth(day, height)) / 2);
+    digits.forEach((digit, i) => cells.push(
+      <ArabicNumeral key={`d${i}`} digit={digit} x={starts[i]} y={(ROWS * STEP - GAP - height) / 2} width={numeralWidth(digit, height)} height={height} fill="var(--sepia-mark)" />,
+    ));
+  } else glyphs.forEach(({ rows, first }, i) => {
     rows.forEach((row, r) =>
       row.forEach((on, c) => {
         if (!on) return;

@@ -7,6 +7,7 @@
  * called the same on two days (or twice in one day) are different blocks. A block's day starts at 04:00, like the
  * calendar's own: sleep that runs past midnight, or a block at 2 AM, belongs to the day before.
  */
+import { byLang } from '@/lib/i18n';
 import { dayKey, type DayFilter } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
 
@@ -129,7 +130,7 @@ export function blockTime(iso: string): string {
   const at = new Date(iso);
   const hour = at.getHours() % 12 || 12;
   const minutes = at.getMinutes() ? `:${String(at.getMinutes()).padStart(2, '0')}` : '';
-  return `${hour}${minutes} ${at.getHours() < 12 ? 'AM' : 'PM'}`;
+  return `${hour}${minutes} ${at.getHours() < 12 ? byLang('AM', 'ص') : byLang('PM', 'م')}`;
 }
 
 /** Whether the calendar was read, but not lately. */

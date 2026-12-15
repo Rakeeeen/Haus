@@ -7,6 +7,7 @@ import {
   AHLY_MAIN_ICON, AHLY_MEEZA_ICON, BANQUE_MISR_ICON, BASMALA_ICON, CIB_ICON, MUSTAQBAL_ICON,
   SADAQA_ICON, TAWARR2_ICON, type Layers,
 } from '@/ui/sketchIcons.data';
+import { tr } from '@/lib/i18n';
 
 /**
  * Purely presentational pieces for the Finance screen: the hand-drawn bank/bucket
@@ -105,10 +106,10 @@ export const AnimatedValue: React.FC<{ value: number; className?: string }> = ({
 };
 
 export const BANK_LABELS: Record<keyof FinanceBanks, string> = {
-  cib: 'CIB',
-  ahly_main: 'Ahly Main',
-  ahly_meeza: 'Ahly Meeza',
-  bm: 'Banque Misr',
+  cib: tr('CIB'),
+  ahly_main: tr('Ahly Main'),
+  ahly_meeza: tr('Ahly Meeza'),
+  bm: tr('Banque Misr'),
 };
 
 export const BANK_KEYS = Object.keys(BANK_LABELS) as Array<keyof FinanceBanks>;
@@ -134,8 +135,8 @@ export const BUCKET_VECTORS: Record<keyof FinanceBuckets, React.ComponentType<{ 
 };
 
 export const BUCKET_META: Record<keyof FinanceBuckets, { en: string }> = {
-  tawarr2:  { en: "Tawarru'" },
-  mustaqbal:{ en: 'Future' },
-  basmala:  { en: 'Basmala' },
-  sadaqa:   { en: 'Sadaqa' },
+  tawarr2:  { en: tr('Tawarru\'') },
+  mustaqbal:{ en: tr('Future') },
+  basmala:  { en: tr('Basmala') },
+  sadaqa:   { en: tr('Sadaqa') },
 };

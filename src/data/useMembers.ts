@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { collection, deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
@@ -62,7 +63,7 @@ export function useGuests(enabled = true, withStatus = false) {
   );
 
   const invite = useCallback(async (email: string, name?: string) => {
-    if (!isValidEmail(email)) throw new Error('That is not an email address');
+    if (!isValidEmail(email)) throw new Error(tr('That is not an email address'));
     const id = normalizeEmail(email);
     // Merged, so inviting someone again keeps what is already known about them (their uid and photo).
     await setDoc(doc(db, COL, id), {

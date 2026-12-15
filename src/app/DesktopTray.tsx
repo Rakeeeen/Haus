@@ -8,6 +8,7 @@ import { WATER_GOAL } from '@/domain/waterPlant';
 import { trayNeedsSending, trayState, type TrayActionId, type TrayState } from '@/domain/desktopTray';
 import { desktopCall, onDesktopEvent } from '@/lib/desktopShell';
 import { pushUndo, valueStep } from '@/lib/undoStack';
+import { tr } from '@/lib/i18n';
 
 /** How often the locks (water after Maghrib, focus after Isha) are looked at again while nothing else changes. */
 const CLOCK_MS = 30_000;
@@ -65,7 +66,7 @@ export function DesktopTray() {
       if (action === 'water.add') {
         const before = count || 0;
         setCount((g) => (g || 0) + 1);
-        pushUndo({ label: 'A glass of water', undo: valueStep(setCount, before + 1, before) });
+        pushUndo({ label: tr('A glass of water'), undo: valueStep(setCount, before + 1, before) });
       } else if (action === 'focus.start' || action === 'focus.resume') timer.start();
       else if (action === 'focus.pause') timer.pause();
       else if (action === 'focus.break') timer.startBreak();

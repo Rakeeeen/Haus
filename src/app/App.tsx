@@ -32,7 +32,7 @@ import { usePressHold } from '@/ui/usePressHold';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { useFreshVersion } from '@/app/useFreshVersion';
-import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Notes, NotePage, Activity, ProjectPage, preloadPages } from '@/app/pages';
+import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
 
 const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -131,6 +131,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/work" element={<AnimatedPage><WorkHub navigate={nav} author={firstName} authorPhoto={user.photoURL} /></AnimatedPage>} />
         <Route path="/work/tasks" element={<AnimatedPage><Tasks navigate={nav} author={firstName} authorPhoto={user.photoURL} /></AnimatedPage>} />
         <Route path="/work/projects" element={<AnimatedPage><Projects navigate={nav} author={firstName} authorPhoto={user.photoURL} /></AnimatedPage>} />
+        <Route path="/work/sprints" element={<AnimatedPage><Sprints navigate={nav} author={firstName} authorPhoto={user.photoURL} /></AnimatedPage>} />
         <Route path="/work/projects/:id" element={<AnimatedPage><ProjectPage navigate={nav} author={firstName} authorPhoto={user.photoURL} /></AnimatedPage>} />
         {role === 'owner' && <Route path="/work/activity" element={<AnimatedPage><Activity navigate={nav} /></AnimatedPage>} />}
         <Route path="/work/notes" element={<AnimatedPage><Notes navigate={nav} /></AnimatedPage>} />

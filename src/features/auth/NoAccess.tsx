@@ -3,6 +3,7 @@ import { signOutUser, type AuthUser } from '@/data/auth';
 import { Button } from '@/ui/Button';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { tr } from '@/lib/i18n';
 
 /**
  * Signed in with Google, but not let in: either the owner hasn't invited this email, or the invitation
@@ -15,16 +16,16 @@ export const NoAccess: React.FC<{ user: AuthUser; error: boolean }> = ({ user, e
         <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
       </div>
       <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-6">
-        {error ? 'Can’t check access' : 'Not invited'}
+        {error ? tr('Can’t check access') : tr('Not invited')}
       </h1>
-      <p className="font-mono-main text-[11px] leading-relaxed text-ink/60 mb-8 break-words">
+      <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-8 break-words">
         {error
-          ? 'Haus couldn’t check your invitation just now. Check your connection and try again.'
-          : <>{user.email} isn’t on the guest list. Ask Hamed to invite this email, then sign in again.</>}
+          ? tr('Haus couldn’t check your invitation just now. Check your connection and try again.')
+          : <>{user.email} {tr('isn’t on the guest list. Ask Hamed to invite this email, then sign in again.')}</>}
       </p>
       <div className="flex flex-col gap-3">
-        {error && <Button onClick={() => window.location.reload()} className="w-full">Try again</Button>}
-        <Button tone={error ? 'outline' : 'primary'} onClick={() => signOutUser()} className="w-full">Sign out</Button>
+        {error && <Button onClick={() => window.location.reload()} className="w-full">{tr('Try again')}</Button>}
+        <Button tone={error ? 'outline' : 'primary'} onClick={() => signOutUser()} className="w-full">{tr('Sign out')}</Button>
       </div>
     </div>
   </div>

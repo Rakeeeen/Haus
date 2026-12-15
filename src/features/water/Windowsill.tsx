@@ -1,9 +1,14 @@
+import { arabicCount, GLASS } from '@/domain/arabicCount';
 import React from 'react';
-import { plantWords, plantWeek, WATER_GOAL, type PlantDay } from '@/domain/waterPlant';
+import { plantMood, plantWeek, WATER_GOAL, type PlantDay } from '@/domain/waterPlant';
 import { PlantVector } from '@/shared/water/PlantVector';
+import { tr, byLang } from '@/lib/i18n';
+import { locale } from '@/lib/lang';
 
 const Pot: React.FC<{ day: PlantDay; thirst: number }> = ({ day, thirst }) => {
-  const words = day.ahead ? 'Not here yet' : plantWords(day.glasses, thirst);
+  const count = Math.max(0, day.glasses || 0);
+  const mood = plantMood(count, thirst);
+  const words = day.ahead ? tr('Not here yet') : byLang(`${count} of ${WATER_GOAL} glasses`, `${count} من ${arabicCount(WATER_GOAL, GLASS)}`) + (mood === 'bloom' ? tr(' · in bloom') : mood === 'thirsty' ? tr(' · thirsty') : '');
   return (
     <li className="flex justify-center min-w-0">
       <span role="img" aria-label={words} data-tip={words}
@@ -28,16 +33,16 @@ export const Windowsill: React.FC<{
   return (
     <div className="card">
       <div className="flex items-start justify-between gap-4 mb-6">
-        <h2 className="text-silver font-sans-main text-2xl font-black uppercase tracking-tight">Windowsill</h2>
-        <span className="font-mono-main text-[10px] uppercase tracking-widest text-ink/40 font-bold">{bloomed} of 7 in bloom</span>
+        <h2 className="text-silver font-sans-main text-2xl font-black uppercase tracking-tight">{tr('Windowsill')}</h2>
+        <span className="font-mono-main text-[10px] uppercase tracking-widest text-ink-mute font-bold">{tr('{n} of 7 in bloom', { n: bloomed })}</span>
       </div>
       <ul className="grid grid-cols-7 items-end border-b-2 border-ink/20">
         {week.map((day) => <Pot key={day.key} day={day} thirst={day.current ? thirst : 0} />)}
       </ul>
       <div className="grid grid-cols-7 mt-3">
         {week.map((day) => (
-          <span key={day.key} className={`text-center font-mono-main text-[10px] uppercase tracking-widest font-bold ${day.current ? 'text-ink' : 'text-ink/35'}`}>
-            {day.current ? 'Today' : day.date.toLocaleDateString('en-GB', { weekday: 'short' })}
+          <span key={day.key} className={`text-center font-mono-main text-[10px] uppercase tracking-widest font-bold ${day.current ? 'text-ink' : 'text-ink-mute'}`}>
+            {day.current ? tr('Today') : day.date.toLocaleDateString(locale(), { weekday: 'short' })}
           </span>
         ))}
       </div>

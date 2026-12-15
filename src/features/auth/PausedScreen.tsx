@@ -4,6 +4,7 @@ import { Button } from '@/ui/Button';
 import { HourglassFace } from '@/ui/HourglassFace';
 import { Wordmark } from '@/ui/Wordmark';
 import { SPRING } from '@/ui/springPose';
+import { tr } from '@/lib/i18n';
 
 /** How long the sand takes to run from one chamber to the other, in seconds; then the glass turns over and it runs back. */
 const RUN_SECONDS = 9;
@@ -64,7 +65,7 @@ export const PausedScreen: React.FC<{ message?: string; onSignOut: () => void }>
         transition={SPRING}
         className="relative w-full max-w-md card p-10 md:p-12 text-center overflow-hidden"
       >
-        <p className="font-mono-main text-[10px] uppercase tracking-[0.3em] text-ink/40 mb-6">
+        <p className="font-mono-main text-[10px] uppercase tracking-[0.3em] text-ink-mute mb-6">
           <Wordmark />
         </p>
 
@@ -84,12 +85,12 @@ export const PausedScreen: React.FC<{ message?: string; onSignOut: () => void }>
           </motion.div>
         </div>
 
-        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">Taking a breath</h1>
-        <p dir="auto" className="font-mono-main text-[12px] leading-relaxed text-ink/60 mb-2">
-          {message || 'Hamed has paused Haus for a moment. Nothing is lost.'}
+        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">{tr('Taking a breath')}</h1>
+        <p dir="auto" className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-2">
+          {message || tr('Hamed has paused Haus for a moment. Nothing is lost.')}
         </p>
-        <p className="font-mono-main text-[11px] leading-relaxed text-ink/40 mb-8">
-          Stay on this page — it opens by itself the moment he switches Haus back on.
+        <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-8">
+          {tr('Stay on this page — it opens by itself the moment he switches Haus back on.')}
         </p>
 
         <div className="flex items-center justify-center gap-2 mb-8" aria-hidden>
@@ -103,7 +104,7 @@ export const PausedScreen: React.FC<{ message?: string; onSignOut: () => void }>
           ))}
         </div>
 
-        <Button tone="ghost" size="sm" onClick={onSignOut}>Sign out</Button>
+        <Button tone="ghost" size="sm" onClick={onSignOut}>{tr('Sign out')}</Button>
       </motion.div>
     </div>
   );

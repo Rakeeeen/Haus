@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { getDashboardValue, setDashboardValue } from '../lib/firestore.js';
-import { getPomoTodayIdx, isFriday } from '../lib/day.js';
+import { getPomoDayKey, getPomoTodayIdx, isFriday } from '../lib/day.js';
 import { isFocusLocked } from '../lib/prayerTimes.js';
 import { formatDurationText, formatTime } from '../lib/format.js';
 import { card, row, ButtonStyle } from '../lib/ui.js';
@@ -190,7 +190,10 @@ export async function doneFocusRemote() {
   if (cp.taskId) {
     const taskTime = await getDashboardValue('focus_task_time', {});
     const spent = taskTime[cp.taskId] || { minutes: 0, sessions: 0 };
-    await setDashboardValue('focus_task_time', { ...taskTime, [cp.taskId]: { minutes: spent.minutes + focusGained, sessions: spent.sessions + 1 } });
+    // By day too, so a sprint can count the time spent within it (src/domain/focus/taskTime.ts).
+    const day = getPomoDayKey();
+    const days = { ...spent.days, [day]: (spent.days?.[day] || 0) + focusGained };
+    await setDashboardValue('focus_task_time', { ...taskTime, [cp.taskId]: { minutes: spent.minutes + focusGained, sessions: spent.sessions + 1, days } });
   }
 
   const todayIdx = getPomoTodayIdx();

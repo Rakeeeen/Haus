@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type PointerEvent } from 'react';
 import { swipeTarget } from '@/domain/swipeStep';
+import { dirSign } from '@/lib/lang';
 import type { CardId } from '@/features/home/useCardSelection';
 
 /**
@@ -17,7 +18,7 @@ export function useSwipeCards(ids: readonly CardId[], active: CardId, onPick: (i
     },
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       if (!start.current) return;
-      const next = swipeTarget(ids, active, e.clientX - start.current.x, e.clientY - start.current.y);
+      const next = swipeTarget(ids, active, (e.clientX - start.current.x) * dirSign(), e.clientY - start.current.y);
       start.current = null;
       if (!next) return;
       swiped.current = true;

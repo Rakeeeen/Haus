@@ -5,7 +5,7 @@ import type { PendingSms } from '@/domain/finance/types';
 import { sectionLabel } from '@/features/finance/components/labels';
 import { EmptyState } from '@/features/finance/components/lists';
 import { SmsCard } from '@/features/finance/components/SmsCard';
-import { SmsSetup } from '@/features/finance/components/SmsSetup';
+import { tr } from '@/lib/i18n';
 
 /** The bank messages the iPhone sent, waiting for a yes. Nothing here touches the books until a card is confirmed. */
 export const SmsTab: React.FC<{
@@ -15,10 +15,10 @@ export const SmsTab: React.FC<{
   onEdit: (item: PendingSms, sms: BankSms) => void;
   onDismiss: (item: PendingSms) => void;
 }> = ({ previews, privacyMode, onConfirm, onEdit, onDismiss }) => (
-  <section className="max-w-3xl">
-    <p className={`${sectionLabel} mb-4`}>{previews.length ? `Waiting for you · ${previews.length}` : 'Bank messages'}</p>
+  <section>
+    <p className={`${sectionLabel} mb-4`}>{previews.length ? tr('Waiting for you · {n}', { n: previews.length }) : tr('Bank messages')}</p>
     {previews.length === 0 ? (
-      <EmptyState>Nothing waiting.</EmptyState>
+      <EmptyState>{tr('Nothing waiting.')}</EmptyState>
     ) : (
       <div className="flex flex-col gap-4">
         {previews.map((preview) => {
@@ -36,6 +36,5 @@ export const SmsTab: React.FC<{
         })}
       </div>
     )}
-    <SmsSetup />
   </section>
 );

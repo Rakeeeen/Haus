@@ -1,3 +1,4 @@
+import { toLatinDigits } from '@/domain/digits';
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/ui/Button';
 import { signOutUser, type AuthUser } from '@/data/auth';
@@ -12,6 +13,7 @@ import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
 import { ThemeButton } from '@/ui/ThemeButton';
+import { tr } from '@/lib/i18n';
 
 interface Props {
   user: AuthUser;
@@ -44,7 +46,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
         return;
       }
       if (!isBiometricSupported()) {
-        setErrorMsg('This browser does not support Touch ID.');
+        setErrorMsg(tr('This browser does not support Touch ID.'));
         setStage('error');
         return;
       }
@@ -53,7 +55,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
         setCredentialIds(ids);
         setStage(ids.length === 0 ? 'register' : 'verify');
       } catch {
-        setErrorMsg('Failed to connect. Check your connection.');
+        setErrorMsg(tr('Failed to connect. Check your connection.'));
         setStage('error');
       }
     }
@@ -69,8 +71,8 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
     } catch (e) {
       setErrorMsg(
         (e as { name?: string })?.name === 'NotAllowedError'
-          ? 'Cancelled. Try again.'
-          : 'Registration failed. Make sure Touch ID is enabled.'
+          ? tr('Cancelled. Try again.')
+          : tr('Registration failed. Make sure Touch ID is enabled.')
       );
     } finally {
       setBusy(false);
@@ -82,9 +84,9 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
     setErrorMsg('');
     try {
       if (desktop) {
-        const ok = await desktopCall<boolean>('touch_id', { reason: 'open Haus' }).catch(() => false);
+        const ok = await desktopCall<boolean>('touch_id', { reason: tr('open Haus') }).catch(() => false);
         if (ok) onCleared();
-        else setErrorMsg('Not recognised. Try again.');
+        else setErrorMsg(tr('Not recognised. Try again.'));
         return;
       }
       const result = await verifyTouchID(credentialIds);
@@ -95,7 +97,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
         setCredentialIds([]);
         setStage('register');
       } else {
-        setErrorMsg('Wrong fingerprint. Try again.');
+        setErrorMsg(tr('Wrong fingerprint. Try again.'));
       }
     } finally {
       setBusy(false);
@@ -109,7 +111,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
       await requestDeviceCode(user.uid);
       setStage('enter_code');
     } catch {
-      setErrorMsg('Failed to request code. Check your connection.');
+      setErrorMsg(tr('Failed to request code. Check your connection.'));
     } finally {
       setBusy(false);
     }
@@ -125,7 +127,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
         setStage('register');
         setCodeInput('');
       } else {
-        setErrorMsg('Wrong or expired code. Try again.');
+        setErrorMsg(tr('Wrong or expired code. Try again.'));
       }
     } finally {
       setBusy(false);
@@ -139,7 +141,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden transition-colors duration-300">
 
-      <ThemeButton tone="ghost" className="absolute top-5 right-5 z-20" />
+      <ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />
 
       <div className="w-full max-w-md card p-10 md:p-12 relative z-10 text-center">
 
@@ -155,18 +157,18 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
         {/* Title */}
         <div className="mb-10">
           <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight">
-            {stage === 'checking'   && 'CHECKING…'}
-            {stage === 'register'   && 'REGISTER TOUCH ID'}
-            {stage === 'verify'     && 'TOUCH ID REQUIRED'}
-            {stage === 'get_code'   && 'GET ACCESS CODE'}
-            {stage === 'enter_code' && 'ENTER CODE'}
-            {stage === 'error'      && 'ACCESS DENIED'}
+            {stage === 'checking'   && tr('CHECKING…')}
+            {stage === 'register'   && tr('REGISTER TOUCH ID')}
+            {stage === 'verify'     && tr('TOUCH ID REQUIRED')}
+            {stage === 'get_code'   && tr('GET ACCESS CODE')}
+            {stage === 'enter_code' && tr('ENTER CODE')}
+            {stage === 'error'      && tr('ACCESS DENIED')}
           </h1>
         </div>
 
         {/* Error */}
         {errorMsg && (
-          <div className="bg-rust/10 border border-rust text-rust text-[11px] font-black px-4 py-3 mb-8 rounded-box">
+          <div className="bg-rust/10 border border-rust text-rust text-[12px] font-black px-4 py-3 mb-8 rounded-box">
             {errorMsg}
           </div>
         )}
@@ -182,26 +184,26 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
           <Button onClick={stage === 'register' ? handleRegister : handleVerify} disabled={busy} className="w-full">
             {busy
               ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              : stage === 'register' ? 'REGISTER ON THIS DEVICE' : 'AUTHENTICATE'
+              : stage === 'register' ? tr('REGISTER ON THIS DEVICE') : tr('AUTHENTICATE')
             }
           </Button>
         )}
 
         {stage === 'verify' && !busy && !desktop && (
           <Button tone="ghost" size="sm" onClick={() => { setStage('get_code'); setErrorMsg(''); }} className="mt-4">
-            No passkey on this device? Get a code
+            {tr('No passkey on this device? Get a code')}
           </Button>
         )}
 
         {stage === 'get_code' && (
           <>
-            <p className="text-[11px] font-mono-main text-ink/50 mb-6 leading-relaxed">
-              Open your trusted device (Mac), then click the button below. A 6-digit code will appear there.
+            <p className="text-[12px] font-mono-main text-ink-mute mb-6 leading-relaxed">
+              {tr('Open your trusted device (Mac), then click the button below. A 6-digit code will appear there.')}
             </p>
             <Button onClick={handleGetCode} disabled={busy} className="w-full">
               {busy
                 ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                : 'SEND CODE TO MY MAC'
+                : tr('SEND CODE TO MY MAC')
               }
             </Button>
           </>
@@ -209,22 +211,22 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
 
         {stage === 'enter_code' && (
           <>
-            <p className="text-[11px] font-mono-main text-ink/50 mb-4 leading-relaxed">
-              Enter the 6-digit code shown on your Mac.
+            <p className="text-[12px] font-mono-main text-ink-mute mb-4 leading-relaxed">
+              {tr('Enter the 6-digit code shown on your Mac.')}
             </p>
             <input
               type="text"
               inputMode="numeric"
               maxLength={6}
               value={codeInput}
-              onChange={e => setCodeInput(e.target.value.replace(/\D/g, ''))}
+              onChange={e => setCodeInput(toLatinDigits(e.target.value).replace(/\D/g, ''))}
               placeholder="000000"
               className="w-full border border-ink/14 focus:border-ink bg-transparent rounded-box text-center text-3xl font-black font-mono-main tracking-[0.3em] py-3 mb-4 outline-none"
             />
             <Button onClick={handleVerifyCode} disabled={busy || codeInput.length < 6} className="w-full">
               {busy
                 ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                : 'VERIFY CODE'
+                : tr('VERIFY CODE')
               }
             </Button>
           </>
@@ -232,7 +234,7 @@ export const TouchIDGate: React.FC<Props> = ({ user, onCleared }) => {
 
         {stage !== 'checking' && (
           <Button tone="ghost" size="sm" onClick={handleLogout} className="mt-6">
-            Sign out
+            {tr('Sign out')}
           </Button>
         )}
       </div>

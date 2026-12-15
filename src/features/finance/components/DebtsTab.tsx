@@ -10,6 +10,7 @@ import { Segmented } from '@/ui/Segmented';
 import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance/components/lists';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { captionLabel } from '@/features/finance/components/labels';
+import { tr, trStored } from '@/lib/i18n';
 
 /** Add and edit share one form: pass `initial` to edit. Opened from Finance, whose tab row holds the Add button. */
 export const DebtModal: React.FC<{
@@ -47,19 +48,19 @@ export const DebtModal: React.FC<{
   };
 
   return (
-    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? 'Edit Debt' : 'Log Debt'} raw maxWidth="max-w-sm">
-      <ModalForm onSubmit={submit} submitLabel={initial ? 'Save Changes' : 'Log Debt'}>
-        <Field label="Type">
-          <Segmented options={[{ value: 'owed_to_me', label: 'Owed to Me' }, { value: 'owed_by_me', label: 'I Owe Them' }]} value={type} onChange={setType} />
+    <AppModal isOpen={isOpen} onClose={onClose} title={initial ? tr('Edit Debt') : tr('Log Debt')} raw maxWidth="max-w-sm">
+      <ModalForm onSubmit={submit} submitLabel={initial ? tr('Save Changes') : tr('Log Debt')}>
+        <Field label={tr('Type')}>
+          <Segmented options={[{ value: 'owed_to_me', label: tr('Owed to Me') }, { value: 'owed_by_me', label: tr('I Owe Them') }]} value={type} onChange={setType} />
         </Field>
-        <Field label="Name">
-          <TextInput type="text" placeholder="e.g. Aly, Hamed" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+        <Field label={tr('Name')}>
+          <TextInput type="text" placeholder={tr('e.g. Aly, Hamed')} value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
         </Field>
-        <Field label="Amount — EGP">
+        <Field label={tr('Amount — EGP')}>
           <SumInput look="amount" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
-        <Field label="Notes" optional>
-          <TextInput type="text" placeholder="e.g. Dinner cash back" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <Field label={tr('Notes|field')} optional>
+          <TextInput type="text" placeholder={tr('e.g. Dinner cash back')} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </ModalForm>
     </AppModal>
@@ -83,7 +84,7 @@ export const DebtsTab: React.FC<{
         <p className={captionLabel}>{title}</p>
         <div className="spring-group flex items-center gap-5">
           <MaskedValue disabled={!privacyMode} className="font-mono-main text-sm font-black" align="end">{formatEGP(total)}</MaskedValue>
-          <ActionButton onClick={() => onAdd(type)}>Add</ActionButton>
+          <ActionButton onClick={() => onAdd(type)}>{tr('Add')}</ActionButton>
         </div>
       </div>
       {list.length === 0 ? <EmptyState>{empty}</EmptyState> : (
@@ -91,8 +92,8 @@ export const DebtsTab: React.FC<{
           {list.map((debt, i) => (
             <ListRow key={debt.id} first={i === 0}>
               <div className="flex-1 min-w-0">
-                <p className="font-sans-main font-black text-base truncate">{debt.personName}</p>
-                {debt.notes && <p className="font-mono-main italic text-[11px] mt-1 text-ink/40">{debt.notes}</p>}
+                <p className="font-sans-main font-black text-base truncate">{trStored(debt.personName)}</p>
+                {debt.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{debt.notes}</p>}
               </div>
               <p className="font-mono-main font-black text-xl">{formatEGP(debt.amount)}</p>
               <InlineActions onEdit={() => onEdit(debt)} onRemove={() => setDebts(removeById(debts, debt.id))} />
@@ -105,8 +106,8 @@ export const DebtsTab: React.FC<{
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-      {column('owed_to_me', 'Owed to me', totals.owedToMe, receivable, 'Nobody owes you.')}
-      {column('owed_by_me', 'I owe', totals.owedByMe, payable, 'You owe nobody.')}
+      {column('owed_to_me', tr('Owed to me'), totals.owedToMe, receivable, tr('Nobody owes you.'))}
+      {column('owed_by_me', tr('I owe'), totals.owedByMe, payable, tr('You owe nobody.'))}
     </div>
   );
 };

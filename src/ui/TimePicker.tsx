@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useDismiss } from '@/ui/useDismiss';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
 import { to12Hour } from '@/domain/clock';
+import { tr } from '@/lib/i18n';
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
@@ -23,7 +24,7 @@ const Cell: React.FC<{ chosen: boolean; onClick: () => void; children: React.Rea
     role="option"
     aria-selected={chosen}
     onClick={onClick}
-    className={`${ROW} w-full shrink-0 rounded-full font-mono-main text-[13px] tabular-nums cursor-pointer transition-colors ${chosen ? 'bg-ink text-paper font-bold' : 'text-ink/70 hover:bg-ink/8 hover:text-ink'}`}
+    className={`${ROW} w-full shrink-0 rounded-full font-mono-main text-[14px] tabular-nums cursor-pointer transition-colors ${chosen ? 'bg-ink text-paper font-bold' : 'text-ink-soft hover:bg-ink/8 hover:text-ink'}`}
   >{children}</button>
 );
 
@@ -77,11 +78,11 @@ export function TimePicker({ value, onChange, ariaLabel, className = '' }: {
     <div
       ref={panelRef}
       style={{ position: 'fixed', left: at?.left ?? 0, top: at?.top ?? 0, width: at?.width, visibility: at ? 'visible' : 'hidden' }}
-      className="phone-sheet z-[10000] bg-paper-dark border border-ink/14 rounded-box p-2 flex gap-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
+      className="phone-sheet z-[10000] bg-paper-dark border border-ink/14 rounded-[22px] p-2 flex gap-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
     >
-      <Column label="Hour">{HOURS.map((n) => <Cell key={n} chosen={n === hour12} onClick={() => set(n, m, pm)}>{n}</Cell>)}</Column>
-      <Column label="Minute">{minutes.map((n) => <Cell key={n} chosen={n === m} onClick={() => set(hour12, n, pm)}>{pad(n)}</Cell>)}</Column>
-      <Column label="AM or PM">{(['AM', 'PM'] as const).map((p) => <Cell key={p} chosen={(p === 'PM') === pm} onClick={() => set(hour12, m, p === 'PM')}>{p}</Cell>)}</Column>
+      <Column label={tr('Hour')}>{HOURS.map((n) => <Cell key={n} chosen={n === hour12} onClick={() => set(n, m, pm)}>{n}</Cell>)}</Column>
+      <Column label={tr('Minute')}>{minutes.map((n) => <Cell key={n} chosen={n === m} onClick={() => set(hour12, n, pm)}>{pad(n)}</Cell>)}</Column>
+      <Column label={tr('AM or PM')}>{(['AM', 'PM'] as const).map((p) => <Cell key={p} chosen={(p === 'PM') === pm} onClick={() => set(hour12, m, p === 'PM')}>{p}</Cell>)}</Column>
     </div>
   );
 
@@ -94,10 +95,10 @@ export function TimePicker({ value, onChange, ariaLabel, className = '' }: {
         aria-expanded={open}
         aria-label={ariaLabel}
         onClick={() => setOpen((o) => !o)}
-        className={`w-full flex items-center justify-between gap-2 px-4 py-3 text-[15px] text-left font-mono-main text-ink bg-ink/5 border rounded-box outline-none transition-colors cursor-pointer ${open ? 'border-ink' : 'border-ink/12 hover:border-ink/40 focus-visible:border-ink'}`}
+        className={`w-full flex items-center justify-between gap-2 px-4 py-3 text-[16px] text-start font-mono-main text-ink bg-ink/5 border rounded-full outline-none transition-colors cursor-pointer ${open ? 'border-ink' : 'border-ink/12 hover:border-ink/40 focus-visible:border-ink'}`}
       >
         <span>{to12Hour(value)}</span>
-        <ChevronDown size={14} className={`text-ink/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={14} className={`text-ink-mute transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && createPortal(<><PhoneBackdrop onClose={() => setOpen(false)} />{panel}</>, document.body)}
     </div>

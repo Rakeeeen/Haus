@@ -1,9 +1,11 @@
+import { byLang } from '@/lib/i18n';
 import { useDoubleTap } from '@/features/home/useDoubleTap';
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ClockParts } from '@/domain/clock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { dockPose, SPRING } from '@/ui/springPose';
+import { dirSign, endMargin } from '@/lib/lang';
 import { MaskedValue, SidebarActiveVector } from '@/features/home/components/visuals';
 import type { CardId } from '@/features/home/useCardSelection';
 import type { DockTouch } from '@/features/home/useDockTouch';
@@ -56,6 +58,8 @@ export const Dock: React.FC<{
   onOpen: (card: DockCard, e: React.MouseEvent) => void;
 }> = ({ cards, activeCardId, systemCardId, zenActive, isLgUp, dockShift, touch, dockRef, waterFillLevel, clock, totalPhysical, onPick, onOpen }) => {
   const reduceMotion = useReducedMotion();
+  // The poses are worked out left to right; in Arabic they are mirrored here.
+  const flip = dirSign();
   const isSecondTap = useDoubleTap();
   const { hoveredCardId, setHoveredCardId, pressedCardId, pressCard, releaseCard } = touch;
 
@@ -65,7 +69,7 @@ export const Dock: React.FC<{
     <motion.div
       className="shrink-0"
       initial={false}
-      animate={isLgUp ? { width: zenActive ? 0 : 230, marginRight: zenActive ? -32 : 0 } : undefined}
+      animate={isLgUp ? { width: zenActive ? 0 : 230, [endMargin()]: zenActive ? -32 : 0 } : undefined}
       transition={SPRING}
       style={{ overflowX: isLgUp ? (zenActive ? 'hidden' : 'visible') : 'auto', overflowY: 'visible' }}
     >
@@ -73,7 +77,7 @@ export const Dock: React.FC<{
         ref={dockRef}
         className="relative flex lg:flex-col pb-3 lg:pb-0 w-max lg:w-[230px] -mx-6 px-6 lg:mx-0 lg:px-0"
         initial={false}
-        animate={{ x: isLgUp ? dockShift : 0 }}
+        animate={{ x: isLgUp ? dockShift * flip : 0 }}
         transition={SPRING}
       >
         <div
@@ -90,7 +94,7 @@ export const Dock: React.FC<{
               <motion.div
                 key={card.id}
                 initial={false}
-                animate={isLgUp ? { x: 0, y: pose.shift } : { x: pose.shift, y: 0 }}
+                animate={isLgUp ? { x: 0, y: pose.shift } : { x: pose.shift * flip, y: 0 }}
                 transition={SPRING}
                 onPointerDown={() => pressCard(card.id)}
                 onPointerUp={releaseCard}
@@ -106,18 +110,18 @@ export const Dock: React.FC<{
                 <motion.div
                   data-active={isActive || undefined}
                   initial={false}
-                  animate={{ top: -pose.edges.top, right: -pose.edges.right, bottom: -pose.edges.bottom, left: -pose.edges.left }}
+                  animate={{ top: -pose.edges.top, right: -(flip > 0 ? pose.edges.right : pose.edges.left), bottom: -pose.edges.bottom, left: -(flip > 0 ? pose.edges.left : pose.edges.right) }}
                   transition={SPRING}
                   // Only the card in use is solid. The rest are an outline over the page, so the eye has one place to land.
                   className={`absolute flex flex-col justify-between p-4 border rounded-card ${
                     isActive
                       ? 'bg-paper-dark border-ink text-ink'
-                      : 'bg-transparent border-dashed border-ink/30 text-ink/55 hover:text-ink hover:border-ink/50'
+                      : 'bg-transparent border-dashed border-ink/30 text-ink-mute hover:text-ink hover:border-ink/50'
                   }`}
                   style={{ transition: 'border-color 200ms ease, color 200ms ease, background-color 200ms ease' }}
                 >
                   <div className="flex justify-between items-start pointer-events-none">
-                    <span className="font-sans-main text-xs font-black tracking-tight uppercase truncate mr-2">{card.title}</span>
+                    <span className="font-sans-main text-xs font-black tracking-tight uppercase truncate me-2">{card.title}</span>
                     <div className="shrink-0 text-ink" style={{ opacity: isActive || hoveredCardId === card.id ? 1 : 0, transition: 'opacity 0.6s ease' }}>
                       <Vector {...(card.id === 'water' ? { fillLevel: waterFillLevel } : {})} {...(card.id === 'pomodoro' ? { paused: false } : {})} />
                     </div>
@@ -126,7 +130,7 @@ export const Dock: React.FC<{
                     {card.id === 'time' ? (
                       <span className="flex items-end gap-1.5 h-6 lg:h-[27px] pb-[5px]">
                         <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--ink)" height="14px" flush />
-                        <span className="font-mono-main text-[9px] font-bold leading-none">{clock.period}</span>
+                        <span className="font-mono-main text-[10px] font-bold leading-none">{byLang(clock.period, clock.period === 'PM' ? 'م' : 'ص')}</span>
                       </span>
                     ) : card.count ? (
                       <span className="flex items-end h-6 lg:h-[27px] pb-[5px]">
@@ -139,7 +143,7 @@ export const Dock: React.FC<{
                         {card.id === 'finance' && totalPhysical > 0 ? <MaskedValue>{card.metric}</MaskedValue> : card.metric}
                       </span>
                     )}
-                    <span className={`font-mono-main text-[8px] lg:text-[9px] tracking-wider font-bold uppercase block truncate ${isActive ? 'text-ink/50' : 'text-ink/40'}`}>
+                    <span className={`font-mono-main text-[10px] lg:text-[10px] tracking-wider font-bold uppercase block truncate ${isActive ? 'text-ink-mute' : 'text-ink-mute'}`}>
                       {card.subText}
                     </span>
                   </div>
@@ -154,13 +158,13 @@ export const Dock: React.FC<{
             column on desktop, and the arrow only ever needs the desktop column's maths. */}
         {systemCardId && !zenActive && (
           <motion.div
-            className="hidden lg:block absolute -left-10 z-10 pointer-events-none"
+            className="hidden lg:block absolute -start-10 z-10 pointer-events-none"
             style={{ top: 0 }}
             animate={{ y: (CARD_HEIGHT - ARROW_HEIGHT) / 2 + cards.findIndex((c) => c.id === systemCardId) * (CARD_HEIGHT + CARD_GAP), opacity: 1 }}
             initial={false}
             transition={SPRING}
           >
-            <SidebarActiveVector />
+            <span className="block rtl:-scale-x-100"><SidebarActiveVector /></span>
           </motion.div>
         )}
       </motion.div>

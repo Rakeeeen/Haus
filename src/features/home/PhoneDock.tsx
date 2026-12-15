@@ -6,15 +6,16 @@ import type { ClockParts } from '@/domain/clock';
 import type { DockCard } from '@/features/home/Dock';
 import type { CardId } from '@/features/home/useCardSelection';
 import { useDoubleTap } from '@/features/home/useDoubleTap';
+import { tr } from '@/lib/i18n';
 
 /** Names that fit a fifth of a phone's width. */
-const SHORT: Partial<Record<CardId, string>> = { pomodoro: 'Focus', finance: 'Money' };
+const SHORT: Partial<Record<CardId, string>> = { pomodoro: tr('Focus'), finance: tr('Money') };
 const FIGURE = 'font-mono-main text-[14px] font-black leading-none truncate max-w-full';
 
 const CellValue: React.FC<{ card: DockCard; clock: ClockParts; totalPhysical: number }> = ({ card, clock, totalPhysical }) => {
   if (card.id === 'time') return <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--ink)" height="11px" flush />;
   if (card.count) return <PixelCount value={card.count.value} of={card.count.of} height={12} />;
-  if (card.id === 'finance' && totalPhysical > 0) return <MaskedValue className="font-mono-main text-[11px] font-black leading-none whitespace-nowrap max-w-full overflow-hidden">{card.metric}</MaskedValue>;
+  if (card.id === 'finance' && totalPhysical > 0) return <MaskedValue className="font-mono-main text-[12px] font-black leading-none whitespace-nowrap max-w-full overflow-hidden">{card.metric}</MaskedValue>;
   return <span className={FIGURE}>{card.metric}</span>;
 };
 
@@ -32,7 +33,7 @@ export const PhoneDock: React.FC<{
 }> = ({ cards, activeCardId, clock, totalPhysical, onPick, onOpen }) => {
   const isSecondTap = useDoubleTap();
   return (
-    <nav aria-label="Cards" className="fixed inset-x-0 bottom-0 z-40 bg-paper/90 backdrop-blur-md border-t border-ink/10 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <nav aria-label={tr('Cards')} className="fixed inset-x-0 bottom-0 z-40 bg-paper/90 backdrop-blur-md border-t border-ink/10 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="spring-group grid gap-2" style={{ gridTemplateColumns: `repeat(${cards.length}, minmax(0, 1fr))` }}>
         {cards.map((card) => {
           const active = card.id === activeCardId;
@@ -45,7 +46,7 @@ export const PhoneDock: React.FC<{
               className={`push h-[76px] min-w-0 rounded-2xl flex flex-col items-center justify-between px-1 py-2 select-none ${
                 active
                   ? 'text-ink [--chrome-bg:var(--paper-dark)] [--chrome-border:var(--ink)]'
-                  : 'text-ink/55 [--chrome-border:color-mix(in_srgb,var(--ink)_26%,transparent)] before:!border-dashed'
+                  : 'text-ink-mute [--chrome-border:color-mix(in_srgb,var(--ink)_26%,transparent)] before:!border-dashed'
               }`}
             >
               <span className="font-sans-main text-[10px] font-black uppercase tracking-tight truncate max-w-full">{SHORT[card.id] ?? card.title}</span>

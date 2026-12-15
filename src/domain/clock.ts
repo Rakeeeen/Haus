@@ -1,3 +1,5 @@
+import { arabicCount, HOUR } from '@/domain/arabicCount';
+import { byLang, tr } from '@/lib/i18n';
 /** The zone the Home dock's Time card reads in — home. */
 export const HOME_TIME_ZONE = 'Africa/Cairo';
 
@@ -24,7 +26,12 @@ export const hoursFromHome = (timeZone: string, now: Date = new Date()): number 
   (zoneOffsetMs(timeZone, now.getTime()) - zoneOffsetMs(HOME_TIME_ZONE, now.getTime())) / 3_600_000;
 
 /** "+2 h", "−2 h", "same time". */
-export const offsetLabel = (hours: number): string => (hours === 0 ? 'same time' : `${hours > 0 ? '+' : '−'}${Math.abs(hours)} h`);
+export const offsetLabel = (hours: number): string => {
+  if (hours === 0) return tr('same time');
+  // In Arabic an offset is who is ahead of whom: "سابقنا بساعتين", "ورانا بساعة".
+  const by = arabicCount(Math.abs(hours), HOUR);
+  return byLang(`${hours > 0 ? '+' : '−'}${Math.abs(hours)} h`, `${hours > 0 ? 'سابقنا' : 'ورانا'} ب${/^\d/.test(by) ? `ـ${by}` : by}`);
+};
 
 /** The other zones, as the Home Time card lays them out: five for everyone, and `germany` for those it is given to (`extraClocksFor`). */
 export type WorldClockId = 'london' | 'dubai' | 'australia' | 'saudi' | 'oman' | 'germany';
@@ -91,7 +98,7 @@ export function to12Hour(hhmm: string): string {
   const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
   if (!match) return hhmm;
   const hour = Number(match[1]);
-  return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
+  return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? byLang('AM', 'ص') : byLang('PM', 'م')}`;
 }
 
 /** A moment as "9:05 AM" on the device's clock. */

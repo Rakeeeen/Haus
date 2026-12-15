@@ -27,13 +27,14 @@ import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { SplitModal, type SplitResult } from '@/features/finance/components/SplitModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
 import { pushUndo, valueStep, type Step } from '@/lib/undoStack';
+import { tr } from '@/lib/i18n';
 
 interface FinanceProps {
   navigate: (to: string) => void;
 }
 
-// Displayed as "Payit" — the tab id itself stays 'subscriptions' (it's just the UI label that changed).
-const TAB_LABELS: Partial<Record<FinanceTab, string>> = { subscriptions: 'Payit' };
+// 'subscriptions' is shown as "Payit": the tab id stayed, only the word changed.
+const TAB_LABELS: Record<FinanceTab, string> = { overview: tr('Overview'), sms: tr('SMS'), gold: tr('Gold'), subscriptions: tr('Payit'), debts: tr('Debts'), logs: tr('Logs') };
 // SMS sits second, so its count of waiting messages is in sight on a phone without scrolling the tabs.
 const TAB_OPTIONS = (['overview', 'sms', 'gold', 'subscriptions', 'debts', 'logs'] as const)
   .map((value) => ({ value, label: TAB_LABELS[value] }));
@@ -61,7 +62,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   // Refreshed at Fajr and Maghrib by `GoldPriceRefresher`; this only reads them.
   const goldPrices = useGoldPrices();
 
-  useEffect(() => { document.title = `${NAME} — Finance`; }, []);
+  useEffect(() => { document.title = `${NAME} — ${tr('Finance')}`; }, []);
 
   const openMove = (draft: MoveDraft) => setMoveModal({ open: true, draft });
 
@@ -172,27 +173,27 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     const parts: readonly Part[] = ['banks', 'buckets', 'logs', 'debts'];
     const step = snapshotStep(parts, pickParts(latest.current, parts));
     const result = handleMove(move, from, bucketMatch);
-    pushUndo({ label: 'Money move', undo: from ? withMessage(step, from, true) : step });
+    pushUndo({ label: tr('Money move'), undo: from ? withMessage(step, from, true) : step });
     return result;
   };
   const dismissSms = (item: PendingSms) => {
     inbox.drop(item);
-    pushUndo({ label: 'Dismissed a message', undo: valueStep((waiting: boolean) => (waiting ? inbox.put : inbox.drop)(item), false, true) });
+    pushUndo({ label: tr('Dismissed a message'), undo: valueStep((waiting: boolean) => (waiting ? inbox.put : inbox.drop)(item), false, true) });
   };
-  const handleSplitU = undoable('Split', ['banks', 'buckets', 'logs', 'debts', 'split'], handleSplit);
-  const saveDebtU = undoable('Debt change', ['debts'], saveDebt);
-  const setDebtsU = undoable('Debt change', ['debts'], setDebts);
-  const setSubscriptionsU = undoable('Payit change', ['subscriptions'], setSubscriptions);
-  const setGoldU = undoable('Gold change', ['gold'], setGold);
-  const removeLogU = undoable('Removed a log', ['logs'], removeLog);
-  const saveThndrU = undoable('Thndr change', ['thndr'], saveThndr);
+  const handleSplitU = undoable(tr('Split'), ['banks', 'buckets', 'logs', 'debts', 'split'], handleSplit);
+  const saveDebtU = undoable(tr('Debt change'), ['debts'], saveDebt);
+  const setDebtsU = undoable(tr('Debt change'), ['debts'], setDebts);
+  const setSubscriptionsU = undoable(tr('Payit change'), ['subscriptions'], setSubscriptions);
+  const setGoldU = undoable(tr('Gold change'), ['gold'], setGold);
+  const removeLogU = undoable(tr('Removed a log'), ['logs'], removeLog);
+  const saveThndrU = undoable(tr('Thndr change'), ['thndr'], saveThndr);
 
   return (
     <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main transition-colors duration-300">
 
       <PageHeader
-        crumbs={[{ label: 'Home', to: 'home' }, { label: 'Finance' }]}
-        title="Finances"
+        crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Finance') }]}
+        title={tr('Finances')}
         navigate={navigate}
         trailing={<PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
         aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}

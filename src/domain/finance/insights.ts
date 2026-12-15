@@ -1,3 +1,5 @@
+import { arabicCount, DAY, MONTH } from '@/domain/arabicCount';
+import { tr, byLang } from '@/lib/i18n';
 import type { Debt, FinanceBanks, FinanceBuckets, FinanceLog, GoldAsset, Subscription } from '@/domain/finance/types';
 import { nextRenewal } from '@/domain/finance/subscriptions';
 import { EMPTY_BANKS, EMPTY_BUCKETS } from '@/domain/finance/defaults';
@@ -43,7 +45,9 @@ export function upcomingRenewals(subs: Subscription[], now: Date = new Date(), l
 
 /** "Today", "in 5d", or "in 2mo" once it's far enough away that days stop being useful. */
 export const countdownLabel = (daysLeft: number) =>
-  daysLeft <= 0 ? 'Today' : daysLeft >= 60 ? `in ${Math.round(daysLeft / 30)}mo` : `in ${daysLeft}d`;
+  daysLeft <= 0 ? tr('Today') : daysLeft >= 60
+    ? byLang(`in ${Math.round(daysLeft / 30)}mo`, `بعد ${arabicCount(Math.round(daysLeft / 30), MONTH)}`)
+    : byLang(`in ${daysLeft}d`, `بعد ${arabicCount(daysLeft, DAY)}`);
 
 /** What others owe you and what you owe. */
 export function debtTotals(debts: Debt[]) {

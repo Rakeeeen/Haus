@@ -19,6 +19,8 @@ export interface Task {
   projectId: string | null;
   /** Every project it belongs to — a task can be in several. */
   projectIds: string[];
+  /** The sprint of one of its projects it was put in (see `sprintOfTask`: stale once the task leaves that project). */
+  sprintId: string | null;
   /** Who it is for, by name — the first of `assigneeUids` (what older code and the bot read). */
   assignee: string | null;
   /** The uid of the first person it is for, when that is a guest (null when it is Hamed's). */
@@ -76,6 +78,34 @@ export interface ProjectPrivate {
   /** The same id as the project it belongs to. */
   id: string;
   client: string | null;
+}
+
+export type SprintStatus = 'planned' | 'active' | 'done';
+
+/** What a sprint managed, kept when it is closed (what was left over has moved on by then). */
+export interface SprintResult { done: number; total: number; minutes: number }
+
+/** A fixed stretch of days with tasks chosen from one project. */
+export interface Sprint {
+  id: string;
+  projectId: string;
+  /** Its number within the project, from 1. */
+  no: number;
+  /** Optional; without one it is "Sprint {no}". */
+  name: string;
+  goal: string;
+  /** "YYYY-MM-DD", both days included. */
+  start: string;
+  end: string;
+  status: SprintStatus;
+  /** "What did you learn?", written when it is closed. */
+  learned: string;
+  result: SprintResult | null;
+  /** The project's members, who may read it (firestore.rules checks it). Hamed reads everything. */
+  viewerUids: string[];
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string | null;
 }
 
 export interface TaskComment {

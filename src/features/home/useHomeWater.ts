@@ -4,6 +4,7 @@ import { pushUndo, valueStep } from '@/lib/undoStack';
 import { isWaterClosedFor, type DayRole } from '@/domain/dayRules';
 import type { PrayerTimes } from '@/domain/devotion/prayer';
 import { WATER_GOAL } from '@/domain/waterPlant';
+import { tr } from '@/lib/i18n';
 
 /** Home's water: the count, whether the day is closed, and logging a glass from the card. */
 export function useHomeWater(role: DayRole, times: PrayerTimes | undefined, now: Date) {
@@ -14,7 +15,7 @@ export function useHomeWater(role: DayRole, times: PrayerTimes | undefined, now:
     if (locked || glasses >= WATER_GOAL) return;
     const before = glasses;
     setGlasses((g) => g + 1);
-    pushUndo({ label: 'A glass of water', undo: valueStep(setGlasses, before + 1, before) });
+    pushUndo({ label: tr('A glass of water'), undo: valueStep(setGlasses, before + 1, before) });
   };
   return { glasses, locked, fillLevel: Math.min(1, (glasses || 0) / WATER_GOAL), addCup };
 }

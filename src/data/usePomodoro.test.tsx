@@ -236,7 +236,7 @@ describe('focus packages', () => {
     tick(25 * 60);
     await settle();
     expect(result.current).toMatchObject({ mode: 'break', timeLeft: 300, isOvertime: false, sessions: 1 });
-    expect(taskTime()).toEqual({ t1: { minutes: 25, sessions: 1 } });
+    expect(taskTime()).toEqual({ t1: { minutes: 25, sessions: 1, days: { '2026-11-09': 25 } } });
     tick(300);
     expect(result.current).toMatchObject({ mode: 'focus', running: false, timeLeft: 1500, sessions: 1 });
     expect(store.get('pomodoro_checkpoint')).toBeNull();
@@ -250,7 +250,7 @@ describe('focus packages', () => {
     tick(15 * 60);
     act(() => result.current.saveProgress());
     expect(result.current).toMatchObject({ mode: 'break', timeLeft: 300, sessions: 1 });
-    expect(taskTime()).toEqual({ t1: { minutes: 15, sessions: 1 } });
+    expect(taskTime()).toEqual({ t1: { minutes: 15, sessions: 1, days: { '2026-11-09': 15 } } });
   });
 
   it('does not log it again when another device already has', async () => {

@@ -4,13 +4,14 @@ import { db } from '@/data/firebase';
 import { markDeleted } from '@/data/deltaSync';
 import { detachedNote, normalizeNote, staleNoteViewers } from '@/domain/work/notes';
 import { isInProject, OWNER_KEY, staleViewers, viewersOf } from '@/domain/work/sharing';
-import type { Note, Project, Task } from '@/domain/work/types';
-import { ADMIN_PROJECT_FIELDS, NOTES, PRIVATES, PROJECTS, TASKS, clean, projectsIn, type NewProject, type Ref } from '@/data/work/contract';
+import { sprintsOfProject, staleSprintViewers } from '@/domain/work/sprints';
+import type { Note, Project, Sprint, Task } from '@/domain/work/types';
+import { ADMIN_PROJECT_FIELDS, NOTES, PRIVATES, PROJECTS, SPRINTS, TASKS, clean, projectsIn, type NewProject, type Ref } from '@/data/work/contract';
 
-type Source = { uid: string | null; tasksRef: Ref<Task[]>; projectsRef: Ref<Project[]> };
+type Source = { uid: string | null; tasksRef: Ref<Task[]>; projectsRef: Ref<Project[]>; sprintsRef: Ref<Sprint[]> };
 
 /** Making, sharing and removing projects. */
-export function useProjectWrites({ uid, tasksRef, projectsRef }: Source) {
+export function useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef }: Source) {
   const addProject = useCallback(async (input: NewProject, client: string | null = null) => {
     const ref = doc(collection(db, PROJECTS));
     const at = new Date().toISOString();
@@ -41,6 +42,10 @@ export function useProjectWrites({ uid, tasksRef, projectsRef }: Source) {
       // Stamped like every other change to a task, so a device reading the tasks by their changes sees it.
       batch.set(doc(db, TASKS, id), { viewerUids, updatedAt: new Date().toISOString() }, { merge: true });
     }
+    // So are its sprints.
+    for (const { id, viewerUids } of staleSprintViewers(sprintsRef.current, { id: projectId, memberUids })) {
+      batch.set(doc(db, SPRINTS, id), { viewerUids, updatedAt: new Date().toISOString() }, { merge: true });
+    }
     // The project's notes are read by its members, so they follow the members too.
     const noteSnap = await getDocs(query(collection(db, NOTES), where('projectId', '==', projectId)));
     const here = noteSnap.docs.map((d) => normalizeNote({ ...(d.data() as Partial<Note>), id: d.id }));
@@ -65,6 +70,9 @@ export function useProjectWrites({ uid, tasksRef, projectsRef }: Source) {
         projectIds, projectId: projectIds[0] ?? null, viewerUids: viewersOf(task, projectsIn(projectsRef.current, projectIds)), updatedAt: new Date().toISOString(),
       }, { merge: true });
     }
+    // Its sprints go with it.
+    const sprints = sprintsOfProject(sprintsRef.current, id);
+    for (const sprint of sprints) batch.delete(doc(db, SPRINTS, sprint.id));
     // Its notes stay, with no project (and so read by their author alone).
     const noteSnap = await getDocs(query(collection(db, NOTES), where('projectId', '==', id)));
     for (const d of noteSnap.docs) batch.set(doc(db, NOTES, d.id), { ...detachedNote(normalizeNote({ ...(d.data() as Partial<Note>), id: d.id })), updatedAt: new Date().toISOString() }, { merge: true });
@@ -73,6 +81,7 @@ export function useProjectWrites({ uid, tasksRef, projectsRef }: Source) {
     await batch.commit();
     void markDeleted(PROJECTS, id);
     void markDeleted(PRIVATES, id);
+    for (const sprint of sprints) void markDeleted(SPRINTS, sprint.id);
   }, []);
 
   return { addProject, updateProject, setSharing, setClient, removeProject };

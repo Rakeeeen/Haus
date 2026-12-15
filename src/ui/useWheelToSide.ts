@@ -12,7 +12,7 @@ export function useWheelToSide(): (el: HTMLElement | null) => void {
   useEffect(() => {
     if (!row) return;
     const onWheel = (e: WheelEvent) => {
-      const next = wheelToScrollLeft(e, row);
+      const next = wheelToScrollLeft(e, row, getComputedStyle(row).direction === 'rtl');
       if (next === null) return;
       e.preventDefault();
       row.scrollLeft = next;

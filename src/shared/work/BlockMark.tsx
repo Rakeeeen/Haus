@@ -4,7 +4,7 @@ import { TIME_ICON } from '@/ui/sketchIcons.data';
 import { blockMarkLook, faceSlice } from '@/domain/work/blockMark';
 import type { BlockPlace } from '@/domain/work/blocks';
 
-const TONE = { now: 'text-[var(--sepia-mark)]', upcoming: 'text-ink/35', missed: 'text-rust/80', quiet: 'text-ink/20' } as const;
+const TONE = { now: 'text-[var(--sepia-mark)]', upcoming: 'text-ink-mute', missed: 'text-rust/80', quiet: 'text-ink-faint' } as const;
 /** How far the block's slice reaches on the clock's 1000-unit face: inside its rim. */
 const SLICE_RADIUS = 340;
 /** The hand eases to its new place when the minute turns. */

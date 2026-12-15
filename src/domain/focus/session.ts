@@ -170,6 +170,6 @@ export function sessionSavedOnce(
     logs: [session.entry, ...(saved.logs || [])],
     week: recordSession(weekOrSeed(saved.week ?? null, seed), session.dayIndex, session.entry.duration),
     notification: session.notification,
-    taskTime: addTaskTime(saved.taskTime || {}, session.entry.taskId, session.entry.duration),
+    taskTime: addTaskTime(saved.taskTime || {}, session.entry.taskId, session.entry.duration, new Date(session.notification.at)),
   };
 }

@@ -1,3 +1,4 @@
+import { locale } from '@/lib/lang';
 import React from 'react';
 import { FilterSelect } from '@/ui/FilterSelect';
 import { usePreference } from '@/data/usePreference';
@@ -7,14 +8,15 @@ import { DeleteButton } from '@/features/finance/components/lists';
 import { formatEGP } from '@/domain/finance/money';
 import { feesOf, groupLogsByDay, logsInRange, type LogRange } from '@/domain/finance/insights';
 import type { FinanceLog } from '@/domain/finance/types';
+import { tr, trStored } from '@/lib/i18n';
 
 const RANGES: Array<{ value: LogRange; label: string }> = [
-  { value: 'day', label: 'Today' },
-  { value: 'month', label: 'This month' },
-  { value: 'year', label: 'This year' },
+  { value: 'day', label: tr('Today') },
+  { value: 'month', label: tr('This month') },
+  { value: 'year', label: tr('This year') },
 ];
 
-const dayHeading = (date: Date) => date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+const dayHeading = (date: Date) => date.toLocaleDateString(locale(), { weekday: 'short', day: '2-digit', month: 'short' });
 
 /** The movements for today / this month / this year, grouped by day with what came in and went out. */
 export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => Promise<void> }> = ({ logs, removeLog }) => {
@@ -27,24 +29,24 @@ export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => 
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="font-sans-main font-black uppercase tracking-wide text-ink text-[13px]">Transaction Logs</h2>
-          {fees > 0 && <p className="font-mono-main text-[10px] text-ink/40 mt-1">InstaPay fees: {formatEGP(fees)}</p>}
+          <h2 className="font-sans-main font-black uppercase tracking-wide text-ink text-[14px]">{tr('Transaction Logs')}</h2>
+          {fees > 0 && <p className="font-mono-main text-[10px] text-ink-mute mt-1">{tr('InstaPay fees:')} {formatEGP(fees)}</p>}
         </div>
-        <FilterSelect label="Showing" value={range} onChange={setRange} options={RANGES} />
+        <FilterSelect label={tr('Showing')} value={range} onChange={setRange} options={RANGES} />
       </div>
 
       {days.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
-          <div className="w-10 h-10 border border-ink/12 rounded-box flex items-center justify-center text-ink/25"><Banknote size={18} /></div>
-          <p className="font-mono-main text-[11px] uppercase tracking-widest text-ink/25">No transactions</p>
+          <div className="w-10 h-10 border border-ink/12 rounded-box flex items-center justify-center text-ink-mute"><Banknote size={18} /></div>
+          <p className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute">{tr('No transactions')}</p>
         </div>
       ) : (
         <div className="space-y-8">
           {days.map((day) => (
             <section key={day.key}>
               <div className="flex items-baseline justify-between mb-3 border-b border-ink/12 pb-2">
-                <h3 className="font-mono-main text-[10px] font-bold uppercase tracking-[0.25em] text-ink/60">{dayHeading(day.date)}</h3>
-                <p className="font-mono-main text-[10px] text-ink/40 space-x-4">
+                <h3 className="font-mono-main text-[10px] font-bold uppercase tracking-[0.25em] text-ink-mute">{dayHeading(day.date)}</h3>
+                <p className="font-mono-main text-[10px] text-ink-mute space-x-4">
                   {day.deposits > 0 && <span>+{formatEGP(day.deposits)}</span>}
                   {day.withdrawals > 0 && <span>−{formatEGP(day.withdrawals)}</span>}
                 </p>
@@ -52,19 +54,19 @@ export const LogsTab: React.FC<{ logs: FinanceLog[]; removeLog: (id: string) => 
               <div className="space-y-2">
                 {day.logs.map((log) => {
                   const sign = log.type === 'assign' ? (log.amount < 0 ? '−' : '+') : log.type === 'deposit' ? '+' : '−';
-                  const name = log.type === 'assign' ? 'Assign' : log.type === 'deposit' ? 'Deposit' : 'Withdraw';
+                  const name = log.type === 'assign' ? tr('Assign') : log.type === 'deposit' ? tr('Deposit') : tr('Withdraw');
                   return (
                     <div key={log.id} className="card group px-6 py-4 flex items-center justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="font-sans-main font-black uppercase tracking-widest text-ink text-[13px]">
+                        <p className="font-sans-main font-black uppercase tracking-widest text-ink text-[14px]">
                           {name}
                           {log.mode && (
-                            <span className="font-mono-main font-normal text-ink/25 text-[10px]"> · {log.mode}{log.category ? ` · ${log.category}` : ''}</span>
+                            <span className="font-mono-main font-normal text-ink-mute text-[10px]"> · {trStored(log.mode)}{log.category ? ` · ${trStored(log.category)}` : ''}</span>
                           )}
                         </p>
-                        <p className="font-mono-main text-ink/40 mt-1 text-[11px]">
-                          {[log.bank, log.bucket].filter(Boolean).join(' · ') || 'No bucket'}
-                          {log.fee ? ` · fee ${formatEGP(log.fee)}` : ''}
+                        <p className="font-mono-main text-ink-mute mt-1 text-[12px]">
+                          {[log.bank, log.bucket].filter((n): n is string => !!n).map(trStored).join(' · ') || tr('No bucket')}
+                          {log.fee ? ` ${tr('· fee {fee}', { fee: formatEGP(log.fee) })}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">

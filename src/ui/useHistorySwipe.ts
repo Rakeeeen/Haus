@@ -25,7 +25,10 @@ function isTaken(target: EventTarget | null, dx: number): boolean {
     const style = getComputedStyle(el);
     if (style.overscrollBehaviorX === 'contain' || style.overscrollBehaviorX === 'none') return true;
     const scrolls = (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
-    if (scrolls && (dx < 0 ? el.scrollLeft > 0 : el.scrollLeft + el.clientWidth < el.scrollWidth - 1)) return true;
+    // Measured from the left edge: a right-to-left row's `scrollLeft` is 0 at its right end and negative from there.
+    const max = el.scrollWidth - el.clientWidth;
+    const fromLeft = style.direction === 'rtl' ? max + el.scrollLeft : el.scrollLeft;
+    if (scrolls && (dx < 0 ? fromLeft > 0 : fromLeft < max - 1)) return true;
   }
   return false;
 }

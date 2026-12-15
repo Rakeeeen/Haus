@@ -6,6 +6,7 @@ import { AppModal } from '@/ui/AppModal';
 import type { useAvatar } from '@/features/home/useAvatar';
 import { GuestsModal } from '@/features/home/components/GuestsModal';
 import { PauseModal } from '@/features/home/components/PauseModal';
+import { tr } from '@/lib/i18n';
 
 /** Which of Home's dialogs is open. */
 export type HomeDialog = 'guests' | 'pause' | 'logout' | 'fingerprint' | null;
@@ -23,8 +24,8 @@ export const HomeDialogs: React.FC<{
     <AppModal
       isOpen={avatar.failed}
       onClose={avatar.dismissFailure}
-      title="Upload failed"
-      confirm={{ message: 'Something went wrong while uploading your avatar. Please try again.', confirmText: 'Got it', cancelText: 'Dismiss', onConfirm: avatar.dismissFailure }}
+      title={tr('Upload failed')}
+      confirm={{ message: tr('Something went wrong while uploading your avatar. Please try again.'), confirmText: tr('Got it'), cancelText: tr('Dismiss'), onConfirm: avatar.dismissFailure }}
     />
     {isOwner && (
       <>
@@ -36,8 +37,8 @@ export const HomeDialogs: React.FC<{
     <AppModal
       isOpen={open === 'logout'}
       onClose={onClose}
-      title="Timer is running"
-      confirm={{ message: 'You have an active Pomodoro session. Logging out will stop your timer and unsaved progress will be lost.', confirmText: 'Log out', cancelText: 'Stay', onConfirm: () => { onClose(); void signOutUser(); } }}
+      title={tr('Timer is running')}
+      confirm={{ message: tr('You have an active Pomodoro session. Logging out will stop your timer and unsaved progress will be lost.'), confirmText: tr('Log out'), cancelText: tr('Stay'), onConfirm: () => { onClose(); void signOutUser(); } }}
     />
   </>
 );

@@ -11,6 +11,7 @@ import { PriorityChip, shortDate } from '@/features/work/components/chips';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
+import { tr } from '@/lib/i18n';
 
 /** The tasks as rows: the tick, the title, and what each is about. Opens a task on click. */
 export const TaskTable: React.FC<{
@@ -32,12 +33,12 @@ export const TaskTable: React.FC<{
   const today = dayKey(new Date());
   const sorted = sortTasks(tasks);
   const rows = blocks?.order(sorted) ?? sorted;
-  if (rows.length === 0) return <p className="font-mono-main text-[13px] text-ink/40 py-10 text-center">Nothing here.</p>;
+  if (rows.length === 0) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('Nothing here.')}</p>;
   return (
     <AutoHeight>
     <div className="card !p-0 overflow-hidden">
-      <div className="hidden md:grid grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px] gap-4 px-5 py-3 border-b border-ink/10 font-mono-main text-[11px] uppercase tracking-[0.2em] text-ink/35">
-        <span /> <span>Task</span> <span>Project</span> <span>Status</span> <span>Date</span> <span>Priority</span>
+      <div className="hidden md:grid grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px] gap-4 px-5 py-3 border-b border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute">
+        <span /> <span>{tr('Task')}</span> <span>{tr('Project')}</span> <span>{tr('Status')}</span> <span>{tr('Date')}</span> <span>{tr('Priority')}</span>
       </div>
       {rows.map((task) => {
         const place = blocks?.placeOf(task);
@@ -50,21 +51,21 @@ export const TaskTable: React.FC<{
         >
           {canEdit(task) ? <DoneTick done={task.status === 'done'} onToggle={() => onToggleDone(task)} /> : <span />}
           <span className="flex items-center justify-between gap-2 min-w-0">
-            <span dir="auto" className={`font-sans-main text-[15px] font-semibold leading-relaxed truncate text-left min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink/40' : ''}`}>{task.title || 'Untitled'}</span>
+            <span dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed truncate text-start min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</span>
             {blocks && <BlockMark place={place ?? null} open={isOpen(task)} />}
           </span>
-          <span dir="auto" className="col-start-2 md:col-start-auto font-mono-main text-[12px] leading-relaxed text-ink/50 truncate text-left">{projectLabel(task, projectName) ?? '—'}</span>
+          <span dir="auto" className="col-start-2 md:col-start-auto font-mono-main text-[12px] leading-relaxed text-ink-mute truncate text-start">{projectLabel(task, projectName) ?? '—'}</span>
           {/* On a phone the columns have no room, so what they say sits under the title. */}
           <span className="col-start-2 flex md:hidden flex-wrap items-center gap-2">
             <StatusPicker status={task.status} editable={!!onSetStatus && canEdit(task)} onPick={(next) => onSetStatus?.(task, next)} />
-            {task.date && <span className={`font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink/50'}`}>{shortDate(task.date)}</span>}
+            {task.date && <span className={`font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date)}</span>}
             <PriorityChip priority={task.priority} />
           </span>
           <span className="hidden md:flex items-center gap-2">
             <StatusPicker status={task.status} editable={!!onSetStatus && canEdit(task)} onPick={(next) => onSetStatus?.(task, next)} />
             {(personOf?.(task) ?? []).slice(0, 2).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={20} />)}
           </span>
-          <span className={`hidden md:block font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink/50'}`}>{shortDate(task.date) || '—'}</span>
+          <span className={`hidden md:block font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date) || '—'}</span>
           <span className="hidden md:block"><PriorityChip priority={task.priority} /></span>
         </div>
         </SwipeRow>

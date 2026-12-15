@@ -10,6 +10,7 @@ import type { Task } from '@/domain/work/types';
 import { CheerVector, TasksVector } from '@/features/home/components/visuals';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { BlockPlace } from '@/domain/work/blocks';
+import { tr } from '@/lib/i18n';
 
 type RowProps = {
   task: Task;
@@ -29,12 +30,12 @@ const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, on
     <div className="flex items-center gap-3 min-w-0 rounded-box bg-ink/5 px-3.5 py-2.5" onContextMenu={(e) => onContextMenu?.(e, task)}>
       <button
         type="button"
-        aria-label="Mark as done"
-        data-tip="Done"
+        aria-label={tr('Mark as done')}
+        data-tip={tr('Done')}
         onClick={(e) => { e.stopPropagation(); onFinish(task); }}
         className="shrink-0 w-5 h-5 rounded-full border border-ink/30 hover:border-ink hover:bg-ink/10 transition-colors"
       />
-      <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate text-left min-w-0 flex-1">{task.title || 'Untitled'}</span>
+      <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate text-start min-w-0 flex-1">{task.title || tr('Untitled')}</span>
       <Chip tone={TASK_TONE[task.status]} className="shrink-0">{statusLabel(task.status)}</Chip>
       {people.length > 0 && (
         <span className={`flex shrink-0 -space-x-1.5 ${people.length < 2 ? 'max-sm:hidden' : ''}`} aria-label={people.map((p) => p.name).join(', ')}>
@@ -70,7 +71,7 @@ export const TasksCardBody: React.FC<{
 }> = ({ today, oldTask, ready, cheer, projectName, peopleOf, onFinish, onContextMenu, blockOf }) => (
   <div className="flex-1 flex flex-col justify-between">
     <div className="flex justify-between items-start">
-      <BigCardTitle>TASKS</BigCardTitle>
+      <BigCardTitle>{tr('TASKS')}</BigCardTitle>
       <div className="text-ink">
         <TasksVector size={36} />
       </div>
@@ -81,17 +82,17 @@ export const TasksCardBody: React.FC<{
         {today.length > 0 ? (
           <>
             {today.slice(0, 5).map((task) => <TaskRow key={task.id} task={task} place={blockOf ? blockOf(task) : undefined} projectName={projectName} peopleOf={peopleOf} onFinish={onFinish} onContextMenu={onContextMenu} />)}
-            {today.length > 5 && <span className="font-mono-main text-[12px] text-ink/45">+{today.length - 5} more today</span>}
+            {today.length > 5 && <span className="font-mono-main text-[12px] text-ink-mute">+{today.length - 5} {tr('more today')}</span>}
           </>
         ) : oldTask ? (
           <>
-            <span className="font-mono-main text-[11px] font-bold uppercase tracking-widest text-ink/45">Old task — from before</span>
+            <span className="font-mono-main text-[12px] font-bold uppercase tracking-widest text-ink-mute">{tr('Old task — from before')}</span>
             <TaskRow task={oldTask} projectName={projectName} peopleOf={peopleOf} onFinish={onFinish} onContextMenu={onContextMenu} />
           </>
         ) : !ready ? null : (
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="shrink-0 text-ink"><CheerVector size={52} /></div>
-            <p key={cheer} className="font-sans-main text-[18px] sm:text-[20px] font-semibold leading-snug text-ink/70 min-w-0">{cheer}</p>
+            <p key={cheer} className="font-sans-main text-[18px] sm:text-[20px] font-semibold leading-snug text-ink-soft min-w-0">{cheer}</p>
           </div>
         )}
       </div>

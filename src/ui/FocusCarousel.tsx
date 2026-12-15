@@ -1,7 +1,9 @@
+import { tr } from '@/lib/i18n';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 
 import { SPRING } from '@/ui/springPose';
+import { dirSign, isRtl } from '@/lib/lang';
 import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPager';
 // Fraction of a page the content has to travel for a release to commit to
 // the next page instead of springing back.
@@ -13,16 +15,16 @@ function readStoredIndex(key: string | undefined, count: number): number {
   if (!key) return 0;
   try {
     const stored = Number(window.localStorage.getItem(key));
-    return Number.isInteger(stored) && stored >= 0 && stored < count ? stored : 0;
+    // A place past the end (a page since removed) opens the last one.
+    return Number.isInteger(stored) && stored >= 0 ? Math.min(stored, count - 1) : 0;
   } catch {
     return 0;
   }
 }
 
 /**
- * A horizontally swipeable set of pages with dot indicators underneath —
- * the Focus ring and the pixel-art face as two faces of the same card, on
- * both Home's mini card and the full /pomodoro page.
+ * A horizontally swipeable set of pages with dot indicators underneath — the
+ * timer's faces (TimerFaces), on Home's card and the Focus page.
  *
  * One motion value drives the track for every input: touch/mouse drag, and
  * a two-finger trackpad swipe (wheel events with horizontal delta). In both
@@ -44,6 +46,9 @@ export const FocusCarousel: React.FC<{
   const [index, setIndex] = useState(() => readStoredIndex(persistKey, count));
   const indexRef = useRef(index);
   const x = useMotionValue(0);
+  // Where page `i` sits: the pages run leftwards in English and rightwards in Arabic.
+  const rtl = isRtl();
+  const at = useCallback((i: number, w: number) => (rtl ? i * w : -i * w), [rtl]);
 
   // The active dot follows wherever the content actually is — the nearest
   // page to its live position — rather than waiting on a gesture-end event.
@@ -53,7 +58,7 @@ export const FocusCarousel: React.FC<{
   useMotionValueEvent(x, 'change', (v) => {
     const w = widthRef.current;
     if (!w) return;
-    const nearest = Math.max(0, Math.min(count - 1, Math.round(-v / w)));
+    const nearest = Math.max(0, Math.min(count - 1, Math.round((-v * dirSign()) / w)));
     setIndex((prev) => (prev === nearest ? prev : nearest));
   });
 
@@ -63,8 +68,8 @@ export const FocusCarousel: React.FC<{
     if (persistKey) {
       try { window.localStorage.setItem(persistKey, String(clamped)); } catch { /* storage unavailable — just don't remember */ }
     }
-    animate(x, -clamped * widthRef.current, SPRING);
-  }, [count, x, persistKey]);
+    animate(x, at(clamped, widthRef.current), SPRING);
+  }, [count, x, persistKey, at]);
 
   // Track the container width so page offsets stay in pixels (and snap
   // correctly) across resizes.
@@ -74,13 +79,13 @@ export const FocusCarousel: React.FC<{
     const measure = () => {
       widthRef.current = el.clientWidth;
       setWidth(el.clientWidth);
-      x.set(-indexRef.current * el.clientWidth);
+      x.set(at(indexRef.current, el.clientWidth));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [x]);
+  }, [x, at]);
 
   // Two-finger trackpad swipe. Has to be a non-passive native listener —
   // React's onWheel is passive, and without preventDefault a horizontal
@@ -95,9 +100,9 @@ export const FocusCarousel: React.FC<{
     /** Turns one page, or goes back, from where the swipe left the content. */
     const settle = (release: NonNullable<WheelStep['released']>) => {
       const w = widthRef.current;
-      const moved = x.get() - base;
-      // The content moves against the wheel's direction.
-      const flick = -release.velocity;
+      // Measured towards the next page: the content moves against the wheel's direction.
+      const moved = (x.get() - base) * dirSign();
+      const flick = -release.velocity * dirSign();
       if (moved < -w * COMMIT_FRACTION || (flick < -FLICK && moved < 0)) goTo(indexRef.current + 1);
       else if (moved > w * COMMIT_FRACTION || (flick > FLICK && moved > 0)) goTo(indexRef.current - 1);
       else goTo(indexRef.current);
@@ -111,8 +116,9 @@ export const FocusCarousel: React.FC<{
       const delta = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
       const step = swipes.step(delta, performance.now());
       // A new swipe counts from the page last chosen, even while the content is still on its way there.
-      if (step.started) base = -indexRef.current * w;
-      if (step.move) x.set(Math.min(Math.min(base + w, 0), Math.max(Math.max(base - w, -(count - 1) * w), x.get() - step.move)));
+      if (step.started) base = at(indexRef.current, w);
+      const [first, last] = [Math.min(0, at(count - 1, w)), Math.max(0, at(count - 1, w))];
+      if (step.move) x.set(Math.min(Math.min(base + w, last), Math.max(Math.max(base - w, first), x.get() - step.move)));
 
       window.clearTimeout(idleTimer);
       if (step.released) { settle(step.released); return; }
@@ -127,13 +133,14 @@ export const FocusCarousel: React.FC<{
       el.removeEventListener('wheel', onWheel);
       window.clearTimeout(idleTimer);
     };
-  }, [count, goTo, x]);
+  }, [count, goTo, x, at]);
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
     const w = widthRef.current;
-    const flicked = Math.abs(info.velocity.x) > 300;
-    if (info.offset.x < -w * COMMIT_FRACTION || (flicked && info.velocity.x < 0)) goTo(indexRef.current + 1);
-    else if (info.offset.x > w * COMMIT_FRACTION || (flicked && info.velocity.x > 0)) goTo(indexRef.current - 1);
+    const offset = info.offset.x * dirSign(), velocity = info.velocity.x * dirSign();
+    const flicked = Math.abs(velocity) > 300;
+    if (offset < -w * COMMIT_FRACTION || (flicked && velocity < 0)) goTo(indexRef.current + 1);
+    else if (offset > w * COMMIT_FRACTION || (flicked && velocity > 0)) goTo(indexRef.current - 1);
     else goTo(indexRef.current);
   };
 
@@ -151,7 +158,7 @@ export const FocusCarousel: React.FC<{
           className="flex"
           style={{ x }}
           drag={count > 1 ? 'x' : false}
-          dragConstraints={{ left: -(count - 1) * width, right: 0 }}
+          dragConstraints={{ left: Math.min(0, at(count - 1, width)), right: Math.max(0, at(count - 1, width)) }}
           dragElastic={0.12}
           dragMomentum={false}
           onDragEnd={handleDragEnd}
@@ -170,7 +177,7 @@ export const FocusCarousel: React.FC<{
             <button
               key={i}
               onClick={() => goTo(i)}
-              aria-label={`View ${i + 1}`}
+              aria-label={tr('View {n}', { n: i + 1 })}
               className="cursor-pointer p-1 -m-1"
             >
               <span

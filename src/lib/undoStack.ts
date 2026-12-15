@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -61,11 +62,11 @@ async function run(from: UndoEntry[], to: UndoEntry[], kind: 'undo' | 'redo'): P
   try {
     const inverse = await entry.undo();
     if (inverse) to.push({ label: entry.label, undo: inverse });
-    say(kind, kind === 'undo' ? 'Undid' : 'Redid', entry.label);
+    say(kind, tr(kind === 'undo' ? 'Undid' : 'Redid'), entry.label);
     return true;
   } catch (error) {
     console.warn(`Could not ${kind} "${entry.label}":`, error);
-    say(kind, `Couldn't ${kind}`, entry.label, true);
+    say(kind, tr(kind === 'undo' ? "Couldn't undo" : "Couldn't redo"), entry.label, true);
     return false;
   }
 }
@@ -74,15 +75,15 @@ async function run(from: UndoEntry[], to: UndoEntry[], kind: 'undo' | 'redo'): P
 export async function undoLast(): Promise<boolean> {
   if (undone.length) return run(undone, redone, 'undo');
   const brought = await fallback?.().catch(() => null);
-  if (brought) { say('undo', 'Brought back', brought); return true; }
-  say('undo', 'Undo', 'Nothing to undo yet', true);
+  if (brought) { say('undo', tr('Brought back'), brought); return true; }
+  say('undo', tr('Undo'), tr('Nothing to undo yet'), true);
   return false;
 }
 
 /** Does again what was last undone. */
 export async function redoLast(): Promise<boolean> {
   if (redone.length) return run(redone, undone, 'redo');
-  say('redo', 'Redo', 'Nothing to redo', true);
+  say('redo', tr('Redo'), tr('Nothing to redo'), true);
   return false;
 }
 

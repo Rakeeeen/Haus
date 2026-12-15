@@ -4,8 +4,12 @@ import { AppModal } from '@/ui/AppModal';
 import type { DaySnapshot } from '@/domain/dailyJournal';
 import { fullFocus, monthTip } from '@/domain/fingerprint';
 import { MonthFingerprint } from '@/features/home/components/visuals';
+import { byLang, tr } from '@/lib/i18n';
 
-const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTH_NAMES = byLang(
+  ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+  ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+);
 
 /** When the first tile appears, after the dialog itself has come most of the way (it comes out of the name, which is far away). */
 const TILES_AFTER = 0.18;
@@ -37,7 +41,7 @@ const MonthTile = React.memo(function MonthTile({ index, year, current, future, 
       className={`flex flex-col items-center gap-2 p-3 max-sm:py-5 border rounded-box ${
         current ? 'bg-paper border-ink text-ink'
         : hasData ? 'bg-paper border-transparent text-ink'
-        : 'border-dashed border-ink/20 text-ink/40'
+        : 'border-dashed border-ink/20 text-ink-mute'
       }`}
       data-active={current || undefined}
       data-tip={hasData ? monthTip(days) : undefined}
@@ -49,8 +53,8 @@ const MonthTile = React.memo(function MonthTile({ index, year, current, future, 
           <div className="w-1 h-1 rounded-full bg-ink/20" />
         </div>
       )}
-      <div className={`font-mono-main text-[9px] font-bold tracking-[0.2em] ${current ? 'text-ink' : 'text-ink/50'}`}>{MONTH_NAMES[index]}</div>
-      {hasData && <div className="font-mono-main text-[8px] text-ink/40">{count}d</div>}
+      <div className={`font-mono-main text-[10px] font-bold tracking-[0.2em] ${current ? 'text-ink' : 'text-ink-mute'}`}>{MONTH_NAMES[index]}</div>
+      {hasData && <div className="font-mono-main text-[10px] text-ink-mute">{count}d</div>}
     </motion.div>
   );
 });
@@ -76,7 +80,7 @@ export const FingerprintModal: React.FC<{
       maxWidth="max-w-2xl"
       title={
         <div>
-          <div className="font-mono-main text-[10px] font-bold tracking-[0.25em] uppercase mb-2 text-ink/40">Annual fingerprint</div>
+          <div className="font-mono-main text-[10px] font-bold tracking-[0.25em] uppercase mb-2 text-ink-mute">{tr('Annual fingerprint')}</div>
           <div className="text-silver font-sans-main text-5xl font-black tracking-tight">{year}</div>
         </div>
       }

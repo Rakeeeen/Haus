@@ -1,6 +1,7 @@
 import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import type { MoneyMove } from '@/domain/finance/moves';
 import { sumOf } from '@/domain/finance/insights';
+import { tr } from '@/lib/i18n';
 
 /** EGP assigned to each bucket. */
 export type Allocations = Partial<Record<keyof FinanceBuckets, number>>;
@@ -73,18 +74,18 @@ export function applyAssignment(buckets: FinanceBuckets, allocations: Allocation
 
 /** Why an income split can't be saved, or null. */
 export function incomeError(income: Income): string | null {
-  if (!Number.isFinite(income.amount) || income.amount <= 0) return 'Enter the amount';
-  if (allocationTotal(income.allocations) > income.amount) return 'Split is more than the income';
+  if (!Number.isFinite(income.amount) || income.amount <= 0) return tr('Enter the amount');
+  if (allocationTotal(income.allocations) > income.amount) return tr('Split is more than the income');
   return null;
 }
 
 /** Why an assignment can't be saved, or null. `free` decides the direction: positive moves free money into buckets, negative takes it back out. */
 export function assignmentError(buckets: FinanceBuckets, free: number, allocations: Allocations): string | null {
   const total = allocationTotal(allocations);
-  if (total <= 0) return 'Enter amounts';
-  if (total > Math.abs(free)) return free > 0 ? 'More than your free money' : 'More than the shortfall';
+  if (total <= 0) return tr('Enter amounts');
+  if (total > Math.abs(free)) return free > 0 ? tr('More than your free money') : tr('More than the shortfall');
   if (free < 0) {
-    for (const key of BUCKET_ORDER) if ((allocations[key] || 0) > (buckets[key] || 0)) return 'More than the bucket holds';
+    for (const key of BUCKET_ORDER) if ((allocations[key] || 0) > (buckets[key] || 0)) return tr('More than the bucket holds');
   }
   return null;
 }
@@ -127,5 +128,5 @@ export function matchBucket(buckets: FinanceBuckets, bucket: keyof FinanceBucket
 
 /** Why it can't be set: the buckets can't be given more than the banks hold. Taking out of one is always allowed. */
 export function bucketMatchError(banks: FinanceBanks, buckets: FinanceBuckets, match: BucketMatch): string | null {
-  return match.delta > 0 && freeMoneyOf(banks, { ...buckets, [match.bucket]: match.value }) < 0 ? 'More than the banks hold' : null;
+  return match.delta > 0 && freeMoneyOf(banks, { ...buckets, [match.bucket]: match.value }) < 0 ? tr('More than the banks hold') : null;
 }

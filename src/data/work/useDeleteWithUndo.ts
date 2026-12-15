@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dropUndo, pushUndo, type Step, type UndoEntry } from '@/lib/undoStack';
 import type { Task } from '@/domain/work/types';
@@ -50,7 +51,7 @@ export function useDeleteWithUndo({ removeTask, stepsRef }: Source) {
   const pendingEntryRef = useRef<UndoEntry | null>(null);
   const deleteTaskWithUndo = useCallback((task: Task) => {
     startPending(task);
-    pendingEntryRef.current = pushUndo({ label: `Deleted “${task.title || 'Untitled'}”`, undo: deleteUndoStep(task) });
+    pendingEntryRef.current = pushUndo({ label: tr('Deleted “{title}”', { title: task.title || tr('Untitled') }), undo: deleteUndoStep(task) });
   }, [startPending, deleteUndoStep]);
   /** The bar's "Undo": cancels the delete, and takes it off the pile of what ⌘Z undoes (it has been dealt with). */
   const undoDelete = useCallback(() => {

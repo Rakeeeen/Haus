@@ -1,4 +1,3 @@
-import { statusLabel } from '@/domain/work/tasks';
 import type { TaskStatus } from '@/domain/work/types';
 
 /**
@@ -6,8 +5,6 @@ import type { TaskStatus } from '@/domain/work/types';
  * are written; firestore.rules lets an approved guest add an entry about themself and nobody else's, and only Hamed read it.
  */
 export type ActivityType = 'entered' | 'task_created' | 'task_status' | 'task_deleted' | 'comment' | 'step';
-
-export const ACTIVITY_TYPES: readonly ActivityType[] = ['entered', 'task_created', 'task_status', 'task_deleted', 'comment'];
 
 export interface ActivityEntry {
   id: string;
@@ -25,6 +22,8 @@ export interface ActivityEntry {
 /** The longest sentence an entry keeps (firestore.rules refuses a longer one). */
 export const MAX_ACTIVITY_TEXT = 240;
 const clip = (text: string, max = 80) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+// Kept in English (they are stored, and the bot reads them); `activityShown` words them for the screen.
+const STATUS_WORDS: Record<TaskStatus, string> = { todo: 'To do', doing: 'Doing', hold: 'On hold', done: 'Done', dropped: 'Dropped' };
 const titled = (title: string) => `“${clip(title.trim() || 'Untitled')}”`;
 
 export const enteredText = (cameWithCode: boolean) => (cameWithCode ? 'Entered the code and came in' : 'Opened Haus');
@@ -32,7 +31,7 @@ export const createdText = (title: string) => `Added the task ${titled(title)}`;
 export const deletedText = (title: string) => `Deleted the task ${titled(title)}`;
 export const commentedText = (title: string) => `Commented on ${titled(title)}`;
 export const statusChangeText = (title: string, from: TaskStatus, to: TaskStatus) =>
-  `Moved ${titled(title)} from ${statusLabel(from)} to ${statusLabel(to)}`;
+  `Moved ${titled(title)} from ${STATUS_WORDS[from]} to ${STATUS_WORDS[to]}`;
 
 /** One person's entries, or everyone's (`uid` null), newest first. */
 export function entriesOf(entries: readonly ActivityEntry[], uid: string | null): ActivityEntry[] {
