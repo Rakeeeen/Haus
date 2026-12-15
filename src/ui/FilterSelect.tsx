@@ -35,13 +35,15 @@ const FilterSearch = ({ typed, onType }: { typed: string; onType: (value: string
  * from. For narrowing a list or a chart (a period, a range) — page-level navigation uses
  * Tabs instead.
  */
-export function FilterSelect<T extends string>({ label, options, value, onChange, className = '' }: {
+export function FilterSelect<T extends string>({ label, options, value, onChange, className = '', triggerClassName }: {
   /** What is being filtered, shown dimmed before the current choice. */
   label: string;
   options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  /** Given where the trigger stands in a row of full-size buttons: it is drawn as one of them, with these classes. */
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -53,7 +55,7 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
 
   return (
     <div ref={rootRef} className={`relative inline-block ${className}`}>
-      <Button tone="outline" size="sm" aria-haspopup="listbox" aria-expanded={open} onClick={() => { setTyped(''); setOpen((o) => !o); }}>
+      <Button tone="outline" size={triggerClassName ? 'md' : 'sm'} className={triggerClassName} aria-haspopup="listbox" aria-expanded={open} onClick={() => { setTyped(''); setOpen((o) => !o); }}>
         <span className="text-ink-mute">{label}</span>
         <span>{current?.label}</span>
         <ChevronDown size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />

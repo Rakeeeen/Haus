@@ -534,10 +534,10 @@ before React can re-render, so effects that restart on a state change never get 
   Confirm, and the log keeps `smsKey` so a message booked twice is pointed out. `data/useSmsInbox.ts` is the only reader. Test
   messages are made up: real ones carry names and account numbers. The page no longer shows the Shortcut's address and key
   (it was set up once; to set up another phone, read the key from `dashboard/sms_key` and post to `.../documents/sms_inbox`).
-- **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer is `FocusStage`, with no card: the task it is on
-  (`FocusTaskPicker`: today's open tasks only, `focusTaskOptions`), the clock (`FocusFaces`, drawing `ui/TimerFaces`:
-  the pixel clock or the hourglass, shared with Home's card), one row to run it (`FocusControls`: reset, play, and the length,
-  Done or Skip Break) and today's sessions (`FocusToday`, from `domain/focus/today.ts`). The chart tab is `FocusAnalysis`. The pixel faces live in `ui/`: `PixelDigits`, `PixelClock`
+- **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer tab is `FocusStage`: one card in three bands —
+  the task (`FocusTaskPicker`: today's open tasks only, `focusTaskOptions`), the clock (`FocusFaces`, drawing
+  `ui/TimerFaces`: the pixel clock or the hourglass, shared with Home's card) under one status line, and a row of equal
+  buttons (`FocusControls`) — with today's sessions listed beside it (`FocusToday`, from `domain/focus/today.ts`). The chart tab is `FocusAnalysis`. The pixel faces live in `ui/`: `PixelDigits`, `PixelClock`
   (the timer's clock), `PixelWallClock` (the Home clock, its emblems in `clockEmblems.ts`), sharing the geometry in `pixelClockFace.tsx`.
 - **Finance's screens** are tested through `features/finance/Finance.test.tsx`, with `useFinance` replaced by plain state.
 - **The bot's HTTP API** (`backend/src/server.js`) listens on this machine only, answers only Haus's own origins, and accepts only a

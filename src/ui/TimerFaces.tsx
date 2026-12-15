@@ -18,13 +18,13 @@ export interface TimerReading {
   overtime: boolean;
 }
 
-/** `page` is the Focus page's large clock; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
+/** `page` is the Focus page's clock, side by side at every width; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
 const SIZES = {
   page: {
-    face: 'w-full min-h-[220px] sm:min-h-[232px] flex items-center justify-center max-sm:flex-col gap-5 sm:gap-10',
-    digits: 'min-w-0 flex-1 max-w-[360px] max-sm:flex-none max-sm:w-full',
-    dial: { wide: 'clamp(108px, 18vw, 180px)', phone: 'clamp(108px, 18vw, 180px)' },
-    glass: { wide: 'clamp(128px, 20vw, 200px)', phone: 'clamp(128px, 20vw, 200px)' },
+    face: 'w-full min-h-[120px] flex items-center justify-center gap-4 sm:gap-8',
+    digits: 'shrink-0 w-[176px] sm:w-[232px]',
+    dial: { wide: '96px', phone: '76px' },
+    glass: { wide: '104px', phone: '84px' },
   },
   card: {
     face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-6',
