@@ -133,7 +133,7 @@ export function createTools(source, now = () => new Date()) {
     },
     {
       name: 'haus_notes',
-      description: 'The notes (titles only; open one with haus_note).',
+      description: "The notes and Hamed's pages (titles only; open one with haus_note). A page (kind 'page') can sit inside another (parentId).",
       inputSchema: object({ search: text('Part of a title or of the text'), project: text('Part of a project name') }),
       run: async ({ search, project } = {}) => {
         const [notes, projects] = await Promise.all([source.list('work_notes'), source.list('work_projects')]);
@@ -142,12 +142,12 @@ export function createTools(source, now = () => new Date()) {
           .filter((n) => (!search || matches(n.title, search) || matches(n.markdown, search)) && (!project || matches(nameOf(n.projectId), project)))
           .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
           .slice(0, MAX_ROWS)
-          .map((n) => ({ id: n.id, title: n.title, project: nameOf(n.projectId), updatedAt: n.updatedAt }));
+          .map((n) => ({ id: n.id, kind: n.kind === 'page' ? 'page' : 'note', title: n.title, project: nameOf(n.projectId), ...(n.kind === 'page' ? { parentId: n.parentId ?? null } : {}), updatedAt: n.updatedAt }));
       },
     },
     {
       name: 'haus_note',
-      description: "One note's text, as Markdown.",
+      description: "One note's or page's text, as Markdown.",
       inputSchema: object({ id: text('From haus_notes') }, ['id']),
       run: async ({ id } = {}) => {
         const note = (await source.list('work_notes')).find((n) => n.id === id);
@@ -196,6 +196,6 @@ export function reportInput(values) {
     pomodoroWeek: get('pomodoro_week', null), pomodoroHistory: get('pomodoro_history', {}), pomodoroLogs: get('pomodoro_logs', []),
     banks: get('finance_banks', {}), buckets: get('finance_buckets', {}), gold: get('finance_gold', []), goldPrices: get('gold_prices', null),
     thndr: get('finance_thndr', []), thndrFlows: get('finance_thndr_flows', []), subscriptions: get('finance_subscriptions', []),
-    debts: get('finance_debts', []), logs: get('finance_logs', []),
+    debts: get('finance_debts', []), logs: get('finance_logs', []), salary: get('finance_salary', null), bucketList: get('finance_bucket_list', null),
   };
 }

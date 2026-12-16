@@ -4,11 +4,11 @@ import { sumOf } from '@/domain/finance/insights';
 import { tr } from '@/lib/i18n';
 
 /** EGP assigned to each bucket. */
-export type Allocations = Partial<Record<keyof FinanceBuckets, number>>;
+export type Allocations = Partial<Record<string, number>>;
 /** Each bucket's share of an income, 0–100. */
-export type Percentages = Partial<Record<keyof FinanceBuckets, number>>;
+export type Percentages = Partial<Record<string, number>>;
 
-export const BUCKET_ORDER: Array<keyof FinanceBuckets> = ['mustaqbal', 'tawarr2', 'basmala', 'sadaqa'];
+const keysOf = (a: Allocations) => Object.keys(a);
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
@@ -19,19 +19,19 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  */
 export const freeMoneyOf = (banks: FinanceBanks, buckets: FinanceBuckets) => cents(sumOf(banks) - sumOf(buckets));
 
-export const allocationTotal = (a: Allocations) => cents(BUCKET_ORDER.reduce((s, k) => s + (a[k] || 0), 0));
+export const allocationTotal = (a: Allocations) => cents(keysOf(a).reduce((s, k) => s + (a[k] || 0), 0));
 
 /** What's left of `amount` once `allocations` are taken out (negative when over-allocated). */
 export const remainderOf = (amount: number, allocations: Allocations) => cents(amount - allocationTotal(allocations));
 
 /**
- * Turns remembered percentages into whole-pound amounts for `amount`. Never hands out more
- * than there is; whatever is left stays unassigned.
+ * Turns remembered percentages into whole-pound amounts for `amount`, for the buckets there are now (`ids`, in their order).
+ * Never hands out more than there is; whatever is left stays unassigned.
  */
-export function suggestAllocations(amount: number, percents: Percentages): Allocations {
+export function suggestAllocations(amount: number, percents: Percentages, ids: readonly string[]): Allocations {
   const out: Allocations = {};
   let left = Math.max(0, Math.floor(amount));
-  for (const key of BUCKET_ORDER) {
+  for (const key of ids) {
     const pct = percents[key] || 0;
     if (pct <= 0) continue;
     const share = Math.min(left, Math.floor((amount * pct) / 100));
@@ -46,7 +46,7 @@ export function suggestAllocations(amount: number, percents: Percentages): Alloc
 export function toPercentages(allocations: Allocations, amount: number): Percentages {
   const out: Percentages = {};
   if (amount <= 0) return out;
-  for (const key of BUCKET_ORDER) {
+  for (const key of keysOf(allocations)) {
     const value = allocations[key] || 0;
     if (value > 0) out[key] = Math.round((value / amount) * 1000) / 10;
   }
@@ -58,7 +58,7 @@ export interface Income { bank: keyof FinanceBanks; amount: number; allocations:
 /** An income arriving in a bank and being split across buckets; the rest stays free. */
 export function applyIncome(banks: FinanceBanks, buckets: FinanceBuckets, income: Income) {
   const nextBuckets = { ...buckets };
-  for (const key of BUCKET_ORDER) nextBuckets[key] = cents((buckets[key] || 0) + (income.allocations[key] || 0));
+  for (const key of keysOf(income.allocations)) nextBuckets[key] = cents((buckets[key] || 0) + (income.allocations[key] || 0));
   return {
     banks: { ...banks, [income.bank]: cents((banks[income.bank] || 0) + income.amount) },
     buckets: nextBuckets,
@@ -68,7 +68,7 @@ export function applyIncome(banks: FinanceBanks, buckets: FinanceBuckets, income
 /** Bucket-only change: +1 moves free money into buckets, −1 takes money out of them (the bank already lost it). */
 export function applyAssignment(buckets: FinanceBuckets, allocations: Allocations, direction: 1 | -1): FinanceBuckets {
   const next = { ...buckets };
-  for (const key of BUCKET_ORDER) next[key] = cents((buckets[key] || 0) + direction * (allocations[key] || 0));
+  for (const key of keysOf(allocations)) next[key] = cents((buckets[key] || 0) + direction * (allocations[key] || 0));
   return next;
 }
 
@@ -85,7 +85,7 @@ export function assignmentError(buckets: FinanceBuckets, free: number, allocatio
   if (total <= 0) return tr('Enter amounts');
   if (total > Math.abs(free)) return free > 0 ? tr('More than your free money') : tr('More than the shortfall');
   if (free < 0) {
-    for (const key of BUCKET_ORDER) if ((allocations[key] || 0) > (buckets[key] || 0)) return tr('More than the bucket holds');
+    for (const key of keysOf(allocations)) if ((allocations[key] || 0) > (buckets[key] || 0)) return tr('More than the bucket holds');
   }
   return null;
 }
@@ -118,9 +118,9 @@ export function matchMove(banks: FinanceBanks, bank: keyof FinanceBanks, actual:
 }
 
 /** A bucket set by hand to what it should hold: the banks don't move, only how their money is divided. */
-export interface BucketMatch { bucket: keyof FinanceBuckets; value: number; delta: number }
+export interface BucketMatch { bucket: string; value: number; delta: number }
 
-export function matchBucket(buckets: FinanceBuckets, bucket: keyof FinanceBuckets, actual: number): BucketMatch | null {
+export function matchBucket(buckets: FinanceBuckets, bucket: string, actual: number): BucketMatch | null {
   const delta = cents(actual - (buckets[bucket] || 0));
   if (!Number.isFinite(delta) || delta === 0 || actual < 0) return null;
   return { bucket, value: cents(actual), delta };

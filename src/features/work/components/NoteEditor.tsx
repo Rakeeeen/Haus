@@ -1,58 +1,51 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Extension, type Editor, type Range } from '@tiptap/core';
+import { Extension } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
+import { TableKit } from '@tiptap/extension-table';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
-import { Button } from '@/ui/Button';
 import { tr } from '@/lib/i18n';
+import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/components/noteBlocks';
+import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
+import { LineDirection } from '@/features/work/components/lineDirection';
+import { PageLink, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 
 /**
- * The page editor of a note: Markdown in, Markdown out, with what Notion's has — type "/" for blocks, "# " "- " "[] " "> "
- * for the usual shortcuts, bold/italic with the keys — and each block reads in its own direction, so Arabic and English
- * can follow each other on a page. It is only for typing; where the text is kept and when it is saved is the page's job.
+ * The editor of a note or a page: Markdown in, Markdown out, with what Notion's has — type "/" for blocks (tables, and on a
+ * page a page inside it), "# " "- " "[] " "> " for the usual shortcuts, bold/italic with the keys or the little menu over a
+ * selection — and each line reads in its own direction (lineDirection.ts), so Arabic and English can follow each other.
+ * It is only for typing; where the text is kept and when it is saved is the page's job.
  */
 
-// Each line of text takes the direction of its own first letter (dir="auto"), as a Notion page does. Lists and quotes keep
-// the page's side: `auto` on them finds no text of their own (their lines have `dir`) and would always fall to the left.
-const AutoDirection = Extension.create({
-  name: 'autoDirection',
-  addGlobalAttributes() {
-    return [{
-      types: ['paragraph', 'heading'],
-      attributes: { dir: { default: 'auto', parseHTML: () => 'auto', renderHTML: () => ({ dir: 'auto' }) } },
-    }];
-  },
-});
+type SlashItem = NoteBlock;
 
-interface SlashItem { title: string; hint: string; run: (editor: Editor, range: Range) => void }
-
-const SLASH_ITEMS: readonly SlashItem[] = [
-  { title: tr('Text'), hint: tr('Plain paragraph'), run: (e, r) => e.chain().focus().deleteRange(r).setParagraph().run() },
-  { title: tr('Heading {n}', { n: 1 }), hint: tr('Big title'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 1 }).run() },
-  { title: tr('Heading {n}', { n: 2 }), hint: tr('Section'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 2 }).run() },
-  { title: tr('Heading {n}', { n: 3 }), hint: tr('Small section'), run: (e, r) => e.chain().focus().deleteRange(r).setNode('heading', { level: 3 }).run() },
-  { title: tr('Bulleted list'), hint: tr('A list with dots'), run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
-  { title: tr('Numbered list'), hint: tr('A list with numbers'), run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
-  { title: tr('To-do list'), hint: tr('Things to tick'), run: (e, r) => e.chain().focus().deleteRange(r).toggleTaskList().run() },
-  { title: tr('Quote'), hint: tr('Set a passage apart'), run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
-  { title: tr('Code'), hint: tr('Monospace block'), run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
-  { title: tr('Divider'), hint: tr('A line across the page'), run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
-];
+const MENU_W = 288;
 
 interface Menu { items: SlashItem[]; selected: number; left: number; top: number; command: (item: SlashItem) => void }
 
-/** `editable` false shows the page as plain reading: no toolbar, no cursor, no "/" menu. */
-export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: string) => void; editable?: boolean }> = ({ markdown, onChange, editable = true }) => {
+/**
+ * `editable` false shows the page as plain reading: no cursor, no menus. `pages` (on a page) adds pages inside it: "Page" in
+ * the "/" menu, and their blocks.
+ */
+export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: string) => void; editable?: boolean; pages?: PageLinkHost }> = ({
+  markdown, onChange, editable = true, pages,
+}) => {
+  // The editor is made once; the page's latest ways in are read through this.
+  const host = useRef<PageLinkHost | null>(pages ?? null);
+  host.current = pages ?? null;
+  const lastSaved = useRef<string | null>(null);
+  const blocks = useRef(pages ? [NOTE_BLOCKS[0], pageBlock(host), ...NOTE_BLOCKS.slice(1)] : NOTE_BLOCKS).current;
   const [menu, setMenu] = useState<Menu | null>(null);
   // The suggestion plugin calls back from outside React; it reads the latest menu through this.
   const menuRef = useRef<Menu | null>(null);
   const show = (props: SuggestionProps<SlashItem, SlashItem>, selected = 0) => {
     const rect = props.clientRect?.();
     const next = props.items.length && rect
-      ? { items: props.items, selected: Math.min(selected, props.items.length - 1), left: rect.left, top: rect.bottom + 6, command: props.command }
+      // The menu opens from the cursor towards the page's middle: on an Arabic page, from its right.
+      ? { items: props.items, selected: Math.min(selected, props.items.length - 1), left: document.documentElement.dir === 'rtl' ? rect.right - MENU_W : rect.left, top: rect.bottom + 6, command: props.command }
       : null;
     menuRef.current = next;
     setMenu(next);
@@ -64,7 +57,7 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
       return [Suggestion<SlashItem, SlashItem>({
         editor: this.editor,
         char: '/',
-        items: ({ query }) => SLASH_ITEMS.filter((i) => i.title.toLowerCase().includes(query.toLowerCase())),
+        items: ({ query }) => blocks.filter((i) => i.title.toLowerCase().includes(query.toLowerCase())),
         command: ({ editor, range, props }) => props.run(editor, range),
         render: () => ({
           onStart: (props) => show(props),
@@ -95,46 +88,46 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
       Markdown,
       TaskList,
       TaskItem.configure({ nested: true }),
+      TableKit.configure({ table: { resizable: false } }),
       Placeholder.configure({ placeholder: tr('Write, or type / for blocks…') }),
-      AutoDirection,
+      LineDirection,
       SlashCommand,
+      ...(pages ? [PageLink.configure({ host })] : []),
     ],
     editable,
     content: markdown,
     contentType: 'markdown',
     editorProps: { attributes: { class: 'note-editor', spellcheck: 'false' } },
-    onUpdate: ({ editor: e }) => onChange(e.getMarkdown()),
+    // Only a real change is saved: the editor reports an update while it loads the text (and when a page block's title is
+    // refreshed), and saving those wrote to every page just opened — a write, and an "Edited" date that wasn't true.
+    onCreate: ({ editor: e }) => { lastSaved.current = e.getMarkdown(); },
+    onUpdate: ({ editor: e }) => {
+      const next = e.getMarkdown();
+      if (lastSaved.current === null || next === lastSaved.current) { lastSaved.current = next; return; }
+      lastSaved.current = next;
+      onChange(next);
+    },
   });
+
+  // Moving down the "/" menu with the keys scrolls it, so the line picked is always in view.
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [menu?.selected, menu?.items]);
 
   // Permission can arrive while the page is open.
   useEffect(() => { editor?.setEditable(editable); }, [editor, editable]);
 
-  const tool = (label: string, active: boolean, run: () => void, tip: string) => (
-    <Button key={label} size="sm" tone={active ? 'ink' : 'ghost'} data-tip={tip} onMouseDown={(e) => e.preventDefault()} onClick={run}>{label}</Button>
-  );
-
   return (
     <div>
-      {editor && editable && (
-        <div data-latin className="spring-group flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-ink/10">
-          {tool('B', editor.isActive('bold'), () => editor.chain().focus().toggleBold().run(), tr('Bold'))}
-          {tool('I', editor.isActive('italic'), () => editor.chain().focus().toggleItalic().run(), tr('Italic'))}
-          {tool('S', editor.isActive('strike'), () => editor.chain().focus().toggleStrike().run(), tr('Strikethrough'))}
-          {tool('H1', editor.isActive('heading', { level: 1 }), () => editor.chain().focus().toggleHeading({ level: 1 }).run(), 'Heading 1')}
-          {tool('H2', editor.isActive('heading', { level: 2 }), () => editor.chain().focus().toggleHeading({ level: 2 }).run(), 'Heading 2')}
-          {tool('•', editor.isActive('bulletList'), () => editor.chain().focus().toggleBulletList().run(), tr('Bulleted list'))}
-          {tool('1.', editor.isActive('orderedList'), () => editor.chain().focus().toggleOrderedList().run(), tr('Numbered list'))}
-          {tool('☐', editor.isActive('taskList'), () => editor.chain().focus().toggleTaskList().run(), tr('To-do list'))}
-          {tool('❝', editor.isActive('blockquote'), () => editor.chain().focus().toggleBlockquote().run(), tr('Quote'))}
-          {tool('</>', editor.isActive('codeBlock'), () => editor.chain().focus().toggleCodeBlock().run(), tr('Code'))}
-        </div>
-      )}
+      {editor && editable && <NoteSelectionMenu editor={editor} />}
       <EditorContent editor={editor} />
       {menu && (
         <ul
+          ref={list}
           role="listbox"
-          className="fixed z-[10000] w-60 max-h-72 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box p-1"
-          style={{ left: Math.min(menu.left, window.innerWidth - 250), top: menu.top }}
+          className="fixed z-[10000] w-72 max-h-80 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box p-1"
+          style={{ left: Math.max(8, Math.min(menu.left, window.innerWidth - MENU_W - 8)), top: menu.top }}
         >
           {menu.items.map((item, i) => (
             <li key={item.title} role="option" aria-selected={i === menu.selected}>
@@ -143,8 +136,13 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
                 onMouseDown={(e) => { e.preventDefault(); menu.command(item); }}
                 className={`w-full text-start px-3 py-2 rounded-[8px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
               >
-                <span className="block font-sans-main text-[16px] font-semibold">{item.title}</span>
-                <span className="block font-mono-main text-[12px] uppercase tracking-wider text-ink-mute">{item.hint}</span>
+                <span className="flex items-center gap-3">
+                  <span className="shrink-0 grid place-items-center w-9 h-9 rounded-[10px] border border-ink/12 bg-paper"><item.Icon size={18} /></span>
+                  <span className="min-w-0">
+                    <span className="block font-sans-main text-[16px] font-semibold leading-6">{item.title}</span>
+                    <span className="block font-sans-main text-[14px] leading-5 text-ink-mute">{item.hint}</span>
+                  </span>
+                </span>
               </button>
             </li>
           ))}

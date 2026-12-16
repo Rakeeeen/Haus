@@ -40,6 +40,7 @@ export const PhoneDock: React.FC<{
           return (
             <button
               key={card.id}
+              data-dock-card={card.id}
               type="button"
               aria-pressed={active}
               onClick={(e) => (isSecondTap(card.id) ? onOpen(card, e) : onPick(card.id))}

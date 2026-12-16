@@ -16,6 +16,8 @@ export const FocusFaces: React.FC = () => {
       reading={{
         seconds: isOvertime ? overtime : timeLeft,
         elapsed: isOvertime ? sessionSeconds + overtime : totalSeconds - timeLeft,
+        // Overtime follows a focus session only, so the dial's turn is the session's length either way.
+        total: isOvertime ? sessionSeconds : totalSeconds,
         sand: hourglassSand(timeLeft, totalSeconds, mode, isOvertime),
         mode, running, overtime: isOvertime,
       }}

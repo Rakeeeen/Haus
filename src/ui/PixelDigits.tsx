@@ -1,7 +1,7 @@
 import React from 'react';
 import { DM } from '@/ui/TimerComponents';
 import { pixelGap, UNLIT_OPACITY } from '@/ui/pixelStyle';
-import { drawsNumerals, numeralWidth } from '@/ui/arabicNumerals';
+import { drawsNumerals, numeralWidth, widestNumeral } from '@/ui/arabicNumerals';
 import { ArabicNumeral, NumeralStar } from '@/ui/ArabicNumeral';
 
 /**
@@ -19,18 +19,25 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
   const colGap = step * 1.1;
 
   const drawn = drawsNumerals();
-  // Arabic's digits are set at their own widths, close as the font sets them; Latin's stand in equal boxes.
+  // Each digit at its own width, close as the font sets them (Arabic's ١ is under half its ٣); Latin's stand in equal boxes.
   const widthOf = (digit: string) => (drawn ? numeralWidth(digit, digitH) : digitW);
   const between = drawn ? 0 : colGap;
   const mmChars = [...(mm || '0')];
   const ssChars = [ss[0] ?? '0', ss[1] ?? '0'];
+  // A face sized by its width (the running timer) would grow and shrink with its digits' widths every second. So it keeps
+  // room for the widest digits and is pinned at its stars: the minutes end against them, the seconds start after them, and
+  // only the outer edges move. A face sized by its height (the dock's clock) is the same size whatever its width, and stays close.
+  const steady = drawn && !height;
+  const widest = widestNumeral(digitH);
+  const mmWidth = mmChars.reduce((sum, ch) => sum + widthOf(ch), 0);
+  const mmStart = steady ? mmChars.length * widest - mmWidth : 0;
   const xPositions: number[] = [];
-  let curX = 0;
+  let curX = mmStart;
   mmChars.forEach((ch) => { xPositions.push(curX); curX += widthOf(ch) + between; });
   const xColon = drawn ? curX + step * 0.8 : curX;
   const xSS = xColon + step * (drawn ? 1.8 : 1.6);
   const ssPositions = [xSS, xSS + widthOf(ssChars[0]) + between];
-  const totalW = ssPositions[1] + widthOf(ssChars[1]);
+  const totalW = steady ? xSS + 2 * widest : ssPositions[1] + widthOf(ssChars[1]);
   // The padding is breathing room for the big faces; `flush` drops it so the first
   // pixel column sits exactly on the svg's left edge, for aligning against text.
   const pad = flush ? 0 : cell;

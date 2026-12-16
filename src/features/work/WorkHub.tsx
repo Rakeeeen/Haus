@@ -79,6 +79,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
         <Button tone="outline" size="sm" onClick={() => navigate('work/projects')}>{tr('Projects')}<span className="text-ink-mute">{projects.length}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/tasks')}>{tr('All tasks')}<span className="text-ink-mute">{open} {tr('open')}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/sprints')}>{tr('Sprints')}</Button>
+        {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/pages')}>{tr('Pages')}</Button>}
         <Button tone="outline" size="sm" onClick={() => navigate('work/notes')}>{tr('Notes')}</Button>
         {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/activity')}>{tr('Logs')}</Button>}
       </div>
@@ -109,7 +110,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                 <div className="flex items-center gap-3 py-1.5 pe-3 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
                   {canEditTask(task) ? <DoneTick done={task.status === 'done'} onToggle={() => toggleTaskDone(task)} /> : <span className="w-5 h-5 shrink-0" />}
                   <div className="min-w-0 flex-1 cursor-pointer" onClick={() => editor.open({ kind: 'edit', task })}>
-                    <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</p>
+                    <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</p>
                     {task.date && <p className="font-mono-main text-[12px] tracking-wider text-ink-mute">{shortDate(task.date)}</p>}
                   </div>
                   <div className={`flex -space-x-1.5 shrink-0 ${editor.personOf(task).length < 2 ? 'max-sm:hidden' : ''}`}>

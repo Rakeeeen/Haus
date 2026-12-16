@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { niceTicks } from '@/lib/charts';
 import { uploadImage } from '@/lib/cloudinary';
 import { clearDraft, DRAFT_TTL_MS, loadDraft, saveDraft } from '@/lib/draftMemory';
 import { playTaskDone } from '@/lib/sound';
@@ -84,13 +83,6 @@ describe('theme', () => {
     expect(meta.content).toBe('#D6D6D6');
     style.remove();
     meta.remove();
-  });
-});
-
-describe('niceTicks', () => {
-  it('lands on whole, even steps', () => {
-    expect(niceTicks(10)).toEqual([0, 2, 4, 6, 8, 10]);
-    expect(niceTicks(0)).toEqual([0]);
   });
 });
 

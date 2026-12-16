@@ -4,8 +4,8 @@ import { durationLabel } from '@/domain/focus/taskTime';
 import { progressLabel, sortSprints, sprintMinutes, sprintTitle } from '@/domain/work/sprints';
 import type { Sprint } from '@/domain/work/types';
 import { useTaskFocusTime } from '@/data/useFocusRecord';
-import { Button } from '@/ui/Button';
-import { IconPlus as Plus } from '@/ui/icons';
+import { Button, IconButton } from '@/ui/Button';
+import { IconPencil as Pencil, IconPlus as Plus } from '@/ui/icons';
 import { CloseSprintModal } from '@/features/work/components/CloseSprintModal';
 import { SprintCard, type SprintTaskActions } from '@/features/work/components/SprintCard';
 import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButton';
@@ -22,8 +22,8 @@ const DoneSprint: React.FC<{ sprint: Sprint; projectName: string | null; onEdit?
         {projectName && <span dir="auto" className="font-mono-main text-[12px] font-normal text-ink-mute">{projectName}</span>}
       </p>
       {onEdit && onDelete && (
-        <div className="spring-group flex flex-wrap gap-2">
-          <Button tone="ghost" size="sm" onClick={onEdit}>{tr('Edit')}</Button>
+        <div className="spring-group flex flex-wrap items-center gap-2">
+          <IconButton tone="ghost" size="sm" aria-label={tr('Edit')} data-tip={tr('Edit')} onClick={onEdit}><Pencil size={14} /></IconButton>
           <SprintDeleteButton sprint={sprint} onDelete={onDelete} />
         </div>
       )}

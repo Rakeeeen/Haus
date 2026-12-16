@@ -25,6 +25,9 @@ const INK: readonly (readonly [number, number])[] = [
 
 /** The width a digit takes standing `height` tall, and a run of digits side by side. */
 export const numeralWidth = (digit: string, height: number): number => ((ADVANCE[Number(digit)] ?? ADVANCE[0]) * height) / NUMERAL_RISE;
+/** The widest digit's width standing `height` tall: one slot every digit of a running clock can share, so the clock
+ *  keeps its size as its digits turn (a ١ is under half a ٣). */
+export const widestNumeral = (height: number): number => (Math.max(...ADVANCE) * height) / NUMERAL_RISE;
 export const numeralsWidth = (text: string, height: number): number => [...text].reduce((sum, digit) => sum + numeralWidth(digit, height), 0);
 
 /** Where each digit of `text` starts, set side by side from `x`. */

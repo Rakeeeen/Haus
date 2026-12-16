@@ -9,7 +9,7 @@ import {
 import {
   buildHomeView as buildFinanceHomeView,
   buildBanksView, buildBankView, buildBucketsView, buildBucketChoiceView,
-  applyBankChange, isKnownBank, isKnownBucket, BANK_LABELS, BUCKET_LABELS,
+  applyBankChange, isKnownBank, isKnownBucket, BANK_LABELS, bucketLabel,
 } from '../features/finance.js';
 import { dashboardConfigured } from '../lib/firestore.js';
 import { isAuthorized } from '../lib/access.js';
@@ -33,7 +33,7 @@ function amountModal(action, bankKey, bucketKey, flag) {
     .setRequired(true);
   const title = bucketKey === 'none'
     ? `${BANK_LABELS[bankKey]} · ${action === 'deposit' ? 'Deposit' : 'Withdraw'}`
-    : `${BANK_LABELS[bankKey]} → ${BUCKET_LABELS[bucketKey]}`;
+    : `${BANK_LABELS[bankKey]} → ${bucketLabel(bucketKey)}`.slice(0, 45);
   return new ModalBuilder()
     .setCustomId(`finance:modal:${action}:${bankKey}:${bucketKey}${flag ? `:${flag}` : ''}`)
     .setTitle(title)

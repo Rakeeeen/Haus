@@ -138,6 +138,24 @@ export interface Note {
   updatedAt: string;
 }
 
+/**
+ * A page, as in Notion: a title and its text, and any number of pages inside it (`parentId` is the page it sits in; null for one at
+ * the top). Hamed's alone. Kept in the notes' collection, told apart by `kind: 'page'`, so it is read by the same changes-only
+ * listener and the same rules, and it never shows among the notes.
+ */
+export interface Page {
+  id: string;
+  title: string;
+  /** An emoji that stands for the page (Notion's page icon), or '' for none. */
+  icon: string;
+  markdown: string;
+  parentId: string | null;
+  /** The project the page is about, as a note's. */
+  projectId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** A guest asking the author of a note (or Hamed, for his) for permission to change it. Its id is `<noteId>_<requesterUid>`. */
 export interface NoteEditRequest {
   id: string;

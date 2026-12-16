@@ -51,3 +51,6 @@ backend/.rules-previous
 backend/mail-preview/
 firebase-debug.log
 firestore-debug.log
+
+# The screen audit (npm run audit:screens) and other pictures made while checking: made again whenever needed
+reports/

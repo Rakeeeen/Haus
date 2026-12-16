@@ -7,8 +7,8 @@ import { to12Hour } from '@/domain/clock';
 import { TimePicker } from '@/ui/TimePicker';
 import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { removeById, upsertById } from '@/domain/finance/collections';
+import { SalaryModal } from '@/features/finance/components/SalaryModal';
 import { shareAfterSubscriptions, subMatchesFilter, type SubFilter } from '@/domain/finance/subscriptions';
-import { MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
 import { countdownLabel, upcomingRenewals } from '@/domain/finance/insights';
 import type { FinanceBanks, Subscription } from '@/domain/finance/types';
 import { BANK_KEYS, BANK_LABELS, MaskedValue } from '@/features/finance/components/visuals';
@@ -108,9 +108,13 @@ const SubscriptionModal: React.FC<{ isOpen: boolean; onClose: () => void; initia
 
 export const SubscriptionsTab: React.FC<{
   subscriptions: Subscription[];
+  /** Hamed's monthly salary, and how to change it (the share card opens SalaryModal). */
+  salary: number;
+  setSalary: (salary: number) => Promise<void> | void;
   setSubscriptions: (next: Subscription[]) => Promise<void>;
   privacyMode: boolean;
-}> = ({ subscriptions, setSubscriptions, privacyMode }) => {
+}> = ({ subscriptions, setSubscriptions, salary, setSalary, privacyMode }) => {
+  const [salaryOpen, setSalaryOpen] = useState(false);
   // Land on "day" if anything renews today, otherwise "month".
   const [filter, setFilter] = useState<SubFilter>(() =>
     subscriptions.some((sub) => subMatchesFilter(sub, 'day')) ? 'day' : 'month',
@@ -126,7 +130,7 @@ export const SubscriptionsTab: React.FC<{
     ? tr('{n} due today', { n: inWindow.length })
     : tr(filter === 'month' ? '{n} monthly of {all}' : '{n} yearly of {all}', { n: inWindow.length, all: subscriptions.length });
 
-  const share = shareAfterSubscriptions(MONTHLY_SALARY_EGP, subscriptions);
+  const share = shareAfterSubscriptions(salary, subscriptions);
 
   const save = (sub: Subscription) => setSubscriptions(upsertById(subscriptions, sub));
 
@@ -151,7 +155,15 @@ export const SubscriptionsTab: React.FC<{
                 <MaskedValue disabled={!privacyMode}>{formatEGP(share)}</MaskedValue>
               </p>
             </div>
-            <p className="font-mono-main text-xs text-ink-mute">{formatEGP(MONTHLY_SALARY_EGP)} {tr('− Payit / mo')}</p>
+            <p className="font-mono-main text-xs text-ink-mute">
+              <button
+                type="button" onClick={() => setSalaryOpen(true)} data-tip={tr('Change the salary')}
+                className="cursor-pointer hover:text-ink transition-colors"
+              >
+                {formatEGP(salary)}
+              </button>{' '}
+              {tr('− Payit / mo')}
+            </p>
           </div>
         </div>
       )}
@@ -191,6 +203,7 @@ export const SubscriptionsTab: React.FC<{
       )}
 
       <SubscriptionModal isOpen={modal.open} onClose={() => setModal((m) => ({ ...m, open: false }))} initial={modal.sub} onSave={save} />
+      <SalaryModal isOpen={salaryOpen} onClose={() => setSalaryOpen(false)} current={salary} onConfirm={setSalary} />
     </div>
   );
 };

@@ -27,6 +27,16 @@ describe('holdForFonts', () => {
     expect(root.classList.contains('fonts-pending')).toBe(false);
   });
 
+  it('waits for the Thmanyah faces on the Arabic page, not the Latin ones', () => {
+    const root = document.createElement('html');
+    root.lang = 'ar';
+    const fonts = { load: vi.fn(() => Promise.resolve([])) } as unknown as FontFaceSet;
+    holdForFonts(1200, root, fonts);
+    const asked = (fonts.load as unknown as { mock: { calls: string[][] } }).mock.calls.map(([w]) => w);
+    expect(asked.some((w) => w.includes('Thmanyah Sans'))).toBe(true);
+    expect(asked.some((w) => w.includes('General Sans'))).toBe(false);
+  });
+
   it('does nothing where the browser has no font API', () => {
     const root = document.createElement('html');
     holdForFonts(1200, root, undefined);

@@ -37,7 +37,7 @@ describe('PixelClock', () => {
   });
   it('holds the hand at the second it is paused on', () => {
     const { container } = render(<PixelClock elapsedSeconds={15} mode="focus" isOvertime={false} running={false} />);
-    expect((container.querySelector('g[style*="rotate"], g') as SVGGElement).getAttribute('style')).toContain('rotate(90deg)');
+    expect((container.querySelector('[style*="rotate"]') as HTMLElement).getAttribute('style')).toContain('rotate(90deg)');
   });
 });
 

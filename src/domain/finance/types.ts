@@ -7,12 +7,8 @@ export interface FinanceBanks {
   bm: number;
 }
 
-export interface FinanceBuckets {
-  tawarr2: number;
-  mustaqbal: number;
-  basmala: number;
-  sadaqa: number;
-}
+/** Each bucket's balance, by its id (`BucketInfo.id` in domain/finance/buckets.ts): Hamed adds and removes buckets himself. */
+export type FinanceBuckets = Record<string, number>;
 
 export interface GoldAsset {
   id: string;

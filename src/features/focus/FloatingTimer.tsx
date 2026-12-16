@@ -40,6 +40,7 @@ export const FloatingTimer: React.FC<FloatingTimerProps> = ({ onNavigate }) => {
       <div className="relative w-full h-full flex flex-col items-center justify-center gap-3 max-sm:gap-2">
         <PixelClock
           elapsedSeconds={elapsedSeconds}
+          sessionSeconds={total}
           mode={mode}
           running={running}
           isOvertime={isOvertime}

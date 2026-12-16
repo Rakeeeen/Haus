@@ -93,6 +93,7 @@ export const Dock: React.FC<{
             return (
               <motion.div
                 key={card.id}
+                data-dock-card={card.id}
                 initial={false}
                 animate={isLgUp ? { x: 0, y: pose.shift } : { x: pose.shift * flip, y: 0 }}
                 transition={SPRING}

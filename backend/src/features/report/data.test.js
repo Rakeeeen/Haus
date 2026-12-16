@@ -74,6 +74,12 @@ describe('buildReport', () => {
     expect(report.finance.bucketsTotal).toBe(2000);
     expect(report.finance.free).toBe(1500);
   });
+  it('lists the buckets Hamed keeps, by the names he gave them', () => {
+    const list = [{ id: 'mustaqbal', name: 'Future' }, { id: 'b_trip', name: 'السفر' }];
+    const own = buildReport({ buckets: { mustaqbal: 100, b_trip: 40, sadaqa: 9 }, bucketList: list }, new Date(2026, 9, 17, 20));
+    expect(own.finance.buckets.map((b) => [b.label, b.balance])).toEqual([['Future', 100], ['السفر', 40]]);
+    expect(own.finance.bucketsTotal).toBe(140);
+  });
   it('the future fund is cash + gold + Thndr', () => {
     expect(report.finance.future).toEqual({ cash: 1500, gold: 44000, thndr: 11000, total: 56500 });
   });

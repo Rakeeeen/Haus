@@ -74,6 +74,8 @@ function useOpenMenu() {
 
 // One fixed height, so the field is the same size closed (a name), open (the box you type in) and with a photo in it.
 const BOX = `${base} rounded-full h-[52px] px-5 pe-11 text-[16px] text-start flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed`;
+// The quiet field: a value on the page, as a Notion property's, that shows it can be changed only under the pointer.
+const QUIET_BOX = 'w-full h-10 px-2.5 pe-9 rounded-[10px] bg-transparent text-[16px] text-start flex items-center gap-2 transition-colors hover:bg-ink/6 outline-none focus-visible:bg-ink/6 disabled:opacity-50 disabled:cursor-not-allowed';
 
 /**
  * The field of a dropdown: closed, it names what is chosen; open, the same place takes what you type to narrow the list
@@ -81,11 +83,11 @@ const BOX = `${base} rounded-full h-[52px] px-5 pe-11 text-[16px] text-start fle
  */
 const MenuField: React.FC<{
   open: boolean; disabled: boolean; ariaLabel: string; typed: string; onType: (value: string) => void; onToggle: () => void;
-  onEnter: () => void; children: React.ReactNode;
-}> = ({ open, disabled, ariaLabel, typed, onType, onToggle, onEnter, children }) => (
+  onEnter: () => void; quiet?: boolean; children: React.ReactNode;
+}> = ({ open, disabled, ariaLabel, typed, onType, onToggle, onEnter, quiet = false, children }) => (
   <div className="relative">
     {open ? (
-      <div className={`${BOX} border-ink`}>
+      <div className={quiet ? `${QUIET_BOX} bg-ink/6` : `${BOX} border-ink`}>
         <input
           autoFocus
           dir="auto"
@@ -98,7 +100,7 @@ const MenuField: React.FC<{
         />
       </div>
     ) : (
-      <button type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={false} onClick={onToggle} className={BOX}>
+      <button type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={false} onClick={onToggle} className={quiet ? QUIET_BOX : BOX}>
         {children}
       </button>
     )}
@@ -108,7 +110,7 @@ const MenuField: React.FC<{
       aria-hidden
       disabled={disabled}
       onClick={onToggle}
-      className="absolute end-0 top-0 h-full w-11 flex items-center justify-center text-ink-mute disabled:opacity-50"
+      className={`absolute end-0 top-0 h-full flex items-center justify-center text-ink-mute disabled:opacity-50 ${quiet ? 'w-9' : 'w-11'}`}
     >
       <ChevronDown size={14} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </button>
@@ -159,7 +161,9 @@ const ROW = `${LIST_ROW} flex items-center gap-2.5 font-mono-main text-[14px]`;
 /** A form dropdown in the system's own style (never the browser's): a short list that scrolls inside itself, and is found by typing. */
 export const SelectMenu: React.FC<{
   options: readonly MenuOption[]; value: string; onChange: (value: string) => void; disabled?: boolean; ariaLabel: string;
-}> = ({ options, value, onChange, disabled = false, ariaLabel }) => {
+  /** A value on the page rather than a form's field (a page's properties). */
+  quiet?: boolean;
+}> = ({ options, value, onChange, disabled = false, ariaLabel, quiet = false }) => {
   const { open, setOpen, rootRef, listRef } = useOpenMenu();
   const [typed, setTyped] = useState('');
   const current = options.find((o) => o.value === value);
@@ -169,7 +173,7 @@ export const SelectMenu: React.FC<{
 
   return (
     <div ref={rootRef} className="relative">
-      <MenuField open={open} disabled={disabled} ariaLabel={ariaLabel} typed={typed} onType={setTyped} onToggle={toggle} onEnter={() => shown[0] && pick(shown[0].value)}>
+      <MenuField open={open} disabled={disabled} ariaLabel={ariaLabel} typed={typed} onType={setTyped} onToggle={toggle} onEnter={() => shown[0] && pick(shown[0].value)} quiet={quiet}>
         {current?.withAvatar && <Avatar name={current.label} photoUrl={current.photoUrl} size={22} />}
         <span dir="auto" className="truncate">{current?.label ?? '—'}</span>
       </MenuField>

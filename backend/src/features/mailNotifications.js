@@ -128,7 +128,7 @@ export async function startMailWatch({ mailer, store, batchMs = BATCH_MS, saveMs
     if (!names.has(uid)) {
       const profile = await getDocument('guest_profiles', uid);
       const member = profile?.email ? await getDocument('members', profile.email) : null;
-      names.set(uid, member?.name || profile?.name || 'زميل');
+      names.set(uid, member?.name || profile?.name || 'حد');
     }
     return names.get(uid);
   };

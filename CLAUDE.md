@@ -21,7 +21,14 @@ npm run dev         # local dev server (http://localhost:5173/)
 npm run build         # production build — esbuild-based; this is the real smoke test
 npm run test:run       # vitest, single run
 npm run typecheck       # tsc --noEmit — strict, no unused locals/params; must stay at 0 errors
+npm run audit:screens   # every screen, AR/EN × light/dark × desktop/phone, on the local emulators with test data → reports/screen-audit/
 ```
+
+The screen audit (`scripts/audit/`) needs Java (`JAVA_HOME=/opt/homebrew/opt/openjdk`) and Google Chrome. It never touches the real
+project: the app is served with `VITE_HAUS_EMULATOR=1`, which `data/firebase.ts` points at the emulators (`demo-haus`), and signs in
+as a seeded test owner. Its measurements (`checks.js`: text cut off, control text off-centre, Arabic under 14 px, off-grid spacing)
+are proven by `node scripts/audit/selftest.mjs`. `AUDIT_ONLY=home,tasks` limits a run. The design decisions it checks against
+are in `docs/DESIGN-SPEC.md`.
 
 `npm run build` (esbuild) catches resolution errors but not type errors, so run
 `typecheck` as well before calling something done. The project has no eslint setup.
@@ -90,8 +97,8 @@ npm run typecheck       # tsc --noEmit — strict, no unused locals/params; must
   limited too (20,000 a day); don't shorten the heartbeat.
 - The hand-drawn icons' "line boil" has **no CSS animation per icon**: `ui/boilClock.ts` is one timer that sets `data-boil-a/b/c`
   on `<html>`, and the CSS shows the matching redraw of every icon. Without a clock (reduced motion, hidden tab, `paused`) each
-  icon shows its first redraw, still. The clocks' second hands are redrawn at most 12 times a second (the minute and hour hands only
-  once they have moved a quarter of a degree). The stopwatch hand, the coin and the masked-value spinners stay smooth: stepping them
+  icon shows its first redraw, still. Each clock hand is its own layer over the face (`ClockHandLayer`), so it moves on every frame without
+  painting the face's squares again (the minute and hour hands are set only once they have moved a quarter of a degree). The stopwatch hand, the coin and the masked-value spinners stay smooth: stepping them
   measured no difference and looked choppy.
 - The page's texture is `body::before` (fixed layer), not the body's `background-attachment: fixed`, and `.text-silver` has its
   own layer (`will-change: transform`): that keeps scrolling and the icons' redraws from repainting the whole page.

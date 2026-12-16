@@ -7,6 +7,7 @@ import {
 import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 
 const banks: FinanceBanks = { cib: 1000, ahly_main: 500, ahly_meeza: 0, bm: 0 };
+const IDS = ['mustaqbal', 'tawarr2', 'basmala', 'sadaqa'];
 const buckets: FinanceBuckets = { tawarr2: 400, mustaqbal: 900, basmala: 0, sadaqa: 0 };
 
 describe('freeMoneyOf', () => {
@@ -26,17 +27,17 @@ describe('remainderOf', () => {
 
 describe('suggestAllocations', () => {
   it('turns percentages into whole pounds and leaves the rest unassigned', () => {
-    const a = suggestAllocations(10_001, { mustaqbal: 50, tawarr2: 20, sadaqa: 5 });
+    const a = suggestAllocations(10_001, { mustaqbal: 50, tawarr2: 20, sadaqa: 5 }, IDS);
     expect(a).toEqual({ mustaqbal: 5000, tawarr2: 2000, sadaqa: 500 });
     expect(allocationTotal(a)).toBeLessThan(10_001);
   });
   it('never gives out more than the income', () => {
-    const a = suggestAllocations(100, { mustaqbal: 80, tawarr2: 80 });
+    const a = suggestAllocations(100, { mustaqbal: 80, tawarr2: 80 }, IDS);
     expect(allocationTotal(a)).toBeLessThanOrEqual(100);
     expect(a.tawarr2).toBe(20);
   });
   it('nothing remembered → nothing suggested', () => {
-    expect(suggestAllocations(5000, {})).toEqual({});
+    expect(suggestAllocations(5000, {}, IDS)).toEqual({});
   });
 });
 
@@ -44,7 +45,7 @@ describe('toPercentages', () => {
   it('round-trips with suggestAllocations', () => {
     const p = toPercentages({ mustaqbal: 5000, tawarr2: 2000 }, 10_000);
     expect(p).toEqual({ mustaqbal: 50, tawarr2: 20 });
-    expect(suggestAllocations(20_000, p)).toEqual({ mustaqbal: 10_000, tawarr2: 4000 });
+    expect(suggestAllocations(20_000, p, IDS)).toEqual({ mustaqbal: 10_000, tawarr2: 4000 });
   });
   it('no income → no percentages', () => {
     expect(toPercentages({ mustaqbal: 5 }, 0)).toEqual({});

@@ -150,6 +150,8 @@ log's sentences, "Urgent") and is worded on screen (`trStored`, `domain/activity
 logical classes (`ms-`, `pe-`, `start-`), `rtl:-scale-x-100` on arrows, and `isRtl()`/`dirSign()` for movement made in
 JavaScript (`--dir` for the CSS button push; `startMargin()`/`endMargin()` for an animated margin, since framer-motion gives
 logical ones no unit). `lib/rtl.test.ts` and `lib/untranslated.test.ts` hold these rules.
+The Arabic voice (polished Egyptian, one word per idea: docs/DESIGN-SPEC.md §5) is held by `constants/ar/voice.test.ts`,
+which also reads the emails (`backend/src/lib/emailTemplate.js`, written in the same voice).
 
 The Arabic page is built for Arabic, not turned round. **Numbers** stay 0-9 in the text and are *drawn* ٠-٩ by
 `assets/fonts/thmanyah-digits-*` (copies of Thmanyah with its own ٠-٩ in the 0-9 slots, Hamed holds the license; made by
@@ -217,9 +219,22 @@ and comments), **sprints** and notes. Notion's git field is left out.
   once a notes screen asks); Hamed's are read by their changes only. Tests: `rules-tests/notes.rules.test.ts`.
 - **Notes** (`/work/notes`) are pages of Markdown in `work_notes`, each optionally about a project, listed by
   recency or by project and shown on a project's page. The page (`NoteEditor`, TipTap, loaded only when a note is opened) is
-  Notion-like: "/" for blocks, the usual Markdown shortcuts, a small toolbar, and every block reads in its own direction
-  (`dir="auto"`) so Arabic and English can follow each other. Markdown is what is stored (the imported notes too); a
+  Notion-like: "/" for blocks, the usual Markdown shortcuts, a small menu over selected text (no toolbar), and every line
+  reads in the direction of its first letter (`lineDirection.ts`; an empty line takes the page's) so Arabic and English can
+  follow each other. Markdown is what is stored (the imported notes too); a
   change is saved 800ms after typing stops, and when the page or tab is left. `domain/work/notes.ts` has the list rules.
+- **Pages** (`/work/pages`, Hamed's only, a door on the Tasks page) are Notion's pages: as wide as the screen, a title, Markdown
+  text (the same `NoteEditor`) and pages inside pages, as deep as wanted, with the way back walking up through them. A page
+  inside a page is a block of the text ("/" → Page; `pageLinkNode.tsx`), written `[Title](haus-page:<id>)` on a line of its
+  own and shown with the page's current title; one whose block was taken out is listed under the text, never lost.
+  A page has an icon (an emoji) and a project, as a note has. Pages and notes share one frame (`DocFrame` + `DocHead`): flat
+  paper (`ui/usePlainPaper.ts`), a thin top bar (the way back, "Saved · Edited …", a "…" menu) and the page's title as its
+  heading. The editor saves only a real change of the text: loading a page writes nothing. They are documents of
+  `work_notes` with `kind: 'page'` and `parentId` (null at the top), so the notes' one changes-only listener reads them and the
+  notes' rules already let Hamed write them — no new collection, no rules change; `useWorkLists` splits them off, so they never
+  show among the notes. `domain/work/pages.ts` has the tree (children, the line above a page, everything inside one);
+  `data/work/usePageWrites.ts` writes them (deleting a page deletes what is inside it, each with its marker). The save after
+  typing stops is `features/work/useSaveWhenIdle.ts`, shared with the notes. The Haus MCP's `haus_notes` lists them with `kind`.
 - **Importing Notion.** `node backend/scripts/import-notion.js "<export folder>"` reads a Notion Markdown & CSV export
   (`backend/src/lib/notionImport.js`, tested) and says what it found; `--write` imports it. Ids come from the export and
   anything already in Haus is left alone, so it can be run again. Notion leaves comments out of its exports, and a task's
@@ -253,15 +268,19 @@ that order — for him only; the calendar itself is never shown.
   face; while it runs the hand points at the time now; its words are the tooltip) (Home's Tasks card, the Tasks home and All tasks filtered to a day); lists of many days are left as they
   were. `data/useBlocks` is the only reader. The Tasks home says so when the calendar hasn't been read for three hours.
 
-## The water plant and squared drawings
+## The water pool and squared drawings
 
-The plant (`shared/water/PlantVector`) is a hand-drawn icon like the others: it takes the glass's corner on the Water card
-and stands in seven pots on the Water page's "Windowsill" (the current week, Saturday to Friday). Its parts are drawn in `scripts/illustrations/shapes.py`
-(`plant`); where each stands for a day's water is `plantGrowth` in `domain/waterPlant.ts`. The stem grows with every glass,
-leaves pop out on the way, a bud at ten and a flower (`--bloom`) at twelve.
+The day's water is a pool (`shared/water/WaterPool`): the glasses are rings in the water, and a new glass drops in and pushes
+them out. The physics is pure and tested (`domain/waterPool.ts`: a round wave equation, rings on springs, `blendSurface` /
+`blendRings` to draw between two simulation steps so the motion is even on any refresh rate); `shared/water/useWaterPool` runs
+it, `glPool.ts` + `poolShader.ts` draw it with WebGL2 (`paintPool.ts` is the canvas fallback). After Maghrib the pool is night
+water with the new moon. The Water page's week is seven small pools (`features/water/RippleWeek`); the hand-drawn icon is
+`ripple` in `scripts/illustrations/shapes.py`.
 
 Every square-grid drawing (clocks, digits, the date tile, `ui/PixelCount` for "n of 12") shares one look,
-`ui/pixelStyle.ts`: sharp squares a tenth of a side apart.
+`ui/pixelStyle.ts`: sharp squares a tenth of a side apart. In Arabic the count is drawn in Thmanyah's digits instead
+(`ui/ArabicNumeral`), and a change turns over as one soft wipe from the top (`TurningNumber`). `PixelCount`'s `align` is the
+point that stays still while the number's width changes, so nothing jumps.
 
 Home is composed from small files: `useHomeWater`, `useHomeFocus`, `BigCardBody`, `HomeDialogs`, and `PhoneDock` on a phone.
 Pages sit in `ui/PageFrame`.
@@ -297,8 +316,9 @@ the reset overwrites that day's history entry.
 the report (pure — the finance, focus and subscription rules are ported by hand from `src/domain/`, and
 tested from the root with `npm run test:run`), `render.js` draws the PDF, `send.js` posts it. Try it without
 sending anything: `npm run report:preview` (writes a PDF to the temp folder); `npm run report:send` sends it
-now. Anything in `data.js` that mirrors `src/domain/` must be changed in both places — except the salary, which both
-read from `src/constants/finance.json`.
+now. Anything in `data.js` that mirrors `src/domain/` must be changed in both places. The salary and the list of buckets are
+Hamed's to change on the Finance page (`finance_salary`, `finance_bucket_list` in Firestore; `domain/finance/buckets.ts`); the
+bot reads both (`salaryOf`, `bucketNamesOf`) and falls back to `src/constants/finance.json` and the first four buckets.
 
 **InstaPay fee.** A withdrawal takes InstaPay's charge (0.1%, min 0.50, max 20 EGP; receiving is free) from the same
 bank and bucket, unless "No fee" (cash or card) is picked. The tariff is in `constants/finance.json`; the rule is
@@ -511,6 +531,12 @@ each test and stands in for the `ResizeObserver` and `matchMedia` jsdom lacks). 
 `useFirebaseSync` with an in-memory store (see `usePomodoro.test.tsx`) or mocks `@/data/useWork`. Time is controlled with
 `vi.useFakeTimers()` — and advanced a second at a time with a render between, as a browser would (one long jump runs every timer
 before React can re-render, so effects that restart on a state change never get a turn).
+
+`src/architecture.test.ts` checks the rules above on every run, reading each file as TypeScript: the layer directions, only `data/`
+imports Firebase, only `ui/icons.tsx` imports Hugeicons, no `../` imports, no feature reaching into another, no native `title` on a
+DOM element, no hardcoded `strokeLinecap`/`strokeLinejoin`, no dev sign-in bypass, no file past 400 lines, every top-level `src/`
+folder named in the layer list. What already broke a rule when it arrived is in its `KNOWN_EXCEPTIONS` (five `ui/` files that read a
+`domain/` helper); that list only shrinks — fix one and the test asks you to take it off.
 
 ## One copy of what many screens need
 

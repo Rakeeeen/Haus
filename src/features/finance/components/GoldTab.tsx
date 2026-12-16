@@ -13,6 +13,7 @@ import { ActionButton } from '@/features/finance/components/ActionButton';
 import { clock12 } from '@/domain/clock';
 import { captionLabel } from '@/features/finance/components/labels';
 import { byLang, tr } from '@/lib/i18n';
+import { locale } from '@/lib/lang';
 
 type Carat = 24 | 21;
 
@@ -20,8 +21,13 @@ type Carat = 24 | 21;
 const updatedAt = (epochMs: number) => {
   const d = new Date(epochMs);
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${clock12(d)}`;
+  return byLang(
+    `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${clock12(d)}`,
+    `${d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}، ${clock12(d)}`,
+  );
 };
+/** A carat as it is said: "24K", «عيار 24». */
+const caratLabel = (carat: number) => byLang(`${carat}K`, `عيار ${carat}`);
 
 /** Add and edit share one form: pass `initial` to edit. */
 const GoldModal: React.FC<{
@@ -69,7 +75,7 @@ const GoldModal: React.FC<{
           <SumInput look="amount" placeholder={tr('e.g. {n}', { n: '10.500' })} value={quantity} onChange={(e) => setQuantity(e.target.value)} required autoFocus />
         </Field>
         <Field label={tr('Carat')}>
-          <Segmented options={[{ value: 24, label: '24K' }, { value: 21, label: '21K' }]} value={carat} onChange={setCarat} />
+          <Segmented options={[{ value: 24, label: caratLabel(24) }, { value: 21, label: caratLabel(21) }]} value={carat} onChange={setCarat} />
         </Field>
         <Field
           label={tr('Purchase price / gram — EGP')}
@@ -107,7 +113,7 @@ export const GoldTab: React.FC<{
           {prices ? (
             <div>
               <MaskedValue disabled={!privacyMode} className="font-mono-main text-4xl font-black text-ink">{formatEGP(Math.round(summary.value))}</MaskedValue>
-              <p className="font-mono-main text-[10px] text-ink-mute mt-2">{summary.weight.toFixed(2)}{tr('g total weight')}</p>
+              <p className="font-mono-main text-[10px] text-ink-mute mt-2">{byLang(summary.weight.toFixed(2), `${Number(summary.weight.toFixed(2))} `)}{tr('g total weight')}</p>
               {summary.pnl !== null && (
                 <p className="font-mono-main text-[12px] font-bold mt-1" style={{ color: summary.pnl >= 0 ? 'var(--forest)' : 'var(--rust)' }}>
                   {summary.pnl >= 0 ? '▲ ' : '▼ '}
@@ -128,7 +134,7 @@ export const GoldTab: React.FC<{
           <p className={`${captionLabel} mb-4`}>{tr('Spot / gram')}</p>
           {prices ? (
             <div className="space-y-3">
-              {([['24K', prices.price24], ['21K', prices.price21]] as const).map(([k, value]) => (
+              {([[caratLabel(24), prices.price24], [caratLabel(21), prices.price21]] as const).map(([k, value]) => (
                 <div key={k} className="flex justify-between items-baseline">
                   <span className="font-mono-main text-xs font-bold text-ink-mute">{k}</span>
                   <AnimatedValue value={value} className="font-mono-main text-xl font-black" />
@@ -159,7 +165,7 @@ export const GoldTab: React.FC<{
               <ListRow key={g.id} first={i === 0}>
                 <div className="flex-1 min-w-0">
                   <p className="font-mono-main font-black text-xl">
-                    {byLang(`${g.quantity}g`, `${g.quantity} جم`)} <span className="font-bold text-xs ms-1 text-ink-mute">{byLang(`${g.carat}K`, `عيار ${g.carat}`)}</span>
+                    {byLang(`${g.quantity}g`, `${g.quantity} جم`)} <span className="font-bold text-xs ms-1 text-ink-mute">{caratLabel(g.carat)}</span>
                   </p>
                   {g.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{g.notes}</p>}
                 </div>

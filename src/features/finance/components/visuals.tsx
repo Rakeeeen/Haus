@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
+import type { FinanceBanks } from '@/domain/finance/types';
+import type { BucketIcon } from '@/domain/finance/buckets';
 import { formatEGP } from '@/domain/finance/money';
 import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import {
-  AHLY_MAIN_ICON, AHLY_MEEZA_ICON, BANQUE_MISR_ICON, BASMALA_ICON, CIB_ICON, MUSTAQBAL_ICON,
-  SADAQA_ICON, TAWARR2_ICON, type Layers,
+  AHLY_MAIN_ICON, AHLY_MEEZA_ICON, BANQUE_MISR_ICON, BASMALA_ICON, BUCKET_BOOK_ICON, BUCKET_CAR_ICON, BUCKET_GIFT_ICON,
+  BUCKET_HEALTH_ICON, BUCKET_HEART_ICON, BUCKET_HOME_ICON, BUCKET_JAR_ICON, BUCKET_LAPTOP_ICON, BUCKET_PLANE_ICON,
+  BUCKET_RING_ICON, BUCKET_STAR_ICON, CIB_ICON, MUSTAQBAL_ICON, SADAQA_ICON, TAWARR2_ICON, type SketchIcon, type Layers,
 } from '@/ui/sketchIcons.data';
 import { tr } from '@/lib/i18n';
 
@@ -121,22 +123,17 @@ export const BANK_VECTORS: Record<keyof FinanceBanks, React.ComponentType<{ bala
   bm: BanqueMisrVector,
 };
 
-// Buckets, the same way.
-const MustaqbalVector = sketchVector(MUSTAQBAL_ICON.frames);  // shield: kept safe
-const Tawarr2Vector = sketchVector(TAWARR2_ICON.frames);      // lightning: urgent
-const BasmalaVector = sketchVector(BASMALA_ICON.frames);      // crescent
-const SadaqaVector = sketchVector(SADAQA_ICON.frames);        // sprout: giving grows
-
-export const BUCKET_VECTORS: Record<keyof FinanceBuckets, React.ComponentType<{ balance: number }>> = {
-  mustaqbal: MustaqbalVector,
-  tawarr2:   Tawarr2Vector,
-  basmala:   BasmalaVector,
-  sadaqa:    SadaqaVector,
+// Buckets, the same way: each wears one of these drawings, picked from its name when it is made (domain/finance/buckets.ts).
+const BUCKET_DRAWINGS: Record<BucketIcon, SketchIcon> = {
+  shield: MUSTAQBAL_ICON,   // kept safe
+  bolt: TAWARR2_ICON,       // urgent
+  crescent: BASMALA_ICON,
+  sprout: SADAQA_ICON,      // giving grows
+  home: BUCKET_HOME_ICON, car: BUCKET_CAR_ICON, plane: BUCKET_PLANE_ICON, gift: BUCKET_GIFT_ICON, book: BUCKET_BOOK_ICON,
+  laptop: BUCKET_LAPTOP_ICON, ring: BUCKET_RING_ICON, health: BUCKET_HEALTH_ICON, jar: BUCKET_JAR_ICON,
+  star: BUCKET_STAR_ICON, heart: BUCKET_HEART_ICON,
 };
 
-export const BUCKET_META: Record<keyof FinanceBuckets, { en: string }> = {
-  tawarr2:  { en: tr('Tawarru\'') },
-  mustaqbal:{ en: tr('Future') },
-  basmala:  { en: tr('Basmala') },
-  sadaqa:   { en: tr('Sadaqa') },
-};
+export const BUCKET_VECTORS = Object.fromEntries(
+  Object.entries(BUCKET_DRAWINGS).map(([icon, drawing]) => [icon, sketchVector(drawing.frames)]),
+) as Record<BucketIcon, React.FC<{ balance: number }>>;

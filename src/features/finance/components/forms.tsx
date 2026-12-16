@@ -68,21 +68,23 @@ export const TextInput: React.FC<InputProps> = ({ look = 'text', className = '',
   />
 );
 
-/** Money entry: the currency stands where it is read, before the number in English and after it in Arabic. */
+/**
+ * Money entry: a big number with the currency after it, quiet, where it is read (at the end in both languages). Small corners,
+ * not a pill: a field this tall with round ends becomes a capsule, the same reason two-line choices have small corners.
+ */
 export const AmountInput: React.FC<Omit<InputProps, 'look' | 'type'>> = (props) => (
   <div>
-    <div className="relative">
-    <span className="absolute start-4 rtl:start-auto rtl:end-4 top-1/2 -translate-y-1/2 font-mono-main select-none text-[12px] text-ink-mute">{tr('EGP')}</span>
-    <input
-      {...props}
-      onChange={cleaned(props.onChange)}
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      placeholder="0.00"
-      className={`${inputBase} ps-[50px] pe-4 rtl:ps-4 rtl:pe-[50px] py-4 text-[28px] font-bold`}
-    />
-    </div>
+    <label className="flex items-baseline gap-3 rounded-2xl px-5 py-3 bg-ink/5 border border-ink/12 focus-within:border-ink transition-colors cursor-text">
+      <input
+        {...props}
+        onChange={cleaned(props.onChange)}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        className="min-w-0 flex-1 bg-transparent outline-none font-mono-main font-bold text-ink text-[28px] leading-10"
+      />
+      <span className="shrink-0 font-sans-main text-[14px] text-ink-mute select-none">{tr('EGP')}</span>
+    </label>
     <Result value={props.value} large />
   </div>
 );
@@ -92,6 +94,13 @@ export interface Choice<T> { value: T; label: string; sub?: string }
 /** The tiles of one row, or of the next. */
 const inRows = <T,>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
+/**
+ * Tiles of one line are pills, like any button. Where any tile has a second line (a bank and its balance), every tile in the
+ * grid has small corners instead: a pill's round ends would squeeze two lines into its middle, and a one-line tile stretched
+ * to their height would become a tall capsule.
+ */
+const TILE_ONE_LINE = 'rounded-full py-2.5 text-center whitespace-nowrap';
+const TILE_TWO_LINES = 'rounded-2xl py-2.5 px-4 text-start flex flex-col justify-center gap-0.5 min-w-0';
 const TILE_CHOSEN = 'text-paper [--chrome-bg:var(--ink)] [--chrome-border:var(--ink)]';
 const TILE_OTHER = 'text-ink-mute hover:text-ink [--chrome-border:color-mix(in_srgb,var(--ink)_16%,transparent)] hover:[--chrome-bg:color-mix(in_srgb,var(--ink)_5%,transparent)]';
 
@@ -106,6 +115,7 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
   columns?: 2 | 3 | 4;
 }) {
   const cols = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[columns];
+  const twoLines = options.some((o) => o.sub);
   return (
     <div className="flex flex-col gap-2">
       {inRows(options, columns).map((row) => (
@@ -116,10 +126,10 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
               type="button"
               aria-pressed={value === o.value}
               onClick={() => onChange(o.value)}
-              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide py-3 border border-transparent rounded-full ${o.sub ? 'text-start px-5' : `text-center whitespace-nowrap ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
+              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide border border-transparent ${twoLines ? TILE_TWO_LINES : `${TILE_ONE_LINE} ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
             >
-              <span className="block text-[10px]">{o.label}</span>
-              {o.sub && <span className="block text-[10px] opacity-60 normal-case tracking-normal font-mono-main mt-0.5">{o.sub}</span>}
+              <span className="block text-[10px] truncate">{o.label}</span>
+              {o.sub && <span className="block text-[10px] font-medium opacity-60 normal-case tracking-normal font-mono-main truncate">{o.sub}</span>}
             </button>
           ))}
         </div>

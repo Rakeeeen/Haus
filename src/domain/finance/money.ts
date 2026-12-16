@@ -7,9 +7,10 @@ export function formatAmount(n: number): string {
   return n.toLocaleString('en-EG', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-/** Egyptian pounds, never rounded to whole ones. For a market-priced estimate (gold, Thndr) pass `Math.round(value)`. */
+/** Egyptian pounds, never rounded to whole ones. In Arabic the word «جنيه», not «ج.م»: Thmanyah draws that dot as a square
+ *  at the letters' middle, where it reads as a zero ("ج٠م"). For a market-priced estimate (gold, Thndr) pass `Math.round(value)`. */
 export function formatEGP(n: number): string {
-  return byLang(`${formatAmount(n)} EGP`, `\u2066${formatAmount(n)}\u2069 ج.م`);
+  return byLang(`${formatAmount(n)} EGP`, `\u2066${formatAmount(n)}\u2069 جنيه`);
 }
 
 /**

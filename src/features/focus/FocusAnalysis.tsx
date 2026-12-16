@@ -1,89 +1,47 @@
-import { isRtl } from '@/lib/lang';
 import React from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { buildFocusReports, focusTargetHours, focusTip } from '@/domain/focus/report';
-import type { ReportView } from '@/domain/report';
+import { buildGrowth, type GrowthView } from '@/domain/growth';
+import { DAILY_TARGET_HOURS } from '@/domain/focus/report';
 import { usePomodoro } from '@/data/usePomodoro';
 import { usePreference } from '@/data/usePreference';
 import { oneOf } from '@/lib/useStoredState';
-import { niceTicks } from '@/lib/charts';
-import { ChartTooltip } from '@/ui/ChartTooltip';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { FilterSelect, PERIOD_OPTIONS } from '@/ui/FilterSelect';
-import { tr } from '@/lib/i18n';
+import { GrowthChart } from '@/ui/GrowthChart';
+import { GrowthSteps } from '@/ui/GrowthSteps';
+import { byLang, tr } from '@/lib/i18n';
+import { arabicCount, SESSION, spokenFocusLine } from '@/domain/arabicCount';
 
-/** The Focus page's second tab: today's totals, and focus hours per day, week or month against the daily target. */
+/** Half an hour: one step up for tomorrow. */
+const STEP_MINUTES = 30;
+const GOAL_MINUTES = DAILY_TARGET_HOURS * 60;
+
+/** Focus minutes as the page says them: hours with one decimal, or in Arabic as spoken ("ساعتين و١٠ دقايق"). */
+const focusSaid = (minutes: number) => (minutes < 1 ? byLang('0h', 'ولا دقيقة') : byLang(`${Number((minutes / 60).toFixed(1))}h`, spokenFocusLine(Math.round(minutes))));
+
+/** The Focus page's second tab: focus's growth, yesterday, today and tomorrow's aim, and the trend with its arrow to tomorrow. */
 export const FocusAnalysis: React.FC = () => {
   const { sessions, weekStats, history, todayIdx } = usePomodoro();
-  const [view, setView] = usePreference<ReportView>('focus_report_period', 'week', oneOf<ReportView>(['week', 'month', 'year']));
-  const focusMinutesToday = Math.round(weekStats?.[todayIdx]?.minutes || 0);
-  const reports = buildFocusReports(history, focusMinutesToday, new Date());
+  const [view, setView] = usePreference<GrowthView>('focus_report_period', 'week', oneOf<GrowthView>(['week', 'month', 'year']));
+  const phone = useMediaQuery('(max-width: 639px)');
+  const minutesToday = Math.round(weekStats?.[todayIdx]?.minutes || 0);
+  const minutes = Object.fromEntries(Object.entries(history).map(([key, day]) => [key, day.minutes || 0]));
+  const growth = buildGrowth(minutes, minutesToday, view, { goal: GOAL_MINUTES, step: STEP_MINUTES });
 
   return (
-    <div className="card pb-6 p-6 sm:p-8">
-      {/* Header row */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-10">
+    <div className="card p-6 sm:p-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-8">
         <div>
-          <h2 className="text-silver text-2xl sm:text-3xl font-bold tracking-tight">{tr('Performance')}</h2>
-          <div className="flex items-center gap-4 mt-2">
-            <span className="font-mono-main text-[10px] font-black text-ink-mute uppercase tracking-widest">
-              {sessions} {tr('sessions today')}
-            </span>
-            <span className="text-ink-faint">·</span>
-            <span className="font-mono-main text-[10px] font-black text-ink-mute uppercase tracking-widest">
-              {Number(((weekStats?.[todayIdx]?.minutes || 0) / 60).toFixed(1))}{tr('h focus today')}
-            </span>
-          </div>
+          <h2 className="text-silver text-2xl sm:text-3xl font-bold tracking-tight">{tr('Your growth')}</h2>
+          <span className="block mt-2 font-sans-main text-sm font-bold text-ink-mute">
+            {byLang(`${sessions} ${tr('sessions today')}`, `${arabicCount(sessions, SESSION)} ${tr('Today')}`)}
+          </span>
         </div>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          {/* Period switch */}
-          <FilterSelect label={tr('Period')} value={view} onChange={setView} options={PERIOD_OPTIONS} />
-        </div>
+        <FilterSelect label={tr('Period')} value={view} onChange={setView} options={PERIOD_OPTIONS} />
       </div>
-
-      {/* Chart */}
-      <div className="h-[240px] w-full">
-        <ResponsiveContainer>
-          <BarChart
-            data={reports[view]}
-            margin={{ top: 20, right: isRtl() ? 0 : 10, left: isRtl() ? 10 : 0, bottom: 0 }}
-          >
-            <CartesianGrid vertical={false} stroke="var(--ink)" strokeOpacity={0.05} strokeDasharray="0" />
-            <XAxis 
-              dataKey="name" 
-              reversed={isRtl()} 
-              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-mono)' }} 
-              axisLine={false} tickLine={false} dy={10} 
-            />
-            <YAxis 
-              orientation={isRtl() ? 'right' : 'left'}
-              tick={{ fill: 'var(--ink)', opacity: 0.4, fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-mono)' }} 
-              axisLine={false} tickLine={false}
-              width={35}
-              domain={[0, (dataMax: number) => Math.max(dataMax, focusTargetHours(view))]}
-              ticks={niceTicks(focusTargetHours(view))}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--ink)', fillOpacity: 0.04 }}
-              content={<ChartTooltip unit={tr('Hours')} getTipMessage={(val) => focusTip(val, view)} />}
-            />
-          
-            <ReferenceLine
-              y={focusTargetHours(view)}
-              stroke="var(--ink)" 
-              strokeDasharray="6 6" 
-              strokeOpacity={0.4}
-              strokeWidth={1.5}
-            />
-
-            <Bar dataKey="hours" radius={[4, 4, 0, 0]} maxBarSize={32}>
-              {reports[view].map((_, i) => (
-                <Cell key={i} fill="var(--ink)" />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+      <GrowthSteps yesterday={focusSaid(growth.yesterday)} today={focusSaid(growth.today)} tomorrow={focusSaid(growth.tomorrow)} />
+      <div className="mt-8">
+        <GrowthChart points={growth.points} goal={GOAL_MINUTES} format={focusSaid} aimLabel={tr('Aim for tomorrow')} compact={phone} />
       </div>
-
     </div>
   );
 };

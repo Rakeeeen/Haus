@@ -1,7 +1,7 @@
 import React from 'react';
 import { zoneOffsetMs } from '@/domain/clock';
 import { ICON_STROKE_LINECAP } from '@/ui/icons';
-import { CLOCK_FACE, GRID, HAND_FRAME_MS } from '@/ui/pixelClockFace';
+import { CLOCK_FACE, ClockHandLayer, GRID } from '@/ui/pixelClockFace';
 
 /** How far the minute and hour hands move before they are drawn again. */
 const HAND_STEP_DEG = 0.25;
@@ -42,25 +42,22 @@ export const PixelWallClock = React.memo<{
   emblem?: readonly string[];
 }>(({ timeZone, width = '110px', emblem }) => {
   const { size, center, cells } = CLOCK_FACE;
-  const hourRef = React.useRef<SVGGElement>(null);
-  const minuteRef = React.useRef<SVGGElement>(null);
-  const secondRef = React.useRef<SVGGElement>(null);
+  const hourRef = React.useRef<HTMLDivElement>(null);
+  const minuteRef = React.useRef<HTMLDivElement>(null);
+  const secondRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     let frame = 0;
     let offset = zoneOffsetMs(timeZone, Date.now());
     let offsetAt = Date.now();
-    let drawnAt = 0;
     let shownMinute = -1;
     let shownHour = -1;
     const tick = () => {
       frame = requestAnimationFrame(tick);
       const now = Date.now();
-      if (now - drawnAt < HAND_FRAME_MS) return;
-      drawnAt = now;
       if (now - offsetAt > 30_000) { offset = zoneOffsetMs(timeZone, now); offsetAt = now; }
       const t = now + offset;
-      const rotate = (el: SVGGElement | null, turns: number) =>
+      const rotate = (el: HTMLDivElement | null, turns: number) =>
         el?.style.setProperty('transform', `rotate(${turns * 360}deg)`);
       rotate(secondRef.current, (t % 60_000) / 60_000);
       // The minute hand turns a tenth of a degree a second and the hour hand far less: each is set again only once it has moved
@@ -74,22 +71,24 @@ export const PixelWallClock = React.memo<{
     return () => cancelAnimationFrame(frame);
   }, [timeZone]);
 
-  const origin = { transformOrigin: `${center}px ${center}px` };
+  // The face and its emblem are drawn once; each hand is its own layer over them (ClockHandLayer), the hub on top.
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} style={{ width, height: 'auto' }}>
-      {cells}
-      {emblem && <ClockEmblem rows={emblem} />}
-      <g ref={hourRef} style={origin}>
+    <div className="relative" style={{ width }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="block w-full h-auto">
+        {cells}
+        {emblem && <ClockEmblem rows={emblem} />}
+      </svg>
+      <ClockHandLayer ref={hourRef}>
         <line x1={center} y1={center + 6} x2={center} y2={center - 34} stroke="var(--ink)" strokeWidth={6} strokeLinecap={ICON_STROKE_LINECAP} />
-      </g>
-      <g ref={minuteRef} style={origin}>
+      </ClockHandLayer>
+      <ClockHandLayer ref={minuteRef}>
         <line x1={center} y1={center + 8} x2={center} y2={center - 54} stroke="var(--ink)" strokeWidth={4.5} strokeLinecap={ICON_STROKE_LINECAP} />
-      </g>
-      <g ref={secondRef} style={origin}>
+      </ClockHandLayer>
+      <ClockHandLayer ref={secondRef}>
         <line x1={center} y1={center + 14} x2={center} y2={center - 60} stroke="var(--sepia-mark)" strokeWidth={3.5} strokeLinecap={ICON_STROKE_LINECAP} />
-      </g>
-      <circle cx={center} cy={center} r={7.5} fill="var(--sepia-mark)" />
-    </svg>
+        <circle cx={center} cy={center} r={7.5} fill="var(--sepia-mark)" />
+      </ClockHandLayer>
+    </div>
   );
 });
 PixelWallClock.displayName = 'PixelWallClock';

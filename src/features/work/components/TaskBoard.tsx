@@ -35,7 +35,7 @@ const TaskCard: React.FC<{
     >
       <div className="flex items-start gap-2.5">
         {editable ? <DoneTick done={task.status === 'done'} onToggle={onToggleDone} /> : <span className="shrink-0 w-5 h-5" />}
-        <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate flex-1 min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>
+        <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit flex-1 min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>
           {task.title || tr('Untitled')}
         </p>
         {place && <span className="ms-auto"><BlockMark place={place} open={isOpen(task)} /></span>}
@@ -48,7 +48,7 @@ const TaskCard: React.FC<{
           {people.length > 0 && (
             <span className="ms-auto flex items-center gap-1.5 min-w-0">
               <span className="flex -space-x-1.5">
-                {people.slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={16} className="ring-2 ring-[var(--paper-dark)]" />)}
+                {people.slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={20} className="ring-2 ring-[var(--paper-dark)]" />)}
               </span>
               <span dir="auto" className="font-mono-main text-[12px] tracking-wider text-ink-mute truncate max-w-[90px]">
                 {shownName(people[0].name)}{people.length > 1 ? ` +${people.length - 1}` : ''}

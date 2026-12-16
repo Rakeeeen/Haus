@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
+import type { FinanceBanks } from '@/domain/finance/types';
 import type { FeeChoice } from '@/features/finance/components/FeeField';
 
 export interface MoveDraft {
@@ -12,7 +12,8 @@ export interface MoveDraft {
   smsId?: string;
 }
 
-export type BucketChoice = keyof FinanceBuckets | 'none';
+/** A bucket's id, or 'none'. */
+export type BucketChoice = string;
 
 /** What is typed and picked in the money dialog, started afresh from `initial` each time it opens. */
 export function useMoveForm(isOpen: boolean, initial: MoveDraft) {

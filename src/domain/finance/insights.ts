@@ -2,7 +2,8 @@ import { arabicCount, DAY, MONTH } from '@/domain/arabicCount';
 import { tr, byLang } from '@/lib/i18n';
 import type { Debt, FinanceBanks, FinanceBuckets, FinanceLog, GoldAsset, Subscription } from '@/domain/finance/types';
 import { nextRenewal } from '@/domain/finance/subscriptions';
-import { EMPTY_BANKS, EMPTY_BUCKETS } from '@/domain/finance/defaults';
+import { EMPTY_BANKS } from '@/domain/finance/defaults';
+import { FUTURE } from '@/domain/finance/buckets';
 
 /** Balances largest first. */
 function ranked<K extends string>(values: Record<K, number>): Array<{ key: K; balance: number }> {
@@ -18,8 +19,8 @@ const known = <K extends string>(values: Record<K, number>, shape: Record<K, num
 export const rankBanks = (banks: FinanceBanks) => ranked(known({ ...EMPTY_BANKS, ...banks }, EMPTY_BANKS));
 
 /** Buckets split the same money, so this ranks what's allocated; Future also counts the gold and Thndr held (`heldValue`). */
-export const rankBuckets = (buckets: FinanceBuckets, heldValue: number) =>
-  ranked(known({ ...EMPTY_BUCKETS, ...buckets, mustaqbal: (buckets.mustaqbal || 0) + heldValue }, EMPTY_BUCKETS));
+export const rankBuckets = (buckets: FinanceBuckets, ids: readonly string[], heldValue: number) =>
+  ranked(Object.fromEntries(ids.map((id) => [id, (buckets[id] || 0) + (id === FUTURE ? heldValue : 0)])));
 
 export const sumOf = (values: FinanceBanks | FinanceBuckets) => (Object.values(values) as number[]).reduce((a, b) => a + (b || 0), 0);
 

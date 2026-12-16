@@ -207,7 +207,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         >
           <BigCardBody
             card={displayedCardId}
-            water={{ glasses, fillLevel: water.fillLevel, locked: water.locked, onAddGlass: water.addCup }}
+            water={{ glasses: water.dayGlasses, fillLevel: water.fillLevel, locked: water.locked, onAddGlass: water.addCup }}
             focus={{
               running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode,
               overtimeSeconds: pomodoro.overtime, timeLeft: pomodoro.timeLeft, totalSecs: focus.totalSecs,

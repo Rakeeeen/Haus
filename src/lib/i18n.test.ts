@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { AR } from '@/constants/ar';
 import { byLang, tr } from '@/lib/i18n';
+import { shownClockTime } from '@/domain/clock';
 import { applyStoredLang, currentLang, isRtl, locale } from '@/lib/lang';
 
 afterEach(() => { localStorage.clear(); applyStoredLang(); });
@@ -17,8 +18,14 @@ describe('language', () => {
 
   it('fills in names, and writes Arabic dates with 0-9', () => {
     localStorage.setItem('haus_lang', 'ar');
-    expect(tr('{n} of 7 in bloom', { n: 3 })).toBe('3 من 7 فتّحوا');
+    expect(tr('Week {n}', { n: 3 })).toBe('أسبوع 3');
     expect(new Date(2026, 11, 14).toLocaleDateString(locale(), { day: 'numeric' })).toBe('14');
+  });
+
+  it('writes a stored focus time with ص/م on the Arabic page', () => {
+    expect(shownClockTime('8:10 AM')).toBe('8:10 AM');
+    localStorage.setItem('haus_lang', 'ar');
+    expect([shownClockTime('8:10 AM'), shownClockTime('9:05 PM')]).toEqual(['8:10 ص', '9:05 م']);
   });
 
   it('keeps the same blanks in both languages', () => {

@@ -1,16 +1,34 @@
 import React from 'react';
-import { IconChevronRight as ChevronRight } from '@/ui/icons';
+import { IconChevronRight as ChevronRight, IconPlus } from '@/ui/icons';
 import { formatEGP } from '@/domain/finance/money';
 import { countdownLabel, goldSummary, rankBanks, rankBuckets, sumOf, upcomingRenewals } from '@/domain/finance/insights';
 import type { GoldPrices } from '@/domain/finance/insights';
 import type { Debt, FinanceBanks, FinanceBuckets, GoldAsset, Subscription } from '@/domain/finance/types';
-import { BANK_LABELS, BANK_VECTORS, BUCKET_META, BUCKET_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
+import { BANK_LABELS, BANK_VECTORS, BUCKET_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
+import { FUTURE, bucketIds, bucketName, type BucketInfo } from '@/domain/finance/buckets';
+import { EditButton } from '@/features/finance/components/lists';
 import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { sectionLabel } from '@/features/finance/components/labels';
 import { tr, trStored } from '@/lib/i18n';
 
 export type FinanceTab = 'overview' | 'sms' | 'gold' | 'subscriptions' | 'debts' | 'logs';
+
+/**
+ * Blank cells after the last bucket, so the grid's hairline background never shows as a grey block in an unfilled row: two
+ * columns on a phone, four from md up. `count` is the cells already in the grid.
+ */
+const GridFill: React.FC<{ count: number }> = ({ count }) => {
+  const phone = (2 - (count % 2)) % 2;
+  const wide = (4 - (count % 4)) % 4;
+  return (
+    <>
+      {Array.from({ length: Math.max(phone, wide) }, (_, i) => (
+        <div key={`fill-${i}`} aria-hidden className={`bg-paper-dark ${i < phone ? '' : 'hidden'} ${i < wide ? 'md:block' : 'md:hidden'}`} />
+      ))}
+    </>
+  );
+};
 
 /** A quiet summary in the side column that opens its tab. */
 const Glance: React.FC<{ title: string; to: FinanceTab; onOpen: (tab: FinanceTab) => void; children: React.ReactNode }> = ({ title, to, onOpen, children }) => (
@@ -31,6 +49,8 @@ const Glance: React.FC<{ title: string; to: FinanceTab; onOpen: (tab: FinanceTab
 export const OverviewTab: React.FC<{
   banks: FinanceBanks;
   buckets: FinanceBuckets;
+  /** The buckets there are, in their order. */
+  bucketList: BucketInfo[];
   gold: GoldAsset[];
   goldPrices: GoldPrices | null;
   /** What Thndr holds (0 when nothing yet). */
@@ -45,10 +65,12 @@ export const OverviewTab: React.FC<{
   onOpenTab: (tab: FinanceTab) => void;
   /** Opens the form that adds to / takes from / sets Thndr's share of Future. */
   onEditThndr: () => void;
-}> = ({ banks, buckets, gold, goldPrices, thndrValue, subscriptions, debts, privacyMode, free, onMove, onSplit, onOpenTab, onEditThndr }) => {
+  /** Opens the bucket form: a bucket to rename or remove, or null for a new one. */
+  onEditBucket: (bucket: BucketInfo | null) => void;
+}> = ({ banks, buckets, bucketList, onEditBucket, gold, goldPrices, thndrValue, subscriptions, debts, privacyMode, free, onMove, onSplit, onOpenTab, onEditThndr }) => {
   const goldValue = goldSummary(gold, goldPrices).value;
   const banksRanked = rankBanks(banks);
-  const bucketsRanked = rankBuckets(buckets, goldValue + thndrValue);
+  const bucketsRanked = rankBuckets(buckets, bucketIds(bucketList), goldValue + thndrValue);
   const upNext = upcomingRenewals(subscriptions, new Date(), 3);
   const iOwe = debts.filter((d) => d.type === 'owed_by_me').sort((a, b) => b.amount - a.amount);
   const masked = (value: React.ReactNode, className = '', align?: 'start' | 'end') => (
@@ -98,20 +120,22 @@ export const OverviewTab: React.FC<{
       <section className="order-3 lg:col-start-1 lg:row-start-3 lg:col-span-2">
         <p className={`${sectionLabel} mb-4`}>{tr('Buckets')}</p>
         <div className="card overflow-hidden !p-0">
-          {/* md:grid-cols-4 matches BUCKET_ORDER's current length (4) — Tailwind needs a literal
-              class, so bump this by hand if a bucket is ever added or removed again. */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-ink/12">
             {bucketsRanked.map(({ key, balance }) => {
-              const Vector = BUCKET_VECTORS[key];
+              const bucket = bucketList.find((b) => b.id === key)!;
+              const Vector = BUCKET_VECTORS[bucket.icon];
               return (
-                <div key={key} className="bg-paper-dark px-6 py-7 flex flex-col gap-4 group">
+                <div key={key} className="relative bg-paper-dark px-6 py-7 flex flex-col gap-4 group">
+                  <div className="absolute top-3 end-3 show-on-hover">
+                    <EditButton onClick={() => onEditBucket(bucket)} />
+                  </div>
                   <div className="text-ink-mute group-hover:text-ink transition-colors duration-500"><Vector balance={balance} /></div>
                   <div>
-                    <p className="font-sans-main text-[12px] font-black uppercase tracking-widest text-ink-mute">{trStored(BUCKET_META[key].en)}</p>
-                    {masked(formatEGP(key === 'mustaqbal' ? Math.round(balance) : balance), 'font-mono-main text-lg font-black tracking-tight block mt-1.5')}
-                    {key === 'mustaqbal' && (
+                    <p className="font-sans-main text-[12px] font-black uppercase tracking-widest text-ink-mute">{bucketName(bucket)}</p>
+                    {masked(formatEGP(key === FUTURE ? Math.round(balance) : balance), 'font-mono-main text-lg font-black tracking-tight block mt-1.5')}
+                    {key === FUTURE && (
                       <div className="font-mono-main text-[10px] mt-3 space-y-1 text-ink-mute">
-                        <p className="flex justify-between gap-3"><span>{tr('Cash')}</span>{masked(formatEGP(buckets.mustaqbal || 0), '', 'end')}</p>
+                        <p className="flex justify-between gap-3"><span>{tr('Cash')}</span>{masked(formatEGP(buckets[FUTURE] || 0), '', 'end')}</p>
                         <p className="flex justify-between gap-3"><span>{tr('Gold')}</span>{masked(formatEGP(Math.round(goldValue)), '', 'end')}</p>
                         <button
                           type="button"
@@ -127,19 +151,26 @@ export const OverviewTab: React.FC<{
                 </div>
               );
             })}
+            <button
+              type="button"
+              onClick={() => onEditBucket(null)}
+              className="push bg-paper-dark px-6 py-7 flex flex-col justify-center items-center gap-2 cursor-pointer text-ink-mute hover:text-ink transition-colors"
+            >
+              <IconPlus size={20} />
+              <span className="font-sans-main text-[14px] font-bold">{tr('New bucket')}</span>
+            </button>
+            <GridFill count={bucketsRanked.length + 1} />
           </div>
-          {/* Free money is yours, kept in a bank on purpose — only a shortfall needs sorting out */}
-          <div className={`flex items-center justify-between gap-4 px-5 sm:px-8 py-5 border-t border-ink/12`}>
-            <p className="font-mono-main text-[12px] text-ink-mute">
-              {free >= 0 ? tr('Free — in the banks, in no bucket') : tr('The buckets hold more than the banks do')}
-            </p>
-            <div className="flex items-center gap-4">
-              {masked(formatEGP(Math.abs(free)), 'font-mono-main text-sm font-black', 'end')}
-              {Math.abs(free) >= 1 && (
-                <ActionButton onClick={() => onSplit('assign')}>{free > 0 ? tr('Assign') : tr('Sort out')}</ActionButton>
-              )}
+          {/* Only a shortfall is worth a line here: free money is yours, kept in a bank on purpose. */}
+          {free <= -1 && (
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-5 border-t border-ink/12">
+              <p className="font-mono-main text-[12px] text-rust">{tr('The buckets hold more than the banks do')}</p>
+              <div className="flex items-center gap-4">
+                {masked(formatEGP(Math.abs(free)), 'font-mono-main text-sm font-black', 'end')}
+                <ActionButton onClick={() => onSplit('assign')}>{tr('Sort out')}</ActionButton>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -153,7 +184,7 @@ export const OverviewTab: React.FC<{
               {upNext.map(({ sub, daysLeft }) => (
                 <li key={sub.id} className="flex items-baseline justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-sans-main text-sm font-black truncate">{sub.name}</p>
+                    <p dir="auto" className="font-sans-main text-sm font-black truncate text-start">{sub.name}</p>
                     <p className="font-mono-main text-[10px] font-bold mt-0.5" style={{ color: daysLeft <= 5 ? 'var(--rust)' : 'var(--ink)', opacity: daysLeft <= 5 ? 1 : 0.35 }}>
                       {countdownLabel(daysLeft)}
                     </p>
@@ -172,7 +203,7 @@ export const OverviewTab: React.FC<{
             <ul className="space-y-5">
               {iOwe.slice(0, 3).map((debt) => (
                 <li key={debt.id} className="flex items-baseline justify-between gap-3">
-                  <p className="font-sans-main text-sm font-black truncate">{trStored(debt.personName)}</p>
+                  <p dir="auto" className="font-sans-main text-sm font-black truncate text-start">{trStored(debt.personName)}</p>
                   {masked(formatEGP(debt.amount), 'font-mono-main text-sm font-black shrink-0', 'end')}
                 </li>
               ))}

@@ -173,6 +173,102 @@ def sadaqa_icon(seed):
     p.line([(250, 900), (500, 892), (750, 900)])
     return p
 
+# ── Buckets Hamed makes himself: one of these is picked from the name he gives it (domain/finance/buckets.ts), and he can
+#    choose another. Drawn like the four above: a paper shape set a little off, a thick ink line over it.
+def bucket_home_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    p.blob([(540, 170), (900, 470), (860, 920), (220, 920), (180, 470)], rough=10, corner=.12)
+    _poly(p, [(500, 110), (700, 280), (880, 440), (840, 470), (840, 880), (500, 886), (160, 880), (160, 470), (120, 440), (300, 280)])
+    p.line([(420, 880), (418, 640), (582, 636), (584, 880)], w=60)
+    return p
+
+def bucket_car_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    p.blob([(150, 520), (320, 330), (720, 320), (900, 520), (900, 740), (150, 750)], rough=10, corner=.14)
+    _poly(p, [(110, 480), (280, 290), (700, 280), (870, 480), (890, 700), (500, 708), (100, 700)])
+    p.line([(110, 480), (500, 472), (870, 480)], w=56)
+    p.circle((290, 720), 90, w=60)
+    p.circle((710, 720), 90, w=60)
+    return p
+
+def bucket_plane_icon(seed):
+    p = Pen(seed, w=66, wob=1.6)
+    p.blob([(150, 520), (900, 170), (640, 900), (500, 620)], rough=9, corner=.1)
+    _poly(p, [(100, 480), (880, 120), (600, 860), (460, 580)])
+    p.line([(460, 580), (700, 380), (880, 120)], w=56)
+    p.line([(460, 580), (470, 760), (560, 680)], w=56)
+    return p
+
+def bucket_gift_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    p.blob([(200, 440), (880, 430), (870, 930), (210, 930)], rough=11, corner=.12)
+    _poly(p, [(140, 380), (500, 372), (860, 380), (850, 520), (500, 526), (150, 520)])
+    _poly(p, [(190, 520), (500, 526), (810, 520), (800, 880), (500, 888), (200, 880)])
+    p.line([(500, 380), (502, 640), (500, 886)], w=56)
+    _poly(p, [(500, 370), (380, 200), (270, 250), (330, 360)], w=54)
+    _poly(p, [(500, 370), (620, 200), (730, 250), (670, 360)], w=54)
+    return p
+
+def bucket_book_icon(seed):
+    p = Pen(seed, w=66, wob=1.6)
+    p.blob([(160, 260), (540, 300), (900, 250), (900, 860), (540, 900), (160, 860)], rough=10, corner=.12)
+    _poly(p, [(110, 220), (320, 200), (500, 260), (500, 860), (320, 800), (110, 820)])
+    _poly(p, [(500, 260), (680, 200), (890, 220), (890, 820), (680, 800), (500, 860)])
+    p.line([(220, 420), (400, 440)], w=46); p.line([(600, 440), (780, 420)], w=46)
+    return p
+
+def bucket_laptop_icon(seed):
+    p = Pen(seed, w=66, wob=1.6)
+    p.blob([(240, 250), (840, 240), (830, 660), (250, 670)], rough=11, corner=.1)
+    _poly(p, [(200, 200), (500, 194), (800, 200), (810, 420), (800, 630), (500, 636), (200, 630), (190, 420)])
+    _poly(p, [(120, 740), (500, 732), (880, 740), (840, 830), (500, 836), (160, 830)])
+    p.line([(200, 630), (140, 740)], w=50); p.line([(800, 630), (860, 740)], w=50)
+    return p
+
+def bucket_ring_icon(seed):
+    p = Pen(seed, w=66, wob=1.6)
+    p.blob(disc((540, 640), 300, 12), rough=10, corner=.3)
+    p.circle((500, 620), 290, w=66)
+    _poly(p, [(500, 120), (620, 220), (500, 330), (380, 220)], w=56)
+    p.line([(380, 220), (620, 220)], w=44)
+    return p
+
+def bucket_health_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    p.blob([(420, 170), (650, 160), (660, 380), (880, 390), (870, 630), (650, 640), (640, 900), (410, 910), (400, 650), (170, 640), (180, 400), (400, 390)], rough=9, corner=.1)
+    _poly(p, [(380, 120), (620, 112), (630, 360), (880, 368), (872, 620), (624, 628), (616, 880), (372, 888), (364, 632), (120, 624), (128, 372), (372, 364)])
+    return p
+
+def bucket_jar_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    p.blob([(330, 300), (760, 290), (880, 520), (840, 920), (260, 930), (200, 520)], rough=10, corner=.2)
+    _poly(p, [(300, 260), (700, 252), (720, 330), (840, 480), (820, 880), (500, 890), (180, 880), (160, 480), (280, 330)])
+    p.line([(270, 170), (500, 162), (730, 170)], w=60)
+    p.line([(420, 560), (580, 556)], w=60)
+    return p
+
+def bucket_star_icon(seed):
+    p = Pen(seed, w=66, wob=1.6)
+    pts = []
+    for i in range(10):
+        a = math.radians(-90 + i * 36)
+        r = 410 if i % 2 == 0 else 180
+        pts.append((500 + r * math.cos(a), 520 + r * math.sin(a)))
+    p.blob([(x + 40, y + 40) for x, y in pts], rough=8, corner=.1)
+    _poly(p, pts)
+    return p
+
+def bucket_heart_icon(seed):
+    p = Pen(seed, w=70, wob=1.6)
+    def heart(dx, dy, k):
+        return [(500 + dx + k * 16 * math.sin(t) ** 3, 470 + dy - k * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)))
+                for t in [i / 16 * 6.283 for i in range(16)]]
+    p.blob(heart(40, 50, 23), rough=9, corner=.25)
+    _poly(p, heart(0, 0, 24))
+    return p
+
+BUCKET_ICONS = ['home', 'car', 'plane', 'gift', 'book', 'laptop', 'ring', 'health', 'jar', 'star', 'heart']
+
 ICONS.update({
     'arrow': {'still': arrow_icon, 'parts': {}},
     'lock': {'still': lock_icon, 'parts': {}},
@@ -186,6 +282,7 @@ ICONS.update({
     'basmala': {'still': basmala_icon, 'parts': {}},
     'sadaqa': {'still': sadaqa_icon, 'parts': {}},
 })
+ICONS.update({f'bucket_{n}': {'still': globals()[f'bucket_{n}_icon'], 'parts': {}} for n in BUCKET_ICONS})
 
 
 # ── Focus's hourglass face: the glass is drawn here; the sand is drawn by the app from the
@@ -285,63 +382,28 @@ ICONS.update({
 })
 
 
-# Water's plant, drawn like the glass: a pot, one stem, two leaves and what tops it. The pot is still; the app grows the rest
-# (ui/PlantVector): the stem is stretched from the soil, the top rides up with it, and the leaves and flower pop out of
-# their places. Soil is at y=640, the full stem's top at y=220.
-def plant_icon(seed):
+# Water's ripple: a drop falling into water and the two rings it sends out, seen a little from the side. The drop is
+# still; the app moves the rings (shared/water/RippleIcon): each glass sends them out and they settle back like water.
+# The surface is at y=700.
+RIPPLE_DROP = [(500, 110), (548, 210), (606, 318), (628, 410), (604, 490), (552, 532), (500, 542), (448, 532),
+               (396, 490), (372, 410), (394, 318), (452, 210)]
+
+def ripple_icon(seed):
     p = Pen(seed, w=ICON_W, wob=1.4)
-    p.blob([(320, 700), (760, 700), (710, 950), (370, 950)], rough=9, corner=.14)
-    p.line([(250, 650), (500, 644), (750, 650)])
-    p.line([(300, 662), (340, 906), (500, 914), (660, 904), (700, 662)])
+    p.blob([(x + 30, y + 30) for x, y in RIPPLE_DROP], rough=6, corner=.3)
+    p.line(RIPPLE_DROP, closed=True)
     return p
 
-def plant_stem(seed):
-    p = Pen(seed, w=72, wob=1.1)
-    p.line([(500, 636), (502, 430), (500, 224)])
+def ripple_inner(seed):
+    p = Pen(seed, w=70, wob=1.2)
+    p.circle((500, 700), 220, 74)
     return p
 
-def _leaf(p, base, side, size=1.0):
-    """One round leaf growing out of the stem at `base`, to the left (-1) or right (1)."""
-    x, y = base
-    outline = [(x + side * dx * size, y + dy * size) for dx, dy in ((0, 0), (80, -104), (250, -124), (206, 6), (90, 40))]
-    p.blob([(px + 30, py + 30) for px, py in outline], rough=6, corner=.3)
-    p.line(outline, closed=True, w=60)
-
-def plant_leaf_low(seed):
-    p = Pen(seed, w=60, wob=1.1)
-    _leaf(p, (500, 540), -1)
-    return p
-
-def plant_leaf_high(seed):
-    p = Pen(seed, w=60, wob=1.1)
-    _leaf(p, (500, 440), 1)
-    return p
-
-def plant_sprout(seed):
-    p = Pen(seed, w=60, wob=1.1)
-    _leaf(p, (500, 236), -1, .66)
-    _leaf(p, (500, 236), 1, .66)
-    return p
-
-def plant_bud(seed):
-    p = Pen(seed, w=64, wob=1.1)
-    p.blob(disc((500, 170), 92, 10), rough=4, corner=.32)
-    p.circle((500, 170), 92, 108)
-    return p
-
-def plant_bloom(seed):
-    p = Pen(seed, w=60, wob=1.1)
-    petals = []
-    for i in range(5):
-        a = i / 5 * 6.283 - 1.571
-        for da, r in ((-.5, 150), (0, 215), (.5, 150)):
-            petals.append((500 + r * math.cos(a + da), 200 + r * math.sin(a + da)))
-    p.blob(petals, rough=4, corner=.32)
-    p.line(petals, closed=True)
-    p.circle((500, 200), 50, w=56)
+def ripple_outer(seed):
+    p = Pen(seed, w=62, wob=1.2)
+    p.circle((500, 714), 410, 150)
     return p
 
 ICONS.update({
-    'plant': {'still': plant_icon, 'parts': {'stem': plant_stem, 'low': plant_leaf_low, 'high': plant_leaf_high,
-                                            'sprout': plant_sprout, 'bud': plant_bud, 'bloom': plant_bloom}},
+    'ripple': {'still': ripple_icon, 'parts': {'inner': ripple_inner, 'outer': ripple_outer}},
 })

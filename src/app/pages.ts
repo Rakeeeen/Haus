@@ -16,6 +16,8 @@ const loaders = {
   sprints: () => import('@/features/work/Sprints'),
   notes: () => import('@/features/work/Notes'),
   notePage: () => import('@/features/work/NotePage'),
+  pages: () => import('@/features/work/Pages'),
+  pageView: () => import('@/features/work/PageView'),
   activity: () => import('@/features/work/Activity'),
   projectPage: () => import('@/features/work/ProjectPage'),
 };
@@ -29,6 +31,8 @@ export const Projects = lazy(() => loaders.projects().then((m) => ({ default: m.
 export const Sprints = lazy(() => loaders.sprints().then((m) => ({ default: m.Sprints })));
 export const Notes = lazy(() => loaders.notes().then((m) => ({ default: m.Notes })));
 export const NotePage = lazy(() => loaders.notePage().then((m) => ({ default: m.NotePage })));
+export const Pages = lazy(() => loaders.pages().then((m) => ({ default: m.Pages })));
+export const PageView = lazy(() => loaders.pageView().then((m) => ({ default: m.PageView })));
 export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
 export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ default: m.ProjectPage })));
 
@@ -37,6 +41,6 @@ export function preloadPages(isOwner: boolean): void {
   preloadWhenIdle([
     loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
     ...(isOwner ? [loaders.finance, loaders.activity] : []),
-    loaders.notes, loaders.notePage,
+    loaders.notes, loaders.notePage, ...(isOwner ? [loaders.pages, loaders.pageView] : []),
   ]);
 }

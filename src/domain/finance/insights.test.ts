@@ -12,13 +12,13 @@ describe('rankBanks', () => {
 
 describe('rankBuckets', () => {
   it('counts gold into Future', () => {
-    const r = rankBuckets({ tawarr2: 100, mustaqbal: 100, basmala: 0, sadaqa: 0 }, 300);
+    const r = rankBuckets({ tawarr2: 100, mustaqbal: 100, basmala: 0, sadaqa: 0 }, ['mustaqbal', 'tawarr2', 'basmala', 'sadaqa'], 300);
     expect(r[0]).toEqual({ key: 'mustaqbal', balance: 400 });
   });
 
-  it('lists every bucket even when the stored record predates one', () => {
-    const old = { tawarr2: 10, mustaqbal: 10, basmala: 0 } as unknown as Parameters<typeof rankBuckets>[0];
-    expect(rankBuckets(old, 0).map((x) => x.key).sort()).toEqual(['basmala', 'mustaqbal', 'sadaqa', 'tawarr2']);
+  it('lists every bucket in the list, even one with no balance stored yet, and only those', () => {
+    const stored = { tawarr2: 10, mustaqbal: 10, gone: 50 };
+    expect(rankBuckets(stored, ['mustaqbal', 'tawarr2', 'trip'], 0).map((x) => x.key).sort()).toEqual(['mustaqbal', 'tawarr2', 'trip']);
   });
 });
 

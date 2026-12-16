@@ -4,7 +4,7 @@ import { getDashboardValue } from '../../lib/firestore.js';
 export async function collectRaw() {
   const [
     glasses, hydrationHistory, dailyHistory, pomodoroWeek, pomodoroHistory, pomodoroLogs,
-    banks, buckets, gold, goldPrices, thndr, thndrFlows, subscriptions, debts, logs,
+    banks, buckets, gold, goldPrices, thndr, thndrFlows, subscriptions, debts, logs, salary, bucketList,
   ] = await Promise.all([
     getDashboardValue('hydration_glasses', 0),
     getDashboardValue('hydration_history', {}),
@@ -21,6 +21,8 @@ export async function collectRaw() {
     getDashboardValue('finance_subscriptions', []),
     getDashboardValue('finance_debts', []),
     getDashboardValue('finance_logs', []),
+    getDashboardValue('finance_salary', null),   // set from the web app's Payit tab
+    getDashboardValue('finance_bucket_list', null),   // the buckets Hamed made, renamed or removed
   ]);
-  return { glasses, hydrationHistory, dailyHistory, pomodoroWeek, pomodoroHistory, pomodoroLogs, banks, buckets, gold, goldPrices, thndr, thndrFlows, subscriptions, debts, logs };
+  return { glasses, hydrationHistory, dailyHistory, pomodoroWeek, pomodoroHistory, pomodoroLogs, banks, buckets, gold, goldPrices, thndr, thndrFlows, subscriptions, debts, logs, salary, bucketList };
 }

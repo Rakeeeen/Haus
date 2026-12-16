@@ -1,22 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import type { Sprint } from '@/domain/work/types';
-import { Button } from '@/ui/Button';
+import { AppModal } from '@/ui/AppModal';
+import { IconButton } from '@/ui/Button';
+import { IconTrash2 as Trash2 } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
-/** How long the "Sure?" stays up before the button goes back to being a plain one. */
-const SURE_MS = 4000;
-
-/** Delete a sprint: the first press asks, the second does it. Its tasks stay, out of any sprint. */
+/** A bin that asks "sure?" in a dialog before deleting a sprint. Its tasks stay, out of any sprint. */
 export const SprintDeleteButton: React.FC<{ sprint: Sprint; onDelete: (sprint: Sprint) => Promise<void> }> = ({ sprint, onDelete }) => {
-  const [sure, setSure] = useState(false);
-  useEffect(() => {
-    if (!sure) return;
-    const back = window.setTimeout(() => setSure(false), SURE_MS);
-    return () => window.clearTimeout(back);
-  }, [sure]);
+  const [asking, setAsking] = useState(false);
   return (
-    <Button tone={sure ? 'danger' : 'ghost'} size="sm" onClick={() => (sure ? void onDelete(sprint) : setSure(true))}>
-      {sure ? tr('Sure? Delete sprint') : tr('Delete sprint')}
-    </Button>
+    <>
+      <IconButton tone="ghost" size="sm" aria-label={tr('Delete sprint')} data-tip={tr('Delete sprint')} className="hover:!text-rust" onClick={() => setAsking(true)}>
+        <Trash2 size={14} />
+      </IconButton>
+      <AppModal
+        isOpen={asking}
+        onClose={() => setAsking(false)}
+        maxWidth="max-w-sm"
+        confirm={{ message: tr('Delete this sprint? Its tasks stay, without a sprint.'), confirmText: tr('Delete'), onConfirm: () => void onDelete(sprint) }}
+      />
+    </>
   );
 };

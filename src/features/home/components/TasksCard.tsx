@@ -1,4 +1,4 @@
-import { BigCardTitle } from '@/features/home/components/BigCardTitle';
+import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Chip } from '@/ui/Chip';
 import { Avatar } from '@/ui/Avatar';
@@ -35,7 +35,7 @@ const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, on
         onClick={(e) => { e.stopPropagation(); onFinish(task); }}
         className="shrink-0 w-5 h-5 rounded-full border border-ink/30 hover:border-ink hover:bg-ink/10 transition-colors"
       />
-      <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate text-start min-w-0 flex-1">{task.title || tr('Untitled')}</span>
+      <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate title-fit text-start min-w-0 flex-1">{task.title || tr('Untitled')}</span>
       <Chip tone={TASK_TONE[task.status]} className="shrink-0">{statusLabel(task.status)}</Chip>
       {people.length > 0 && (
         <span className={`flex shrink-0 -space-x-1.5 ${people.length < 2 ? 'max-sm:hidden' : ''}`} aria-label={people.map((p) => p.name).join(', ')}>
@@ -70,12 +70,7 @@ export const TasksCardBody: React.FC<{
   blockOf?: (task: Task) => BlockPlace | null;
 }> = ({ today, oldTask, ready, cheer, projectName, peopleOf, onFinish, onContextMenu, blockOf }) => (
   <div className="flex-1 flex flex-col justify-between">
-    <div className="flex justify-between items-start">
-      <BigCardTitle>{tr('TASKS')}</BigCardTitle>
-      <div className="text-ink">
-        <TasksVector size={36} />
-      </div>
-    </div>
+    <BigCardHeader title={tr('TASKS')} icon={<TasksVector size={36} />} />
 
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mb-auto">
       <div className="flex flex-col gap-3 min-w-0 flex-1">

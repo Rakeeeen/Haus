@@ -20,18 +20,18 @@ describe('small helpers', () => {
   it('says when a task is for', () => {
     expect(whenOf({ date: '2026-11-12', endDate: null })).toBe('الخميس 12 نوفمبر');
     expect(whenOf({ date: '2026-11-12', endDate: '2026-11-12' })).toBe('الخميس 12 نوفمبر');
-    expect(whenOf({ date: '2026-11-12', endDate: '2026-11-14' })).toBe('من الخميس 12 نوفمبر إلى السبت 14 نوفمبر');
+    expect(whenOf({ date: '2026-11-12', endDate: '2026-11-14' })).toBe('من الخميس 12 نوفمبر لحد السبت 14 نوفمبر');
     expect(whenOf({ date: null, endDate: null })).toBeNull();
   });
   it('counts tasks the way Arabic does', () => {
-    expect(tasksPhrase(1)).toBe('مهمة جديدة');
-    expect(tasksPhrase(2)).toBe('مهمتين جديدتين');
-    expect(tasksPhrase(5)).toBe('5 مهام جديدة');
-    expect(tasksPhrase(12)).toBe('12 مهمة جديدة');
+    expect(tasksPhrase(1)).toBe('تاسك جديدة');
+    expect(tasksPhrase(2)).toBe('تاسكتين جداد');
+    expect(tasksPhrase(5)).toBe('5 تاسكات جديدة');
+    expect(tasksPhrase(12)).toBe('12 تاسك جديدة');
   });
   it('writes a moment in Cairo time', () => {
-    expect(whenSent('2026-11-10T09:05:00Z')).toBe('الثلاثاء 10 نوفمبر، 11:05 ص');
-    expect(whenSent('2026-11-10T21:30:00Z')).toBe('الثلاثاء 10 نوفمبر، 11:30 م');
+    expect(whenSent('2026-11-10T09:05:00Z')).toBe('التلات 10 نوفمبر، 11:05 ص');
+    expect(whenSent('2026-11-10T21:30:00Z')).toBe('التلات 10 نوفمبر، 11:30 م');
     expect(whenSent('not a time')).toBe('');
     expect(whenSent(undefined)).toBe('');
   });
@@ -45,8 +45,8 @@ describe('small helpers', () => {
 
 describe('counting in Arabic', () => {
   it('days and tasks', () => {
-    expect([1, 2, 3, 10, 11].map(daysPhrase)).toEqual(['يوم واحد', 'يومان', '3 أيام', '10 أيام', '11 يومًا']);
-    expect([1, 2, 3, 11].map(tasksCount)).toEqual(['مهمة', 'مهمتين', '3 مهام', '11 مهمة']);
+    expect([1, 2, 3, 10, 11].map(daysPhrase)).toEqual(['يوم', 'يومين', '3 أيام', '10 أيام', '11 يوم']);
+    expect([1, 2, 3, 11].map(tasksCount)).toEqual(['تاسك', 'تاسكتين', '3 تاسكات', '11 تاسك']);
   });
 });
 
@@ -54,18 +54,18 @@ describe('tasksOverdueEmail', () => {
   const task = { title: 'Send the guide', date: '2026-11-10', endDate: '2026-11-11', priority: 'high' };
   it('says one task is late, by how much, and links to the app', () => {
     const mail = tasksOverdueEmail({ name: 'Sara', items: [{ task, projectName: 'Brand', late: 2 }], appUrl: APP });
-    expect(mail.subject).toBe('فات موعد المهمة: Send the guide');
-    expect(mail.html).toContain('Sara، فات موعد هذه المهمة ولم تُنجَز بعد');
-    expect(mail.html).toContain('يومان');
+    expect(mail.subject).toBe('فات ميعاد التاسك: Send the guide');
+    expect(mail.html).toContain('Sara، فات ميعاد التاسك دي ولسه مخلصتش');
+    expect(mail.html).toContain('يومين');
     expect(mail.html).toContain(picture('hero-overdue.jpg'));
     expect(mail.html).toContain(`href="${APP}"`);
-    expect(mail.text).toContain('متأخرة يومان');
+    expect(mail.text).toContain('متأخرة يومين');
   });
   it('lists several in one mail, longest late first as given, and counts the rest', () => {
     const items = Array.from({ length: MAX_LISTED + 2 }, (_, i) => ({ task: { title: `Task ${i}`, date: '2026-11-10' }, projectName: null, late: 1 }));
     const mail = tasksOverdueEmail({ name: 'Sara', items, appUrl: APP });
-    expect(mail.subject).toBe('فات موعد 10 مهام');
-    expect(mail.html).toContain('و2 أخرى');
+    expect(mail.subject).toBe('فات ميعاد 10 تاسكات');
+    expect(mail.html).toContain('و2 كمان');
   });
 });
 
@@ -83,13 +83,13 @@ describe('the pictures', () => {
 describe('invitationEmail', () => {
   const mail = invitationEmail({ inviter: 'حامد', name: 'Sara Ahmed', email: 'sara@example.com', appUrl: APP });
   it('is in Arabic, right to left, and says who invited', () => {
-    expect(mail.subject).toBe('حامد دعاك إلى هاوس');
+    expect(mail.subject).toBe('عزومة لهاوس من حامد');
     expect(mail.html).toContain('lang="ar" dir="rtl"');
-    expect(mail.html).toContain('Sara، أضافك حامد');
+    expect(mail.html).toContain('Sara، اتعزمت ضيف في هاوس من حامد');
   });
   it('links to the app, keeps the next step, and carries no sign-in line and no code', () => {
     expect(mail.html).toContain(`href="${APP}"`);
-    expect(mail.html).toContain('بعدها سيعطيك حامد رمز دخول لمرة واحدة');
+    expect(mail.html).toContain('بعدها هيوصلك من حامد كود دخول لمرة واحدة');
     expect(mail.html).not.toContain('sara@example.com');
     expect(mail.html).not.toContain('Google');
     expect(mail.text).not.toMatch(/\d{6,}/);
@@ -110,7 +110,7 @@ describe('invitationEmail', () => {
     expect(mail.html).not.toContain('px-on');
   });
   it('works without a name', () => {
-    expect(invitationEmail({ inviter: 'حامد', email: 'a@b.co', appUrl: APP }).html).toContain('أضافك حامد');
+    expect(invitationEmail({ inviter: 'حامد', email: 'a@b.co', appUrl: APP }).html).toContain('اتعزمت ضيف في هاوس من حامد');
   });
   it('never lets a name become markup', () => {
     const evil = invitationEmail({ inviter: 'حامد', name: '<script>alert(1)</script>', email: 'a@b.co', appUrl: APP });
@@ -123,9 +123,9 @@ describe('tasksAssignedEmail', () => {
   const task = { title: 'Send the guide', description: 'With the new tokens.', date: '2026-11-12', endDate: '2026-11-14', priority: 'high' };
   it('gives one task its own box with the details', () => {
     const mail = tasksAssignedEmail({ giver: 'حامد', name: 'Sara', items: [{ task, projectName: 'Brand refresh' }], appUrl: APP });
-    expect(mail.subject).toBe('مهمة جديدة: Send the guide');
+    expect(mail.subject).toBe('تاسك جديدة: Send the guide');
     expect(mail.html).toContain('Brand refresh');
-    expect(mail.html).toContain('من الخميس 12 نوفمبر إلى السبت 14 نوفمبر');
+    expect(mail.html).toContain('من الخميس 12 نوفمبر لحد السبت 14 نوفمبر');
     expect(mail.html).toContain('عالية');
     expect(mail.html).toContain('With the new tokens.');
     expect(mail.html).toContain(picture('hero-task.jpg'));
@@ -140,8 +140,8 @@ describe('tasksAssignedEmail', () => {
   it('sends several as one email, and counts the ones it does not list', () => {
     const items = Array.from({ length: MAX_LISTED + 3 }, (_, i) => ({ task: { title: `Task ${i}` }, projectName: null }));
     const mail = tasksAssignedEmail({ giver: 'حامد', name: 'Sara', items, appUrl: APP });
-    expect(mail.subject).toBe(`${items.length} مهمة جديدة من حامد`);
-    expect(mail.html).toContain('و3 أخرى');
+    expect(mail.subject).toBe(`${items.length} تاسك جديدة من حامد`);
+    expect(mail.html).toContain('و3 كمان');
     expect(mail.html).toContain(picture('hero-tasks.jpg'));
     expect(mail.html).toContain('Task 0');
     expect(mail.html).not.toContain(`Task ${MAX_LISTED}<`);
@@ -154,14 +154,14 @@ describe('tasksAssignedEmail', () => {
 
   it('says when it was given, when told', () => {
     const mail = tasksAssignedEmail({ giver: 'حامد', name: 'Sara', items: [{ task, projectName: null }], appUrl: APP, at: '2026-11-10T09:05:00Z' });
-    expect(mail.html).toContain('وقت التعيين: الثلاثاء 10 نوفمبر، 11:05 ص');
-    expect(mail.text).toContain('وقت التعيين: الثلاثاء 10 نوفمبر، 11:05 ص');
-    expect(tasksAssignedEmail({ giver: 'حامد', items: [{ task, projectName: null }], appUrl: APP }).html).not.toContain('وقت التعيين');
+    expect(mail.html).toContain('اتبعتت التلات 10 نوفمبر، 11:05 ص');
+    expect(mail.text).toContain('اتبعتت التلات 10 نوفمبر، 11:05 ص');
+    expect(tasksAssignedEmail({ giver: 'حامد', items: [{ task, projectName: null }], appUrl: APP }).html).not.toContain('اتبعتت');
   });
   it('tells Hamed when a guest who runs a project gave someone else a task', () => {
     const mail = tasksAssignedEmail({ giver: 'سارة', name: 'حامد', forName: 'عمر', items: [{ task, projectName: 'Brand' }], appUrl: APP, at: '2026-11-10T09:05:00Z' });
-    expect(mail.subject).toBe('مهمة جديدة: Send the guide من سارة إلى عمر');
-    expect(mail.html).toContain('مهمة جديدة من سارة إلى عمر');
+    expect(mail.subject).toBe('تاسك جديدة: Send the guide من سارة على عمر');
+    expect(mail.html).toContain('تاسك جديدة من سارة على عمر');
     expect(mail.html).toContain(picture('hero-notice.jpg'));
   });
 });

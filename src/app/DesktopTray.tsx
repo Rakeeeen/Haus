@@ -4,7 +4,7 @@ import { usePomodoro } from '@/data/usePomodoro';
 import { usePrayer } from '@/data/usePrayer';
 import { useFridayGate } from '@/data/useFridayGate';
 import { isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
-import { WATER_GOAL } from '@/domain/waterPlant';
+import { WATER_GOAL } from '@/domain/water';
 import { trayNeedsSending, trayState, type TrayActionId, type TrayState } from '@/domain/desktopTray';
 import { desktopCall, onDesktopEvent } from '@/lib/desktopShell';
 import { pushUndo, valueStep } from '@/lib/undoStack';

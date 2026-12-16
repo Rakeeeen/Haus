@@ -4,7 +4,7 @@ import { IconPencil as Pencil, IconTrash2 as Trash2 } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
 /** The small round edit / delete pair; only the bin warms to rust on hover. */
-const EditButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+export const EditButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Edit')}><Pencil size={13} /></IconButton>
 );
 export const DeleteButton: React.FC<{ onClick: () => void; tip?: string }> = ({ onClick, tip }) => (

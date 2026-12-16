@@ -3,18 +3,26 @@ import { getDashboardValue, setDashboardValue } from '../lib/firestore.js';
 import { instapayFee } from '../lib/fees.js';
 import { formatEGP } from '../lib/format.js';
 import { card, row, ButtonStyle } from '../lib/ui.js';
-import { futureFundOf } from './report/data.js';
+import { bucketNamesOf, futureFundOf } from './report/data.js';
 
-// Kept in sync by hand with src/features/finance/components/visuals.tsx
-// (BANK_LABELS, BUCKET_META) and src/features/finance/useFinance.ts (defaults).
+// Kept in sync by hand with src/features/finance/components/visuals.tsx (BANK_LABELS) and
+// src/features/finance/useFinance.ts (defaults).
 const BANK_LABELS = { cib: 'CIB', ahly_main: 'Ahly Main', ahly_meeza: 'Ahly Meeza', bm: 'Banque Misr' };
 const DEFAULT_BANKS = { cib: 0, ahly_main: 0, ahly_meeza: 0, bm: 0 };
-const BUCKET_LABELS = { tawarr2: "Tawarru'", mustaqbal: 'Future', basmala: 'Basmala', sadaqa: 'Sadaqa' };
-const DEFAULT_BUCKETS = { tawarr2: 0, mustaqbal: 0, basmala: 0, sadaqa: 0 };
+const DEFAULT_BUCKETS = {};
+
+// Hamed makes, renames and removes buckets in the app (`finance_bucket_list`). Their names, as last read: every screen that
+// lists buckets reads them first, so the buttons and the amount form that follow them can check a bucket without waiting.
+let bucketNames = bucketNamesOf(null);
+async function readBucketNames() {
+  bucketNames = bucketNamesOf(await getDashboardValue('finance_bucket_list', null));
+  return bucketNames;
+}
+const bucketLabel = (key) => bucketNames[key] ?? key;
 
 const cents = (n) => Math.round(n * 100) / 100;
 const sum = (obj) => Object.values(obj).reduce((a, b) => a + (b || 0), 0);
-const sumBuckets = (buckets) => Object.keys(BUCKET_LABELS)
+const sumBuckets = (buckets) => Object.keys(bucketNames)
   .reduce((total, key) => total + (Number(buckets?.[key]) || 0), 0);
 
 /** Platform-neutral readers — the Discord cards draw from these. */
@@ -22,6 +30,7 @@ export async function readFinanceSummary() {
   const [banks, buckets] = await Promise.all([
     getDashboardValue('finance_banks', DEFAULT_BANKS),
     getDashboardValue('finance_buckets', DEFAULT_BUCKETS),
+    readBucketNames(),
   ]);
   return { banks, buckets, total: sum(banks), allocated: sumBuckets(buckets) };
 }
@@ -31,8 +40,9 @@ export async function readBanks() {
 }
 
 export async function readBucketsDetail() {
-  const [buckets, gold, goldPrices, thndr, thndrFlows] = await Promise.all([
+  const [buckets, , gold, goldPrices, thndr, thndrFlows] = await Promise.all([
     getDashboardValue('finance_buckets', DEFAULT_BUCKETS),
+    readBucketNames(),
     getDashboardValue('finance_gold', []),
     getDashboardValue('gold_prices', null),
     getDashboardValue('finance_thndr', []),
@@ -98,13 +108,13 @@ export async function buildBankView(bankKey) {
 
 export async function buildBucketsView() {
   const { buckets, future } = await readBucketsDetail();
-  const keys = Object.keys(BUCKET_LABELS);
+  const keys = Object.keys(bucketNames);
   return {
     embeds: [card({
       domain: 'finance',
       headline: "How the banks total is split — pick a bank first to move money in or out",
       rows: [
-        ...keys.map((k) => [BUCKET_LABELS[k], formatEGP(buckets[k] || 0), true]),
+        ...keys.map((k) => [bucketLabel(k), formatEGP(buckets[k] || 0), true]),
         ['Future fund', `${formatEGP(Math.round(future.total))} · cash + gold + Thndr`, false],
       ],
     })],
@@ -118,7 +128,10 @@ export async function buildBucketsView() {
 // exactly, down to the Tawarru' special case below.
 /** `noFee`: the withdrawal was cash or a card payment, so InstaPay's charge isn't taken with it. */
 export async function buildBucketChoiceView(action, bankKey, noFee = false) {
-  const keys = Object.keys(BUCKET_LABELS);
+  const keys = Object.keys(await readBucketNames());
+  // Discord holds five buttons a row and five rows a message: four rows of buckets, then the row below.
+  const rows = [];
+  for (let i = 0; i < Math.min(keys.length, 20); i += 5) rows.push(keys.slice(i, i + 5));
   const verb = action === 'deposit' ? 'Deposit to' : 'Withdraw from';
   const flag = noFee ? ':nofee' : '';
   const out = action === 'withdraw';
@@ -129,7 +142,7 @@ export async function buildBucketChoiceView(action, bankKey, noFee = false) {
       headline: `${verb} ${BANK_LABELS[bankKey]} — tag it to a bucket? (optional)${feeNote}`,
     })],
     components: [
-      row(keys.map((k) => ({ id: `finance:amount:${action}:${bankKey}:${k}${flag}`, label: BUCKET_LABELS[k] }))),
+      ...rows.map((part) => row(part.map((k) => ({ id: `finance:amount:${action}:${bankKey}:${k}${flag}`, label: bucketLabel(k).slice(0, 80) })))),
       row([
         { id: `finance:amount:${action}:${bankKey}:none${flag}`, label: 'No Bucket', style: ButtonStyle.Secondary },
         ...(out ? [{ id: `finance:withdraw:${bankKey}${noFee ? '' : ':nofee'}`, label: noFee ? 'Add InstaPay Fee' : 'Cash / Card (no fee)' }] : []),
@@ -163,11 +176,12 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null, {
   let buckets = null;
   let nextBucket = null;
   if (bucketKey) {
+    await readBucketNames();
     buckets = await getDashboardValue('finance_buckets', DEFAULT_BUCKETS);
     const currentBucket = buckets[bucketKey] || 0;
     nextBucket = cents(type === 'deposit' ? currentBucket + total : currentBucket - total);
     if (nextBucket < 0) {
-      return { ok: false, message: `That would take ${BUCKET_LABELS[bucketKey]} below zero${withFee} (balance: ${formatEGP(currentBucket)}).` };
+      return { ok: false, message: `That would take ${bucketLabel(bucketKey)} below zero${withFee} (balance: ${formatEGP(currentBucket)}).` };
     }
   }
 
@@ -179,7 +193,7 @@ export async function applyBankChange(bankKey, type, amount, bucketKey = null, {
     {
       id: randomUUID(), type, amount: total, bank: BANK_LABELS[bankKey],
       ...(fee ? { fee } : {}),
-      ...(bucketKey ? { bucket: BUCKET_LABELS[bucketKey] } : {}),
+      ...(bucketKey ? { bucket: bucketLabel(bucketKey) } : {}),
       mode: 'manual', timestamp: new Date().toISOString(),
     },
     ...(logs || []),
@@ -203,7 +217,7 @@ export function isKnownBank(key) {
 }
 
 export function isKnownBucket(key) {
-  return Object.prototype.hasOwnProperty.call(BUCKET_LABELS, key);
+  return Object.prototype.hasOwnProperty.call(bucketNames, key);
 }
 
-export { BANK_LABELS, BUCKET_LABELS };
+export { BANK_LABELS, bucketLabel };

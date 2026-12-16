@@ -1,4 +1,4 @@
-import { BigCardTitle } from '@/features/home/components/BigCardTitle';
+import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ClockList } from '@/features/home/components/ClockList';
 import { CLOCK_EMBLEMS } from '@/ui/clockEmblems';
@@ -87,12 +87,7 @@ export const TimeCardBody: React.FC<{ clock: ClockParts; /** Clocks for this vie
   // min-h-0: the body must be able to be shorter than its content, or it could never tell that it doesn't fit.
   return (
     <div ref={body} className="flex-1 min-h-0 flex flex-col justify-between">
-      <div ref={header} className="flex justify-between items-start">
-        <BigCardTitle>{tr('TIME')}</BigCardTitle>
-        <div className="opacity-60">
-          <TimeVector size={36} />
-        </div>
-      </div>
+      <BigCardHeader ref={header} title={tr('TIME')} icon={<span className="block opacity-60"><TimeVector size={36} /></span>} />
 
       <div className="flex flex-wrap items-end justify-between max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-start max-sm:flex-1 gap-x-8 gap-y-8 max-sm:gap-y-4 mt-6 max-sm:mt-4">
         <div className="flex items-center max-sm:justify-center gap-4 sm:gap-5">

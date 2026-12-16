@@ -1,4 +1,4 @@
-import { BigCardTitle } from '@/features/home/components/BigCardTitle';
+import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Button, IconButton } from '@/ui/Button';
 import { IconPlay as Play } from '@/ui/icons';
@@ -50,6 +50,7 @@ export const FocusCardBody: React.FC<{
             reading={{
               seconds: overtime ? overtimeSeconds : timeLeft,
               elapsed: overtime ? totalSecs + overtimeSeconds : totalSecs - timeLeft,
+              total: totalSecs,
               sand: hourglassSand(timeLeft, totalSecs, mode, overtime),
               mode, running, overtime,
             }}
@@ -71,23 +72,14 @@ export const FocusCardBody: React.FC<{
   const spoken = spokenFocus(focusMinutes);
   return (
     <div className="flex-1 flex flex-col justify-between">
-      <div className="flex justify-between items-start">
-        <div>
-          <BigCardTitle>{tr('YOUR FOCUS')}</BigCardTitle>
-        </div>
-        <div className="text-ink">
-          <FocusVector size={36} paused={false} />
-        </div>
-      </div>
+      <BigCardHeader title={tr('YOUR FOCUS')} icon={<FocusVector size={36} paused={false} />} />
 
-
-      <div className="flex flex-wrap items-end justify-between gap-4 max-sm:my-auto max-sm:flex-col max-sm:items-center max-sm:gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 max-sm:my-auto max-sm:flex-col max-sm:items-center max-sm:gap-8">
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="font-mono-main text-5xl sm:text-7xl lg:text-8xl font-black text-ink leading-none">
+          <span className="font-mono-main text-5xl sm:text-7xl lg:text-8xl font-black text-ink leading-none numeral-box">
             {byLang(focusMinutes > 0 ? focusHours : '0', spoken.lead)}
           </span>
           {byLang('h', spoken.tail) && <span className="font-mono-main text-3xl font-bold text-ink-mute">{byLang('h', spoken.tail)}</span>}
-          <span className="font-sans-main text-xs font-bold uppercase tracking-wider text-ink-mute ms-1">{tr('focused today')}</span>
         </div>
 
         <Button

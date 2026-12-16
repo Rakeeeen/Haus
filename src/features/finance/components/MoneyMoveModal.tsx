@@ -5,9 +5,10 @@ import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { instapayFee } from '@/domain/finance/fees';
 import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { applyMove, moveError, totalOf, type MoneyMove } from '@/domain/finance/moves';
-import { BUCKET_ORDER, bucketMatchError, matchBucket, matchMove, type BucketMatch } from '@/domain/finance/split';
+import { bucketMatchError, matchBucket, matchMove, type BucketMatch } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
-import { BANK_KEYS, BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
+import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
+import { FUTURE, TAWARRU, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/features/finance/components/forms';
 import { FeeField } from '@/features/finance/components/FeeField';
 import { useMoveForm, type BucketChoice, type MoveDraft } from '@/features/finance/components/useMoveForm';
@@ -25,9 +26,10 @@ const TALLEST = '61rem';
 
 const TITLES: Record<MoveDraft['type'], string> = { deposit: tr('Add Deposit'), withdraw: tr('Withdraw'), match: tr('Match Balances') };
 
-const matchLabel = (move: MoneyMove | null, bucketMatch: BucketMatch | null) => {
+const matchLabel = (move: MoneyMove | null, bucketMatch: BucketMatch | null, list: readonly BucketInfo[]) => {
   if (move && bucketMatch) return tr('Match both');
-  if (bucketMatch) return tr('Set {bucket} to {amount}', { bucket: trStored(BUCKET_META[bucketMatch.bucket].en), amount: formatEGP(bucketMatch.value) });
+  const named = bucketMatch && list.find((b) => b.id === bucketMatch.bucket);
+  if (bucketMatch) return tr('Set {bucket} to {amount}', { bucket: named ? bucketName(named) : '', amount: formatEGP(bucketMatch.value) });
   return move ? tr('Book {amount}', { amount: `${move.type === 'deposit' ? '+' : '−'}${formatEGP(move.amount)}` }) : '';
 };
 
@@ -44,8 +46,10 @@ export const MoneyMoveModal: React.FC<{
   initial: MoveDraft;
   banks: FinanceBanks;
   buckets: FinanceBuckets;
+  /** The buckets there are, in their order. */
+  bucketList: BucketInfo[];
   onConfirm: (move: MoneyMove | null, bucketMatch: BucketMatch | null) => Promise<void>;
-}> = ({ isOpen, onClose, initial, banks, buckets, onConfirm }) => {
+}> = ({ isOpen, onClose, initial, banks, buckets, bucketList, onConfirm }) => {
   const { type, setType, amount, setAmount, bank, setBank, bucket, setBucket, bucketAmount, setBucketAmount, feeChoice, setFeeChoice } = useMoveForm(isOpen, initial);
   const [saving, setSaving] = useState(false);
   useBodyScrollLock(isOpen);
@@ -77,11 +81,11 @@ export const MoneyMoveModal: React.FC<{
   }));
   const bucketOptions: Choice<BucketChoice>[] = [
     { value: 'none', label: tr('No bucket') },
-    ...BUCKET_ORDER.map((key) => ({ value: key, label: trStored(BUCKET_META[key].en), sub: formatEGP(buckets[key] || 0) })),
+    ...bucketList.map((b) => ({ value: b.id, label: bucketName(b), sub: formatEGP(buckets[b.id] || 0) })),
   ];
 
   const submitLabel = error
-    ?? (matching ? matchLabel(move, bucketMatch) : type === 'deposit' ? tr('Confirm Deposit') : move?.fee ? tr('Withdraw {amount}', { amount: formatEGP(totalOf(move)) }) : tr('Confirm Withdrawal'));
+    ?? (matching ? matchLabel(move, bucketMatch, bucketList) : type === 'deposit' ? tr('Confirm Deposit') : move?.fee ? tr('Withdraw {amount}', { amount: formatEGP(totalOf(move)) }) : tr('Confirm Withdrawal'));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,7 +126,7 @@ export const MoneyMoveModal: React.FC<{
               {bucket !== 'none' && (
                 <Field
                   label={tr('Balance the bucket should hold')}
-                  hint={bucket === 'mustaqbal' ? tr('Cash only: gold and Thndr are counted on top.') : tr('Sets the bucket. No bank moves.')}
+                  hint={bucket === FUTURE ? tr('Cash only: gold and Thndr are counted on top.') : tr('Sets the bucket. No bank moves.')}
                 >
                   <AmountInput value={bucketAmount} onChange={(e) => setBucketAmount(e.target.value)} />
                 </Field>
@@ -132,7 +136,7 @@ export const MoneyMoveModal: React.FC<{
             <Field
               label={tr('Bucket')}
               optional
-              hint={type === 'withdraw' && bucket === 'tawarr2' ? tr('Taking from Tawarru\' is logged as a debt you owe yourself.') : undefined}
+              hint={type === 'withdraw' && bucket === TAWARRU ? tr('Taking from Tawarru\' is logged as a debt you owe yourself.') : undefined}
             >
               <ChoiceGrid options={bucketOptions} value={bucket} onChange={setBucket} />
             </Field>

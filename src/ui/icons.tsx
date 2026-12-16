@@ -21,6 +21,9 @@ import {
   Money01Icon, Delete02Icon, PencilEdit01Icon,
   PlayIcon, PauseIcon, Login03Icon,
   ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon, ComputerIcon,
+  TextIcon, TextBoldIcon, TextItalicIcon, TextStrikethroughIcon, Heading01Icon, Heading02Icon, Heading03Icon,
+  LeftToRightListBulletIcon, LeftToRightListNumberIcon, RightToLeftListBulletIcon, RightToLeftListNumberIcon,
+  CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon, Folder01Icon, Clock01Icon,
 } from '@hugeicons/core-free-icons';
 
 /** Every plain icon is built from these three constants. Change one here and it changes
@@ -80,3 +83,26 @@ export const IconUsers = createIcon(UserGroupIcon as HugeIconData, 'Users');
 export const IconChevronDown = createIcon(ArrowDown01Icon as HugeIconData, 'ChevronDown');
 export const IconSearch = createIcon(Search01Icon as HugeIconData, 'Search');
 export const IconClose = createIcon(Cancel01Icon as HugeIconData, 'Close');
+
+// A note's page: what the toolbar and the "/" menu offer. The lists come in both directions; the page picks the one it reads in.
+export const IconText = createIcon(TextIcon as HugeIconData, 'Text');
+export const IconBold = createIcon(TextBoldIcon as HugeIconData, 'Bold');
+export const IconItalic = createIcon(TextItalicIcon as HugeIconData, 'Italic');
+export const IconStrike = createIcon(TextStrikethroughIcon as HugeIconData, 'Strike');
+export const IconHeading1 = createIcon(Heading01Icon as HugeIconData, 'Heading1');
+export const IconHeading2 = createIcon(Heading02Icon as HugeIconData, 'Heading2');
+export const IconHeading3 = createIcon(Heading03Icon as HugeIconData, 'Heading3');
+export const IconListBullet = createIcon(LeftToRightListBulletIcon as HugeIconData, 'ListBullet');
+export const IconListNumber = createIcon(LeftToRightListNumberIcon as HugeIconData, 'ListNumber');
+export const IconListBulletRtl = createIcon(RightToLeftListBulletIcon as HugeIconData, 'ListBulletRtl');
+export const IconListNumberRtl = createIcon(RightToLeftListNumberIcon as HugeIconData, 'ListNumberRtl');
+export const IconChecklist = createIcon(CheckListIcon as HugeIconData, 'Checklist');
+export const IconQuote = createIcon(QuoteDownIcon as HugeIconData, 'Quote');
+export const IconCode = createIcon(SourceCodeIcon as HugeIconData, 'Code');
+export const IconDivider = createIcon(MinusSignIcon as HugeIconData, 'Divider');
+export const IconTable = createIcon(Table01Icon as HugeIconData, 'Table');
+export const IconPage = createIcon(File01Icon as HugeIconData, 'Page');
+export const IconMoreHorizontal = createIcon(MoreHorizontalIcon as HugeIconData, 'MoreHorizontal');
+export const IconSmile = createIcon(SmileIcon as HugeIconData, 'Smile');
+export const IconFolder = createIcon(Folder01Icon as HugeIconData, 'Folder');
+export const IconClock = createIcon(Clock01Icon as HugeIconData, 'Clock');

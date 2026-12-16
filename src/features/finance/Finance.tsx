@@ -3,18 +3,17 @@ import { NAME } from '@/constants/brand';
 import { PageHeader } from '@/ui/PageHeader';
 import { Tabs } from '@/ui/Tabs';
 import { useFinance } from '@/features/finance/useFinance';
+import { useMoneyActions } from '@/features/finance/useMoneyActions';
 import { useGoldPrices } from '@/data/useGoldPrices';
 import { useSmsInbox } from '@/data/useSmsInbox';
-import { smsKey } from '@/domain/finance/bankSms';
-import { upsertById } from '@/domain/finance/collections';
-import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
-import {
-  BUCKET_ORDER, applyAssignment, applyIncome, freeMoneyOf, remainderOf, repayUrgent, toPercentages, type BucketMatch,
-} from '@/domain/finance/split';
+import type { MoneyMove } from '@/domain/finance/moves';
+import { freeMoneyOf, type BucketMatch } from '@/domain/finance/split';
 import { pendingDraft, previewSms, smsMove } from '@/domain/finance/smsInbox';
 import { currentThndrValue } from '@/domain/finance/thndr';
+import { MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
 import type { Debt, PendingSms } from '@/domain/finance/types';
-import { BANK_LABELS, BUCKET_META } from '@/features/finance/components/visuals';
+import { saveBucket, type BucketInfo } from '@/domain/finance/buckets';
+import { BucketModal } from '@/features/finance/components/BucketModal';
 import { OverviewTab, type FinanceTab } from '@/features/finance/components/OverviewTab';
 import { GoldTab } from '@/features/finance/components/GoldTab';
 import { ThndrHeldModal } from '@/features/finance/components/ThndrHeldModal';
@@ -24,7 +23,7 @@ import { LogsTab } from '@/features/finance/components/LogsTab';
 import { SmsTab } from '@/features/finance/components/SmsTab';
 import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
 import type { MoveDraft } from '@/features/finance/components/useMoveForm';
-import { SplitModal, type SplitResult } from '@/features/finance/components/SplitModal';
+import { SplitModal } from '@/features/finance/components/SplitModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
 import { pushUndo, valueStep, type Step } from '@/lib/undoStack';
 import { tr } from '@/lib/i18n';
@@ -40,17 +39,18 @@ const TAB_OPTIONS = (['overview', 'sms', 'gold', 'subscriptions', 'debts', 'logs
   .map((value) => ({ value, label: TAB_LABELS[value] }));
 
 export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
+  const finance = useFinance();
   const {
-    banks, setBanks, buckets, setBuckets,
+    banks, setBanks, buckets, setBuckets, bucketList, setBucketList,
     splitTemplate, setSplitTemplate,
+    salary, setSalary,
     gold, setGold,
     thndr, setThndr,
     thndrFlows,
     subscriptions, setSubscriptions,
     debts, setDebts,
-    updateBankBalance, updateBucketBalance,
-    logs, setLogs, addLog, removeLog,
-  } = useFinance();
+    logs, setLogs, removeLog,
+  } = finance;
   const inbox = useSmsInbox();
 
   const [tab, setTab] = useState<FinanceTab>('overview');
@@ -58,6 +58,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   const [moveModal, setMoveModal] = useState<{ open: boolean; draft: MoveDraft }>({ open: false, draft: { type: 'deposit', bank: null } });
   const [splitModal, setSplitModal] = useState<{ open: boolean; mode: 'income' | 'assign' }>({ open: false, mode: 'income' });
   const [thndrOpen, setThndrOpen] = useState(false);
+  const [bucketModal, setBucketModal] = useState<{ open: boolean; bucket: BucketInfo | null }>({ open: false, bucket: null });
   const [debtModal, setDebtModal] = useState<{ open: boolean; debt: Debt | null; type: Debt['type'] }>({ open: false, debt: null, type: 'owed_to_me' });
   // Refreshed at Fajr and Maghrib by `GoldPriceRefresher`; this only reads them.
   const goldPrices = useGoldPrices();
@@ -66,86 +67,22 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
 
   const openMove = (draft: MoveDraft) => setMoveModal({ open: true, draft });
 
-  const saveDebt = (debt: Debt) => setDebts(upsertById(debts ?? [], debt));
-
-  /** A bucket set by hand (Match): logged like an assignment, since no bank moves. */
-  const setBucketTo = async ({ bucket, value, delta }: BucketMatch) => {
-    await updateBucketBalance(bucket, value);
-    await addLog({ type: 'assign', amount: delta, bank: '', bucket: BUCKET_META[bucket].en, mode: 'reconcile' });
-  };
-
-  /** `from` is the bank message the move was read from: it is marked in the log and leaves the list. */
-  const handleMove = async (move: MoneyMove | null, from?: PendingSms, bucketMatch?: BucketMatch | null) => {
-    if (bucketMatch) await setBucketTo(bucketMatch);
-    if (!move) return;
-    const next = applyMove(banks, buckets, move);
-    await Promise.all([
-      updateBankBalance(move.bank, next.banks[move.bank]),
-      move.bucket ? updateBucketBalance(move.bucket, next.buckets[move.bucket]) : Promise.resolve(),
-    ]);
-    await addLog({
-      type: move.type,
-      amount: totalOf(move),
-      ...(move.fee ? { fee: move.fee } : {}),
-      bank: BANK_LABELS[move.bank],
-      ...(move.bucket ? { bucket: BUCKET_META[move.bucket].en } : {}),
-      mode: move.mode ?? 'manual',
-      ...(move.category ? { category: move.category } : {}),
-      ...(from ? { sms: smsKey(from.text) } : {}),
-    });
-    if (from) inbox.drop(from);
-    const debt = urgentDebtFor(move, crypto.randomUUID());
-    if (debt) await setDebts((prev) => [...(prev || []), debt]);
-  };
-
-  /** Thndr's share of the Future fund was changed by hand: a new reading carries the new value. */
-  const saveThndr = (value: number) =>
-    setThndr((prev) => [...(prev || []), { id: crypto.randomUUID(), value, timestamp: new Date().toISOString() }]);
-
+  const { saveDebt, dropBucket, handleMove, saveThndr, handleSplit } = useMoneyActions(finance, inbox);
   const free = freeMoneyOf(banks, buckets);
-
-  /** Moves free money into buckets, or takes it back out of them — the bank itself doesn't change. */
-  const assignToBuckets = async (result: Extract<SplitResult, { kind: 'assign' }>) => {
-    await setBuckets(applyAssignment(buckets, result.allocations, result.direction));
-    for (const key of BUCKET_ORDER) {
-      const amount = result.allocations[key];
-      if (amount) await addLog({ type: 'assign', amount: amount * result.direction, bank: '', bucket: BUCKET_META[key].en, mode: 'manual' });
-    }
-  };
-
-  /** An income lands in a bank and is divided across buckets; what isn't given to one stays free. */
-  const receiveIncome = async (result: Extract<SplitResult, { kind: 'income' }>) => {
-    const next = applyIncome(banks, buckets, result);
-    await Promise.all([updateBankBalance(result.bank, next.banks[result.bank]), setBuckets(next.buckets)]);
-
-    const bank = BANK_LABELS[result.bank];
-    for (const key of BUCKET_ORDER) {
-      const amount = result.allocations[key];
-      if (amount) await addLog({ type: 'deposit', amount, bank, bucket: BUCKET_META[key].en, mode: 'split' });
-    }
-    const unsplit = remainderOf(result.amount, result.allocations);
-    if (unsplit > 0) await addLog({ type: 'deposit', amount: unsplit, bank, mode: 'split' });
-
-    const toTawarru = result.allocations.tawarr2;
-    if (result.repayUrgent && toTawarru) await setDebts((prev) => repayUrgent(prev || [], toTawarru).debts);
-    await setSplitTemplate(toPercentages(result.allocations, result.amount));
-  };
-
-  const handleSplit = (result: SplitResult) => (result.kind === 'income' ? receiveIncome(result) : assignToBuckets(result));
 
   const thndrEntries = thndr ?? [];
   const thndrMoves = thndrFlows ?? [];
 
   // ⌘Z for money: each change a person makes remembers how the parts it touches were just before. Undoing puts them back and hands
   // back the step that puts back what was there a moment ago — so ⌘⇧Z does the change again.
-  type Part = 'banks' | 'buckets' | 'logs' | 'debts' | 'subscriptions' | 'gold' | 'split' | 'thndr';
-  const now = { banks, buckets, logs: logs ?? [], debts: debts ?? [], subscriptions: subscriptions ?? [], gold: gold ?? [], split: splitTemplate ?? {}, thndr: thndrEntries };
+  type Part = 'banks' | 'buckets' | 'bucketList' | 'logs' | 'debts' | 'subscriptions' | 'gold' | 'split' | 'thndr';
+  const now = { banks, buckets, bucketList, logs: logs ?? [], debts: debts ?? [], subscriptions: subscriptions ?? [], gold: gold ?? [], split: splitTemplate ?? {}, thndr: thndrEntries };
   type Snapshot = typeof now;
   const latest = useRef(now);
   latest.current = now;
   const putBack = async (parts: readonly Part[], snap: Partial<Snapshot>) => {
     const put: Record<Part, () => unknown> = {
-      banks: () => setBanks(snap.banks as Snapshot['banks']), buckets: () => setBuckets(snap.buckets as Snapshot['buckets']), logs: () => setLogs(snap.logs as Snapshot['logs']),
+      banks: () => setBanks(snap.banks as Snapshot['banks']), buckets: () => setBuckets(snap.buckets as Snapshot['buckets']), bucketList: () => setBucketList(snap.bucketList as Snapshot['bucketList']), logs: () => setLogs(snap.logs as Snapshot['logs']),
       debts: () => setDebts(snap.debts as Snapshot['debts']), subscriptions: () => setSubscriptions(snap.subscriptions as Snapshot['subscriptions']),
       gold: () => setGold(snap.gold as Snapshot['gold']), split: () => setSplitTemplate(snap.split as Snapshot['split']), thndr: () => setThndr(snap.thndr as Snapshot['thndr']),
     };
@@ -180,13 +117,15 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     inbox.drop(item);
     pushUndo({ label: tr('Dismissed a message'), undo: valueStep((waiting: boolean) => (waiting ? inbox.put : inbox.drop)(item), false, true) });
   };
-  const handleSplitU = undoable(tr('Split'), ['banks', 'buckets', 'logs', 'debts', 'split'], handleSplit);
+  const handleSplitU = undoable(tr('Split|undo'), ['banks', 'buckets', 'logs', 'debts', 'split'], handleSplit);
   const saveDebtU = undoable(tr('Debt change'), ['debts'], saveDebt);
   const setDebtsU = undoable(tr('Debt change'), ['debts'], setDebts);
   const setSubscriptionsU = undoable(tr('Payit change'), ['subscriptions'], setSubscriptions);
   const setGoldU = undoable(tr('Gold change'), ['gold'], setGold);
   const removeLogU = undoable(tr('Removed a log'), ['logs'], removeLog);
   const saveThndrU = undoable(tr('Thndr change'), ['thndr'], saveThndr);
+  const saveBucketU = undoable(tr('Bucket change'), ['bucketList'], (bucket: BucketInfo) => setBucketList(saveBucket(bucketList, bucket)));
+  const dropBucketU = undoable(tr('Removed a bucket'), ['bucketList', 'buckets'], dropBucket);
 
   return (
     <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main transition-colors duration-300">
@@ -205,6 +144,8 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
           <OverviewTab
             banks={banks}
             buckets={buckets}
+            bucketList={bucketList}
+            onEditBucket={(bucket) => setBucketModal({ open: true, bucket })}
             gold={gold ?? []}
             goldPrices={goldPrices}
             thndrValue={currentThndrValue(thndrEntries, thndrMoves)}
@@ -231,7 +172,10 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
           <GoldTab gold={gold ?? []} setGold={setGoldU} prices={goldPrices} privacyMode={privacyMode} />
         )}
         {tab === 'subscriptions' && (
-          <SubscriptionsTab subscriptions={subscriptions ?? []} setSubscriptions={setSubscriptionsU} privacyMode={privacyMode} />
+          <SubscriptionsTab
+            subscriptions={subscriptions ?? []} setSubscriptions={setSubscriptionsU}
+            salary={salary ?? MONTHLY_SALARY_EGP} setSalary={setSalary} privacyMode={privacyMode}
+          />
         )}
         {tab === 'debts' && (
           <DebtsTab
@@ -258,10 +202,21 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         onClose={() => setSplitModal((m) => ({ ...m, open: false }))}
         mode={splitModal.mode}
         buckets={buckets}
+        bucketList={bucketList}
         free={free}
         template={splitTemplate ?? {}}
         debts={debts ?? []}
         onConfirm={handleSplitU}
+      />
+
+      <BucketModal
+        isOpen={bucketModal.open}
+        onClose={() => setBucketModal((m) => ({ ...m, open: false }))}
+        bucket={bucketModal.bucket}
+        list={bucketList}
+        balance={bucketModal.bucket ? buckets[bucketModal.bucket.id] || 0 : 0}
+        onSave={saveBucketU}
+        onRemove={dropBucketU}
       />
 
       <ThndrHeldModal
@@ -277,6 +232,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         initial={moveModal.draft}
         banks={banks}
         buckets={buckets}
+        bucketList={bucketList}
         onConfirm={(move, bucketMatch) => handleMoveU(move, move ? inbox.items.find((item) => item.id === moveModal.draft.smsId) : undefined, bucketMatch)}
       />
     </div>

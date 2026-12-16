@@ -10,13 +10,22 @@ import { to12Hour } from '../../lib/format.js';
 
 export const WATER_GOAL = 12;
 export const FOCUS_TARGET_MINUTES = 10 * 60;
-/** Hamed's monthly salary — read from the same file the web app uses (src/constants/finance.json), so it is only ever changed in one place. */
+/**
+ * Hamed's monthly salary until he sets one from the web app's Payit tab (`finance_salary`, which `salaryOf` prefers): read from
+ * the same file the web app falls back to (src/constants/finance.json).
+ */
 export const MONTHLY_SALARY = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../../../src/constants/finance.json', import.meta.url)), 'utf8'),
 ).monthlySalaryEGP;
 
 const BANK_LABELS = { cib: 'CIB', ahly_main: 'Ahly Main', ahly_meeza: 'Ahly Meeza', bm: 'Banque Misr' };
-const BUCKET_LABELS = { mustaqbal: 'Future', tawarr2: "Tawarru'", basmala: 'Basmala', sadaqa: 'Sadaqa' };
+/** The buckets until Hamed changes them in the app (src/domain/finance/buckets.ts, DEFAULT_BUCKET_LIST). */
+export const DEFAULT_BUCKET_LIST = [
+  { id: 'mustaqbal', name: 'Future' }, { id: 'tawarr2', name: "Tawarru'" }, { id: 'basmala', name: 'Basmala' }, { id: 'sadaqa', name: 'Sadaqa' },
+];
+/** Each bucket's name by its id, in the list's order: `finance_bucket_list` as the app keeps it, or the first four. */
+export const bucketNamesOf = (list) =>
+  Object.fromEntries((Array.isArray(list) && list.length ? list : DEFAULT_BUCKET_LIST).map((b) => [b.id, b.name]));
 /** `wallet` is cash sitting in Thndr, not invested yet. */
 export const THNDR_PARTS = [['clouds', 'Clouds'], ['gold', 'Gold'], ['funds', 'Funds'], ['wallet', 'Wallet']];
 
@@ -181,20 +190,24 @@ function summariseToday(logs, now) {
   return { deposits: total('deposit'), withdrawals: total('withdraw'), entries: movements.slice(0, 8) };
 }
 
+/** The salary Hamed set in the app, or the default until he has. */
+export const salaryOf = (raw) => (Number(raw.salary) > 0 ? Number(raw.salary) : MONTHLY_SALARY);
+
 export function buildFinance(raw, now) {
   const banks = Object.entries(BANK_LABELS).map(([key, label]) => ({ label, balance: Number(raw.banks?.[key]) || 0 }));
-  const buckets = Object.entries(BUCKET_LABELS).map(([key, label]) => ({ key, label, balance: Number(raw.buckets?.[key]) || 0 }));
+  const buckets = Object.entries(bucketNamesOf(raw.bucketList)).map(([key, label]) => ({ key, label, balance: Number(raw.buckets?.[key]) || 0 }));
   const banksTotal = sum(raw.banks);
   const bucketsTotal = sumOf(buckets, (bucket) => bucket.balance);
   const subs = raw.subscriptions || [];
   const monthlySubs = monthlySubscriptionCost(subs);
+  const salary = salaryOf(raw);
 
   return {
     banks, banksTotal, buckets, bucketsTotal, free: banksTotal - bucketsTotal,
     future: futureFundOf(raw, now),
     thndr: buildThndr(raw.thndr, raw.thndrFlows, now),
     goldValue: goldValueOf(raw.gold, raw.goldPrices),
-    share: { salary: MONTHLY_SALARY, monthlySubs, amount: MONTHLY_SALARY - monthlySubs },
+    share: { salary, monthlySubs, amount: salary - monthlySubs },
     upcoming: upcomingRenewals(subs, now),
     debts: summariseDebts(raw.debts || []),
     today: summariseToday(raw.logs || [], now),

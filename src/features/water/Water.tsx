@@ -11,17 +11,16 @@ import {
   IconRotateCcw as RotateCcw, IconUndo2 as Undo2, IconPlus as Plus,
 } from '@/ui/icons';
 import { isWaterClosedFor, closedWaterDayKey } from '@/domain/dayRules';
-import { applyLateGlass } from '@/domain/water';
+import { applyLateGlass, WATER_GOAL } from '@/domain/water';
 import { PixelCount } from '@/ui/PixelCount';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { PageHeader } from '@/ui/PageHeader';
-import { plantThirst } from '@/domain/waterPlant';
-import { Windowsill } from '@/features/water/Windowsill';
+import { RippleWeek } from '@/features/water/RippleWeek';
+import { WaterPool } from '@/shared/water/WaterPool';
 import { WaterAnalytics } from '@/features/water/WaterAnalytics';
 import { Tabs } from '@/ui/Tabs';
-import { tr } from '@/lib/i18n';
-
-
+import { tr, byLang } from '@/lib/i18n';
+import { arabicCount, GLASS } from '@/domain/arabicCount';
 
 interface WaterProps {
   navigate: (to: string) => void;
@@ -33,7 +32,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
   const [glasses, setGlasses] = useFirebaseSync<number>('hydration_glasses', 0);
   const [history, setHistory] = useFirebaseSync<Record<string, number>>('hydration_history', {});
   const [lastResetDate] = useFirebaseSync<string>('system_last_reset_date', '');
-  const goal = 12;
+  const goal = WATER_GOAL;
   const [tab, setTab] = useState<'water' | 'analytics'>('water');
   const phone = useMediaQuery('(max-width: 639px)');
 
@@ -104,57 +103,63 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
       <main className="w-full max-w-[1000px] mx-auto flex flex-col gap-6">
 
         {tab === 'water' && (<>
-        {/* HERO COUNTER CARD */}
-        <div className="card !p-6 sm:!p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 sm:gap-10">
-          <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-8 max-sm:items-center max-sm:py-6">
-            <PixelCount value={shownGlasses} of={goal} height={phone ? 'min(24vw, 100px)' : 'clamp(56px, 7vw, 76px)'} />
-            <span className="font-sans-main text-xs font-bold uppercase tracking-widest text-ink-mute max-sm:hidden">
-              {tr('glasses today')}
-            </span>
-          </div>
+        {/* The pool: the day's glasses as rings in water, and what to do about it beside it. */}
+        <div className="card !p-6 sm:!p-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
+          <WaterPool
+            glasses={shownGlasses}
+            goal={goal}
+            night={isLocked}
+            label={isLocked ? tr('Water closed until Fajr') : byLang(`${shownGlasses} of ${goal} glasses`, `${shownGlasses} من ${arabicCount(goal, GLASS)}`)}
+            className="shrink-0"
+            style={{ width: phone ? 'min(62vw, 264px)' : 'clamp(220px, 24vw, 300px)' }}
+          />
 
-          <div className="flex flex-col gap-3 min-w-[180px]">
-            {fridayLocked ? (
-              <Button onClick={includeToday} className="w-full text-center leading-snug">
-                {tr("It's Jumu'ah — count today anyway?")}
-              </Button>
-            ) : isLocked ? (
-              <Button
-                onClick={addLateGlass}
-                data-tip={tr('Water is closed — this counts toward the day that just ended')}
-                className="w-full"
-              >
-                <Plus size={16} />
-                {tr('Late Glass')}
-              </Button>
+          {/* The count stands centred over the buttons: one stack, centred in the room beside the pool. */}
+          <div className="flex-1 flex flex-col gap-6 items-center min-w-[200px]">
+            {isLocked ? (
+              <p className="font-sans-main text-base font-bold text-ink-mute">{tr('Water closed until Fajr')}</p>
             ) : (
-              <Button onClick={addGlass} className="w-full">
-                <Plus size={16} />
-                {tr('Add Glass')}
-              </Button>
+              <PixelCount value={shownGlasses} of={goal} align="center" height={phone ? 'min(18vw, 72px)' : 'clamp(48px, 5vw, 64px)'} />
             )}
-            <div
-              className={`spring-group flex gap-2 ${glasses > 0 ? 'opacity-100' : 'opacity-0 pointer-events-none invisible'}`}
-              style={{ visibility: glasses > 0 ? 'visible' : 'hidden' }}
-            >
-              <Button tone="outline" size="sm" onClick={undo} disabled={isLocked} className="flex-1">
-                <Undo2 size={14} />
-                {tr('Undo')}
-              </Button>
-              <Button tone="ghost" size="sm" onClick={reset} disabled={isLocked} className="flex-1">
-                <RotateCcw size={14} />
-                {tr('Reset')}
-              </Button>
+            <div className="flex flex-col gap-3 w-full max-w-[260px]">
+              {fridayLocked ? (
+                <Button onClick={includeToday} className="w-full text-center leading-snug">
+                  {tr("It's Jumu'ah — count today anyway?")}
+                </Button>
+              ) : isLocked ? (
+                <Button
+                  tone="outline"
+                  onClick={addLateGlass}
+                  data-tip={tr('Water is closed — this counts toward the day that just ended')}
+                  className="w-full"
+                >
+                  <Plus size={16} />
+                  {tr('Late Glass')}
+                </Button>
+              ) : (
+                <Button onClick={addGlass} className="w-full">
+                  <Plus size={16} />
+                  {tr('Add Glass')}
+                </Button>
+              )}
+              <div
+                className={`spring-group flex gap-2 ${glasses > 0 && !isLocked ? 'opacity-100' : 'opacity-0 pointer-events-none invisible'}`}
+                style={{ visibility: glasses > 0 && !isLocked ? 'visible' : 'hidden' }}
+              >
+                <Button tone="outline" size="sm" onClick={undo} disabled={isLocked} className="flex-1">
+                  <Undo2 size={14} />
+                  {tr('Undo')}
+                </Button>
+                <Button tone="ghost" size="sm" onClick={reset} disabled={isLocked} className="flex-1">
+                  <RotateCcw size={14} />
+                  {tr('Reset')}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
 
-        <Windowsill
-          history={history}
-          currentKey={isLocked ? closedDayKey : now.toDateString()}
-          glasses={shownGlasses}
-          thirst={plantThirst({ glasses: shownGlasses, times, resting: isLocked || fridayLocked }, now)}
-        />
+        <RippleWeek history={history} currentKey={isLocked ? closedDayKey : now.toDateString()} glasses={shownGlasses} />
         </>)}
         {tab === 'analytics' && <WaterAnalytics history={history} glasses={glasses} goal={goal} />}
 

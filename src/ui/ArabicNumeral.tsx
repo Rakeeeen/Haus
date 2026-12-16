@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { NUMERAL_FONT, NUMERAL_RISE, starPoints } from '@/ui/arabicNumerals';
+import { NUMERAL_FONT, NUMERAL_RISE, numeralStarts, numeralWidth, starPoints } from '@/ui/arabicNumerals';
 
 type Paint = { fill?: string; opacity?: number; className?: string; style?: React.CSSProperties };
 
@@ -22,48 +22,59 @@ export const NumeralStar: React.FC<{ x: number; y: number; size: number } & Pain
   <polygon points={starPoints(x + size / 2, y + size / 2, size * 0.62)} fill={fill} {...paint} />
 );
 
-/** The rows a digit turns over in, as the squared digits' five; each fades over `FADE_MS` a little after the one above it (global.css `.numeral-in` / `.numeral-out`). */
-const BANDS = 5;
-const STAGGER_MS = 25;
-const FADE_MS = 180;
-/** The turn's whole length, and a little over, before the old digit is dropped. */
-const TURN_MS = (BANDS - 1) * STAGGER_MS + FADE_MS + 70;
+/** A number in Arabic digits, each set at its own width from `x` 0 (`numeralStarts`), `height` tall. */
+const NumeralText: React.FC<{ text: string; height: number } & Paint> = ({ text, height, ...paint }) => {
+  const starts = numeralStarts(text, height);
+  return <>{[...text].map((digit, i) => <ArabicNumeral key={i} digit={digit} x={starts[i]} y={0} width={numeralWidth(digit, height)} height={height} {...paint} />)}</>;
+};
+
+/** How long the wipe takes (global.css `.numeral-wipe`), and how soft its edge is, as a share of the number's height. */
+const WIPE_MS = 460;
+const EDGE = 0.5;
+/** How far a glyph may draw beyond its box, above or below, that the wipe must still cover. */
+const SPILL = 0.3;
 
 /**
- * An Arabic digit that turns over the way the squared digits do: when it changes, it is cut into five rows and each row fades from the
- * old digit to the new one, a little after the row above it, so the change runs down the number as a wave. A first drawing doesn't turn.
+ * A number that turns over the way the squared digits do, from the top down, but as one soft wipe rather than in steps: a
+ * feathered edge runs down the number, the new one above it and the old one below, so the change reads as a single smooth
+ * movement whatever the screen's frame rate. The old number keeps its own digits and widths while it goes, so nothing jumps
+ * sideways. A first drawing doesn't turn; with reduced motion the new number is simply there (global.css).
  */
-export const TurningNumeral: React.FC<React.ComponentProps<typeof ArabicNumeral>> = ({ digit, ...rest }) => {
-  const [seen, setSeen] = useState(digit);
+export const TurningNumber: React.FC<{ text: string; height: number } & Paint> = ({ text, height, ...paint }) => {
+  const [seen, setSeen] = useState(text);
   const [leaving, setLeaving] = useState<string | null>(null);
-  const clips = useId().replace(/:/g, '');
-  if (seen !== digit) { setSeen(digit); setLeaving(seen); }
+  const [turn, setTurn] = useState(0);
+  const id = useId().replace(/:/g, '');
+  if (seen !== text) { setSeen(text); setLeaving(seen); setTurn((n) => n + 1); }
   useEffect(() => {
     if (leaving === null) return;
-    const gone = window.setTimeout(() => setLeaving(null), TURN_MS);
+    const gone = window.setTimeout(() => setLeaving(null), WIPE_MS + 60);
     return () => window.clearTimeout(gone);
-  }, [leaving]);
-  if (leaving === null) return <ArabicNumeral digit={digit} {...rest} />;
+  }, [leaving, turn]);
+  if (leaving === null) return <NumeralText text={text} height={height} {...paint} />;
 
-  const { x, y, width, height } = rest;
-  const row = height / BANDS;
-  const rows = Array.from({ length: BANDS }, (_, k) => k);
+  const edge = height * EDGE;
+  const spill = height * SPILL;
+  // The edge starts wholly above the number (and what it spills) and ends wholly below it.
+  const wipe = { '--wipe-from': `${-(height + edge + spill)}px`, '--wipe-to': `${spill}px` } as React.CSSProperties;
+  const area = { x: -height * 8, y: -height * 4, width: height * 24, height: height * 9 };
+  const sheet = (fill: string) => <rect key={turn} className="numeral-wipe" {...area} fill={fill} style={wipe} />;
+  const ramp = (from: string, to: string, name: string) => (
+    <linearGradient id={`${id}-${name}`} gradientUnits="userSpaceOnUse" x1={0} y1={height} x2={0} y2={height + edge}>
+      <stop offset={0} stopColor={from} />
+      <stop offset={1} stopColor={to} />
+    </linearGradient>
+  );
   return (
     <>
       <defs>
-        {rows.map((k) => (
-          // The first row reaches up and the last reaches down, so nothing the glyph draws beyond its box is cut.
-          <clipPath key={k} id={`${clips}-${k}`} clipPathUnits="userSpaceOnUse">
-            <rect x={x - width} width={width * 3} y={k === 0 ? y - height : y + k * row} height={row + (k === 0 || k === BANDS - 1 ? height : 0)} />
-          </clipPath>
-        ))}
+        {ramp('#fff', '#000', 'in')}
+        {ramp('#000', '#fff', 'out')}
+        <mask id={`${id}-new`} maskUnits="userSpaceOnUse" {...area}>{sheet(`url(#${id}-in)`)}</mask>
+        <mask id={`${id}-old`} maskUnits="userSpaceOnUse" {...area}>{sheet(`url(#${id}-out)`)}</mask>
       </defs>
-      {rows.map((k) => (
-        <g key={k} clipPath={`url(#${clips}-${k})`}>
-          <g className="numeral-out" style={{ animationDelay: `${k * STAGGER_MS}ms` }}><ArabicNumeral digit={leaving} {...rest} /></g>
-          <g className="numeral-in" style={{ animationDelay: `${k * STAGGER_MS}ms` }}><ArabicNumeral digit={digit} {...rest} /></g>
-        </g>
-      ))}
+      <g mask={`url(#${id}-old)`}><NumeralText text={leaving} height={height} {...paint} /></g>
+      <g mask={`url(#${id}-new)`}><NumeralText text={text} height={height} {...paint} /></g>
     </>
   );
 };

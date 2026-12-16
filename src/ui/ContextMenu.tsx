@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDismiss } from '@/ui/useDismiss';
 import { IconChevronRight as ChevronRight } from '@/ui/icons';
-import { MENU_PANEL, MENU_ROW, MENU_TONE } from '@/ui/menuStyle';
+import { MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
 
 /** What a context menu can hold. */
 export type MenuItem =
@@ -123,9 +123,6 @@ export const ContextMenu: React.FC<{
 
   const open = sub ? items[sub.index] : null;
 
-  // Quick to open, and physical in how it moves: it drops out of the spot that was clicked on a stiff spring — stiff enough to be done
-  // in about a fifth of a second, soft enough to overshoot a hair and settle — so it has weight without making anyone wait.
-  const MENU_SPRING = { type: 'spring', stiffness: 640, damping: 31, mass: 0.8, opacity: { duration: 0.08 } } as const;
 
   const rows = items.map((item, i) => {
     if (item.kind === 'separator') return <div key={i} className="h-px bg-ink/10" />;
@@ -192,9 +189,9 @@ export const ContextMenu: React.FC<{
           tabIndex={-1}
           onKeyDown={onKeyDown}
           onContextMenu={(e) => e.preventDefault()}
-          initial={{ opacity: 0, scale: 0.86, y: -6 }}
+          initial={{ opacity: 0, scale: 0.92, y: -4 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.1, ease: [0.23, 1, 0.32, 1] } }}
+          exit={MENU_EXIT}
           transition={MENU_SPRING}
           style={{ position: 'fixed', width: WIDTH, left: place.left, top: place.top, transformOrigin: `${place.originX}px ${place.originY}px` }}
           className={`z-[10002] ${PANEL}`}

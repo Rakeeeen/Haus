@@ -76,8 +76,8 @@ describe('catching up on what happened while the bot was off', () => {
     world.snapshot('work_tasks', [['added', 't1', task({ assigneeUids: ['owner', 'g1'], updatedByUid: null })], ['added', 't2', task({ assigneeUids: ['g1'] })]]);
     await settle();
     expect(to('sara@x.co')).toHaveLength(1);
-    expect(to('sara@x.co')[0].html).toContain('الثلاثاء 10 نوفمبر، 11:05 ص');
-    expect(to('sara@x.co')[0].subject).toBe('مهمة جديدة: Do it');
+    expect(to('sara@x.co')[0].html).toContain('التلات 10 نوفمبر، 11:05 ص');
+    expect(to('sara@x.co')[0].subject).toBe('تاسك جديدة: Do it');
     expect(to('hamed@x.co')).toEqual([]); // his own doing: no notice to himself
   });
 
@@ -100,9 +100,9 @@ describe('catching up on what happened while the bot was off', () => {
     expect(to('sara@x.co')).toHaveLength(1);
     expect(to('sara@x.co')[0].html).toContain('من Omar');
     expect(to('hamed@x.co')).toHaveLength(1);
-    expect(to('hamed@x.co')[0].subject).toBe('مهمة جديدة: Do it من Omar إلى Sara');
+    expect(to('hamed@x.co')[0].subject).toBe('تاسك جديدة: Do it من Omar على Sara');
     // A new task was made at its `createdAt`.
-    expect(to('hamed@x.co')[0].html).toContain('الثلاثاء 10 نوفمبر، 10:00 ص');
+    expect(to('hamed@x.co')[0].html).toContain('التلات 10 نوفمبر، 10:00 ص');
   });
 
   it('tells Hamed when a project admin gave a task to him', async () => {
@@ -110,7 +110,7 @@ describe('catching up on what happened while the bot was off', () => {
     world.snapshot('work_tasks', [['added', 't4', task({ assigneeUids: ['owner'], createdByUid: 'g2', updatedByUid: 'g2' })]]);
     await settle();
     expect(to('hamed@x.co')).toHaveLength(1);
-    expect(to('hamed@x.co')[0].subject).toBe('مهمة جديدة: Do it');
+    expect(to('hamed@x.co')[0].subject).toBe('تاسك جديدة: Do it');
     expect(to('hamed@x.co')[0].html).toContain('من Omar');
     expect(to('sara@x.co')).toEqual([]);
   });
@@ -131,7 +131,7 @@ describe('catching up on what happened while the bot was off', () => {
     world.snapshot('work_tasks', [1, 2, 3].map((n) => ['added', `t${n}`, task({ title: `Task ${n}`, assigneeUids: ['g1'] })]));
     await settle();
     expect(to('sara@x.co')).toHaveLength(1);
-    expect(to('sara@x.co')[0].subject).toBe('3 مهام جديدة من حامد');
+    expect(to('sara@x.co')[0].subject).toBe('3 تاسكات جديدة من حامد');
   });
 
   it('tells someone again when they are put back on a task', async () => {
@@ -152,7 +152,7 @@ describe('invitations', () => {
     world.snapshot('members', [['added', 'new@x.co', member('2026-11-10T11:00:00Z')], ['added', 'old@x.co', { ...member('2026-11-01T11:00:00Z'), email: 'old@x.co' }]]);
     await settle();
     expect(to('new@x.co')).toHaveLength(1);
-    expect(to('new@x.co')[0].html).toContain('تمت الدعوة');
+    expect(to('new@x.co')[0].html).toContain('العزومة اتبعتت');
     expect(to('old@x.co')).toEqual([]);
   });
 
@@ -182,10 +182,10 @@ describe('overdue tasks', () => {
     sent.length = 0;
     await world.checkOverdue(MORNING);
     expect(to('sara@x.co')).toHaveLength(1);
-    expect(to('sara@x.co')[0].subject).toBe('فات موعد مهمتين');
-    expect(to('sara@x.co')[0].html).toContain('متأخرة يوم واحد'); // the one ending on the 11th
+    expect(to('sara@x.co')[0].subject).toBe('فات ميعاد تاسكتين');
+    expect(to('sara@x.co')[0].html).toContain('متأخرة يوم'); // the one ending on the 11th
     expect(to('hamed@x.co')).toHaveLength(1);
-    expect(to('hamed@x.co')[0].subject).toBe('فات موعد المهمة: Mine');
+    expect(to('hamed@x.co')[0].subject).toBe('فات ميعاد التاسك: Mine');
     expect(to('hamed@x.co')[0].html).toContain('التأخير');
     // and not again
     sent.length = 0;

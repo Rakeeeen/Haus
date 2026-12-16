@@ -12,6 +12,15 @@ import { AccountMenu } from '@/features/home/components/AccountMenu';
 import { tr } from '@/lib/i18n';
 
 /** The top line: the greeting (or the evening's journal line), then the profile picture and the menu. */
+const AVATAR = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-ink bg-paper-dark relative overflow-hidden group flex items-center justify-center';
+
+/** The picture: a button that changes it when it can be changed (`push`, so it moves with the row), otherwise just the picture. */
+const Avatar: React.FC<{ onClick?: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+  onClick
+    ? <button type="button" onClick={onClick} aria-label={tr('Change the picture')} className={`push cursor-pointer ${AVATAR}`}>{children}</button>
+    : <div className={AVATAR}>{children}</div>
+);
+
 export const HomeHeader: React.FC<{
   greeting: GreetingParts;
   greetingVisible: boolean;
@@ -62,11 +71,9 @@ export const HomeHeader: React.FC<{
         </h1>
       </div>
 
-      <div className="flex items-center gap-4 relative" ref={menuRef}>
-        <div
-          onClick={onAvatarClick}
-          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-ink bg-paper-dark relative overflow-hidden group flex items-center justify-center ${onAvatarClick ? 'cursor-pointer' : ''}`}
-        >
+      {/* The picture and the ⋮ are one row of buttons: pressing either pushes the other (global.css `.spring-group`). */}
+      <div className="spring-group flex items-center gap-4 relative" ref={menuRef}>
+        <Avatar onClick={onAvatarClick}>
           {uploading ? (
             <div className="text-[10px] font-mono-main font-bold animate-pulse text-ink-soft text-center">{tr('Syncing')}</div>
           ) : photoUrl ? (
@@ -81,7 +88,7 @@ export const HomeHeader: React.FC<{
           ) : (
             <span className="text-xl font-black font-sans-main text-ink-mute">{initial}</span>
           )}
-        </div>
+        </Avatar>
 
         <div className="relative">
           <IconButton onClick={() => setShowMenu((v) => !v)} className="!w-12 !h-12 sm:!w-14 sm:!h-14" data-tip={tr('Menu')} aria-label={tr('Menu')}>

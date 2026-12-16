@@ -1,4 +1,4 @@
-import type { Note, NoteEditRequest, Project, ProjectPrivate, Sprint, Task, TaskStatus } from '@/domain/work/types';
+import type { Note, NoteEditRequest, Page, Project, ProjectPrivate, Sprint, Task, TaskStatus } from '@/domain/work/types';
 import type { SprintFields } from '@/domain/work/sprints';
 
 /** The shape of the work data (data/useWork.tsx provides it) and the names the files under data/work share. */
@@ -39,6 +39,8 @@ export interface WorkContextType {
   notes: Note[];
   /** The notes have arrived (always false until `loadNotes` is called). */
   notesReady: boolean;
+  /** Hamed's pages (domain/work/pages.ts): read with the notes (`loadNotes`, `notesReady`), never a guest's. */
+  pages: Page[];
   /** Starts reading the notes (idempotent; they stay live for the rest of the visit). */
   loadNotes: () => void;
   /** The first answer from Firestore has arrived (before it, lists are empty rather than missing). */
@@ -86,6 +88,12 @@ export interface WorkContextType {
   /** A guest changes only the text and title (a note's project is Hamed's to move). */
   updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId'>>) => Promise<void>;
   removeNote: (id: string) => Promise<void>;
+  /** A new empty page inside `parentId` (null: at the top); resolves to its id. */
+  /** Makes a page (inside `parentId`, about `projectId`) and gives its id at once; the write goes on in the background. */
+  addPage: (parentId?: string | null, projectId?: string | null) => string;
+  updatePage: (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId'>>) => Promise<void>;
+  /** Deletes the page and every page inside it. */
+  removePage: (id: string) => Promise<void>;
   /** Hamed any note; a guest the ones they wrote and the ones they were given permission for. */
   canEditNote: (note: Note) => boolean;
   /** Hamed any note; a guest only their own. */

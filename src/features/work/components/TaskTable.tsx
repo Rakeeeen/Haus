@@ -51,7 +51,7 @@ export const TaskTable: React.FC<{
         >
           {canEdit(task) ? <DoneTick done={task.status === 'done'} onToggle={() => onToggleDone(task)} /> : <span />}
           <span className="flex items-center justify-between gap-2 min-w-0">
-            <span dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed truncate text-start min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</span>
+            <span dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed truncate title-fit text-start min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</span>
             {blocks && <BlockMark place={place ?? null} open={isOpen(task)} />}
           </span>
           <span dir="auto" className="col-start-2 md:col-start-auto font-mono-main text-[12px] leading-relaxed text-ink-mute truncate text-start">{projectLabel(task, projectName) ?? '—'}</span>

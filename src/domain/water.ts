@@ -1,4 +1,8 @@
+import { startOfWeek } from '@/domain/day';
 import { getDayMoments, type PrayerTimes } from '@/domain/devotion/prayer';
+
+/** Glasses a day. */
+export const WATER_GOAL = 12;
 
 /**
  * Water closes at Maghrib: the day's tally is archived into `hydration_history` and the live
@@ -29,4 +33,31 @@ export interface WaterTally {
 export function applyLateGlass(tally: WaterTally, lastResetDate: string, dayKey: string): WaterTally {
   if (lastResetDate !== dayKey) return { ...tally, glasses: tally.glasses + 1 };
   return { ...tally, history: { ...tally.history, [dayKey]: (tally.history[dayKey] || 0) + 1 } };
+}
+
+export interface WaterDay {
+  /** The day's key in the water history (`toDateString()`). */
+  key: string;
+  date: Date;
+  glasses: number;
+  /** The day still being drunk (or just closed). */
+  current: boolean;
+  /** A day of this week not reached yet. */
+  ahead: boolean;
+}
+
+/**
+ * The current water day's week, Saturday to Friday (the same week the analytics chart shows): each day keeps its place, the
+ * days ahead are empty, and a new Saturday starts a bare week. The current day's count is the live one.
+ */
+export function waterWeek(history: Readonly<Record<string, number>>, currentKey: string, currentGlasses: number): WaterDay[] {
+  const today = new Date(currentKey);
+  const saturday = startOfWeek(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(saturday.getFullYear(), saturday.getMonth(), saturday.getDate() + i);
+    const key = date.toDateString();
+    const current = key === currentKey;
+    const ahead = date.getTime() > today.getTime();
+    return { key, date, current, ahead, glasses: current ? currentGlasses : ahead ? 0 : history[key] || 0 };
+  });
 }

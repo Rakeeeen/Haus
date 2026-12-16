@@ -11,6 +11,8 @@ export interface TimerReading {
   seconds: number;
   /** Seconds into the whole stretch, for the dial's hand. */
   elapsed: number;
+  /** The session's length in seconds: the dial goes round once over it (then counts seconds in overtime). */
+  total: number;
   /** How much of the hourglass's sand is in each chamber, 0–1. */
   sand: { upper: number; lower: number };
   mode: 'focus' | 'break';
@@ -21,13 +23,14 @@ export interface TimerReading {
 /** `page` is the Focus page's clock, side by side at every width; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
 const SIZES = {
   page: {
-    face: 'w-full min-h-[120px] flex items-center justify-center gap-4 sm:gap-8',
+    // Close: the Arabic digits keep room for their widest (PixelDigits), so part of the space beside the dial is theirs already.
+    face: 'w-full min-h-[120px] flex items-center justify-center gap-2 sm:gap-4',
     digits: 'shrink-0 w-[176px] sm:w-[232px]',
     dial: { wide: '96px', phone: '76px' },
     glass: { wide: '104px', phone: '84px' },
   },
   card: {
-    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-6',
+    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-3',
     digits: 'min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full',
     dial: { wide: 'clamp(84px, 14vw, 128px)', phone: '148px' },
     glass: { wide: 'clamp(104px, 14vw, 140px)', phone: '156px' },
@@ -36,7 +39,7 @@ const SIZES = {
 
 /** Two faces of the same clock — the pixel dial and the hourglass — each beside the digits, swiped between. */
 export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: keyof typeof SIZES }> = ({ reading, color, size }) => {
-  const { seconds, elapsed, sand, mode, running, overtime } = reading;
+  const { seconds, elapsed, total, sand, mode, running, overtime } = reading;
   const look = SIZES[size];
   const at = useMediaQuery('(max-width: 639px)') ? 'phone' : 'wide';
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -50,7 +53,7 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
       pages={[
         <div key="dial" className={look.face}>
           <div className="shrink-0">
-            <PixelClock elapsedSeconds={elapsed} mode={mode} running={running} isOvertime={overtime} width={look.dial[at]} />
+            <PixelClock elapsedSeconds={elapsed} sessionSeconds={total} mode={mode} running={running} isOvertime={overtime} width={look.dial[at]} />
           </div>
           {digits}
         </div>,

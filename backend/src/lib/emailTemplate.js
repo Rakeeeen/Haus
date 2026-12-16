@@ -39,10 +39,10 @@ export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC
 /** One line: for a subject, where a line break would be an injected header. */
 const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
-const PRIORITY = { low: 'منخفضة', medium: 'متوسطة', high: 'عالية' };
+const PRIORITY = { low: 'قليلة', medium: 'متوسطة', high: 'عالية' };
 const PRIORITY_COLOR = { low: C.faded, medium: C.ink, high: C.rust };
 
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAYS = ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 /** "2026-11-12" → "الخميس 12 نوفمبر"; anything else is shown as it is. */
@@ -53,13 +53,13 @@ export function prettyDay(day) {
   return `${DAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
 }
 
-/** When a task is for: one day, "من … إلى …", or null. */
+/** When a task is for: one day, "من … لحد …", or null. */
 export function whenOf(task) {
   if (!task.date) return task.endDate ? prettyDay(task.endDate) : null;
-  return task.endDate && task.endDate !== task.date ? `من ${prettyDay(task.date)} إلى ${prettyDay(task.endDate)}` : prettyDay(task.date);
+  return task.endDate && task.endDate !== task.date ? `من ${prettyDay(task.date)} لحد ${prettyDay(task.endDate)}` : prettyDay(task.date);
 }
 
-/** When something happened, in Cairo time: "الثلاثاء 10 نوفمبر، 11:05 ص". Empty when there is no moment. */
+/** When something happened, in Cairo time: "التلات 10 نوفمبر، 11:05 ص". Empty when there is no moment. */
 export function whenSent(iso) {
   const at = new Date(iso ?? '');
   if (Number.isNaN(at.getTime())) return '';
@@ -71,25 +71,25 @@ export function whenSent(iso) {
   return `${day}، ${hour % 12 || 12}:${parts.minute} ${hour < 12 ? 'ص' : 'م'}`;
 }
 
-/** "مهمة جديدة", "مهمتان جديدتان", "٣ مهام جديدة" — the count of tasks the way Arabic says it. */
+/** "تاسك جديدة", "تاسكتين جداد", "3 تاسكات جديدة" — the count of tasks the way Arabic says it. */
 export function tasksPhrase(count) {
-  if (count === 1) return 'مهمة جديدة';
-  if (count === 2) return 'مهمتين جديدتين';
-  return count <= 10 ? `${count} مهام جديدة` : `${count} مهمة جديدة`;
+  if (count === 1) return 'تاسك جديدة';
+  if (count === 2) return 'تاسكتين جداد';
+  return count <= 10 ? `${count} تاسكات جديدة` : `${count} تاسك جديدة`;
 }
 
-/** "يوم واحد", "يومان", "3 أيام", "12 يومًا" — a number of days the way Arabic says it. */
+/** "يوم", "يومين", "3 أيام", "12 يوم" — a number of days the way Arabic says it. */
 export function daysPhrase(days) {
-  if (days === 1) return 'يوم واحد';
-  if (days === 2) return 'يومان';
-  return days <= 10 ? `${days} أيام` : `${days} يومًا`;
+  if (days === 1) return 'يوم';
+  if (days === 2) return 'يومين';
+  return days <= 10 ? `${days} أيام` : `${days} يوم`;
 }
 
-/** "مهمة", "مهمتين", "3 مهام", "12 مهمة" — a count of tasks, without "new". */
+/** "تاسك", "تاسكتين", "3 تاسكات", "12 تاسك" — a count of tasks, without "new". */
 export function tasksCount(count) {
-  if (count === 1) return 'مهمة';
-  if (count === 2) return 'مهمتين';
-  return count <= 10 ? `${count} مهام` : `${count} مهمة`;
+  if (count === 1) return 'تاسك';
+  if (count === 2) return 'تاسكتين';
+  return count <= 10 ? `${count} تاسكات` : `${count} تاسك`;
 }
 
 /** The first `max` characters of some text, cut at a word where it can be, with an ellipsis. */
@@ -129,7 +129,7 @@ const box = (inner, bottom = 24) =>
 
 const paragraph = (b, text) => `<div style="margin:0 0 22px;">${b.words(text, { size: 17, weight: 400, width: 492, lineHeight: 1.85 })}</div>`;
 
-/** A small faded line saying when it happened ("تم التعيين الثلاثاء 10 نوفمبر، 11:05 ص"); nothing without a moment. */
+/** A small faded line saying when it happened ("اتبعتت التلات 10 نوفمبر، 11:05 ص"); nothing without a moment. */
 const when = (b, at, label) => (whenSent(at) ? `<div style="margin-top:6px;">${b.words(`${label} ${whenSent(at)}`, { size: 13, weight: 400, color: C.faded, width: 450, lineHeight: 1.7 })}</div>` : '');
 
 const SPACER = '<div style="height:26px;line-height:26px;font-size:0;">&nbsp;</div>';
@@ -151,7 +151,7 @@ function frame(b, { title, preheader, hero, icon, body }) {
   <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:${C.card};border:1px solid ${C.line};border-radius:18px;border-collapse:separate;overflow:hidden;">
     <tr><td style="font-size:0;line-height:0;"><img src="${b.url(hero)}" width="560" alt="${esc(title)}" style="display:block;width:100%;height:auto;border:0;" /></td></tr>
     <tr><td class="pad" dir="rtl" style="padding:30px 34px 8px;text-align:right;">${body}</td></tr>
-    <tr><td class="pad" dir="rtl" style="padding:0 34px 28px;text-align:right;">${b.words(`وصلتك هذه الرسالة لأن أحدًا أضافك في ${NAME_AR}. إن لم تكن أنت المقصود، تجاهلها ببساطة.`, { size: 12, weight: 400, color: C.faded, width: 492, lineHeight: 1.9 })}</td></tr>
+    <tr><td class="pad" dir="rtl" style="padding:0 34px 28px;text-align:right;">${b.words(`وصلتك الرسالة دي عشان حد ضافك في ${NAME_AR}. لو مش مقصودة، تجاهلها.`, { size: 12, weight: 400, color: C.faded, width: 492, lineHeight: 1.9 })}</td></tr>
     <tr><td style="background:${C.band};padding:18px 34px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl"><tr>
         <td align="right" style="vertical-align:middle;">
@@ -177,19 +177,19 @@ function frame(b, { title, preheader, hero, icon, body }) {
  */
 export function invitationEmail({ inviter, name, appUrl, at }) {
   const b = builder(appUrl);
-  const who = oneLine(inviter) || 'شخص ما';
+  const who = oneLine(inviter) || 'حد';
   const first = oneLine(name).split(' ')[0];
   const hello = first ? `${first}، ` : '';
   const body = `
-    ${paragraph(b, `${hello}أضافك ${who} كضيف في ${NAME_AR}: مساحة هادئة للمياه والتركيز والوقت، مع المشاريع والمهام التي تُشارَك معك.`)}
-    ${box(`${b.words(`بعدها سيعطيك ${who} رمز دخول لمرة واحدة.`, { size: 16, weight: 700, width: 450, lineHeight: 1.7 })}${when(b, at, 'تمت الدعوة')}`)}
-    ${button(b, appUrl, `ادخل إلى ${NAME_AR}`)}
+    ${paragraph(b, `${hello}اتعزمت ضيف في ${NAME_AR} من ${who}: مكان هادي للمية والتركيز والوقت، والمشاريع والتاسكات المشتركة.`)}
+    ${box(`${b.words(`بعدها هيوصلك من ${who} كود دخول لمرة واحدة.`, { size: 16, weight: 700, width: 450, lineHeight: 1.7 })}${when(b, at, 'العزومة اتبعتت')}`)}
+    ${button(b, appUrl, `ادخل ${NAME_AR}`)}
     ${SPACER}`;
-  const html = frame(b, { title: `تمت دعوتك إلى ${NAME_AR}`, preheader: `اضغط للدخول إلى ${NAME_AR}.`, hero: 'hero-invitation.jpg', icon: 'icon-lock.gif', body });
+  const html = frame(b, { title: `عزومة ل${NAME_AR}`, preheader: `دوس عشان تدخل ${NAME_AR}.`, hero: 'hero-invitation.jpg', icon: 'icon-lock.gif', body });
   return {
-    subject: `${who} دعاك إلى ${NAME_AR}`,
+    subject: `عزومة ل${NAME_AR} من ${who}`,
     html,
-    text: [`${who} دعاك إلى ${NAME_AR}.`, '', appUrl, '', `بعدها سيعطيك ${who} رمز دخول لمرة واحدة.`].join('\n'),
+    text: [`عزومة ل${NAME_AR} من ${who}.`, '', appUrl, '', `بعدها هيوصلك من ${who} كود دخول لمرة واحدة.`].join('\n'),
   };
 }
 
@@ -201,12 +201,12 @@ function taskCard(b, task, projectName, late = 0) {
   const rows = [];
   const when = whenOf(task);
   if (projectName) rows.push(['المشروع', projectName, {}]);
-  if (when) rows.push([task.endDate && task.date && task.endDate !== task.date ? 'المدة' : 'الموعد', when, {}]);
+  if (when) rows.push([task.endDate && task.date && task.endDate !== task.date ? 'المدة' : 'الميعاد', when, {}]);
   if (task.priority && PRIORITY[task.priority]) rows.push(['الأولوية', PRIORITY[task.priority], { color: PRIORITY_COLOR[task.priority] }]);
   if (late > 0) rows.push(['التأخير', daysPhrase(late), { color: C.rust }]);
   const note = snippet(task.description);
   return box(`
-    ${b.words(task.title || 'بدون عنوان', { size: 19, weight: 700, width: 450, lineHeight: 1.6 })}
+    ${b.words(task.title || 'من غير اسم', { size: 19, weight: 700, width: 450, lineHeight: 1.6 })}
     ${note ? `<div style="margin-top:6px;">${b.words(note, { size: 14, weight: 400, color: C.faded, width: 450, lineHeight: 1.8 })}</div>` : ''}
     ${rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">${rows.map(([k, v, o], i) => detail(b, k, v, { first: i === 0, ...o })).join('')}</table>` : ''}`);
 }
@@ -216,7 +216,7 @@ function taskLine(b, task, projectName, late = 0) {
   const sub = [projectName, whenOf(task), late > 0 ? `متأخرة ${daysPhrase(late)}` : null].filter(Boolean).join('  ·  ');
   return `
     <div style="padding:12px 0;border-top:1px solid ${C.line};">
-      ${b.words(task.title || 'بدون عنوان', { size: 16, weight: 700, width: 492, lineHeight: 1.6 })}
+      ${b.words(task.title || 'من غير اسم', { size: 16, weight: 700, width: 492, lineHeight: 1.6 })}
       ${sub ? `<div style="margin-top:2px;">${b.words(sub, { size: 13, weight: 400, color: C.faded, width: 492, lineHeight: 1.7 })}</div>` : ''}
     </div>`;
 }
@@ -227,7 +227,7 @@ function taskLine(b, task, projectName, late = 0) {
  */
 export function tasksAssignedEmail({ giver, name, items, appUrl, at, forName }) {
   const b = builder(appUrl);
-  const who = oneLine(giver) || 'شخص ما';
+  const who = oneLine(giver) || 'حد';
   const first = oneLine(name).split(' ')[0];
   const hello = first ? `${first}، ` : '';
   const many = items.length > 1;
@@ -237,28 +237,28 @@ export function tasksAssignedEmail({ giver, name, items, appUrl, at, forName }) 
   const notice = oneLine(forName);
   // Worded without a verb that has a gender: the person who gave the task may be a man or a woman.
   const intro = notice
-    ? `${hello}${tasksPhrase(items.length)} من ${who} إلى ${notice}.`
+    ? `${hello}${tasksPhrase(items.length)} من ${who} على ${notice}.`
     : `${hello}وصلتك ${tasksPhrase(items.length)} من ${who}.`;
   const listing = many
-    ? `<div style="margin:0 0 22px;">${shown.map((i) => taskLine(b, i.task, i.projectName)).join('')}${items.length > shown.length ? `<div style="margin-top:8px;">${b.words(`و${items.length - shown.length} أخرى`, { size: 13, color: C.faded, width: 492, lineHeight: 1.7 })}</div>` : ''}</div>`
+    ? `<div style="margin:0 0 22px;">${shown.map((i) => taskLine(b, i.task, i.projectName)).join('')}${items.length > shown.length ? `<div style="margin-top:8px;">${b.words(`و${items.length - shown.length} كمان`, { size: 13, color: C.faded, width: 492, lineHeight: 1.7 })}</div>` : ''}</div>`
     : taskCard(b, items[0].task, items[0].projectName);
 
-  const stamp = when(b, at, 'وقت التعيين:');
-  const body = `${paragraph(b, intro)}${stamp ? `<div style="margin:-12px 0 22px;">${stamp}</div>` : ''}${listing}${button(b, appUrl, notice || many ? 'افتح المهام' : 'افتح المهمة')}${SPACER}`;
-  const title = notice ? 'تم تكليف مهمة' : many ? tasksPhrase(items.length) : 'مهمة جديدة';
+  const stamp = when(b, at, 'اتبعتت');
+  const body = `${paragraph(b, intro)}${stamp ? `<div style="margin:-12px 0 22px;">${stamp}</div>` : ''}${listing}${button(b, appUrl, notice || many ? 'افتح التاسكات' : 'افتح التاسك')}${SPACER}`;
+  const title = notice ? 'تاسك اتوزّعت' : many ? tasksPhrase(items.length) : 'تاسك جديدة';
   const hero = notice ? 'hero-notice.jpg' : many ? 'hero-tasks.jpg' : 'hero-task.jpg';
-  const html = frame(b, { title, preheader: notice ? `${tasksPhrase(items.length)} من ${who} إلى ${notice}.` : `${tasksPhrase(items.length)} من ${who}.`, hero, icon: 'icon-tasks.gif', body });
+  const html = frame(b, { title, preheader: notice ? `${tasksPhrase(items.length)} من ${who} على ${notice}.` : `${tasksPhrase(items.length)} من ${who}.`, hero, icon: 'icon-tasks.gif', body });
   return {
     subject: notice
-      ? `${many ? tasksPhrase(items.length) : `مهمة جديدة: ${oneLine(items[0].task.title) || 'بدون عنوان'}`} من ${who} إلى ${notice}`
-      : many ? `${tasksPhrase(items.length)} من ${who}` : `مهمة جديدة: ${oneLine(items[0].task.title) || 'بدون عنوان'}`,
+      ? `${many ? tasksPhrase(items.length) : `تاسك جديدة: ${oneLine(items[0].task.title) || 'من غير اسم'}`} من ${who} على ${notice}`
+      : many ? `${tasksPhrase(items.length)} من ${who}` : `تاسك جديدة: ${oneLine(items[0].task.title) || 'من غير اسم'}`,
     html,
     text: [
-      notice ? `${tasksPhrase(items.length)} من ${who} إلى ${notice}:` : `وصلتك ${tasksPhrase(items.length)} من ${who}:`,
-      ...(whenSent(at) ? [`وقت التعيين: ${whenSent(at)}`] : []),
+      notice ? `${tasksPhrase(items.length)} من ${who} على ${notice}:` : `وصلتك ${tasksPhrase(items.length)} من ${who}:`,
+      ...(whenSent(at) ? [`اتبعتت ${whenSent(at)}`] : []),
       '',
-      ...shown.map(({ task, projectName }) => `• ${oneLine(task.title) || 'بدون عنوان'}${projectName ? ` (${projectName})` : ''}${whenOf(task) ? ` — ${whenOf(task)}` : ''}`),
-      ...(items.length > shown.length ? [`... و${items.length - shown.length} أخرى`] : []),
+      ...shown.map(({ task, projectName }) => `• ${oneLine(task.title) || 'من غير اسم'}${projectName ? ` (${projectName})` : ''}${whenOf(task) ? ` — ${whenOf(task)}` : ''}`),
+      ...(items.length > shown.length ? [`... و${items.length - shown.length} كمان`] : []),
       '',
       appUrl,
     ].join('\n'),
@@ -276,19 +276,19 @@ export function tasksOverdueEmail({ name, items, appUrl }) {
   const many = items.length > 1;
   const shown = items.slice(0, MAX_LISTED);
   const listing = many
-    ? `<div style="margin:0 0 22px;">${shown.map((i) => taskLine(b, i.task, i.projectName, i.late)).join('')}${items.length > shown.length ? `<div style="margin-top:8px;">${b.words(`و${items.length - shown.length} أخرى`, { size: 13, color: C.faded, width: 492, lineHeight: 1.7 })}</div>` : ''}</div>`
+    ? `<div style="margin:0 0 22px;">${shown.map((i) => taskLine(b, i.task, i.projectName, i.late)).join('')}${items.length > shown.length ? `<div style="margin-top:8px;">${b.words(`و${items.length - shown.length} كمان`, { size: 13, color: C.faded, width: 492, lineHeight: 1.7 })}</div>` : ''}</div>`
     : taskCard(b, items[0].task, items[0].projectName, items[0].late);
-  const intro = many ? `${hello}فات موعد ${tasksCount(items.length)} ولم تُنجَز بعد.` : `${hello}فات موعد هذه المهمة ولم تُنجَز بعد.`;
-  const body = `${paragraph(b, intro)}${listing}${button(b, appUrl, many ? 'افتح مهامي' : 'افتح المهمة')}${SPACER}`;
-  const html = frame(b, { title: 'فات الموعد', preheader: many ? `فات موعد ${tasksCount(items.length)}.` : `فات موعد: ${oneLine(items[0].task.title) || 'مهمة'}.`, hero: 'hero-overdue.jpg', icon: 'icon-tasks.gif', body });
+  const intro = many ? `${hello}فات ميعاد ${tasksCount(items.length)} ولسه مخلصوش.` : `${hello}فات ميعاد التاسك دي ولسه مخلصتش.`;
+  const body = `${paragraph(b, intro)}${listing}${button(b, appUrl, many ? 'افتح تاسكاتي' : 'افتح التاسك')}${SPACER}`;
+  const html = frame(b, { title: 'فات الميعاد', preheader: many ? `فات ميعاد ${tasksCount(items.length)}.` : `فات ميعاد: ${oneLine(items[0].task.title) || 'تاسك'}.`, hero: 'hero-overdue.jpg', icon: 'icon-tasks.gif', body });
   return {
-    subject: many ? `فات موعد ${tasksCount(items.length)}` : `فات موعد المهمة: ${oneLine(items[0].task.title) || 'بدون عنوان'}`,
+    subject: many ? `فات ميعاد ${tasksCount(items.length)}` : `فات ميعاد التاسك: ${oneLine(items[0].task.title) || 'من غير اسم'}`,
     html,
     text: [
-      many ? `فات موعد ${tasksCount(items.length)} ولم تُنجَز بعد:` : 'فات موعد هذه المهمة ولم تُنجَز بعد:',
+      many ? `فات ميعاد ${tasksCount(items.length)} ولسه مخلصوش:` : 'فات ميعاد التاسك دي ولسه مخلصتش:',
       '',
-      ...shown.map(({ task, projectName, late }) => `• ${oneLine(task.title) || 'بدون عنوان'}${projectName ? ` (${projectName})` : ''} — متأخرة ${daysPhrase(late)}`),
-      ...(items.length > shown.length ? [`... و${items.length - shown.length} أخرى`] : []),
+      ...shown.map(({ task, projectName, late }) => `• ${oneLine(task.title) || 'من غير اسم'}${projectName ? ` (${projectName})` : ''} — متأخرة ${daysPhrase(late)}`),
+      ...(items.length > shown.length ? [`... و${items.length - shown.length} كمان`] : []),
       '',
       appUrl,
     ].join('\n'),

@@ -34,8 +34,17 @@ export const CLOCK_FACE = (() => {
 })();
 
 /**
- * A sweeping hand is redrawn at most this often (twelve a second). The face is hundreds of little squares and the browser paints
- * all of them again for every move of a hand; at sixty a second, for every clock on the screen, that was the heaviest thing the
- * page did. A second hand turns half a degree between two redraws at this rate — smooth to the eye at the size of these clocks.
+ * A hand on its own layer, over the face: the browser only moves the layer when the hand turns, and never paints the face's
+ * hundreds of squares again, so a hand can be set on every frame (it used to share the face's drawing and was held to twelve
+ * moves a second, which read as stuttering). `ref` is what is turned (`transform: rotate(…)`), about the face's centre.
  */
-export const HAND_FRAME_MS = 1000 / 12;
+export const ClockHandLayer = React.forwardRef<HTMLDivElement, { children: React.ReactNode }>(({ children }, ref) => {
+  const { size, center } = CLOCK_FACE;
+  const at = `${(center / size) * 100}%`;
+  return (
+    <div ref={ref} aria-hidden className="absolute inset-0 pointer-events-none" style={{ transformOrigin: `${at} ${at}`, willChange: 'transform' }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="block w-full h-full" overflow="visible">{children}</svg>
+    </div>
+  );
+});
+ClockHandLayer.displayName = 'ClockHandLayer';

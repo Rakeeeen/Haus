@@ -7,10 +7,10 @@ import {
   SPRINT_STATUS_LABEL, tasksOfSprint,
 } from '@/domain/work/sprints';
 import type { Sprint, Task } from '@/domain/work/types';
-import { Button } from '@/ui/Button';
+import { Button, IconButton } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { SelectMulti } from '@/ui/Form';
-import { IconPlus as Plus } from '@/ui/icons';
+import { IconPencil as Pencil, IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButton';
 import { TaskTable } from '@/features/work/components/TaskTable';
@@ -72,8 +72,8 @@ const SprintHead: React.FC<{ sprint: Sprint; projectName: string | null; onEdit:
           </p>
         </div>
         {canPlanSprints(sprint.projectId) && (
-          <div className="spring-group flex flex-wrap gap-2">
-            <Button tone="ghost" size="sm" onClick={onEdit}>{tr('Edit')}</Button>
+          <div className="spring-group flex flex-wrap items-center gap-2">
+            <IconButton tone="ghost" size="sm" aria-label={tr('Edit')} data-tip={tr('Edit')} onClick={onEdit}><Pencil size={14} /></IconButton>
             <SprintDeleteButton sprint={sprint} onDelete={onDelete} />
             {running
               ? <Button tone="ink" size="sm" onClick={onClose}>{tr('Close sprint')}</Button>

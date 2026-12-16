@@ -93,6 +93,11 @@ export function zoneOffsetMs(timeZone: string, at: number): number {
   return asUtc - Math.floor(at / 1000) * 1000;
 }
 
+/** A time stored as "9:05 AM" (a focus session's), as shown: the period in the page's language ("9:05 ص"). */
+export function shownClockTime(stored: string): string {
+  return stored.replace(/\s*(AM|PM)$/, (_, period: string) => ` ${period === 'AM' ? byLang('AM', 'ص') : byLang('PM', 'م')}`);
+}
+
 /** "HH:MM" (24-hour, as stored) → "9:05 AM". Anything that isn't a time comes back unchanged. */
 export function to12Hour(hhmm: string): string {
   const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm);

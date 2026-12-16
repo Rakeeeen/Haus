@@ -1,8 +1,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import { Segmented } from '@/ui/Segmented';
-import { SPRING } from '@/ui/springPose';
-import { MENU_PANEL, MENU_ROW, MENU_TONE } from '@/ui/menuStyle';
+import { MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
 import { IconInstallMac, IconLogOut, IconPause, IconPlay, IconUsers } from '@/ui/icons';
 import { setThemeChoice, subscribeTheme, themeChoice, type ThemeChoice } from '@/lib/theme';
 import { currentLang, setLang, type Lang } from '@/lib/lang';
@@ -41,10 +40,10 @@ export const AccountMenu: React.FC<{
   return (
     <motion.div
       role="menu"
-      initial={{ opacity: 0, scale: 0.96, y: -6 }}
+      initial={{ opacity: 0, scale: 0.92, y: -4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96, y: -6, transition: { duration: 0.12 } }}
-      transition={{ ...SPRING, opacity: { duration: 0.15 } }}
+      exit={MENU_EXIT}
+      transition={MENU_SPRING}
       className={`absolute end-0 top-full mt-2 z-50 w-[272px] max-w-[calc(100vw-32px)] p-1.5 origin-top-right rtl:origin-top-left ${MENU_PANEL}`}
     >
       <div className="flex flex-col gap-2 p-1.5">

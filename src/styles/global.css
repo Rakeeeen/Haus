@@ -6,53 +6,29 @@
 
 /* On the Arabic page every number is drawn in Arabic: 0-9 and % take Thmanyah's own ٠-٩ and ٪ (copies built by
    scripts/fonts/arabic_digits.py), so the text itself, what is typed and what is copied stay 0-9. */
-@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-300.woff") format("woff"); font-weight: 100 349; font-display: swap; unicode-range: U+0025, U+0030-0039; }
-@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-400.woff") format("woff"); font-weight: 350 449; font-display: swap; unicode-range: U+0025, U+0030-0039; }
-@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-500.woff") format("woff"); font-weight: 450 599; font-display: swap; unicode-range: U+0025, U+0030-0039; }
-@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-700.woff") format("woff"); font-weight: 600 799; font-display: swap; unicode-range: U+0025, U+0030-0039; }
-@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-900.woff") format("woff"); font-weight: 800 900; font-display: swap; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-300.woff") format("woff"); font-weight: 100 349; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-400.woff") format("woff"); font-weight: 350 449; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-500.woff") format("woff"); font-weight: 450 599; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-700.woff") format("woff"); font-weight: 600 799; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; unicode-range: U+0025, U+0030-0039; }
+@font-face { font-family: "Haus Digits"; src: url("../assets/fonts/thmanyah-digits-900.woff") format("woff"); font-weight: 800 900; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; unicode-range: U+0025, U+0030-0039; }
 
-/* === خط ثمانية (Thmanyah Serif Text) === */
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("../assets/fonts/thmanyah-serif-400.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("../assets/fonts/thmanyah-serif-300.woff") format("woff");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("../assets/fonts/thmanyah-serif-500.woff") format("woff");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("../assets/fonts/thmanyah-serif-700.woff") format("woff");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("../assets/fonts/thmanyah-serif-900.woff") format("woff");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* === خط ثمانية — two faces, each with one job (docs/DESIGN-SPEC.md, D1) ===
+   Thmanyah Sans draws everything; Thmanyah Serif Text only the big silver titles, so it stays rare.
+   Both are cut to Arabic + Latin + punctuation, as woff2. The faces' own box is 1.00em above the baseline and 0.25em below,
+   centred 0.375em up; but the ink of a real Arabic label centres about 0.28em up (measured over every control's label), and
+   the tails (ي ج ع ر) reach 0.41em below: in that box the words ride 1.6 px low at 16 px and their tails are cut. The
+   overrides give the box the ink's shape — the hamza's top (0.94em) to the tails' end, centred at 0.28em — so flexbox centres
+   the words and a line of 1.4 holds every letter (D2). The digits share the box, so a number never moves its line. */
+@font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyah-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyah-sans-500.woff2") format("woff2"); font-weight: 500 600; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../assets/fonts/thmanyah-sans-700.woff2") format("woff2"); font-weight: 700 900; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../assets/fonts/thmanyah-serif-400.woff2") format("woff2"); font-weight: 300 500; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../assets/fonts/thmanyah-serif-700.woff2") format("woff2"); font-weight: 600 900; font-display: swap; ascent-override: 98%; descent-override: 42%; line-gap-override: 0%; }
 
 @theme {
-  --font-sans: "General Sans", "Thmanyah Serif Text", system-ui, sans-serif;
-  --font-mono: "Geist Mono Digits", "General Sans", "Thmanyah Serif Text", sans-serif; /* labels: only digits come out mono */
-  --font-arabic: "Thmanyah Serif Text", sans-serif;
+  --font-sans: "General Sans", "Thmanyah Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono Digits", "General Sans", "Thmanyah Sans", sans-serif; /* labels: only digits come out mono */
+  --font-arabic: "Thmanyah Sans", sans-serif;
 
   /* Corners: big cards, the modal, and small boxes (inputs, menus, tooltips). Every button is
      fully round instead (.btn). */
@@ -131,8 +107,15 @@
     /* The purple where it is small and sits on a grey face (a seconds hand, the date's number): the
        brand purple on light, a lighter step of the same hue on dark, where #4D14A2 all but vanishes. */
     --sepia-mark: #4D14A2;
-    /* The purple's green twin (same lightness, as much colour as green can hold there): the water plant's flower. */
-    --bloom: #00662C;
+    /* Water's pool (shared/water): the water, the sky it reflects, and the dark it goes to at the wall. After Maghrib it is
+       night water in either theme: the rings go silver and the new moon sits on it. Plain hex: a canvas reads them. */
+    --pool-water: #C9C9C9;
+    --pool-sky: #FFFFFF;
+    --pool-deep: #8C8C8C;
+    --pool-night-water: #101012;
+    --pool-night-sky: #34343A;
+    --pool-night-ring: #9A9AA2;
+    --pool-moon: #F2EFE6;
     --cloud-page:
       radial-gradient(70% 60% at 15% 10%, #E4E4E4 0%, transparent 70%),
       radial-gradient(60% 70% at 90% 85%, #C6C6C6 0%, transparent 70%);
@@ -164,7 +147,9 @@
     --silver-low: #8E8E8E;
     --silver-flat: #B8B8B8;
     --sepia-mark: #9461F0;
-    --bloom: #03B554;
+    --pool-water: #1A1A1A;
+    --pool-sky: #6A6A6A;
+    --pool-deep: #000000;
     --cloud-page:
       radial-gradient(70% 60% at 15% 10%, #1E1E1E 0%, transparent 70%),
       radial-gradient(60% 70% at 90% 85%, #161616 0%, transparent 70%);
@@ -199,6 +184,8 @@
     background-size: 256px 256px, 100% 100%, 100% 100%;
     will-change: transform;
   }
+  /* A page you write on (a page, a note): flat paper, no grain or cloud (ui/usePlainPaper.ts). */
+  html.plain-paper body::before { background-image: none; }
 
   /* === TEXT SELECTION (brand highlight) === */
   ::selection {
@@ -281,12 +268,14 @@
 }
 
 /* The Arabic page: the Arabic digits, then Thmanyah, in every family — General Sans left in the list would still draw the
-   spaces and the punctuation between Arabic words, at its own widths. `data-latin` keeps something a person copies by eye
-   (a key, an address) in the Latin fonts. */
+   spaces and the punctuation between Arabic words, at its own widths. Everything is Thmanyah Sans; Thmanyah Serif Text is
+   kept for the big silver titles alone (--font-display), so it stays rare and reads as a voice. `data-latin` keeps
+   something a person copies by eye (a key, an address) in the Latin fonts. */
 :root:lang(ar) {
-  --font-sans: "Haus Digits", "Thmanyah Serif Text", system-ui, sans-serif;
-  --font-mono: "Haus Digits", "Thmanyah Serif Text", sans-serif;
-  --font-arabic: "Haus Digits", "Thmanyah Serif Text", sans-serif;
+  --font-sans: "Haus Digits", "Thmanyah Sans", system-ui, sans-serif;
+  --font-mono: "Haus Digits", "Thmanyah Sans", sans-serif;
+  --font-arabic: "Haus Digits", "Thmanyah Sans", sans-serif;
+  --font-display: "Haus Digits", "Thmanyah Serif Text", serif;
 }
 
 @layer utilities {
@@ -304,7 +293,7 @@
   html[dir='ltr'] [dir='auto']:not(.note-editor *, .text-center, .text-center *) { text-align: left; }
   html[dir='rtl'] [dir='auto']:not(.note-editor *, .text-center, .text-center *) { text-align: right; }
   html[dir='rtl'] :is(input, textarea)[dir='auto']:placeholder-shown { direction: rtl; }
-  [data-latin]:lang(ar), [data-latin]:lang(ar) * { font-family: "General Sans", "Thmanyah Serif Text", sans-serif; }
+  [data-latin]:lang(ar), [data-latin]:lang(ar) * { font-family: "General Sans", "Thmanyah Sans", sans-serif; }
 
   /* A one-line title cut with "…" clips at its box, and Thmanyah's letters reach past it (the tail of a final ر by about an
      eighth of the size), so they came out shaved. The box is given that room and takes none from the layout. */
@@ -454,10 +443,27 @@
   }
 }
 
-/* Water's plant (shared/water/PlantVector): the stem stretches and its top rides up together; a leaf or flower pops out after it. */
-.plant-grow { transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.5, 1); }
-.plant-part { transition: transform var(--spring-duration) var(--spring) 0.18s, opacity 0.2s ease 0.18s; }
-@media (prefers-reduced-motion: reduce) { .plant-grow, .plant-part { transition: none; } }
+/* Water's ripple (shared/water/RippleIcon): the rings open wider as the day adds up; each glass drops the drop again, and when
+   it lands the rings run out, overshoot and settle, as water does. */
+.ripple-spread { transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.ripple-drop { animation: ripple-drop 0.38s cubic-bezier(0.55, 0, 0.9, 0.4) both; }
+.ripple-ring { animation: ripple-out 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) 0.32s both; }
+.ripple-ring-outer { animation-delay: 0.42s; }
+@keyframes ripple-drop { from { transform: translateY(-180px); opacity: 0; } 40% { opacity: 1; } to { transform: none; } }
+@keyframes ripple-out {
+  from { transform: scale(0.35); opacity: 0; }
+  25% { transform: scale(1.14); opacity: 1; }
+  50% { transform: scale(0.94); }
+  75% { transform: scale(1.03); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ripple-spread { transition: none; } .ripple-drop, .ripple-ring { animation: none; } }
+
+/* The growth chart's words (ui/GrowthChart): names under it, today's in ink, and tomorrow's aim in the arrow's purple. SVG text,
+   so it is set here; 14 px and the main sans in both languages. */
+.growth-axis { font-family: var(--font-sans); font-size: 14px; font-weight: 500; fill: var(--ink-faint); }
+.growth-today { fill: var(--ink); font-weight: 700; }
+.growth-aim { font-family: var(--font-sans); font-size: 14px; font-weight: 700; fill: var(--sepia-mark); }
 
 /* The squared count (ui/PixelCount): what sits after the number slides over, and a digit that wasn't there fades in. */
 .pixel-slide { transition: transform var(--spring-duration) var(--spring); }
@@ -471,11 +477,11 @@
 }
 
 /* Arabic's digits (ui/ArabicNumeral) turn over the way the squares do: five rows, each fading from the old digit to the new one a little after the row above. */
-.numeral-in { animation: numeralIn 0.18s ease both; }
-.numeral-out { animation: numeralOut 0.18s ease forwards; }
-@keyframes numeralIn { from { opacity: 0; } }
-@keyframes numeralOut { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit, .numeral-in { animation: none; } .numeral-out { display: none; } }
+/* An Arabic number's turn (ui/ArabicNumeral `TurningNumber`): the feathered sheet that masks the new number in and the old out runs
+   down it. Even in its speed through the middle, so the edge is seen to travel rather than to jump. */
+.numeral-wipe { animation: numeralWipe 460ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes numeralWipe { from { transform: translateY(var(--wipe-from)); } to { transform: translateY(var(--wipe-to)); } }
+@media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit, .numeral-wipe { animation: none; } .numeral-wipe { transform: translateY(var(--wipe-to)); } }
 
 /* FocusVector's clock hand — one slow turn, like a real second hand */
 @keyframes focusHandSpin {
@@ -593,9 +599,17 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
 
 /* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
    lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
-.note-editor { outline: none; min-height: 50vh; font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.8; }
+/* A row of the pages list (PageLinks): the whole width is the link, lit under the pointer; its side cells hide on a phone. */
+.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: 10px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
+.page-row:hover, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
+.page-row-cell { flex-shrink: 0; font-size: 14px; color: var(--ink-mute); text-align: start; }
+@media (max-width: 640px) { .page-row-cell { display: none; } }
+/* A step of the way back on a page's top bar (DocFrame): plain words, a soft box under the pointer. */
+.doc-crumb { padding: 0.25rem 0.5rem; border-radius: 8px; font-size: 14px; line-height: 1.5rem; color: var(--ink-mute); transition: background-color 0.15s, color 0.15s; }
+.note-editor { outline: none; min-height: 50vh; font-family: var(--font-sans); font-size: 1.1rem; line-height: 1.8; }
 .note-editor > * + * { margin-top: 0.55em; }
 .note-editor h1 { font-size: 1.95rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; margin-top: 1.5em; }
+.note-editor h1:dir(rtl) { letter-spacing: 0; } /* joined letters take no tracking, in either page */
 .note-editor h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.3; margin-top: 1.3em; }
 .note-editor h3 { font-size: 1.18rem; font-weight: 700; line-height: 1.35; margin-top: 1.1em; }
 .note-editor p.is-empty::before,
@@ -606,12 +620,15 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
   pointer-events: none;
   color: color-mix(in srgb, var(--ink) 28%, var(--fade, transparent));
 }
-.note-editor ul, .note-editor ol { padding-inline-start: 1.5em; }
+/* Each item keeps its room on its own starting side (a margin, which follows the item's direction; the list's padding would
+   follow the page's): an English item in an Arabic list has its bullet on the left, an Arabic one on the right. */
+.note-editor ul, .note-editor ol { padding-inline-start: 0; }
+.note-editor li { margin-inline-start: 1.5em; }
 .note-editor ul { list-style: disc; }
 .note-editor ol { list-style: decimal; }
 .note-editor li > p { margin: 0; }
 .note-editor ul[data-type="taskList"] { list-style: none; padding-inline-start: 0.2em; }
-.note-editor ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.65em; }
+.note-editor ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.65em; margin-inline-start: 0; }
 .note-editor ul[data-type="taskList"] li > label { flex-shrink: 0; margin-top: 0.42em; user-select: none; }
 .note-editor ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
 .note-editor ul[data-type="taskList"] input[type="checkbox"] {
@@ -632,6 +649,17 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
 .note-editor hr { border: none; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); margin: 1.6em 0; }
 .note-editor a { color: var(--sepia-mark); text-decoration: underline; text-underline-offset: 3px; }
 .note-editor strong { font-weight: 800; }
+/* A table (TableKit): hairlines, the first row as its heading, and it scrolls sideways on a narrow screen rather than squeezing.
+   Each cell reads in its own direction, like every block. */
+.note-editor .tableWrapper { overflow-x: auto; margin: 1.2em 0; }
+.note-editor table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.note-editor th, .note-editor td {
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  padding: 0.45em 0.7em; vertical-align: top; min-width: 6em; position: relative;
+}
+.note-editor th { font-weight: 700; text-align: start; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.note-editor th > p, .note-editor td > p { margin: 0; }
+.note-editor .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--sepia-mark) 14%, transparent); pointer-events: none; }
 
 /* Arabic letters stack marks above and below the line, so text that may be Arabic (dir="auto") keeps a roomy line:
    a tight line-height, or a clipping box (truncate, a chip), would cut them off. Inputs keep their own height. */
@@ -655,10 +683,10 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   button, a, [role="button"], [role="tab"], [role="option"] { touch-action: manipulation; }
   button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   /* iOS zooms into a field written smaller than this, and stays zoomed. */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { font-size: 16px !important; }
-  /* A finger needs about 40px: the shapes grow, the type stays. */
-  .btn { min-height: 2.75rem; }
-  .btn-sm { min-height: 2.5rem; }
+  /* A page's title is far over 16 px already (no zoom to stop), and stays a title. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.note-title), textarea, select { font-size: 16px !important; }
+  /* A finger needs 44px (docs/DESIGN-SPEC.md, D9): the shapes grow, the type stays. */
+  .btn, .btn-sm { min-height: 2.75rem; }
   .btn-icon-sm, .btn-icon-md { --size: 2.75rem; }
   [role="tab"] { min-height: 2.75rem; }
   nav[aria-label="Breadcrumb"] button { min-height: 2.75rem; }
@@ -700,34 +728,108 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 @media (prefers-reduced-motion: reduce) { .phone-sheet { animation: none !important; } }
 
 /* === Arabic ===
-   The page set for Arabic, not the Latin one turned round. Joined letters take no tracking and no italics; Thmanyah needs a
-   taller line; and it reads smaller than General Sans, so every small size moves up, each step staying a step, and the heaviest
-   weight, which fills in small letters, stops at bold. */
-html[lang='ar'] * { letter-spacing: 0 !important; }
-html[lang='ar'] .italic { font-style: normal; }
-html[lang='ar'] body { line-height: 1.6; }
-html[lang='ar'] :is(.truncate, .leading-none) { line-height: 1.5; }
-/* The silver is painted through the letters: a tight line would cut off their dots and tails. */
-html[lang='ar'] .text-silver { line-height: 1.45; padding-block: 0.08em 0.16em; }
-/* Sizes and faded inks are set in the utilities' own layer with no extra weight (`:where`), so a hover or a wider
-   screen's class still wins over them, as in English. `lib/rtl.test.ts` checks that every one in use is listed. */
-@layer utilities {
-  :where(html[lang='ar']) .text-\[10px\] { font-size: 12.5px; }
-  :where(html[lang='ar']) :is(.text-\[12px\], .text-xs) { font-size: 14.5px; }
-  :where(html[lang='ar']) :is(.text-\[14px\], .text-sm) { font-size: 16px; }
-  :where(html[lang='ar']) :is(.text-\[10px\], .text-\[12px\], .text-xs, .text-\[14px\], .text-sm).font-black { font-weight: 700; }
-  @media (width >= 40rem) {
-    :where(html[lang='ar']) .sm\:text-\[10px\] { font-size: 12.5px; }
-    :where(html[lang='ar']) .sm\:text-\[12px\] { font-size: 14.5px; }
-    :where(html[lang='ar']) .sm\:text-\[14px\] { font-size: 16px; }
-  }
-  @media (width >= 64rem) { :where(html[lang='ar']) .lg\:text-\[10px\] { font-size: 12.5px; } }
+   The page set for Arabic, not the Latin one turned round (docs/DESIGN-SPEC.md). Joined letters take no tracking and no
+   italics; small text keeps Thmanyah's own floor of 14 px, on the 8 px grid. Everything here is a value for the language,
+   in the utilities' own layer with no extra weight (`:where`), so a hover or a wider screen's class still wins, as in English. */
 
-  /* The grey ladder is solid already (see --ink-mute); only its faintest step is lifted, since faint small Arabic doesn't read
-     where faint Latin capitals do. */
-  :where(html[lang='ar']) :is(.text-ink-faint, .placeholder\:text-ink-faint::placeholder) { color: color-mix(in srgb, var(--ink) 48%, var(--paper)); }
+/* Letter-spacing belongs to the script (D7): the named steps are 0 in Arabic, and the few written-out ones too. */
+:root:lang(ar) {
+  --tracking-tighter: 0; --tracking-tight: 0; --tracking-normal: 0; --tracking-wide: 0; --tracking-wider: 0; --tracking-widest: 0;
+  /* The type roles (D3), in Arabic. */
+  --text-meta: 14px; --leading-meta: 24px;
+  --text-control: 16px; --leading-control: 24px;
+  --text-reading: 18px; --leading-reading: 32px;
+  --text-heading: 20px; --leading-heading: 32px;
+}
+/* Reading text (the notes) is set 18/32, as Thmanyah sets its articles. */
+html[lang='ar'] .note-editor { font-size: var(--text-reading); line-height: var(--leading-reading); }
+html[lang='ar'] .italic { font-style: normal; }
+/* Capitals are English's label voice; on the Arabic page the only Latin they would reach is what someone wrote ("Haus",
+   a client's name), which keeps the case it was written in. */
+html[lang='ar'] .uppercase { text-transform: none; }
+/* Arabic body text: a 16 px line of 28 (the 4 px grid); reading text gets 18/32 from its own role. */
+html[lang='ar'] body { line-height: 1.75; }
+/* The fonts' box holds the whole letter (1.4em, D2): a line never shorter than that, so a one-line title cut with "…"
+   or a tight number keeps its hamza and its tails inside the box that clips it. */
+html[lang='ar'] :is(.truncate, .leading-none) { line-height: 1.4; }
+/* The silver is painted through the letters: a tight line would cut off their dots and tails. The big titles are the one
+   place Thmanyah Serif Text is used (D1). */
+html[lang='ar'] .text-silver { font-family: var(--font-display); line-height: 1.45; padding-block: 0.08em 0.16em; }
+/* A note's title is a page's big title: in Arabic it takes the display face too (D1), so a page reads as a page. */
+html[lang='ar'] .note-title { font-family: var(--font-display); font-weight: 700; }
+@layer utilities {
+  :where(html[lang='ar']) [class*='tracking-['] { letter-spacing: 0; }
+  /* The small sizes as roles (D3): the labels and small text (10, 12 px in English) are "meta", 14 px; the 14 px controls and
+     text are "control", 16 px. A line height is given where the element sets none. `lib/rtl.test.ts` checks every size in use. */
+  :where(html[lang='ar']) :is(.text-\[10px\], .text-\[12px\], .text-xs) { font-size: var(--text-meta); }
+  :where(html[lang='ar']) :is(.text-\[14px\], .text-sm) { font-size: var(--text-control); }
+  :where(html[lang='ar']) :is(.text-\[10px\], .text-\[12px\], .text-xs):not([class*='leading-']) { line-height: var(--leading-meta); }
+  :where(html[lang='ar']) :is(.text-\[14px\], .text-sm):not([class*='leading-']) { line-height: var(--leading-control); }
+  @media (width >= 40rem) {
+    :where(html[lang='ar']) :is(.sm\:text-\[10px\], .sm\:text-\[12px\]) { font-size: var(--text-meta); }
+    :where(html[lang='ar']) .sm\:text-\[14px\] { font-size: var(--text-control); }
+  }
+  @media (width >= 64rem) { :where(html[lang='ar']) .lg\:text-\[10px\] { font-size: var(--text-meta); } }
+
+  /* The label voice (D4). English marks a label with small capitals and tracking; Arabic has neither, so a label is
+     Thmanyah Sans at 500 — lighter than what it labels — and the selected tab is the one in bold. */
+  :where(html[lang='ar']) .font-mono-main.uppercase { font-weight: 500; }
+  :where(html[lang='ar']) [role='tab'][aria-selected='true'] { font-weight: 700; }
+  /* A section's name inside a card is a small capitalised label in English; in Arabic it is a real heading (D3): what
+     capitals and tracking do for Latin, size and weight do for Arabic. */
+  :where(html[lang='ar']) :is(h2, h3).font-mono-main.uppercase {
+    font-size: var(--text-heading); line-height: var(--leading-heading); font-weight: 700; color: var(--ink);
+  }
+
   :where(html[lang='ar']) .text-rust\/80 { color: color-mix(in srgb, var(--rust) 85%, var(--paper)); }
 }
+/* Three text inks in Arabic (D6), not English's four steps: Arabic's thin joined strokes need more contrast than Latin capitals
+   to read, and fewer, clearer steps. ink for content; ink-2 (soft and mute) for supporting text, 6.5:1 on the page or more;
+   ink-3 (faint) for meta, placeholders and what is done, 4.5:1 or more. Measured on the page; a card is lighter (more). */
+html[lang='ar'] body {
+  --ink-soft: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  --ink-mute: var(--ink-soft);
+  --ink-faint: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+html[lang='ar'] body.dark-theme {
+  --ink-soft: color-mix(in srgb, var(--ink) 66%, var(--paper));
+  --ink-mute: var(--ink-soft);
+  --ink-faint: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+/* A title that is one line cut with "…" in English (`truncate title-fit`) may take two lines in Arabic before it is cut:
+   Arabic runs wider than Latin, and in a narrow card one line kept only its first two words. A shadda over the first
+   line («كلّم») and the tails under the second reach about 0.06em past the box, so it keeps 0.08em of room on each side,
+   given back by the margin; more below would let a cut third line's tops peek through. */
+/* Arabic someone wrote, on the English page: a one-line cut box at English's tight leading takes its tails off
+   (1.6px of «فودافون — النت المنزلي»). The same leading the Arabic page gives it, where the box sets none of its own
+   (a roomier `leading-` is left alone). */
+html:not([lang='ar']) [dir='auto'].truncate:dir(rtl):not([class*='leading-']) { line-height: 1.4; }
+
+/* A big Arabic number's box, made exactly as tall as its ink. Every Arabic digit stands from the line to 0.75em (٠ is
+   centred at 0.35em, with the rest), but a font's box reaches 0.98em up and 0.42em down: with the Arabic page's 1.4
+   leading, the empty room under a big number lifted it, and everything centred on it, off the card's bottom. A line
+   height of 0.56 with 0.19em on top puts the box at 0–0.75em of the digits. Words in it (Focus's «ساعتين») still draw past
+   the box, which cuts nothing. */
+/* The big card's Arabic name: its box starts 0.29em above its letters' tops (0.025 of leading, 0.08 of padding, and the
+   font's 0.98 ascent over letters 0.75 tall, dots to about 0.8), which added to the card's padding at the top only. Pulled
+   up by that much, the letters stand as far from the card's top as the last line stands from its bottom. */
+html[lang='ar'] .big-card-title { margin-top: -0.29em; }
+html[lang='ar'] .numeral-box.numeral-box { line-height: 0.56; padding-top: 0.19em; }
+
+html[lang='ar'] .title-fit {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  white-space: normal; overflow: hidden; overflow-wrap: anywhere;
+  padding-block: 0.08em; margin-block: -0.08em;
+}
+/* What someone wrote in English keeps its own digits on the Arabic page ("v2.4", not "v٢.٤"): a block whose own direction
+   comes out left-to-right drops the Arabic digits. The big silver titles keep their face. */
+html[lang='ar'] [dir='auto']:dir(ltr):not(.text-silver) { font-family: "Thmanyah Sans", system-ui, sans-serif; }
+
 /* The same for faded ink written outside the classes: `var(--fade)` is see-through in English and the paper in Arabic. */
 html[lang='ar'] body { --fade: var(--paper); }
-@layer components { :where(html[lang='ar']) .btn { font-size: 0.95rem; } }
+@layer components {
+  :where(html[lang='ar']) .btn { font-size: var(--text-control); font-weight: 500; letter-spacing: 0; text-transform: none; }
+  /* A filter's name («الحالة») is quieter than its value («الكل»): the value is what you read. */
+  :where(html[lang='ar']) .btn .text-ink-mute { font-weight: 500; }
+  :where(html[lang='ar']) .btn-sm { font-size: var(--text-meta); font-weight: 700; letter-spacing: 0; }
+}

@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_BANKS, EMPTY_BUCKETS } from '@/domain/finance/defaults';
+import { DEFAULT_BUCKET_LIST } from '@/domain/finance/buckets';
 import type { Debt, FinanceLog } from '@/domain/finance/types';
 import { DebtsTab } from '@/features/finance/components/DebtsTab';
 import { LogsTab } from '@/features/finance/components/LogsTab';
@@ -18,6 +19,7 @@ const state = vi.hoisted(() => ({
 vi.mock('@/features/finance/useFinance', () => ({
   useFinance: () => ({
     banks: EMPTY_BANKS, buckets: EMPTY_BUCKETS, setBuckets: vi.fn(),
+    bucketList: DEFAULT_BUCKET_LIST, setBucketList: vi.fn(),
     splitTemplate: {}, setSplitTemplate: vi.fn(),
     gold: [], setGold: vi.fn(), thndr: [], setThndr: vi.fn(), thndrFlows: [],
     subscriptions: [], setSubscriptions: vi.fn(),

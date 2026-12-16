@@ -4,9 +4,10 @@ import { db } from '@/data/firebase';
 import { metered } from '@/data/readMeter';
 import { syncCollection } from '@/data/deltaSync';
 import { normalizeNote, staleNoteViewers } from '@/domain/work/notes';
+import { isPage, normalizePage } from '@/domain/work/pages';
 import { normalizeProject, normalizeTask } from '@/domain/work/sharing';
 import { normalizeSprint } from '@/domain/work/sprints';
-import type { Note, NoteEditRequest, Project, ProjectPrivate, Sprint, Task } from '@/domain/work/types';
+import type { Note, NoteEditRequest, Page, Project, ProjectPrivate, Sprint, Task } from '@/domain/work/types';
 import { NOTES, NOTE_REQUESTS, PRIVATES, PROJECTS, SPRINTS, TASKS, type DocList } from '@/data/work/contract';
 
 /** Everything read from Firestore, kept live: what this person may see, as lists. */
@@ -16,6 +17,7 @@ export function useWorkLists(uid: string | null) {
   const [sprints, setSprints] = useState<Sprint[]>([]);
   const [privates, setPrivates] = useState<Record<string, ProjectPrivate>>({});
   const [notes, setNotes] = useState<Note[]>([]);
+  const [pages, setPages] = useState<Page[]>([]);
   const [notesWanted, setNotesWanted] = useState(false);
   const [notesReady, setNotesReady] = useState(false);
   const [requestLists, setRequestLists] = useState<{ toAnswer: NoteEditRequest[]; mine: NoteEditRequest[] }>({ toAnswer: [], mine: [] });
@@ -28,6 +30,8 @@ export function useWorkLists(uid: string | null) {
   projectsRef.current = projects;
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
   const sprintsRef = useRef(sprints);
   sprintsRef.current = sprints;
   useEffect(() => {
@@ -68,7 +72,10 @@ export function useWorkLists(uid: string | null) {
   useEffect(() => {
     if (!notesWanted) return;
     const show = (docs: DocList) => {
-      setNotes(docs.map((d) => normalizeNote({ ...(d.data() as Partial<Note>), id: d.id })));
+      // Pages live in the same collection (domain/work/pages.ts): one listener reads both, and each goes to its own list.
+      const [pageDocs, noteDocs] = [docs.filter((d) => isPage(d.data() as object)), docs.filter((d) => !isPage(d.data() as object))];
+      setNotes(noteDocs.map((d) => normalizeNote({ ...(d.data() as Partial<Note>), id: d.id })));
+      setPages(pageDocs.map((d) => normalizePage({ ...(d.data() as Partial<Page>), id: d.id })));
       setNotesReady(true);
     };
     const fail = (error: Error) => { console.warn(`Could not listen to ${NOTES}:`, error.message); setNotesReady(true); };
@@ -104,5 +111,5 @@ export function useWorkLists(uid: string | null) {
     if (count > 0) batch.commit().catch((error) => console.warn('Could not update who reads the notes:', error.message));
   }, [uid, notes, notesReady, projects, answered.projects]);
 
-  return { projects, tasks, sprints, privates, notes, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef };
+  return { projects, tasks, sprints, privates, notes, pages, pagesRef, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef };
 }

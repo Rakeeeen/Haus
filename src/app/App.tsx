@@ -32,7 +32,7 @@ import { usePressHold } from '@/ui/usePressHold';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { useFreshVersion } from '@/app/useFreshVersion';
-import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Activity, ProjectPage, preloadPages } from '@/app/pages';
+import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
 
 const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -136,6 +136,8 @@ const AppRoutes: React.FC = () => {
         {role === 'owner' && <Route path="/work/activity" element={<AnimatedPage><Activity navigate={nav} /></AnimatedPage>} />}
         <Route path="/work/notes" element={<AnimatedPage><Notes navigate={nav} /></AnimatedPage>} />
         <Route path="/work/notes/:id" element={<AnimatedPage><NotePage navigate={nav} /></AnimatedPage>} />
+        {role === 'owner' && <Route path="/work/pages" element={<AnimatedPage><Pages navigate={nav} /></AnimatedPage>} />}
+        {role === 'owner' && <Route path="/work/pages/:id" element={<AnimatedPage><PageView navigate={nav} /></AnimatedPage>} />}
         {role === 'owner' && <Route path="/finance" element={<AnimatedPage><Finance navigate={nav} /></AnimatedPage>} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

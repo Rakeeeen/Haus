@@ -92,7 +92,7 @@ export const DebtsTab: React.FC<{
           {list.map((debt, i) => (
             <ListRow key={debt.id} first={i === 0}>
               <div className="flex-1 min-w-0">
-                <p className="font-sans-main font-black text-base truncate">{trStored(debt.personName)}</p>
+                <p dir="auto" className="font-sans-main font-black text-base truncate text-start">{trStored(debt.personName)}</p>
                 {debt.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{debt.notes}</p>}
               </div>
               <p className="font-mono-main font-black text-xl">{formatEGP(debt.amount)}</p>

@@ -4,6 +4,7 @@ import { useWorkOptional } from '@/data/useWork';
 import { arabicCount, SESSION } from '@/domain/arabicCount';
 import { durationLabel } from '@/domain/focus/taskTime';
 import { todaysSessions } from '@/domain/focus/today';
+import { shownClockTime } from '@/domain/clock';
 import { byLang, tr } from '@/lib/i18n';
 
 /** Today's sessions: what they add up to, then each one — its task, when it ended and how long it was. */
@@ -27,10 +28,10 @@ export const FocusToday: React.FC = () => {
           {today.map((s, i) => (
             <li key={`${s.time}-${today.length - i}`} className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
               <span className="min-w-0 flex flex-col">
-                <span dir="auto" className="truncate text-start font-sans-main text-[14px] text-ink">
+                <span dir="auto" className="truncate title-fit text-start font-sans-main text-[14px] text-ink">
                   {work?.tasks.find((t) => t.id === s.taskId)?.title || tr('No task')}
                 </span>
-                <span className="font-mono-main text-[12px] text-ink-mute">{s.time}</span>
+                <span className="font-mono-main text-[12px] text-ink-mute">{shownClockTime(s.time)}</span>
               </span>
               <span className="shrink-0 font-mono-main text-[14px] font-bold text-ink">{durationLabel(s.duration)}</span>
             </li>

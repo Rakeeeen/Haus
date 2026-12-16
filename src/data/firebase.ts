@@ -1,12 +1,18 @@
 import { initializeApp } from "firebase/app";
-import { CACHE_SIZE_UNLIMITED, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { CACHE_SIZE_UNLIMITED, connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from "firebase/auth";
+
+/**
+ * The local emulators instead of the real project — only in a build made with `VITE_HAUS_EMULATOR=1` (the screen audit,
+ * `scripts/audit/`). Vite replaces the flag when it builds, so the real site carries none of this.
+ */
+const EMULATOR = import.meta.env.VITE_HAUS_EMULATOR === '1';
 
 /** Also used by `data/auth.ts` for the Mac app's sign-in helper, a second Firebase app with nothing kept on the device. */
 export const firebaseConfig = {
   apiKey: "AIzaSyDpyaBASLG6ZgWXQND0J4gN6OoJFGhRmb4",
   authDomain: "rakeeen-home.firebaseapp.com",
-  projectId: "rakeeen-home",
+  projectId: EMULATOR ? "demo-haus" : "rakeeen-home",
   storageBucket: "rakeeen-home.firebasestorage.app",
   messagingSenderId: "725227885738",
   appId: "1:725227885738:web:0d9c7bb3bce88735202cd3"
@@ -33,3 +39,12 @@ export const db = initializeFirestore(app, {
 });
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+
+if (EMULATOR) {
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  // The audit signs in as the seeded test owner (scripts/audit/seed.mjs). The Auth emulator takes an unsigned Google token,
+  // so the rules see a Google sign-in, as they require, without Google.
+  (window as unknown as { hausEmulatorSignIn: (googleToken: string) => Promise<unknown> }).hausEmulatorSignIn =
+    (googleToken) => signInWithCredential(auth, GoogleAuthProvider.credential(googleToken));
+}

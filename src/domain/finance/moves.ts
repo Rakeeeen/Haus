@@ -1,3 +1,4 @@
+import { TAWARRU } from '@/domain/finance/buckets';
 import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { tr } from '@/lib/i18n';
 
@@ -6,7 +7,7 @@ export interface MoneyMove {
   amount: number;
   bank: keyof FinanceBanks;
   /** A bucket is just an optional tag on the same movement — it changes by the same amount. */
-  bucket: keyof FinanceBuckets | null;
+  bucket: string | null;
   /** `reconcile` marks a correction made by matching the bank's own balance. */
   mode?: 'manual' | 'reconcile';
   /** What the movement was for, shown in the logs (e.g. 'Thndr'). */
@@ -49,7 +50,7 @@ export function applyMove(
 
 /** Taking money out of Tawarru' (the urgent fund) is a loan from yourself, so it's logged as a debt. */
 export function urgentDebtFor(move: MoneyMove, id: string): Debt | null {
-  if (move.type !== 'withdraw' || move.bucket !== 'tawarr2') return null;
+  if (move.type !== 'withdraw' || move.bucket !== TAWARRU) return null;
   return {
     id,
     personName: 'Urgent',
