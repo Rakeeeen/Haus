@@ -49,6 +49,10 @@ backend/.rules-previous
 .claude/settings.local.json
 
 backend/mail-preview/
+
+# The online MCP server: its access key, and the folder backend/scripts/mcp-online.js sends to Vercel
+backend/mcp-access-key.txt
+backend/.mcp-deploy/
 firebase-debug.log
 firestore-debug.log
 

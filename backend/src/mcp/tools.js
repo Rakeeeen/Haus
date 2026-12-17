@@ -9,6 +9,9 @@ import { blockOf, blocksOn, byBlock, coversDay, dayKey, isOpen, isOverdue, norma
  */
 export const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_notes', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
 
+/** Stored values that are keys: no tool ever shows them (`sms_key` lets its holder add a bank message). */
+const SECRET_IDS = ['sms_key'];
+
 const MAX_ROWS = 200;
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const text = (description) => ({ type: 'string', description });
@@ -21,7 +24,8 @@ const matches = (value, wanted) => String(value ?? '').toLowerCase().includes(St
 const cap = (wanted, usual) => Math.min(Math.max(Number(wanted) || usual, 1), MAX_ROWS);
 
 /** `source` reads the records (see source.js); `now` is the clock. */
-export function createTools(source, now = () => new Date()) {
+export function createTools(unfiltered, now = () => new Date()) {
+  const source = { ...unfiltered, list: async (name) => (await unfiltered.list(name)).filter((d) => !SECRET_IDS.includes(d.id)) };
   const dashboard = async () => Object.fromEntries((await source.list('dashboard')).map((d) => [d.id, d.value]));
 
   /** Tasks, projects and the people they are for, with the blocks: what most answers need. */

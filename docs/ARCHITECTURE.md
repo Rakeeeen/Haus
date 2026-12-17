@@ -297,6 +297,13 @@ written by hand (`protocol.js`) — there is no SDK dependency. Its day, block a
 { "mcpServers": { "haus": { "command": "/opt/homebrew/bin/node", "args": ["<this folder>/backend/src/mcp/server.js"] } } }
 ```
 
+**Online, for claude.ai and the phone:** `http.js` answers the same tools over HTTPS at `https://haus-mcp.vercel.app/mcp`
+(Vercel project `haus-mcp`; Claude's "Add custom connector", sign-in `API key`). Every request needs the access key
+(`MCP_ACCESS_KEY`), checked before anything is read, and its Firebase key has the role **Cloud Datastore Viewer** only:
+never give it the bot's key. Stored keys (`sms_key`) are never shown by any tool. It is not deployed by a push:
+`node backend/scripts/mcp-online.js` builds `backend/.mcp-deploy/` and uploads it — run it after changing anything it
+lists in `FILES`. Its clock is set to Cairo (`cairo.js`), since the server's is UTC.
+
 ## The Discord bot (`backend/`)
 
 Separate package, not part of the web build. `bot.js` only wires things together and schedules them;

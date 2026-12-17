@@ -31,13 +31,15 @@ setInterval(() => {
  */
 function getDb() {
   if (db) return db;
-  if (!fs.existsSync(KEY_PATH)) {
+  // The online MCP server has no key file: its (read-only) key arrives in the environment.
+  const fromEnv = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!fromEnv && !fs.existsSync(KEY_PATH)) {
     throw new Error(
       'backend/serviceAccountKey.json is missing — download it from ' +
       'Firebase Console → Project Settings → Service Accounts → Generate new private key.'
     );
   }
-  const serviceAccount = JSON.parse(fs.readFileSync(KEY_PATH, 'utf8'));
+  const serviceAccount = JSON.parse(fromEnv || fs.readFileSync(KEY_PATH, 'utf8'));
   initializeApp({ credential: cert(serviceAccount) });
   db = getFirestore();
   return db;
