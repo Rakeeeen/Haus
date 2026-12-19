@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 
 import { SPRING } from '@/ui/springPose';
-import { dirSign, isRtl } from '@/lib/lang';
+import { isRtl, swipeSign } from '@/lib/lang';
 import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPager';
 // Fraction of a page the content has to travel for a release to commit to
 // the next page instead of springing back.
@@ -46,9 +46,9 @@ export const FocusCarousel: React.FC<{
   const [index, setIndex] = useState(() => readStoredIndex(persistKey, count));
   const indexRef = useRef(index);
   const x = useMotionValue(0);
-  // Where page `i` sits: the pages run leftwards in English and rightwards in Arabic.
-  const rtl = isRtl();
-  const at = useCallback((i: number, w: number) => (rtl ? i * w : -i * w), [rtl]);
+  // Where page `i` sits: the track runs the way a swipe goes (lib/lang `swipeSign`), and each page keeps the page's direction.
+  const sign = swipeSign();
+  const at = useCallback((i: number, w: number) => -i * w * sign, [sign]);
 
   // The active dot follows wherever the content actually is — the nearest
   // page to its live position — rather than waiting on a gesture-end event.
@@ -58,7 +58,7 @@ export const FocusCarousel: React.FC<{
   useMotionValueEvent(x, 'change', (v) => {
     const w = widthRef.current;
     if (!w) return;
-    const nearest = Math.max(0, Math.min(count - 1, Math.round((-v * dirSign()) / w)));
+    const nearest = Math.max(0, Math.min(count - 1, Math.round((-v * sign) / w)));
     setIndex((prev) => (prev === nearest ? prev : nearest));
   });
 
@@ -101,8 +101,8 @@ export const FocusCarousel: React.FC<{
     const settle = (release: NonNullable<WheelStep['released']>) => {
       const w = widthRef.current;
       // Measured towards the next page: the content moves against the wheel's direction.
-      const moved = (x.get() - base) * dirSign();
-      const flick = -release.velocity * dirSign();
+      const moved = (x.get() - base) * sign;
+      const flick = -release.velocity * sign;
       if (moved < -w * COMMIT_FRACTION || (flick < -FLICK && moved < 0)) goTo(indexRef.current + 1);
       else if (moved > w * COMMIT_FRACTION || (flick > FLICK && moved > 0)) goTo(indexRef.current - 1);
       else goTo(indexRef.current);
@@ -133,11 +133,11 @@ export const FocusCarousel: React.FC<{
       el.removeEventListener('wheel', onWheel);
       window.clearTimeout(idleTimer);
     };
-  }, [count, goTo, x, at]);
+  }, [count, goTo, x, at, sign]);
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
     const w = widthRef.current;
-    const offset = info.offset.x * dirSign(), velocity = info.velocity.x * dirSign();
+    const offset = info.offset.x * sign, velocity = info.velocity.x * sign;
     const flicked = Math.abs(velocity) > 300;
     if (offset < -w * COMMIT_FRACTION || (flicked && velocity < 0)) goTo(indexRef.current + 1);
     else if (offset > w * COMMIT_FRACTION || (flicked && velocity > 0)) goTo(indexRef.current - 1);
@@ -147,6 +147,7 @@ export const FocusCarousel: React.FC<{
   return (
     <div
       className="w-full flex flex-col items-center gap-3 select-none"
+      dir={sign === 1 ? 'ltr' : 'rtl'}
       // Hosts like Home's mini card navigate on click of the card itself —
       // without this, swiping (or even just releasing a drag) bubbles up as
       // a click and fires that navigation instead of just switching pages.
@@ -164,7 +165,7 @@ export const FocusCarousel: React.FC<{
           onDragEnd={handleDragEnd}
         >
           {pages.map((page, i) => (
-            <div key={i} className="w-full min-w-0 overflow-hidden shrink-0 flex items-center justify-center">
+            <div key={i} dir={isRtl() ? 'rtl' : 'ltr'} className="w-full min-w-0 overflow-hidden shrink-0 flex items-center justify-center">
               {page}
             </div>
           ))}

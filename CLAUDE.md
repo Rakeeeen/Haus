@@ -100,8 +100,9 @@ are in `docs/DESIGN-SPEC.md`.
   icon shows its first redraw, still. Each clock hand is its own layer over the face (`ClockHandLayer`), so it moves on every frame without
   painting the face's squares again (the minute and hour hands are set only once they have moved a quarter of a degree). The stopwatch hand, the coin and the masked-value spinners stay smooth: stepping them
   measured no difference and looked choppy.
-- The page's texture is `body::before` (fixed layer), not the body's `background-attachment: fixed`, and `.text-silver` has its
-  own layer (`will-change: transform`): that keeps scrolling and the icons' redraws from repainting the whole page.
+- The page is one flat tone (no grain or light patches behind it). `.text-silver` has its own layer (`will-change: transform`),
+  so the icons' redraws don't repaint the titles.
+- Every screen is laid out in one column, `max-w-page` (global.css). Don't give a screen a width of its own.
 
 ## Icon system
 

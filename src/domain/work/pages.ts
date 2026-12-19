@@ -15,6 +15,7 @@ export function normalizePage(raw: Partial<Page> & { id: string }): Page {
   return {
     id: raw.id, title: raw.title ?? '', icon: raw.icon ?? '', markdown: raw.markdown ?? '', parentId: raw.parentId ?? null,
     projectId: raw.projectId ?? null, createdAt: raw.createdAt ?? '', updatedAt: raw.updatedAt ?? '',
+    ...(raw.wide ? { wide: true } : {}),
   };
 }
 
@@ -74,10 +75,7 @@ export function findPages(pages: readonly Page[], query: string, projectId: stri
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
 }
 
-/** The projects as a list to pick a page's (or a note's) from, by name, with "No project" first. */
+/** The projects as a list to pick a page's (or a note's) from, in the order given, with "No project" first. */
 export function projectChoices(projects: ReadonlyArray<{ id: string; name: string }>): Array<{ value: string; label: string }> {
-  return [{ value: '', label: tr('No project') }, ...[...projects].sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ value: p.id, label: p.name }))];
+  return [{ value: '', label: tr('No project') }, ...projects.map((p) => ({ value: p.id, label: p.name }))];
 }
-
-/** How a page is named in the way back and in lists: its icon, then its title. */
-export const pageLabel = (page: Pick<Page, 'title' | 'icon'>): string => (page.icon ? `${page.icon} ${pageTitle(page)}` : pageTitle(page));

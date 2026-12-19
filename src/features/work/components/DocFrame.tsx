@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import type { Crumb } from '@/ui/PageHeader';
+import { Breadcrumbs, type Crumb } from '@/ui/Breadcrumbs';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import { IconButton } from '@/ui/Button';
-import { IconChevronRight, IconMoreHorizontal } from '@/ui/icons';
-import { usePlainPaper } from '@/ui/usePlainPaper';
+import { PageFrame } from '@/ui/PageFrame';
+import { IconMoreHorizontal } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
 /**
- * The frame of a page you write on (a page, a note), as Notion's: flat paper, a thin bar along the top — the way back on one
- * side, and on the other how the page stands ("Saved · Edited …") and its "…" menu — and the page itself, wide, with no box and
- * no big title over it: the page's own title is its heading.
+ * The frame of a page you write on (a page, a note): every screen's margins and way back, with how the page stands
+ * ("Saved · Edited …") and its "…" menu across from it, and the page itself with no box — its own title is its heading.
+ * It is read in the same column as every screen, the way back above it, or across the whole width (`wide`), everything moving out.
  */
 export const DocFrame: React.FC<{
   crumbs: readonly Crumb[];
@@ -18,43 +18,31 @@ export const DocFrame: React.FC<{
   status?: string;
   /** What the "…" menu offers; none, no menu. */
   actions?: readonly MenuItem[];
+  wide?: boolean;
   children: React.ReactNode;
-}> = ({ crumbs, navigate, status, actions, children }) => {
-  usePlainPaper();
+}> = ({ crumbs, navigate, status, actions, wide = false, children }) => {
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     setMenuAt({ x: document.documentElement.dir === 'rtl' ? box.left : box.right, y: box.bottom + 6 });
   };
+  const column = `w-full mx-auto ${wide ? '' : 'max-w-page'}`;
 
   return (
-    <div className="min-h-screen text-ink font-sans-main flex flex-col">
-      <div className="sticky top-0 z-30 bg-paper h-14 px-4 md:px-6 flex items-center justify-between gap-4">
-        <nav aria-label={tr('Breadcrumb')} className="flex items-center gap-1 min-w-0 overflow-hidden">
-          {crumbs.map((crumb, i) => (
-            <React.Fragment key={`${i}-${crumb.label}`}>
-              {i > 0 && <IconChevronRight size={12} className="shrink-0 text-ink-faint rtl:-scale-x-100" />}
-              {crumb.to !== undefined ? (
-                <button type="button" onClick={() => navigate(crumb.to as string)} className="doc-crumb shrink-0 max-w-[12rem] truncate hover:bg-ink/6 hover:text-ink">
-                  {crumb.label}
-                </button>
-              ) : (
-                <span aria-current="page" dir="auto" className="doc-crumb min-w-0 truncate text-ink">{crumb.label}</span>
-              )}
-            </React.Fragment>
-          ))}
-        </nav>
+    <PageFrame>
+      <div className={`${column} min-h-10 flex items-center justify-between gap-4`}>
+        <Breadcrumbs crumbs={crumbs} navigate={navigate} compact />
         <div className="flex items-center gap-2 shrink-0">
           {status && <span className="max-sm:hidden font-sans-main text-[14px] text-ink-mute whitespace-nowrap">{status}</span>}
           {actions && actions.length > 0 && (
-            <IconButton tone="ghost" size="sm" aria-label={tr('More')} data-tip={tr('More')} onClick={openMenu}>
-              <IconMoreHorizontal size={18} />
+            <IconButton tone="ghost" size="md" aria-label={tr('More')} data-tip={tr('More')} onClick={openMenu}>
+              <IconMoreHorizontal size={20} />
             </IconButton>
           )}
         </div>
       </div>
-      <main className="w-full max-w-[1100px] mx-auto px-6 md:px-16 pt-8 md:pt-16 pb-40 flex flex-col">{children}</main>
+      <main className={`${column} pt-6 md:pt-12 pb-24 flex flex-col`}>{children}</main>
       {actions && <ContextMenu at={menuAt} items={actions} onClose={() => setMenuAt(null)} />}
-    </div>
+    </PageFrame>
   );
 };

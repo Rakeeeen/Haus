@@ -1,7 +1,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import { Segmented } from '@/ui/Segmented';
-import { MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
+import { LIST_RULE, MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
 import { IconInstallMac, IconLogOut, IconPause, IconPlay, IconUsers } from '@/ui/icons';
 import { setThemeChoice, subscribeTheme, themeChoice, type ThemeChoice } from '@/lib/theme';
 import { currentLang, setLang, type Lang } from '@/lib/lang';
@@ -22,7 +22,7 @@ const Row: React.FC<{ icon: React.ReactNode; label: string; onSelect: () => void
   </button>
 );
 
-const Rule = () => <div role="separator" className="my-1.5 h-px bg-ink/10" />;
+const Rule = () => <div role="separator" className={LIST_RULE} />;
 
 /**
  * What the ⋮ beside the picture opens: how Haus looks (theme, language) on top, Hamed's guest switches, the Mac app where it
@@ -44,7 +44,7 @@ export const AccountMenu: React.FC<{
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={MENU_EXIT}
       transition={MENU_SPRING}
-      className={`absolute end-0 top-full mt-2 z-50 w-[272px] max-w-[calc(100vw-32px)] p-1.5 origin-top-right rtl:origin-top-left ${MENU_PANEL}`}
+      className={`absolute end-0 top-full mt-2 z-50 w-[272px] max-w-[calc(100vw-32px)] flex flex-col gap-1 origin-top-right rtl:origin-top-left ${MENU_PANEL}`}
     >
       <div className="flex flex-col gap-2 p-1.5">
         <Segmented options={THEMES} value={theme} onChange={setThemeChoice} />

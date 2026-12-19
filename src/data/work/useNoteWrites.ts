@@ -25,7 +25,7 @@ export function useNoteWrites({ uid, guestName, projectsRef, notesRef }: Source)
     return ref.id;
   }, [uid, guestName]);
 
-  const updateNote = useCallback(async (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId'>>) => {
+  const updateNote = useCallback(async (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId' | 'wide'>>) => {
     const body: Record<string, unknown> = { ...patch, updatedAt: new Date().toISOString() };
     if (uid) delete body.projectId;
     else if ('projectId' in patch) {

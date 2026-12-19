@@ -86,12 +86,12 @@ export interface WorkContextType {
   removeSprint: (sprint: Sprint) => Promise<void>;
   addNote: (projectId?: string | null) => Promise<string>;
   /** A guest changes only the text and title (a note's project is Hamed's to move). */
-  updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId'>>) => Promise<void>;
+  updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId' | 'wide'>>) => Promise<void>;
   removeNote: (id: string) => Promise<void>;
   /** A new empty page inside `parentId` (null: at the top); resolves to its id. */
   /** Makes a page (inside `parentId`, about `projectId`) and gives its id at once; the write goes on in the background. */
   addPage: (parentId?: string | null, projectId?: string | null) => string;
-  updatePage: (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId'>>) => Promise<void>;
+  updatePage: (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId' | 'wide'>>) => Promise<void>;
   /** Deletes the page and every page inside it. */
   removePage: (id: string) => Promise<void>;
   /** Hamed any note; a guest the ones they wrote and the ones they were given permission for. */

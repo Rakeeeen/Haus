@@ -1,7 +1,8 @@
 /**
  * Pulling a phone's bottom sheet down closes it, from anywhere on it, as on an iPhone. While the finger is down the sheet is
  * under the finger; let go and it either leaves or springs back. A pull only begins when it is mostly downward and nothing
- * under the finger still has something to scroll back up to (the head can be pulled at any time).
+ * under the finger still has something to scroll back up to (the head can be pulled at any time). While the keyboard is up
+ * only the head pulls: there a downward drag is someone looking back up the form, not closing it.
  *
  * Moves the `translate` property, so it adds to whatever `transform` or animation already places the sheet.
  */
@@ -41,7 +42,8 @@ export function attachSheetPull(sheet: HTMLElement, close: () => void): () => vo
     const target = e.target as Element;
     // A sheet opened from inside this one is pulled by itself.
     const mine = target.closest('[data-sheet]') === sheet;
-    from = mine && e.touches.length === 1 && window.matchMedia(PHONE).matches ? { x: e.touches[0].clientX, y: e.touches[0].clientY, target } : null;
+    const typing = document.documentElement.hasAttribute('data-keyboard') && !target.closest('[data-pull-head]');
+    from = mine && !typing && e.touches.length === 1 && window.matchMedia(PHONE).matches ? { x: e.touches[0].clientX, y: e.touches[0].clientY, target } : null;
     pulling = false;
   };
 

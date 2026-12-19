@@ -2,7 +2,7 @@ import { readBankSms, smsKey, type BankSms } from '@/domain/finance/bankSms';
 import { EMPTY_BUCKETS } from '@/domain/finance/defaults';
 import { instapayFee } from '@/domain/finance/fees';
 import { applyMove, moveError, type MoneyMove } from '@/domain/finance/moves';
-import type { FinanceBanks, FinanceLog, PendingSms } from '@/domain/finance/types';
+import type { FinanceBanks, FinanceBuckets, FinanceLog, PendingSms } from '@/domain/finance/types';
 import { tr } from '@/lib/i18n';
 
 /** The movement a message asks to be booked. Sending by InstaPay costs a fee; receiving and paying by card do not. */
@@ -10,6 +10,12 @@ export const smsMove = (sms: BankSms): MoneyMove => ({
   type: sms.type, amount: sms.amount, bank: sms.bank, bucket: null,
   fee: sms.type === 'withdraw' && sms.instant ? instapayFee(sms.amount) : 0,
 });
+
+/** A message's move put in a wallet (null: none), and why it then can't be booked. */
+export function smsInBucket(move: MoneyMove, bucket: string | null, banks: FinanceBanks, buckets: FinanceBuckets): { move: MoneyMove; error: string | null } {
+  const tagged = { ...move, bucket };
+  return { move: tagged, error: moveError(tagged, banks, buckets) };
+}
 
 export const smsTitle = (sms: BankSms): string => {
   if (sms.type === 'deposit') return sms.instant ? tr('InstaPay received') : tr('Salary');

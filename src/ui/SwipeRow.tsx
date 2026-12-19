@@ -1,4 +1,4 @@
-import { dirSign, isRtl } from '@/lib/lang';
+import { swipeSign } from '@/lib/lang';
 import React, { useEffect, useRef } from 'react';
 import { TrashGlyph } from '@/ui/TrashGlyph';
 import { decideSwipe, isCoasting, velocityOf } from '@/ui/swipeDecision';
@@ -63,7 +63,7 @@ export const SwipeRow: React.FC<{
     const paintShown = (shown: number) => {
       s.shown = shown;
       const t = threshold();
-      slideEl.style.transform = `translate3d(${-Math.max(-10, shown) * dirSign()}px, 0, 0)`;
+      slideEl.style.transform = `translate3d(${-Math.max(-10, shown) * swipeSign()}px, 0, 0)`;
       rev.style.opacity = String(Math.min(1, Math.max(0, shown / 28)));
       // The bin and the word each show only once there is clear room for them, so neither ever peeks from under the row.
       glyph.style.opacity = String(Math.min(1, Math.max(0, (shown - ICON_ROOM) / 16)));
@@ -163,7 +163,7 @@ export const SwipeRow: React.FC<{
       // Held from the very first step, either way: once the browser has begun a "back" swipe it can't be taken from it.
       if (horizontal && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) e.preventDefault();
       // With natural scrolling (the default) fingers moving left give a positive deltaX; without it, a negative one.
-      const left = ((e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean }).webkitDirectionInvertedFromDevice === false ? -dx : dx) * dirSign();
+      const left = ((e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean }).webkitDirectionInvertedFromDevice === false ? -dx : dx) * swipeSign();
 
       if (s.phase !== 'tracking') {
         // Momentum left over from the last swipe keeps arriving for a while: it is not a new swipe.
@@ -214,7 +214,7 @@ export const SwipeRow: React.FC<{
       const d = s.down;
       if (!d || e.pointerId !== d.id) return;
       // "dx" counts towards the delete side as a negative number, whichever side that is on screen.
-      const dx = (e.clientX - d.x) * dirSign(), dy = e.clientY - d.y;
+      const dx = (e.clientX - d.x) * swipeSign(), dy = e.clientY - d.y;
       const now = performance.now();
       if (s.phase !== 'tracking') {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { stopTracking(); return; }
@@ -226,9 +226,9 @@ export const SwipeRow: React.FC<{
       if (s.source !== 'pointer') return;
       s.pull = Math.max(0, -dx - 10);
       const dt = now - d.lastT;
-      if (dt > 0) d.v = 0.8 * d.v + 0.2 * (((d.last - e.clientX) * dirSign()) / dt);
+      if (dt > 0) d.v = 0.8 * d.v + 0.2 * (((d.last - e.clientX) * swipeSign()) / dt);
       d.last = e.clientX; d.lastT = now;
-      s.steps.push([now, (d.prev - e.clientX) * dirSign()]);
+      s.steps.push([now, (d.prev - e.clientX) * swipeSign()]);
       if (s.steps.length > 12) s.steps.shift();
       d.prev = e.clientX;
       paint();
@@ -252,7 +252,7 @@ export const SwipeRow: React.FC<{
       if ((e.target as Element | null)?.closest?.('button, a, input, textarea, select, [data-no-swipe]')) return;
       s.down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, lastT: performance.now(), v: 0, prev: e.clientX };
       // Grabbing a row that is still easing back stops it where it is.
-      if (s.phase === 'back') { grab('pointer'); s.down.x += (s.pull + 10) * dirSign(); }
+      if (s.phase === 'back') { grab('pointer'); s.down.x += (s.pull + 10) * swipeSign(); }
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
@@ -284,9 +284,10 @@ export const SwipeRow: React.FC<{
 
   return (
     <div ref={root} className={`relative ${className}`} style={{ touchAction: enabled && drag ? 'pan-y' : undefined }}>
+      {/* Its own direction: the red opens on the side the row leaves, which under a finger is the same in both languages. */}
       {enabled && (
-        <div ref={reveal} aria-hidden className={`absolute inset-0 ${radius} bg-rust text-white items-center justify-end pe-5`} style={{ display: 'none', opacity: 0 }}>
-          <span ref={mark} className="flex items-center gap-2 font-mono-main text-[12px] font-bold uppercase tracking-widest" style={{ transformOrigin: isRtl() ? 'left center' : 'right center', transition: 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
+        <div ref={reveal} aria-hidden dir={swipeSign() === 1 ? 'ltr' : 'rtl'} className={`absolute inset-0 ${radius} bg-rust text-white items-center justify-end pe-5`} style={{ display: 'none', opacity: 0 }}>
+          <span ref={mark} className="flex items-center gap-2 font-mono-main text-[12px] font-bold uppercase tracking-widest" style={{ transformOrigin: swipeSign() === -1 ? 'left center' : 'right center', transition: 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
             <span ref={word} style={{ transition: 'opacity 120ms ease-out' }}>{tr('Delete')}</span> <TrashGlyph size={20} />
           </span>
         </div>

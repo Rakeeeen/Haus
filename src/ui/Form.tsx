@@ -5,6 +5,7 @@ import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { useDismiss } from '@/ui/useDismiss';
 import { LIST_PANEL, LIST_ROW } from '@/ui/menuStyle';
+import { ListClear } from '@/ui/ListClear';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
@@ -117,7 +118,7 @@ const MenuField: React.FC<{
   </div>
 );
 
-const LIST = `z-[10000] max-h-60 overflow-y-auto ${LIST_PANEL} shadow-[0_12px_32px_rgba(0,0,0,0.18)]`;
+const LIST = `z-[10000] max-h-96 overflow-y-auto ${LIST_PANEL} shadow-[0_12px_32px_rgba(0,0,0,0.18)]`;
 
 /**
  * The open list, floating over the page from the field's position (below it, or above if there is no room). It is not part
@@ -179,7 +180,7 @@ export const SelectMenu: React.FC<{
       </MenuField>
       {open && (
         <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)}>
-          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
+          {shown.length === 0 && <li className="px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
           {shown.map((o) => (
             <li key={o.value} role="none">
               <button role="option" aria-selected={o.value === value} type="button" onClick={() => pick(o.value)} className={`${ROW} ${o.value === value ? 'text-ink font-bold' : 'text-ink-mute'}`}>
@@ -217,7 +218,7 @@ export const SelectMulti: React.FC<{
       </MenuField>
       {open && (
         <FloatingList anchor={rootRef} listRef={listRef} onClose={() => setOpen(false)} multi>
-          {shown.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
+          {shown.length === 0 && <li className="px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">{tr('Nothing matches.')}</li>}
           {shown.map((o) => {
             const on = values.includes(o.value);
             return (
@@ -230,11 +231,7 @@ export const SelectMulti: React.FC<{
               </li>
             );
           })}
-          {values.length > 0 && (
-            <li>
-              <button type="button" onClick={() => onChange([])} className="w-full text-start px-3.5 py-2.5 border-t border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute hover:bg-ink/5 transition-colors">{tr('Clear')}</button>
-            </li>
-          )}
+          {values.length > 0 && <ListClear onClear={() => onChange([])} />}
         </FloatingList>
       )}
     </div>

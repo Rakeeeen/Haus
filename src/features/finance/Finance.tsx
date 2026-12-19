@@ -8,7 +8,7 @@ import { useGoldPrices } from '@/data/useGoldPrices';
 import { useSmsInbox } from '@/data/useSmsInbox';
 import type { MoneyMove } from '@/domain/finance/moves';
 import { freeMoneyOf, type BucketMatch } from '@/domain/finance/split';
-import { pendingDraft, previewSms, smsMove } from '@/domain/finance/smsInbox';
+import { pendingDraft, previewSms } from '@/domain/finance/smsInbox';
 import { currentThndrValue } from '@/domain/finance/thndr';
 import { MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
 import type { Debt, PendingSms } from '@/domain/finance/types';
@@ -136,10 +136,10 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         navigate={navigate}
         trailing={<PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
         aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}
-        className="max-w-[1400px] mb-10 md:mb-12"
+        className="max-w-page mb-10 md:mb-12"
       />
 
-      <div className="w-full max-w-[1400px] mx-auto">
+      <div className="w-full max-w-page mx-auto">
         {tab === 'overview' && (
           <OverviewTab
             banks={banks}
@@ -162,9 +162,12 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         {tab === 'sms' && (
           <SmsTab
             previews={inbox.items.map((item) => previewSms(item, banks, logs ?? []))}
+            banks={banks}
+            buckets={buckets}
+            bucketList={bucketList}
             privacyMode={privacyMode}
-            onConfirm={(item, sms) => handleMoveU(smsMove(sms), item)}
-            onEdit={(item, sms) => openMove(pendingDraft(item, sms))}
+            onConfirm={(item, move) => handleMoveU(move, item)}
+            onEdit={(item, sms, bucket) => openMove({ ...pendingDraft(item, sms), ...(bucket ? { bucket } : {}) })}
             onDismiss={dismissSms}
           />
         )}

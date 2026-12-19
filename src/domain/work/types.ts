@@ -126,6 +126,8 @@ export interface Note {
   title: string;
   markdown: string;
   projectId: string | null;
+  /** Read across the whole width instead of in a column in the middle. */
+  wide?: boolean;
   /** The guest who wrote it; absent when Hamed did (so Hamed's notes carry no author key, and the rules read them as 'owner'). */
   authorUid?: string;
   /** The author's first name, for the list (a guest can't read the guest list). */
@@ -146,8 +148,11 @@ export interface Note {
 export interface Page {
   id: string;
   title: string;
-  /** An emoji that stands for the page (Notion's page icon), or '' for none. */
+  /** The mark that stands for the page (Notion's page icon): a drawn one ("ph:house", domain/work/pageIcons.ts), an older
+   *  page's emoji, or '' for none. */
   icon: string;
+  /** Read across the whole width instead of in a column in the middle. */
+  wide?: boolean;
   markdown: string;
   parentId: string | null;
   /** The project the page is about, as a note's. */

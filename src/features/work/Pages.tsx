@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
-import { ancestorsOf, childrenOf, findPages, pageTitle } from '@/domain/work/pages';
+import { ancestorsOf, childrenOf, descendantsOf, findPages, pageTitle } from '@/domain/work/pages';
+import type { Page } from '@/domain/work/types';
 import { Button } from '@/ui/Button';
 import { FilterSelect } from '@/ui/FilterSelect';
 import { SearchField } from '@/ui/SearchField';
 import { IconPlus as Plus } from '@/ui/icons';
+import { DeletePageModal } from '@/features/work/components/DeletePageModal';
 import { PageLinks } from '@/features/work/components/PageLinks';
+import { useRemovePage } from '@/features/work/useRemovePage';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { shortDate } from '@/features/work/components/chips';
@@ -22,6 +25,8 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
   useEffect(() => { document.title = `${NAME} — ${tr('Pages')}`; }, []);
   const [query, setQuery] = useState('');
   const [project, setProject] = useState('');
+  const [deleting, setDeleting] = useState<Page | null>(null);
+  const removePage = useRemovePage();
 
   const open = (id: string) => navigate(`work/pages/${id}`);
   const create = () => open(addPage(null, project || null));
@@ -32,7 +37,7 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
 
   return (
     <WorkShell navigate={navigate} crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Pages') }]} title={tr('Pages')}>
-      <div className="spring-group flex flex-wrap items-center gap-3">
+      <div className="spring-group phone-grid flex flex-wrap items-center gap-3">
         <SearchField wide value={query} onChange={setQuery} label={tr('Search pages')} placeholder={tr('Search pages')} />
         {used.length > 0 && (
           <FilterSelect
@@ -50,6 +55,7 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
         <PageLinks
           pages={shown}
           onOpen={open}
+          onDelete={setDeleting}
           details={{
             // A page found deep down says where it lives.
             trail: looking ? (p) => ancestorsOf(pages, p.id).map(pageTitle).join(' › ') || null : undefined,
@@ -59,6 +65,12 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
           }}
         />
       )}
+      <DeletePageModal
+        isOpen={!!deleting}
+        hasInside={!!deleting && descendantsOf(pages, deleting.id).length > 0}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => { if (deleting) void removePage(deleting); setDeleting(null); }}
+      />
     </WorkShell>
   );
 };

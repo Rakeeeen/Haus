@@ -1,16 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSaveWhenIdle } from '@/features/work/useSaveWhenIdle';
+import { useDocProjects } from '@/features/work/useDocProjects';
 import { useParams } from 'react-router-dom';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { noteTitle } from '@/domain/work/notes';
-import { projectChoices } from '@/domain/work/pages';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
-import { SelectMenu } from '@/ui/Form';
-import { IconFolder } from '@/ui/icons';
+import { docMenu } from '@/features/work/components/docMenu';
 import { DocFrame } from '@/features/work/components/DocFrame';
-import { DocHead, DocProperty } from '@/features/work/components/DocHead';
+import { DocHead } from '@/features/work/components/DocHead';
 import { NoteEditor } from '@/features/work/components/NoteEditor';
 import { shortDate } from '@/features/work/components/chips';
 import { tr } from '@/lib/i18n';
@@ -21,6 +20,7 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
   const { role, notes, projects, ready, notesReady, loadNotes, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, myRequests, requestEdit } = useWork();
   useEffect(() => { loadNotes?.(); }, [loadNotes]);
   const note = notes.find((n) => n.id === id) ?? null;
+  const { ordered, markUsed } = useDocProjects(projects);
 
   // What is on screen leads: the page is typed into, then written out, and the copy that comes back is not read again.
   const [title, setTitle] = useState('');
@@ -51,7 +51,8 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
 
   // How it stands: saved, and when it was last touched (and by whom, when that isn't you) — Notion's line at the top.
   const edited = note.updatedAt ? tr('Edited {when}', { when: shortDate(note.updatedAt.slice(0, 10)) }) : null;
-  const status = [editable ? (saveState === 'saving' ? tr('Saving…') : tr('Saved')) : null, edited, note.authorName && !editable ? tr('by {name}', { name: note.authorName }) : null]
+  const project = role === 'owner' ? null : projects.find((p) => p.id === note.projectId)?.name ?? null;
+  const status = [project, editable ? (saveState === 'saving' ? tr('Saving…') : tr('Saved')) : null, edited, note.authorName && !editable ? tr('by {name}', { name: note.authorName }) : null]
     .filter(Boolean).join(' · ');
 
   return (
@@ -59,22 +60,19 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
       navigate={navigate}
       crumbs={[...crumbs, { label: noteTitle({ title }) }]}
       status={status}
-      actions={canDeleteNote(note) ? [{ kind: 'item', label: tr('Delete note'), danger: true, onSelect: () => setDeleting(true) }] : undefined}
+      wide={!!note.wide}
+      actions={docMenu({
+        projects: ordered, projectId: note.projectId, onProject: role === 'owner' ? (projectId) => { markUsed(projectId); void updateNote(note.id, { projectId }); } : undefined,
+        wide: !!note.wide, onWide: role === 'owner' ? (wide) => void updateNote(note.id, { wide }) : undefined,
+        deleteLabel: tr('Delete note'), onDelete: canDeleteNote(note) ? () => setDeleting(true) : undefined,
+      })}
     >
       <DocHead
         title={title}
         editable={editable}
         focusTitle={editable && !note.title && !note.markdown}
         onTitle={(next) => { if (!editable) return; setTitle(next); queue({ title: next }); }}
-      >
-        <DocProperty label={tr('Project')} Icon={IconFolder}>
-          {role === 'owner' ? (
-            <SelectMenu quiet ariaLabel={tr('Project')} value={note.projectId ?? ''} onChange={(v) => updateNote(note.id, { projectId: v || null })} options={projectChoices(projects)} />
-          ) : (
-            <p dir="auto" className="px-2.5 font-sans-main text-[16px]">{projects.find((p) => p.id === note.projectId)?.name ?? tr('No project')}</p>
-          )}
-        </DocProperty>
-      </DocHead>
+      />
       {!editable && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-3 mb-6">
           <p dir="auto" className="font-sans-main text-[14px] text-ink-mute">

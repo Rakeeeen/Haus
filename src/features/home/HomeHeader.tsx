@@ -12,14 +12,19 @@ import { AccountMenu } from '@/features/home/components/AccountMenu';
 import { tr } from '@/lib/i18n';
 
 /** The top line: the greeting (or the evening's journal line), then the profile picture and the menu. */
-const AVATAR = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-ink bg-paper-dark relative overflow-hidden group flex items-center justify-center';
+const AVATAR = 'push w-12 h-12 sm:w-14 sm:h-14 rounded-full group';
 
-/** The picture: a button that changes it when it can be changed (`push`, so it moves with the row), otherwise just the picture. */
-const Avatar: React.FC<{ onClick?: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  onClick
-    ? <button type="button" onClick={onClick} aria-label={tr('Change the picture')} className={`push cursor-pointer ${AVATAR}`}>{children}</button>
-    : <div className={AVATAR}>{children}</div>
-);
+/**
+ * The picture: a button that changes it when it can be changed, otherwise just the picture. Its round shape is a layer inside
+ * it (`.push-face`), which stretches and gives way with the row's push as a button's does; the photo fills whatever that shape
+ * is, growing and shrinking with it without being pulled out of proportion.
+ */
+const Avatar: React.FC<{ onClick?: () => void; children: React.ReactNode }> = ({ onClick, children }) => {
+  const face = <span className="push-face flex items-center justify-center overflow-hidden rounded-full border border-ink bg-paper-dark">{children}</span>;
+  return onClick
+    ? <button type="button" onClick={onClick} aria-label={tr('Change the picture')} className={`cursor-pointer ${AVATAR}`}>{face}</button>
+    : <div className={AVATAR}>{face}</div>;
+};
 
 export const HomeHeader: React.FC<{
   greeting: GreetingParts;
@@ -52,7 +57,7 @@ export const HomeHeader: React.FC<{
   const [showMacInstall, setShowMacInstall] = useState(false);
 
   return (
-    <header className="w-full max-w-[1400px] mx-auto mb-6 md:mb-12 lg:mb-16 flex flex-row items-center justify-between gap-4 border-b border-ink/10 pb-4 md:pb-6">
+    <header className="w-full max-w-page mx-auto mb-6 md:mb-12 lg:mb-16 flex flex-row items-center justify-between gap-4 border-b border-ink/10 pb-4 md:pb-6">
       <div>
         <h1
           className="font-sans-main text-lg sm:text-xl md:text-2xl tracking-tight select-none"

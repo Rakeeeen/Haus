@@ -112,21 +112,21 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
   options: ReadonlyArray<Choice<T>>;
   value: T | null;
   onChange: (value: T) => void;
-  columns?: 2 | 3 | 4;
+  /** How many to a row; the last, shorter row keeps the same widths. */
+  columns?: number;
 }) {
-  const cols = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[columns];
   const twoLines = options.some((o) => o.sub);
   return (
     <div className="flex flex-col gap-2">
       {inRows(options, columns).map((row) => (
-        <div key={String(row[0].value)} className={`spring-group grid ${cols} gap-2`}>
+        <div key={String(row[0].value)} className="spring-group grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
           {row.map((o) => (
             <button
               key={String(o.value)}
               type="button"
               aria-pressed={value === o.value}
               onClick={() => onChange(o.value)}
-              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide border border-transparent ${twoLines ? TILE_TWO_LINES : `${TILE_ONE_LINE} ${columns === 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
+              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide border border-transparent ${twoLines ? TILE_TWO_LINES : `${TILE_ONE_LINE} ${columns >= 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
             >
               <span className="block text-[10px] truncate">{o.label}</span>
               {o.sub && <span className="block text-[10px] font-medium opacity-60 normal-case tracking-normal font-mono-main truncate">{o.sub}</span>}

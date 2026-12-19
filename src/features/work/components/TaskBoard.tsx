@@ -22,39 +22,44 @@ export interface Person { name: string; photoUrl: string | null }
 /** Everyone a task is for. */
 export type PersonOf = (task: Task) => Person[];
 
+/**
+ * A card, read top to bottom in the same order every time: the tick and the title, its project under the title, then one
+ * line at the foot — priority and date where the line starts, the block's clock and the people where it ends.
+ */
 const TaskCard: React.FC<{
   task: Task; projectName: string | null; people?: Person[]; editable?: boolean;
   onOpen: () => void; onToggleDone: () => void; overlay?: boolean; onContextMenu?: (e: React.MouseEvent) => void; place?: BlockPlace | null;
 }> = ({ task, projectName, people = [], editable = true, onOpen, onToggleDone, overlay = false, onContextMenu, place }) => {
   const overdue = isOverdue(task, dayKey(new Date()));
+  const closed = task.status === 'done' || task.status === 'dropped';
+  const names = people.map((p) => shownName(p.name)).join('، ');
   return (
     <div
       onClick={onOpen}
       onContextMenu={onContextMenu}
-      className={`rounded-box border border-ink/12 bg-paper-dark p-3 text-start select-none ${overlay ? 'rotate-1' : 'hover:border-ink/35'} transition-colors`}
+      className={`rounded-card border border-ink/12 bg-paper-dark p-4 text-start select-none ${overlay ? 'rotate-1' : 'hover:border-ink/35'} transition-colors`}
     >
-      <div className="flex items-start gap-2.5">
-        {editable ? <DoneTick done={task.status === 'done'} onToggle={onToggleDone} /> : <span className="shrink-0 w-5 h-5" />}
-        <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit flex-1 min-w-0 ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>
-          {task.title || tr('Untitled')}
-        </p>
-        {place && <span className="ms-auto"><BlockMark place={place} open={isOpen(task)} /></span>}
+      <div className="flex items-start gap-3">
+        <span className="shrink-0 w-5 h-7 flex items-center">{editable && <DoneTick done={task.status === 'done'} onToggle={onToggleDone} />}</span>
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <p dir="auto" className={`font-sans-main text-[16px] font-bold leading-7 line-clamp-3 break-words text-start ${closed ? 'line-through text-ink-faint' : ''}`}>
+            {task.title || tr('Untitled')}
+          </p>
+          {projectName && <span dir="auto" className="font-sans-main text-[14px] leading-6 text-ink-mute truncate text-start">{projectName}</span>}
+        </div>
       </div>
-      {(projectName || task.date || task.priority || people.length > 0) && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-2.5 ps-[30px]">
-          {projectName && <span dir="auto" className="font-mono-main text-[12px] tracking-wider text-ink-mute truncate max-w-full text-start">{projectName}</span>}
-          {task.date && <span className={`font-mono-main text-[12px] uppercase tracking-wider ${overdue ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date)}</span>}
+      {(task.date || task.priority || place || people.length > 0) && (
+        <div className="flex items-center gap-2 min-h-7 mt-3 ps-8">
           <PriorityChip priority={task.priority} />
-          {people.length > 0 && (
-            <span className="ms-auto flex items-center gap-1.5 min-w-0">
-              <span className="flex -space-x-1.5">
-                {people.slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={20} className="ring-2 ring-[var(--paper-dark)]" />)}
+          {task.date && <span className={`font-mono-main text-[12px] uppercase tracking-wider whitespace-nowrap ${overdue ? 'text-rust font-bold' : 'text-ink-mute'}`}>{shortDate(task.date)}</span>}
+          <span className="ms-auto flex items-center gap-2 shrink-0">
+            {place && <BlockMark place={place} open={isOpen(task)} />}
+            {people.length > 0 && (
+              <span role="img" aria-label={names} data-tip={names} className="flex items-center -space-x-1.5 rtl:space-x-reverse">
+                {people.slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={24} className="ring-2 ring-[var(--paper-dark)]" />)}
               </span>
-              <span dir="auto" className="font-mono-main text-[12px] tracking-wider text-ink-mute truncate max-w-[90px]">
-                {shownName(people[0].name)}{people.length > 1 ? ` +${people.length - 1}` : ''}
-              </span>
-            </span>
-          )}
+            )}
+          </span>
         </div>
       )}
     </div>

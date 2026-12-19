@@ -100,7 +100,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
       />
 
       {/* MAIN CONTENT */}
-      <main className="w-full max-w-[1000px] mx-auto flex flex-col gap-6">
+      <main className="w-full max-w-page mx-auto flex flex-col gap-6">
 
         {tab === 'water' && (<>
         {/* The pool: the day's glasses as rings in water, and what to do about it beside it. */}

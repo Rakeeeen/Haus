@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { smsKey } from '@/domain/finance/bankSms';
-import { previewSms, smsTitle } from '@/domain/finance/smsInbox';
+import { previewSms, smsInBucket, smsTitle } from '@/domain/finance/smsInbox';
 import type { FinanceLog, PendingSms } from '@/domain/finance/types';
 
 const banks = { cib: 0, ahly_main: 500, ahly_meeza: 100, bm: 0 };
@@ -25,5 +25,18 @@ describe('previewSms', () => {
 
   it('keeps a message it cannot read, with nothing to book', () => {
     expect(previewSms(item('hello'), banks, []).read).toBeNull();
+  });
+});
+
+describe('smsInBucket', () => {
+  const move = previewSms(item(SENT), banks, []).read!.move;
+
+  it('puts the move in a wallet, or in none', () => {
+    expect(smsInBucket(move, 'sadaqa', banks, { sadaqa: 200 })).toEqual({ move: { ...move, bucket: 'sadaqa' }, error: null });
+    expect(smsInBucket(move, null, banks, {}).error).toBeNull();
+  });
+
+  it('says when the wallet holds less than the move', () => {
+    expect(smsInBucket(move, 'sadaqa', banks, { sadaqa: 10 }).error).toBe('More than the bucket holds');
   });
 });

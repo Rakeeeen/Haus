@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDismiss } from '@/ui/useDismiss';
 import { IconChevronRight as ChevronRight } from '@/ui/icons';
-import { MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
+import { LIST_RULE, MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
 
 /** What a context menu can hold. */
 export type MenuItem =
@@ -16,9 +16,14 @@ export type MenuItem =
 const MARGIN = 8;
 const WIDTH = 264;
 
+/** A list beside a line: a long one scrolls inside it, and a long name is cut, so it never covers the page. */
+const FLYOUT_BOX = 'flex flex-col gap-1 [&>*]:shrink-0 overflow-y-auto overscroll-contain max-h-[280px] rounded-[16px]';
+const FLYOUT_SIZE = { minWidth: 200, maxWidth: 280 };
+
 /** The lines look and measure like the dropdowns' (see FilterSelect), so every list in the system reads the same. */
 const ROW = MENU_ROW;
 const PANEL = MENU_PANEL;
+const ROWS = 'flex flex-col gap-1 overflow-hidden rounded-[16px]';
 
 type Placed = { left: number; top: number; originX: number; originY: number; w: number; h: number };
 
@@ -80,13 +85,14 @@ export const ContextMenu: React.FC<{
   useEffect(() => {
     if (!at) return;
     const close = () => onClose();
-    // Anything that moves the page under it, or another right click, ends it.
-    window.addEventListener('scroll', close, true);
+    // Anything that moves the page under it, or another right click, ends it; scrolling its own long list doesn't.
+    const onScroll = (e: Event) => { if (!(e.target instanceof Node && flyout.current?.contains(e.target))) onClose(); };
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
     window.addEventListener('blur', close);
     document.addEventListener('contextmenu', close, true);
     return () => {
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', close);
       window.removeEventListener('blur', close);
       document.removeEventListener('contextmenu', close, true);
@@ -125,7 +131,7 @@ export const ContextMenu: React.FC<{
 
 
   const rows = items.map((item, i) => {
-    if (item.kind === 'separator') return <div key={i} className="h-px bg-ink/10" />;
+    if (item.kind === 'separator') return <div key={i} className={LIST_RULE} />;
     if (item.kind === 'submenu') {
       return (
         <button
@@ -141,8 +147,8 @@ export const ContextMenu: React.FC<{
           className={`${ROW} ${sub?.index === i ? 'bg-ink/5 text-ink' : 'text-ink-soft hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5'}`}
         >
           <span>{item.label}</span>
-          <span className="flex items-center gap-2 text-ink-mute font-medium">
-            {item.value}
+          <span className="flex items-center gap-2 min-w-0 text-ink-mute font-medium">
+            <span className="truncate">{item.value}</span>
             <ChevronRight size={12} className="rtl:-scale-x-100" />
           </span>
         </button>
@@ -170,13 +176,13 @@ export const ContextMenu: React.FC<{
       {at && !place && (
         // Laid out out of sight first, to know its size and where it fits; then the real one drops in.
         <div ref={measure} aria-hidden style={{ position: 'fixed', width: WIDTH, left: at.x, top: at.y, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
-          <div className="overflow-hidden rounded-[16px]">{rows}</div>
+          <div className={ROWS}>{rows}</div>
         </div>
       )}
       {at && place && open && open.kind === 'submenu' && !subPlace && (
-        <div ref={measureFly} aria-hidden style={{ position: 'fixed', minWidth: 200, left: -9999, top: 0, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
-          <div className="overflow-hidden rounded-[16px]">
-            {open.options.map((o) => <div key={o.value} className={`${ROW} text-ink-mute`}><span>{o.active ? '● ' : '○ '}{o.label}</span></div>)}
+        <div ref={measureFly} aria-hidden style={{ position: 'fixed', ...FLYOUT_SIZE, left: -9999, top: 0, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
+          <div className={FLYOUT_BOX}>
+            {open.options.map((o) => <div key={o.value} className={`${ROW} text-ink-mute`}><span className="min-w-0 truncate">{o.active ? '● ' : '○ '}{o.label}</span></div>)}
           </div>
         </div>
       )}
@@ -196,7 +202,7 @@ export const ContextMenu: React.FC<{
           style={{ position: 'fixed', width: WIDTH, left: place.left, top: place.top, transformOrigin: `${place.originX}px ${place.originY}px` }}
           className={`z-[10002] ${PANEL}`}
         >
-          <div className="overflow-hidden rounded-[16px]">{rows}</div>
+          <div className={ROWS}>{rows}</div>
         </motion.div>
       )}
       {at && open && open.kind === 'submenu' && subPlace && (
@@ -211,10 +217,10 @@ export const ContextMenu: React.FC<{
           animate={{ opacity: 1, scale: 1, x: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
           transition={MENU_SPRING}
-          style={{ position: 'fixed', minWidth: 200, left: subPlace.left, top: subPlace.top, transformOrigin: isRtl() ? 'right top' : 'left top' }}
+          style={{ position: 'fixed', ...FLYOUT_SIZE, left: subPlace.left, top: subPlace.top, transformOrigin: isRtl() ? 'right top' : 'left top' }}
           className={`z-[10003] ${PANEL}`}
         >
-          <div className="overflow-hidden rounded-[16px]">
+          <div className={FLYOUT_BOX}>
             {open.options.map((o) => (
               <button
                 key={o.value}
@@ -225,7 +231,7 @@ export const ContextMenu: React.FC<{
                 onClick={() => { open.onPick(o.value); onClose(); }}
                 className={`${ROW} ${o.active ? 'text-ink' : 'text-ink-mute'} hover:bg-ink/5 hover:text-ink focus-visible:bg-ink/5`}
               >
-                <span>{o.active ? '● ' : '○ '}{o.label}</span>
+                <span className="min-w-0 truncate">{o.active ? '● ' : '○ '}{o.label}</span>
               </button>
             ))}
           </div>

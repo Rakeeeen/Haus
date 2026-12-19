@@ -3,7 +3,8 @@ import { useRef, useState } from 'react';
 import { Button } from '@/ui/Button';
 import { useDismiss } from '@/ui/useDismiss';
 import { PhoneBackdrop } from '@/ui/PhoneBackdrop';
-import { LIST_ROW } from '@/ui/menuStyle';
+import { LIST_CHOICE, LIST_PANEL } from '@/ui/menuStyle';
+import { ListClear } from '@/ui/ListClear';
 import { IconChevronDown as ChevronDown } from '@/ui/icons';
 
 /** The Week / Month / Year choice the chart screens share. */
@@ -17,7 +18,7 @@ export const PERIOD_OPTIONS = [
 const SEARCH_FROM = 8;
 
 const FilterSearch = ({ typed, onType }: { typed: string; onType: (value: string) => void }) => (
-  <li className="sticky -top-1.5 bg-paper-dark border-b border-ink/10 p-1.5 pt-2">
+  <li className="sticky -top-2 z-10 bg-paper-dark border-b border-ink/10 pt-2 pb-2">
     <input
       autoFocus
       dir="auto"
@@ -25,7 +26,7 @@ const FilterSearch = ({ typed, onType }: { typed: string; onType: (value: string
       onChange={(e) => onType(e.target.value)}
       placeholder={tr('Type to find…')}
       aria-label={tr('Find in the list')}
-      className="w-full bg-ink/5 rounded-full px-3.5 py-2 text-[14px] outline-none font-mono-main placeholder:text-ink-faint"
+      className="w-full bg-ink/5 rounded-full px-4 py-2.5 text-[14px] outline-none font-mono-main placeholder:text-ink-faint"
     />
   </li>
 );
@@ -65,10 +66,10 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
       {open && (
         <ul
           role="listbox"
-          className="phone-sheet absolute end-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-[22px] p-1.5"
+          className={`phone-sheet absolute end-0 top-full mt-1 z-30 min-w-full max-h-96 overflow-y-auto ${LIST_PANEL}`}
         >
           {options.length > SEARCH_FROM && <FilterSearch typed={typed} onType={setTyped} />}
-          {found.length === 0 && <li className="px-3.5 py-2.5 font-mono-main text-[12px] text-ink-mute">{tr('Nothing matches.')}</li>}
+          {found.length === 0 && <li className="px-4 py-2.5 font-mono-main text-[12px] text-ink-mute">{tr('Nothing matches.')}</li>}
           {found.map((o) => {
             const selected = o.value === value;
             return (
@@ -76,9 +77,10 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
                 <button role="option" aria-selected={selected}
                   type="button"
                   onClick={() => { onChange(o.value); setOpen(false); }}
-                  className={`${LIST_ROW} cursor-pointer whitespace-nowrap font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold ${selected ? 'text-ink' : 'text-ink-mute'}`}
+                  className={`${LIST_CHOICE} ${selected ? 'text-ink' : 'text-ink-mute'}`}
                 >
-                  {selected ? '● ' : '○ '}{o.label}
+                  <span aria-hidden className="w-4 shrink-0 text-center">{selected ? '●' : '○'}</span>
+                  {o.label}
                 </button>
               </li>
             );
@@ -122,7 +124,7 @@ export function FilterMulti<T extends string>({ label, options, values, onChange
 
       {open && <PhoneBackdrop onClose={() => setOpen(false)} />}
       {open && (
-        <ul role="listbox" aria-multiselectable className="phone-sheet absolute end-0 top-full mt-1 z-30 min-w-full max-h-64 overflow-y-auto bg-paper-dark border border-ink/14 rounded-[22px] p-1.5">
+        <ul role="listbox" aria-multiselectable className={`phone-sheet absolute end-0 top-full mt-1 z-30 min-w-full max-h-96 overflow-y-auto ${LIST_PANEL}`}>
           {options.length > SEARCH_FROM && <FilterSearch typed={typed} onType={setTyped} />}
           {found.map((o) => {
             const selected = values.includes(o.value);
@@ -131,20 +133,15 @@ export function FilterMulti<T extends string>({ label, options, values, onChange
                 <button role="option" aria-selected={selected}
                   type="button"
                   onClick={() => toggle(o.value)}
-                  className={`${LIST_ROW} cursor-pointer whitespace-nowrap font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold ${selected ? 'text-ink' : 'text-ink-mute'}`}
+                  className={`${LIST_CHOICE} ${selected ? 'text-ink' : 'text-ink-mute'}`}
                 >
-                  {selected ? '■ ' : '□ '}{o.label}
+                  <span aria-hidden className="w-4 shrink-0 text-center">{selected ? '■' : '□'}</span>
+                  {o.label}
                 </button>
               </li>
             );
           })}
-          {values.length > 0 && (
-            <li>
-              <button type="button" onClick={() => onChange([])} className="w-full text-start px-3.5 py-2.5 rounded-full border-t border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute hover:bg-ink/5 transition-colors">
-                {tr('Clear')}
-              </button>
-            </li>
-          )}
+          {values.length > 0 && <ListClear onClear={() => onChange([])} />}
         </ul>
       )}
     </div>

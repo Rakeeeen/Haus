@@ -21,7 +21,7 @@ export function usePageWrites(pagesRef: Ref<Page[]>) {
     return ref.id;
   }, []);
 
-  const updatePage = useCallback(async (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId'>>) => {
+  const updatePage = useCallback(async (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId' | 'wide'>>) => {
     await setDoc(doc(db, NOTES, id), { ...patch, updatedAt: new Date().toISOString() }, { merge: true });
   }, []);
 

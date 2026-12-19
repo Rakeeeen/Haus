@@ -2,21 +2,24 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
-import { ancestorsOf, childrenOf, descendantsOf, pageLabel, pageTitle, projectChoices } from '@/domain/work/pages';
+import { ancestorsOf, childrenOf, descendantsOf, pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
-import { AppModal } from '@/ui/AppModal';
-import { SelectMenu } from '@/ui/Form';
-import { IconFolder } from '@/ui/icons';
+import { PageIcon } from '@/features/work/components/PageIcon';
+import { DeletePageModal } from '@/features/work/components/DeletePageModal';
+import { docMenu } from '@/features/work/components/docMenu';
+import { useDocProjects } from '@/features/work/useDocProjects';
+import { useRemovePage } from '@/features/work/useRemovePage';
 import { DocFrame } from '@/features/work/components/DocFrame';
-import { DocHead, DocProperty } from '@/features/work/components/DocHead';
+import { DocHead } from '@/features/work/components/DocHead';
 import { NoteEditor } from '@/features/work/components/NoteEditor';
 import { PageLinks } from '@/features/work/components/PageLinks';
-import { dropPageLink, linkedPageIds, type PageLinkHost } from '@/features/work/components/pageLinkNode';
+import { linkedPageIds, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { shortDate } from '@/features/work/components/chips';
 import { useSaveWhenIdle } from '@/features/work/useSaveWhenIdle';
 import { tr } from '@/lib/i18n';
 
 type Go = (to: string, replace?: boolean) => void;
+const mark = (icon: string) => (icon ? <PageIcon value={icon} size={14} /> : undefined);
 const CRUMBS = () => [{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Pages'), to: 'work/pages' }];
 
 /** A page, found by the address. Each page is its own `PageDoc` (keyed), so moving from a page to one inside it starts clean. */
@@ -39,11 +42,13 @@ export const PageView: React.FC<{ navigate: Go }> = ({ navigate }) => {
 };
 
 /**
- * One page, as Notion's: its icon and title, its properties (the project), then its text — where a page inside it is a block
- * like any other ("/" → Page). The "…" menu deletes it. Every change is saved a moment after typing stops.
+ * One page, as Notion's: its icon and title, then its text — where a page inside it is a block like any other ("/" → Page).
+ * The "…" menu holds its project, its width and deleting it. Every change is saved a moment after typing stops.
  */
 const PageDoc: React.FC<{ page: Page; navigate: Go }> = ({ page, navigate }) => {
-  const { pages, projects, addPage, updatePage, removePage } = useWork();
+  const { pages, projects, addPage, updatePage } = useWork();
+  const removeWithBlock = useRemovePage();
+  const { ordered, markUsed } = useDocProjects(projects);
   const [title, setTitle] = useState(page.title);
   const [deleting, setDeleting] = useState(false);
   useEffect(() => { document.title = `${NAME} — ${pageTitle({ title })}`; }, [title]);
@@ -64,9 +69,7 @@ const PageDoc: React.FC<{ page: Page; navigate: Go }> = ({ page, navigate }) => 
   const loose = childrenOf(pages, page.id).filter((child) => !inText.has(child.id));
   const hasInside = descendantsOf(pages, page.id).length > 0;
   const remove = async () => {
-    // Its block goes from the page it sat in too, so nothing there points at a page that is gone.
-    if (parent) await updatePage(parent.id, { markdown: dropPageLink(parent.markdown, page.id) });
-    await removePage(page.id);
+    await removeWithBlock(page);
     navigate(parent ? `work/pages/${parent.id}` : 'work/pages', true);
   };
 
@@ -76,20 +79,21 @@ const PageDoc: React.FC<{ page: Page; navigate: Go }> = ({ page, navigate }) => 
   return (
     <DocFrame
       navigate={navigate}
-      crumbs={[...CRUMBS(), ...above.map((p) => ({ label: pageLabel(p), to: `work/pages/${p.id}` })), { label: pageLabel({ title, icon: page.icon }) }]}
+      wide={!!page.wide}
+      crumbs={[...CRUMBS(), ...above.map((p) => ({ label: pageTitle(p), icon: mark(p.icon), to: `work/pages/${p.id}` })), { label: pageTitle({ title }), icon: mark(page.icon) }]}
       status={[saved, edited].filter(Boolean).join(' · ')}
-      actions={[{ kind: 'item', label: tr('Delete page'), danger: true, onSelect: () => setDeleting(true) }]}
+      actions={docMenu({
+        projects: ordered, projectId: page.projectId, onProject: (projectId) => { markUsed(projectId); void updatePage(page.id, { projectId }); },
+        wide: !!page.wide, onWide: (wide) => void updatePage(page.id, { wide }),
+        deleteLabel: tr('Delete page'), onDelete: () => setDeleting(true),
+      })}
     >
       <DocHead
         title={title}
         onTitle={(next) => { setTitle(next); queue({ title: next }); }}
         focusTitle={!page.title && !page.markdown}
         icon={{ value: page.icon, onChange: (icon) => updatePage(page.id, { icon }) }}
-      >
-        <DocProperty label={tr('Project')} Icon={IconFolder}>
-          <SelectMenu quiet ariaLabel={tr('Project')} value={page.projectId ?? ''} onChange={(v) => updatePage(page.id, { projectId: v || null })} options={projectChoices(projects)} />
-        </DocProperty>
-      </DocHead>
+      />
       <NoteEditor markdown={page.markdown} pages={host} onChange={(markdown) => queue({ markdown })} />
       {loose.length > 0 && (
         <section className="flex flex-col gap-1 mt-10">
@@ -97,12 +101,7 @@ const PageDoc: React.FC<{ page: Page; navigate: Go }> = ({ page, navigate }) => 
           <PageLinks pages={loose} onOpen={host.open} />
         </section>
       )}
-      <AppModal
-        isOpen={deleting}
-        onClose={() => setDeleting(false)}
-        title={tr('Delete page')}
-        confirm={{ message: hasInside ? tr('Sure? Delete it and the pages inside') : tr('Sure? Delete'), confirmText: tr('Delete page'), onConfirm: () => void remove(), variant: 'warning' }}
-      />
+      <DeletePageModal isOpen={deleting} hasInside={hasInside} onClose={() => setDeleting(false)} onConfirm={() => void remove()} />
     </DocFrame>
   );
 };

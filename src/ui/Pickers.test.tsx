@@ -34,7 +34,7 @@ describe('FilterSelect', () => {
     render(<FilterSelect label="Project" options={many} value="p0" onChange={() => {}} />);
     await userEvent.click(screen.getByRole('button'));
     await userEvent.type(screen.getByRole('textbox', { name: 'Find in the list' }), 'need');
-    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['○ Needle']);
+    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['○Needle']); // the mark, then the name
   });
 });
 

@@ -22,7 +22,7 @@ export const Pomodoro: React.FC<{ navigate: (to: string) => void }> = ({ navigat
         navigate={navigate}
         aside={<Tabs layoutId="pomodoroTab" ruled value={tab} onChange={setTab} options={PAGE_TABS} className="md:mb-1" />}
       />
-      <main className="w-full max-w-[1000px] mx-auto flex flex-col gap-6">
+      <main className="w-full max-w-page mx-auto flex flex-col gap-6">
         {tab === 'focus' && <FocusStage />}
         {tab === 'analysis' && <FocusAnalysis />}
       </main>

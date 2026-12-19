@@ -1,82 +1,143 @@
-import { locale } from '@/lib/lang';
 import React, { useState } from 'react';
-import { smsTitle, type SmsPreview } from '@/domain/finance/smsInbox';
+import { TAWARRU, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { formatEGP } from '@/domain/finance/money';
+import { applyMove, type MoneyMove } from '@/domain/finance/moves';
+import { smsInBucket, smsTitle, type SmsPreview } from '@/domain/finance/smsInbox';
+import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { Button } from '@/ui/Button';
-import { captionLabel } from '@/features/finance/components/labels';
+import { useMediaQuery } from '@/ui/useElementHeight';
+import { ChoiceGrid } from '@/features/finance/components/forms';
 import { BANK_LABELS, BANK_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
 import { tr, trStored } from '@/lib/i18n';
+import { isRtl, locale } from '@/lib/lang';
 
 type Read = NonNullable<SmsPreview['read']>;
 
-const Figure: React.FC<{ label: string; value: number; privacyMode: boolean; strong?: boolean }> = ({ label, value, privacyMode, strong = false }) => (
-  <div>
-    <dt className={captionLabel}>{label}</dt>
-    <dd className={`mt-1 whitespace-nowrap font-mono-main text-base ${strong ? 'font-black text-ink' : 'text-ink-mute'}`}>
-      <MaskedValue disabled={!privacyMode}>{formatEGP(value)}</MaskedValue>
-    </dd>
-  </div>
-);
-
 /** Anything to look at before confirming: a second booking, a bank that disagrees, or a move that can't be made. */
-const notesOf = ({ sms, after, error, recordedAt }: Read): string[] => [
+const notesOf = ({ sms, after, recordedAt }: Read, error: string | null): string[] => [
   ...(error ? [error] : []),
   ...(recordedAt ? [tr('Already booked on {date}', { date: new Date(recordedAt).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) })] : []),
   ...(sms.balance !== undefined && Math.abs(sms.balance - after) >= 0.01 ? [tr('The bank says {amount} is left', { amount: formatEGP(sms.balance) })] : []),
 ];
 
-const Summary: React.FC<{ read: Read; privacyMode: boolean }> = ({ read, privacyMode }) => {
-  const { sms, move, before, after } = read;
-  const Vector = BANK_VECTORS[sms.bank];
-  return (
-    <>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Vector balance={before} />
-          <div className="min-w-0">
-            <p className="font-sans-main font-black uppercase tracking-wider text-[12px] sm:text-[14px] text-ink">{smsTitle(sms)}</p>
-            <p dir="auto" className="mt-1 break-words font-mono-main text-[12px] text-ink-mute">{[trStored(BANK_LABELS[sms.bank]), sms.party].filter(Boolean).join(' · ')}</p>
-          </div>
-        </div>
-        <p className="shrink-0 font-mono-main text-xl sm:text-2xl font-black text-ink">{sms.type === 'deposit' ? '+' : '−'}{formatEGP(sms.amount)}</p>
-      </div>
-      <dl className="flex flex-wrap gap-x-10 gap-y-3 border-t border-ink/12 pt-4">
-        <Figure label={tr('Before')} value={before} privacyMode={privacyMode} />
-        <Figure label={tr('After')} value={after} privacyMode={privacyMode} strong />
-        {!!move.fee && <Figure label={tr('InstaPay fee')} value={move.fee} privacyMode={false} />}
-      </dl>
-      {notesOf(read).map((note) => <p key={note} role="status" className="font-mono-main text-[12px] text-rust">{note}</p>)}
-    </>
-  );
-};
+/** One line of what confirming changes: its name where the line starts, its figures where it ends. */
+const Line: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="flex items-center justify-between gap-4 min-h-12 border-t border-ink/8">
+    <dt className="whitespace-nowrap font-sans-main text-[14px] text-ink-mute">{label}</dt>
+    <dd className="flex items-center gap-2 whitespace-nowrap font-mono-main text-[12px] sm:text-[16px] text-ink">{children}</dd>
+  </div>
+);
 
-/** One waiting bank message: what confirming it would do, the message itself, and the choice. */
+/** A balance as it is and as it will be, read in the page's direction. */
+const Change: React.FC<{ from: number; to: number; privacyMode: boolean }> = ({ from, to, privacyMode }) => (
+  <>
+    <span className="text-ink-mute"><MaskedValue disabled={!privacyMode}>{formatEGP(from)}</MaskedValue></span>
+    <span aria-hidden className="text-ink-faint">{isRtl() ? '←' : '→'}</span>
+    <span className="font-black"><MaskedValue disabled={!privacyMode}>{formatEGP(to)}</MaskedValue></span>
+  </>
+);
+
+/**
+ * One waiting bank message, top to bottom: what happened and how much; what confirming changes, a line each; a wallet for it if
+ * wanted (a second press takes it off); the choice. Its words are shown only when Haus can't read it.
+ */
 export const SmsCard: React.FC<{
   preview: SmsPreview;
+  banks: FinanceBanks;
+  buckets: FinanceBuckets;
+  /** The wallets there are, in their order. */
+  bucketList: BucketInfo[];
   privacyMode: boolean;
-  onConfirm: () => Promise<void>;
-  onEdit: () => void;
+  onConfirm: (move: MoneyMove) => Promise<void>;
+  onEdit: (bucket: string | null) => void;
   onDismiss: () => void;
-}> = ({ preview: { item, read }, privacyMode, onConfirm, onEdit, onDismiss }) => {
+}> = ({ preview: { item, read }, banks, buckets, bucketList, privacyMode, onConfirm, onEdit, onDismiss }) => {
   // One press books it once, however long the writes take.
   const [booking, setBooking] = useState(false);
+  const [bucket, setBucket] = useState('');
+  // Four names don't fit across a phone.
+  const phone = useMediaQuery('(max-width: 639px)');
+  // A wallet removed since it was picked counts as none.
+  const picked = bucketList.find((b) => b.id === bucket) ?? null;
+
+  const dismiss = <Button tone="ghost" size="sm" onClick={onDismiss}>{tr('Dismiss')}</Button>;
+  if (!read) {
+    return (
+      <article className="card flex flex-col gap-3 !p-5 sm:!p-6">
+        <p className="font-sans-main text-[16px] font-bold text-rust">{tr('Haus can\'t read this one')}</p>
+        {/* Nothing else says which message this is. */}
+        <p dir="auto" className="line-clamp-3 text-[14px] leading-relaxed text-ink-mute">{item.text}</p>
+        <div className="flex justify-end">{dismiss}</div>
+      </article>
+    );
+  }
+
+  const { sms, before, after } = read;
+  const { move, error } = smsInBucket(read.move, picked?.id ?? null, banks, buckets);
+  const Vector = BANK_VECTORS[sms.bank];
+  const incoming = sms.type === 'deposit';
   const confirm = async () => {
     setBooking(true);
     try {
-      await onConfirm();
+      await onConfirm(move);
     } finally {
       setBooking(false);
     }
   };
 
   return (
-    <article className="card flex flex-col gap-4 px-5 py-5 sm:px-8 sm:py-6">
-      {read ? <Summary read={read} privacyMode={privacyMode} /> : <p className="font-mono-main text-[12px] text-rust">{tr('Haus can\'t read this one')}</p>}
-      <p dir="auto" className="line-clamp-3 text-[12px] leading-relaxed text-ink-mute">{item.text}</p>
-      <div className="spring-group flex flex-wrap items-center justify-end gap-2">
-        <Button tone="ghost" size="sm" onClick={onDismiss} className="me-auto">{tr('Dismiss')}</Button>
-        {read && <Button tone="outline" size="sm" onClick={onEdit}>{tr('Edit')}</Button>}
-        {read && <Button tone="ink" size="sm" onClick={confirm} disabled={booking || !!read.error}>{tr('Confirm')}</Button>}
+    <article className="card flex flex-col !p-5 sm:!p-8">
+      <header className="flex items-center gap-4 pb-5">
+        <span className="shrink-0"><Vector balance={before} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="font-sans-main text-[18px] font-black leading-7 text-ink">{smsTitle(sms)}</p>
+          {/* A line each on a phone, so a name isn't broken in half. */}
+          <p className="font-sans-main text-[14px] leading-6 text-ink-mute">
+            <span className="block sm:inline">{trStored(BANK_LABELS[sms.bank])}</span>
+            {sms.party && <><span className="max-sm:hidden"> · </span><bdi className="block sm:inline break-words">{sms.party}</bdi></>}
+          </p>
+        </div>
+        <p className={`shrink-0 font-mono-main text-[24px] sm:text-[32px] font-black ${incoming ? 'text-forest' : 'text-ink'}`}>{incoming ? '+' : '−'}{formatEGP(sms.amount)}</p>
+      </header>
+
+      {/* Across a wide card: what changes on the side reading starts from, narrower, and the wallets beside it, with the room
+          to stand in one line. */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start lg:gap-10">
+        <dl>
+          <Line label={tr('Bank balance')}><Change from={before} to={after} privacyMode={privacyMode} /></Line>
+          {!!move.fee && <Line label={tr('InstaPay fee')}>{formatEGP(move.fee)}</Line>}
+          {/* There whether or not one is picked, so picking moves nothing under the pointer. */}
+          {bucketList.length > 0 && (
+            <Line label={tr('Bucket balance')}>
+              {picked
+                ? <Change from={buckets[picked.id] || 0} to={applyMove(banks, buckets, move).buckets[picked.id]} privacyMode={privacyMode} />
+                : <span className="text-ink-faint">—</span>}
+            </Line>
+          )}
+        </dl>
+
+        {bucketList.length > 0 && (
+          <div className="flex flex-col border-t border-ink/8 pb-4 lg:pb-0">
+            <p className="flex items-center min-h-12 font-sans-main text-[14px] text-ink-mute">{tr('Bucket, if you like')}</p>
+            <ChoiceGrid
+              columns={phone ? 2 : bucketList.length}
+              options={bucketList.map((b) => ({ value: b.id, label: bucketName(b) }))}
+              value={picked?.id ?? null}
+              onChange={(id) => setBucket(id === picked?.id ? '' : id)}
+            />
+            {picked?.id === TAWARRU && move.type === 'withdraw' && <p className="pt-2 font-sans-main text-[14px] text-ink-mute">{tr('Taking from Tawarru\' is logged as a debt you owe yourself.')}</p>}
+          </div>
+        )}
+      </div>
+
+      {notesOf(read, error).map((note) => <p key={note} role="status" className="pb-3 lg:pt-3 font-sans-main text-[14px] text-rust">{note}</p>)}
+
+      {/* The yes first, where reading starts; letting it go, alone at the other end. */}
+      <div className="spring-group flex items-center gap-2 border-t border-ink/8 pt-5 lg:mt-3">
+        <Button tone="ink" onClick={confirm} disabled={booking || !!error} className="max-sm:flex-1 sm:min-w-56">{tr('Confirm')}</Button>
+        <Button tone="outline" onClick={() => onEdit(picked?.id ?? null)}>{tr('Edit')}</Button>
+        <span className="sm:flex-1" />
+        {dismiss}
       </div>
     </article>
   );

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isServerCurrent, useFirebaseSync } from '@/data/useFirebaseSync';
 import { useCheckpointHeartbeat } from '@/data/useCheckpointHeartbeat';
+import { useEndForTask } from '@/data/useEndForTask';
 import { useEndPackage } from '@/data/useEndPackage';
 import { finishedSession, useFocusRecord } from '@/data/useFocusRecord';
 import { useFocusPlan } from '@/data/useFocusPlan';
@@ -31,6 +32,8 @@ interface PomodoroContextType {
   choosePackage: (id: PackageId) => void;
   /** Puts the session (running or about to) on a task, or on none. */
   setTask: (taskId: string | undefined) => void;
+  /** The task on the timer was finished: its session ends into the break, and the task comes off. */
+  endForTask: () => void;
   /** Starts a session on a task; if one is already on the timer, moves it to that task. */
   startOnTask: (taskId: string) => void;
   setWeekStats: (v: FocusWeekDay[]) => void;
@@ -237,6 +240,8 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (started) writeCheckpoint();
   }, [setPlan, plan, writeCheckpoint]);
 
+  const endForTask = useEndForTask({ plan, liveTimer, setPlan, setTask, finished, finishIntoBreak, snapshot, onBreak: onPackageBreak });
+
   const startOnTask = useCallback((next: string) => {
     const state = liveTimer.current;
     const idle = !state.running && !state.isOvertime && state.mode === 'focus' && state.timeLeft === packageOf(plan.current.packageId).focusMinutes * 60;
@@ -261,11 +266,11 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // One value object per change, so the pages that read the timer re-render when it changes — not whenever this provider does.
   const value = useMemo<PomodoroContextType>(() => ({
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx,
-    focusDuration, breakDuration, packageId: pkg.id, taskId, choosePackage, setTask, startOnTask,
+    focusDuration, breakDuration, packageId: pkg.id, taskId, choosePackage, setTask, endForTask, startOnTask,
     setWeekStats, start, pause, reset: goIdle, startBreak, startNewSession, skipBreak: goIdle, saveProgress,
   }), [
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, focusDuration, breakDuration,
-    pkg.id, taskId, choosePackage, setTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
+    pkg.id, taskId, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
   ]);
 
   return <PomodoroContext.Provider value={value}>{children}</PomodoroContext.Provider>;

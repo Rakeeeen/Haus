@@ -19,20 +19,12 @@ describe('time on tasks', () => {
     expect(taskTimeLabel({ minutes: 60, sessions: 1 })).toBe('1h · 1 session');
   });
 
-  it('offers my open tasks of today, and keeps the chosen one', () => {
-    const now = new Date(2026, 10, 9, 12);
-    const tasks = [
-      task('today', { date: '2026-11-09' }),
-      task('running', { date: '2026-11-08', endDate: '2026-11-10' }),
-      task('yesterday', { date: '2026-11-08' }),
-      task('tomorrow', { date: '2026-11-10' }),
-      task('undated', { date: null }),
-      task('done', { date: '2026-11-09', status: 'done' }),
-      task('theirs', { date: '2026-11-09', assigneeUids: ['x'] }),
-    ];
-    const offered = (chosen?: string) => focusTaskOptions(tasks, 'me', chosen, now).map((o) => o.value);
-    expect(offered().sort()).toEqual(['running', 'today']);
-    expect(offered('yesterday')).toContain('yesterday');
-    expect(offered('done')).toContain('done');
+  it('offers what the Tasks page lists, in its order, without the finished, and keeps an open chosen one', () => {
+    const all = [task('b'), task('a'), task('done', { status: 'done' }), task('hidden')];
+    const offered = (chosen?: string) => focusTaskOptions(all.slice(0, 3), all, chosen).map((o) => o.value);
+    expect(offered()).toEqual(['b', 'a']);
+    expect(offered('a')).toEqual(['b', 'a']);
+    expect(offered('done')).toEqual(['b', 'a']);
+    expect(offered('hidden')).toEqual(['hidden', 'b', 'a']);
   });
 });

@@ -8,6 +8,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { TableKit } from '@tiptap/extension-table';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import { tr } from '@/lib/i18n';
+import { LIST_PANEL } from '@/ui/menuStyle';
 import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/components/noteBlocks';
 import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
 import { LineDirection } from '@/features/work/components/lineDirection';
@@ -126,7 +127,7 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
         <ul
           ref={list}
           role="listbox"
-          className="fixed z-[10000] w-72 max-h-80 overflow-y-auto bg-paper-dark border border-ink/14 rounded-box p-1"
+          className={`fixed z-[10000] w-72 max-h-80 overflow-y-auto ${LIST_PANEL}`}
           style={{ left: Math.max(8, Math.min(menu.left, window.innerWidth - MENU_W - 8)), top: menu.top }}
         >
           {menu.items.map((item, i) => (
@@ -134,7 +135,7 @@ export const NoteEditor: React.FC<{ markdown: string; onChange: (markdown: strin
               <button
                 type="button"
                 onMouseDown={(e) => { e.preventDefault(); menu.command(item); }}
-                className={`w-full text-start px-3 py-2 rounded-[8px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
+                className={`w-full text-start px-3 py-2 rounded-[14px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
               >
                 <span className="flex items-center gap-3">
                   <span className="shrink-0 grid place-items-center w-9 h-9 rounded-[10px] border border-ink/12 bg-paper"><item.Icon size={18} /></span>

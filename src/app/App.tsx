@@ -19,6 +19,7 @@ import { WorkProvider } from '@/data/useWork';
 import { UndoShortcut } from '@/ui/UndoShortcut';
 import { UndoDeleteBar } from '@/features/work/components/UndoDeleteBar';
 import { DailyResetManager } from '@/app/DailyResetManager';
+import { FocusTaskWatcher } from '@/app/FocusTaskWatcher';
 import { GuestReporter } from '@/app/GuestReporter';
 import { GoldPriceRefresher } from '@/app/GoldPriceRefresher';
 import { DesktopTray } from '@/app/DesktopTray';
@@ -29,6 +30,7 @@ import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SPRING } from '@/ui/springPose';
 import { usePressHold } from '@/ui/usePressHold';
+import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { useFreshVersion } from '@/app/useFreshVersion';
@@ -50,6 +52,7 @@ const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 );
 const AppRoutes: React.FC = () => {
   usePressHold();
+  useKeyboardInset();
   useHistorySwipe();
   useFreshVersion();
   const navigate = useNavigate();
@@ -154,7 +157,7 @@ const AppRoutes: React.FC = () => {
       {role === 'owner' && isDesktopApp() && <DesktopTray />}
 
       {/* The work side's data: all of it for Hamed, a guest's own part for a guest. */}
-      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /></WorkProvider>
+      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /><FocusTaskWatcher /></WorkProvider>
 
       <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />
       {role === 'owner' && <DeviceCodeBanner user={user} />}

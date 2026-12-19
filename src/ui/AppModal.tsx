@@ -93,7 +93,7 @@ export const AppModal: React.FC<AppModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className={`fixed inset-0 z-[9999] flex justify-center ${phone ? 'items-end pt-10 px-2 pb-2' : `p-5 ${tallest ? 'items-start' : 'items-center'}`}`}
+          className={`fixed inset-0 z-[9999] flex justify-center ${phone ? 'sheet-overlay items-end pt-10 px-2 pb-2' : `p-5 ${tallest ? 'items-start' : 'items-center'}`}`}
           style={{ background: 'rgba(0,0,0,0.78)', backdropFilter: 'blur(18px)' }}
           onClick={onClose}
         >

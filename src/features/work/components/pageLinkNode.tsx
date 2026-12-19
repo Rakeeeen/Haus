@@ -1,6 +1,7 @@
 import React from 'react';
 import { Node } from '@tiptap/core';
 import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from '@tiptap/react';
+import { PageIcon } from '@/features/work/components/PageIcon';
 import { IconPage } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
@@ -41,7 +42,7 @@ const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension, selected,
         type="button" onClick={() => host?.open(id)}
         className={`group w-full flex items-center gap-2.5 py-1.5 px-1.5 -mx-1.5 rounded-[8px] text-start cursor-pointer transition-colors hover:bg-ink/6 ${selected && editor.isFocused ? 'bg-ink/8' : ''}`}
       >
-        {icon ? <span aria-hidden className="w-5 shrink-0 text-center text-[18px] leading-none">{icon}</span> : <IconPage size={20} className="shrink-0 text-ink-mute" />}
+        {icon ? <PageIcon value={icon} size={20} className="w-5" /> : <IconPage size={20} className="shrink-0 text-ink-mute" />}
         <span dir="auto" className="min-w-0 truncate font-semibold underline decoration-ink/25 underline-offset-[6px] group-hover:decoration-ink/60">{title.trim() || tr('Untitled')}</span>
       </button>
     </NodeViewWrapper>

@@ -8,6 +8,7 @@ export interface MoveDraft {
   /** Already known (read from a bank's message): filled in, and still editable. */
   amount?: string;
   fee?: FeeChoice;
+  bucket?: string;
   /** The waiting bank message this came from: confirming the move takes it off the list. */
   smsId?: string;
 }
@@ -20,7 +21,7 @@ export function useMoveForm(isOpen: boolean, initial: MoveDraft) {
   const [type, setType] = useState<MoveDraft['type']>(initial.type);
   const [amount, setAmount] = useState(initial.amount ?? '');
   const [bank, setBank] = useState<keyof FinanceBanks | null>(initial.bank);
-  const [bucket, setBucket] = useState<BucketChoice>('none');
+  const [bucket, setBucket] = useState<BucketChoice>(initial.bucket ?? 'none');
   // Match only: what the picked bucket should hold.
   const [bucketAmount, setBucketAmount] = useState('');
   // InstaPay unless said otherwise: that is how money usually leaves, and the point is not to work the fee out by hand.
@@ -31,7 +32,7 @@ export function useMoveForm(isOpen: boolean, initial: MoveDraft) {
     setType(initial.type);
     setBank(initial.bank);
     setAmount(initial.amount ?? '');
-    setBucket('none');
+    setBucket(initial.bucket ?? 'none');
     setBucketAmount('');
     setFeeChoice(initial.fee ?? 'instapay');
   }, [isOpen, initial]);

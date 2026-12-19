@@ -173,7 +173,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
 
       <main
         ref={mainRef}
-        className="w-full max-w-[1400px] mx-auto flex-1 flex flex-col lg:flex-row gap-4 md:gap-6 lg:gap-8 items-stretch lg:items-start"
+        className="w-full max-w-page mx-auto flex-1 flex flex-col lg:flex-row gap-4 md:gap-6 lg:gap-8 items-stretch lg:items-start"
       >
         {!isPhone && <Dock
           cards={dockCards}
@@ -225,7 +225,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
       {/* Today's date, centred in whatever room is left under the big card. It fades with the dock in zen mode, on the same
           spring; it needn't collapse its own height, since zen's height comes from measuring `main`, not from the footer. */}
       <motion.footer
-        className="w-full max-w-[1400px] mx-auto flex-1 flex items-center justify-center overflow-hidden pt-6 sm:pt-10 max-sm:min-h-[132px] max-sm:touch-pan-y max-sm:select-none"
+        className="w-full max-w-page mx-auto flex-1 flex items-center justify-center overflow-hidden pt-6 sm:pt-10 max-sm:min-h-[132px] max-sm:touch-pan-y max-sm:select-none"
         {...(isPhone ? swipe : {})}
         initial={false}
         animate={{ opacity: zen.zenActive ? 0 : 1, scale: zen.zenActive ? 0.92 : 1, y: stage.footerShift }}

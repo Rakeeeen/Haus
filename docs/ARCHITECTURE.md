@@ -223,13 +223,16 @@ and comments), **sprints** and notes. Notion's git field is left out.
   reads in the direction of its first letter (`lineDirection.ts`; an empty line takes the page's) so Arabic and English can
   follow each other. Markdown is what is stored (the imported notes too); a
   change is saved 800ms after typing stops, and when the page or tab is left. `domain/work/notes.ts` has the list rules.
-- **Pages** (`/work/pages`, Hamed's only, a door on the Tasks page) are Notion's pages: as wide as the screen, a title, Markdown
+- **Pages** (`/work/pages`, Hamed's only, a door on the Tasks page) are Notion's pages: a title, Markdown
   text (the same `NoteEditor`) and pages inside pages, as deep as wanted, with the way back walking up through them. A page
   inside a page is a block of the text ("/" → Page; `pageLinkNode.tsx`), written `[Title](haus-page:<id>)` on a line of its
   own and shown with the page's current title; one whose block was taken out is listed under the text, never lost.
-  A page has an icon (an emoji) and a project, as a note has. Pages and notes share one frame (`DocFrame` + `DocHead`): flat
-  paper (`ui/usePlainPaper.ts`), a thin top bar (the way back, "Saved · Edited …", a "…" menu) and the page's title as its
-  heading. The editor saves only a real change of the text: loading a page writes nothing. They are documents of
+  Pages and notes share one frame (`DocFrame` + `DocHead`): every screen's margins and way back, a silver title typed straight
+  into, and a "…" menu (project, full width or a column in the middle — `wide` on the document — and delete). A page's icon
+  is one of Phosphor's filled set, stored as `ph:<name>` (`domain/work/pageIcons.ts`, with the Arabic search words in
+  `constants/ar/iconWords.ts`); an older page's emoji is still shown. The set is `features/work/components/pageIcons.data.json`,
+  written by `node scripts/icons/page-icons.mjs` and fetched only when an icon is drawn (`pageIconSet.ts`).
+  The editor saves only a real change of the text: loading a page writes nothing. They are documents of
   `work_notes` with `kind: 'page'` and `parentId` (null at the top), so the notes' one changes-only listener reads them and the
   notes' rules already let Hamed write them — no new collection, no rules change; `useWorkLists` splits them off, so they never
   show among the notes. `domain/work/pages.ts` has the tree (children, the line above a page, everything inside one);
@@ -568,7 +571,8 @@ folder named in the layer list. What already broke a rule when it arrived is in 
   messages are made up: real ones carry names and account numbers. The page no longer shows the Shortcut's address and key
   (it was set up once; to set up another phone, read the key from `dashboard/sms_key` and post to `.../documents/sms_inbox`).
 - **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer tab is `FocusStage`: one card in three bands —
-  the task (`FocusTaskPicker`: today's open tasks only, `focusTaskOptions`), the clock (`FocusFaces`, drawing
+  the task (`FocusTaskPicker`: the Tasks page's own list, filters and order, `shared/work/useHubTasks`, without the finished ones; finishing the task on the timer ends its session into the break,
+  once across devices: `data/useEndForTask`, watched by `app/FocusTaskWatcher`), the clock (`FocusFaces`, drawing
   `ui/TimerFaces`: the pixel clock or the hourglass, shared with Home's card) under one status line, and a row of equal
   buttons (`FocusControls`) — with today's sessions listed beside it (`FocusToday`, from `domain/focus/today.ts`). The chart tab is `FocusAnalysis`. The pixel faces live in `ui/`: `PixelDigits`, `PixelClock`
   (the timer's clock), `PixelWallClock` (the Home clock, its emblems in `clockEmblems.ts`), sharing the geometry in `pixelClockFace.tsx`.

@@ -35,6 +35,10 @@
   --radius-card: 16px;
   --radius-modal: 18px;
   --radius-box: 10px;
+
+  /* The one column every screen is laid out in (`max-w-page`), so the room at the sides never changes between screens. A
+     page or a note may be read across the whole window instead (features/work/components/DocFrame). */
+  --container-page: 87.5rem;
 }
 
 /* A squircle (`corner-shape`, below) curves in far less than a circle of the same radius: where a browser draws only the
@@ -94,9 +98,8 @@
     /* ui/springPose.ts's SPRING, sampled so CSS can run the same physics. */
     --spring: linear(0, 0.079, 0.252, 0.45, 0.633, 0.782, 0.892, 0.966, 1.009, 1.031, 1.038, 1.037, 1.03, 1.023, 1.016, 1.01, 1.005, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1);
     --spring-duration: 0.8s;
-    /* Bead-blasted aluminum, measured off 4K frames of the reference film: per-pixel grain
-       with no direction, over soft light patches. Each tile is built for the tone it sits on. */
-    --grain-page: url('./textures/grain-page-light.png');
+    /* Bead-blasted aluminum, measured off 4K frames of the reference film: per-pixel grain with no direction, over soft
+       light patches. Only the big titles are cut from it; the page itself is one flat tone. */
     --grain-title: url('./textures/grain-title-on-light.png');
     --silver-high: #7C7C7C;
     /* The illustrations' paper shape: the page's silver, set on a card. */
@@ -116,9 +119,6 @@
     --pool-night-sky: #34343A;
     --pool-night-ring: #9A9AA2;
     --pool-moon: #F2EFE6;
-    --cloud-page:
-      radial-gradient(70% 60% at 15% 10%, #E4E4E4 0%, transparent 70%),
-      radial-gradient(60% 70% at 90% 85%, #C6C6C6 0%, transparent 70%);
     --cloud-title:
       radial-gradient(55% 120% at 20% 15%, #7C7C7C 0%, transparent 75%),
       radial-gradient(50% 120% at 85% 90%, #8E8E8E 0%, transparent 75%),
@@ -140,7 +140,6 @@
     --pomo-focus: var(--ink);
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
-    --grain-page: url('./textures/grain-page-dark.png');
     --grain-title: url('./textures/grain-title-on-dark.png');
     --silver-high: #F6F6F6;
     --icon-paper: #2C2C2C;
@@ -150,9 +149,6 @@
     --pool-water: #1A1A1A;
     --pool-sky: #6A6A6A;
     --pool-deep: #000000;
-    --cloud-page:
-      radial-gradient(70% 60% at 15% 10%, #1E1E1E 0%, transparent 70%),
-      radial-gradient(60% 70% at 90% 85%, #161616 0%, transparent 70%);
     --cloud-title:
       radial-gradient(55% 120% at 20% 15%, #F6F6F6 0%, transparent 75%),
       radial-gradient(50% 120% at 85% 90%, #E2E2E2 0%, transparent 75%),
@@ -168,24 +164,6 @@
     transition: background-color 0.3s ease, color 0.3s ease;
     cursor: none !important;
   }
-
-  /* The page's aluminum (grain and soft light patches), on a layer of its own that stays put behind everything.
-     It used to be the body's own background with `background-attachment: fixed`, which the browser can't keep on a
-     layer: every scroll, and every repaint of anything above it (a hand-drawn icon redrawing four times a second),
-     painted the whole thing again. Here it is painted once and the page moves over it. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: var(--grain-page), var(--cloud-page);
-    /* A 512px tile at 256 CSS px: one grain per device pixel on a Retina screen. */
-    background-size: 256px 256px, 100% 100%, 100% 100%;
-    will-change: transform;
-  }
-  /* A page you write on (a page, a note): flat paper, no grain or cloud (ui/usePlainPaper.ts). */
-  html.plain-paper body::before { background-image: none; }
 
   /* === TEXT SELECTION (brand highlight) === */
   ::selection {
@@ -265,6 +243,11 @@
     display: none;
     -webkit-appearance: none;
   }
+
+  /* Arabic: the tail of a final ر (and ز) reaches past the letter's own width, so a box that hugs its words and cuts what
+     spills over (a title cut with "…", a row that scrolls sideways) shaves it. Every such box keeps room at its end. A
+     base rule, so a padding class on the box still wins. */
+  html[lang='ar'] :is(.truncate, .overflow-x-auto) { padding-inline-end: 0.15em; }
 }
 
 /* The Arabic page: the Arabic digits, then Thmanyah, in every family — General Sans left in the list would still draw the
@@ -390,6 +373,15 @@
       right var(--spring-duration) var(--spring),
       background-color 0.2s ease,
       border-color 0.2s ease;
+  }
+  /* The same growing and giving way for a shape that holds a picture (the header's photo): the layer is the shape. */
+  .push-face {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((var(--reach-left, 0px) + var(--reach-right, 0px)) / -2);
+    right: calc((var(--reach-left, 0px) + var(--reach-right, 0px)) / -2);
+    transition: left var(--spring-duration) var(--spring), right var(--spring-duration) var(--spring);
   }
   /* Off goes silver, never a washed-out purple. */
   .btn:disabled {
@@ -599,13 +591,35 @@ html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible
 
 /* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
    lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
-/* A row of the pages list (PageLinks): the whole width is the link, lit under the pointer; its side cells hide on a phone. */
-.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: 10px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
-.page-row:hover, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
+/* A row of the pages list (PageLinks): the whole width is the link, lit under the pointer; its side cells hide on a phone,
+   and the last one ends where the row does. */
+.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
+.group:hover > .page-row, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
 .page-row-cell { flex-shrink: 0; font-size: 14px; color: var(--ink-mute); text-align: start; }
+.page-row-cell:last-child { text-align: end; }
+/* A row that can be deleted gives that end to its bin: the date steps aside under the pointer, and on a touch screen (where
+   the bin is always there) the row keeps room for both. */
+@media (hover: hover) { .group:hover > .page-row[data-deletable] .page-row-cell:last-child, .group:focus-within > .page-row[data-deletable] .page-row-cell:last-child { opacity: 0; } }
+@media (hover: none) { .page-row[data-deletable] { padding-inline-end: 3.5rem; } }
 @media (max-width: 640px) { .page-row-cell { display: none; } }
-/* A step of the way back on a page's top bar (DocFrame): plain words, a soft box under the pointer. */
-.doc-crumb { padding: 0.25rem 0.5rem; border-radius: 8px; font-size: 14px; line-height: 1.5rem; color: var(--ink-mute); transition: background-color 0.15s, color 0.15s; }
+
+/* === A page's title (features/work/components/DocHead): silver like every screen's, and typed into. The letters are painted
+   by a mirror under a see-through field, in the same box, so a long title wraps and the two never part. === */
+.doc-title-stack { display: grid; font-size: clamp(2.5rem, 4.5vw, 4rem); margin-inline: -0.25em; }
+html .doc-title-stack > .doc-title {
+  grid-area: 1 / 1; width: 100%; min-width: 0; margin: 0; padding: 0.08em 0.25em 0.16em;
+  font-family: var(--font-display, var(--font-sans)) !important; font-size: inherit; font-weight: 900; line-height: 1.45;
+  letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* What was written lines up with the page, whatever its first letter. */
+html[dir='rtl'] .doc-title-stack > .doc-title { text-align: right; }
+html[dir='ltr'] .doc-title-stack > .doc-title { text-align: left; }
+/* The mirror only paints. It has a layer of its own (`.text-silver`), which would put it over the field and take its clicks. */
+.doc-title-stack > span.doc-title { pointer-events: none; }
+.doc-title-stack > textarea.doc-title { position: relative; z-index: 1; }
+
+/* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
+   lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
 .note-editor { outline: none; min-height: 50vh; font-family: var(--font-sans); font-size: 1.1rem; line-height: 1.8; }
 .note-editor > * + * { margin-top: 0.55em; }
 .note-editor h1 { font-size: 1.95rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; margin-top: 1.5em; }
@@ -684,7 +698,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   /* iOS zooms into a field written smaller than this, and stays zoomed. */
   /* A page's title is far over 16 px already (no zoom to stop), and stays a title. */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.note-title), textarea, select { font-size: 16px !important; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea:not(.doc-title), select { font-size: 16px !important; }
   /* A finger needs 44px (docs/DESIGN-SPEC.md, D9): the shapes grow, the type stays. */
   .btn, .btn-sm { min-height: 2.75rem; }
   .btn-icon-sm, .btn-icon-md { --size: 2.75rem; }
@@ -722,6 +736,12 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   }
   :root { --sheet-gap: 8px; --sheet-round: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px)); }
   .phone-backdrop { display: block !important; }
+  /* While the keyboard is up (ui/useKeyboardInset) a sheet sits on it, inside what can still be seen, not under it. */
+  html[data-keyboard] .sheet-overlay { top: var(--visible-top); bottom: auto; height: var(--visible-height); padding-top: 8px; }
+  html[data-keyboard] .phone-sheet {
+    bottom: calc(var(--sheet-gap) + var(--keyboard)) !important;
+    max-height: min(60dvh, calc(var(--visible-height) - 16px)) !important;
+  }
 }
 .phone-backdrop { display: none; position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.45); }
 @keyframes sheetUp { from { translate: 0 calc(100% + 8px); } to { translate: 0 0; } }
@@ -755,8 +775,10 @@ html[lang='ar'] :is(.truncate, .leading-none) { line-height: 1.4; }
 /* The silver is painted through the letters: a tight line would cut off their dots and tails. The big titles are the one
    place Thmanyah Serif Text is used (D1). */
 html[lang='ar'] .text-silver { font-family: var(--font-display); line-height: 1.45; padding-block: 0.08em 0.16em; }
-/* A note's title is a page's big title: in Arabic it takes the display face too (D1), so a page reads as a page. */
-html[lang='ar'] .note-title { font-family: var(--font-display); font-weight: 700; }
+/* It is also painted only inside the box, and the tail of a final ر (or ز, و) reaches past the last letter's own width, so it
+   came out eaten. The box is given room at its sides, taken back by the margin (a centred title needs no margin). */
+html[lang='ar'] .text-silver { padding-inline: 0.25em; }
+html[lang='ar'] .text-silver:not(.mx-auto, .doc-title) { margin-inline: -0.25em; }
 @layer utilities {
   :where(html[lang='ar']) [class*='tracking-['] { letter-spacing: 0; }
   /* The small sizes as roles (D3): the labels and small text (10, 12 px in English) are "meta", 14 px; the 14 px controls and
@@ -767,7 +789,7 @@ html[lang='ar'] .note-title { font-family: var(--font-display); font-weight: 700
   :where(html[lang='ar']) :is(.text-\[14px\], .text-sm):not([class*='leading-']) { line-height: var(--leading-control); }
   @media (width >= 40rem) {
     :where(html[lang='ar']) :is(.sm\:text-\[10px\], .sm\:text-\[12px\]) { font-size: var(--text-meta); }
-    :where(html[lang='ar']) .sm\:text-\[14px\] { font-size: var(--text-control); }
+    :where(html[lang='ar']) :is(.sm\:text-\[14px\], .sm\:text-\[16px\]) { font-size: var(--text-control); }
   }
   @media (width >= 64rem) { :where(html[lang='ar']) .lg\:text-\[10px\] { font-size: var(--text-meta); } }
 

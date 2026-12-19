@@ -1,3 +1,4 @@
+import { LIST_CHOICE, LIST_PANEL } from '@/ui/menuStyle';
 import { isRtl } from '@/lib/lang';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -54,7 +55,7 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
         <ul
           ref={list}
           role="listbox"
-          className="fixed z-[10000] min-w-[130px] bg-paper-dark border border-ink/14 rounded-[20px] shadow-[0_12px_32px_rgba(0,0,0,0.18)] p-1"
+          className={`fixed z-[10000] min-w-[160px] ${LIST_PANEL} shadow-[0_12px_32px_rgba(0,0,0,0.18)]`}
           style={{ left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? 'visible' : 'hidden' }}
         >
           {TASK_STATUSES.map((s) => (
@@ -64,9 +65,10 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
                 role="option"
                 aria-selected={s.value === status}
                 onClick={(e) => { e.stopPropagation(); setOpen(false); if (s.value !== status) onPick(s.value); }}
-                className={`w-full text-start px-3.5 py-2 rounded-full cursor-pointer whitespace-nowrap font-mono-main text-[12px] uppercase tracking-[0.2em] font-bold transition-colors hover:bg-ink/5 ${s.value === status ? 'text-ink' : 'text-ink-mute'}`}
+                className={`${LIST_CHOICE} ${s.value === status ? 'text-ink' : 'text-ink-mute'}`}
               >
-                {s.value === status ? '● ' : '○ '}{s.label}
+                <span aria-hidden className="w-4 shrink-0 text-center">{s.value === status ? '●' : '○'}</span>
+                {s.label}
               </button>
             </li>
           ))}
