@@ -112,7 +112,7 @@ describe('guestStatus', () => {
     expect(guestStatus({ active: true, uid: 'g' }, null, now)).toBe('signed-in');
     expect(guestStatus({ active: true, uid: 'g' }, now - day, now)).toBe('in');
   });
-  it('goes back to signed in once the approval is 30 days old', () => {
-    expect(guestStatus({ active: true, uid: 'g' }, now - 31 * day, now)).toBe('signed-in');
+  it('goes back to signed in once the approval has run out', () => {
+    expect(guestStatus({ active: true, uid: 'g' }, now - (GUEST_APPROVAL_DAYS + 1) * day, now)).toBe('signed-in');
   });
 });

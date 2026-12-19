@@ -55,7 +55,7 @@ export interface Viewer {
 /** How long a code can be typed in. */
 export const CODE_LIFETIME_MS = 5 * 60 * 1000;
 /** How long a guest stays in after entering a code, before they need a new one. */
-export const GUEST_APPROVAL_DAYS = 30;
+export const GUEST_APPROVAL_DAYS = 90;
 /** Eight digits: guessing one inside its five minutes is hopeless. */
 export const CODE_LENGTH = 8;
 

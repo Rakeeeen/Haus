@@ -91,9 +91,9 @@ describe('what an approved guest may reach', () => {
     await assertSucceeds(getDoc(doc(guest(), 'members', EMAIL)));            // their own invitation
     await assertFails(getDoc(doc(guest(), 'members', 'someone@example.com'))); // nobody else's
   });
-  it('an approval older than 30 days no longer counts', async () => {
+  it('an approval older than 90 days no longer counts', async () => {
     await invite();
-    await seed((db) => setDoc(doc(db, 'guest_approvals', GUEST), { code: 'x', approvedAt: new Date(Date.now() - 31 * 864e5) }));
+    await seed((db) => setDoc(doc(db, 'guest_approvals', GUEST), { code: 'x', approvedAt: new Date(Date.now() - 91 * 864e5) }));
     await assertFails(setDoc(doc(guest(), 'users', GUEST, 'data', 'water'), { value: 1, updatedAt: 'x' }));
   });
   it('the owner reaches his dashboard; a stranger reaches nothing', async () => {

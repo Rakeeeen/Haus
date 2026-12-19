@@ -58,12 +58,12 @@ service cloud.firestore {
       return /databases/$(database)/documents/guest_codes/$(uid);
     }
 
-    // An invited guest who typed in a code Hamed gave them, less than 30 days ago (domain/access.ts
+    // An invited guest who typed in a code Hamed gave them, less than 90 days ago (domain/access.ts
     // writes the same number). Being invited alone gets a guest nothing but the right to ask for a code.
     function isApprovedGuest() {
       return isGuest()
         && exists(approvalPath(request.auth.uid))
-        && request.time < get(approvalPath(request.auth.uid)).data.approvedAt + duration.value(30, 'd');
+        && request.time < get(approvalPath(request.auth.uid)).data.approvedAt + duration.value(90, 'd');
     }
 
     // The signed-in person's own area, named by their uid: the owner, or a guest let in.
@@ -167,7 +167,7 @@ service cloud.firestore {
         && exists(codePath(uid))
         && request.resource.data.code == get(codePath(uid)).data.code
         && get(codePath(uid)).data.expiresAt > request.time.toMillis()
-        && (resource == null || request.time >= resource.data.approvedAt + duration.value(30, 'd'));
+        && (resource == null || request.time >= resource.data.approvedAt + duration.value(90, 'd'));
     }
 
     // ── Pausing Haus for everyone ─────────────────────────────────────────────────────

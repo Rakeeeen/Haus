@@ -353,7 +353,7 @@ sees `GuestCodeGate`: it asks (`guest_requests/{uid}`), Hamed's screen (`GuestCo
 one-time 8-digit code in `guest_codes/{uid}` — a document only he can read — shown for five minutes, and he tells it to the
 guest. The guest types it; `firestore.rules` itself compares it to the stored code (a rule can read a document the
 requester can't) and only then lets the guest create `guest_approvals/{uid}`. From then on every guest rule requires that
-approval (`isApprovedGuest`), valid 30 days (`GUEST_APPROVAL_DAYS` in `domain/access.ts` and the rules — change both).
+approval (`isApprovedGuest`), valid 90 days (`GUEST_APPROVAL_DAYS` in `domain/access.ts` and the rules — change both).
 Switching a guest off in the Guests list cuts them off at once. `AuthProvider` exposes this as `approved`.
 
 **`firestore.rules` is the real lock; the screens only follow it.** Everything is denied unless a rule allows it: the owner
