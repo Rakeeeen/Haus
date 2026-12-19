@@ -1,0 +1,31 @@
+import { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { useCardSelection } from '@/features/home/useCardSelection';
+import { useDockTouch } from '@/features/home/useDockTouch';
+import { useZenMode } from '@/features/home/useZenMode';
+import { stagePose } from '@/ui/springPose';
+import { useElementHeight, useMediaQuery } from '@/ui/useElementHeight';
+
+/** Home's middle: which card is up, zen mode, how the dock and the big card sit under a finger, and the card's height. */
+export function useHomeStage({ focusRunning, focusActive, beforeFajr, now }: { focusRunning: boolean; focusActive: boolean; beforeFajr: boolean; now: Date }) {
+  const reduceMotion = useReducedMotion();
+  const selection = useCardSelection({ focusRunning, beforeFajr, now });
+  const zen = useZenMode({ displayedCardId: selection.displayedCardId, focusActive, now });
+  const touch = useDockTouch();
+  const isLgUp = useMediaQuery('(min-width: 1024px)');
+  const still = reduceMotion || zen.zenActive;
+  const stage = stagePose(still ? null : touch.stageTouch, still ? null : touch.pressedCardId ? 'press' : touch.hoveredCardId ? 'hover' : null, isLgUp);
+
+  // The big card is as tall as the dock (and, in zen mode, as the whole column), measured, not hardcoded.
+  const dockRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
+  const dockHeight = useElementHeight(dockRef);
+  const mainHeight = useElementHeight(mainRef);
+  // Every mount starts with the dock unmeasured, so the first real height is a snap, not a "grows, then shrinks" on every
+  // visit. Set only after that first render has committed, so zen's own height changes (well after mount) still animate.
+  const heightSettledRef = useRef(false);
+  useEffect(() => { if (dockHeight !== null) heightSettledRef.current = true; }, [dockHeight]);
+
+  const cardHeight = (zen.zenActive ? (mainHeight ?? dockHeight) : dockHeight) ?? 740;
+  return { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight: heightSettledRef.current };
+}

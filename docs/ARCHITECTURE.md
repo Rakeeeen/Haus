@@ -134,7 +134,7 @@ whose height it changes passes `tallest` to `AppModal` so the switch stays put).
 `ui/Tabs.tsx` is page-level navigation (plain labels, a sliding line
 under the current one); `ui/FilterSelect.tsx` narrows a list or chart (a button
 that opens a short list that scrolls inside itself; `FilterMulti` in the same file keeps several
-choices at once). `ui/Form.tsx`'s `SelectMenu` is the same dropdown for a form field (never a native
+choices at once). `ui/SelectMenu.tsx` is the same dropdown for a form field (never a native
 `<select>`), and `ui/Avatar.tsx` is a person's round photo. Don't hand-roll a boxed segmented control again.
 
 **Tooltips.** A hover hint is `data-tip="…"` on any element — never the native `title` attribute. One
@@ -459,7 +459,7 @@ speculatively.
   under "Today" while today is inside it and is overdue only after its last day (`coversDay`, `lastDayOf`, `isOverdue`).
 - `lib/draftMemory.ts` keeps an unsaved **new** task or project in localStorage for ten minutes, and the form offers it
   again ("Picked up where you left off" / "Start over").
-- Dropdowns (`SelectMenu`, `SelectMulti` in `ui/Form.tsx`) are found by typing in the field itself; a long
+- Dropdowns (`SelectMenu`, `SelectMulti` in `ui/SelectMenu.tsx`, which open below their field, as tall as the room there: `ui/listPlace.ts`) are found by typing in the field itself; a long
   `FilterSelect`/`FilterMulti` gets a search box.
 
 ## One sound, no scrollbars, cards that ease

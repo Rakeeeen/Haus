@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconChevronRight as ChevronRight, IconPlus } from '@/ui/icons';
+import { IconPlus } from '@/ui/icons';
 import { formatEGP } from '@/domain/finance/money';
-import { countdownLabel, goldSummary, rankBanks, rankBuckets, sumOf, upcomingRenewals } from '@/domain/finance/insights';
+import { goldSummary, rankBanks, rankBuckets, sumOf } from '@/domain/finance/insights';
 import type { GoldPrices } from '@/domain/finance/insights';
 import type { Debt, FinanceBanks, FinanceBuckets, GoldAsset, Subscription } from '@/domain/finance/types';
 import { BANK_LABELS, BANK_VECTORS, BUCKET_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
@@ -10,6 +10,7 @@ import { EditButton } from '@/features/finance/components/lists';
 import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { sectionLabel } from '@/features/finance/components/labels';
+import { OverviewAside } from '@/features/finance/components/OverviewAside';
 import { tr, trStored } from '@/lib/i18n';
 
 export type FinanceTab = 'overview' | 'sms' | 'gold' | 'subscriptions' | 'debts' | 'logs';
@@ -29,17 +30,6 @@ const GridFill: React.FC<{ count: number }> = ({ count }) => {
     </>
   );
 };
-
-/** A quiet summary in the side column that opens its tab. */
-const Glance: React.FC<{ title: string; to: FinanceTab; onOpen: (tab: FinanceTab) => void; children: React.ReactNode }> = ({ title, to, onOpen, children }) => (
-  <button type="button" onClick={() => onOpen(to)} className="w-full text-start cursor-pointer group block">
-    <div className="flex items-center justify-between mb-4">
-      <span className={sectionLabel}>{title}</span>
-      <span className="text-ink-mute group-hover:text-ink transition-colors"><ChevronRight size={14} className="rtl:-scale-x-100" /></span>
-    </div>
-    {children}
-  </button>
-);
 
 /**
  * The first screen, kept calm: the total and what you do to it (withdraw, deposit, split an
@@ -71,8 +61,6 @@ export const OverviewTab: React.FC<{
   const goldValue = goldSummary(gold, goldPrices).value;
   const banksRanked = rankBanks(banks);
   const bucketsRanked = rankBuckets(buckets, bucketIds(bucketList), goldValue + thndrValue);
-  const upNext = upcomingRenewals(subscriptions, new Date(), 3);
-  const iOwe = debts.filter((d) => d.type === 'owed_by_me').sort((a, b) => b.amount - a.amount);
   const masked = (value: React.ReactNode, className = '', align?: 'start' | 'end') => (
     <MaskedValue disabled={!privacyMode} className={className} align={align}>{value}</MaskedValue>
   );
@@ -174,46 +162,7 @@ export const OverviewTab: React.FC<{
         </div>
       </section>
 
-      {/* In the margin: what's coming up, and what you owe */}
-      <div className="order-4 lg:col-start-3 lg:row-start-1">
-        <Glance title={tr('Up next')} to="subscriptions" onOpen={onOpenTab}>
-          {upNext.length === 0 ? (
-            <p className="font-mono-main text-xs text-ink-mute">{tr('No Payit yet.')}</p>
-          ) : (
-            <ul className="space-y-5">
-              {upNext.map(({ sub, daysLeft }) => (
-                <li key={sub.id} className="flex items-baseline justify-between gap-3">
-                  <div className="min-w-0">
-                    <p dir="auto" className="font-sans-main text-sm font-black truncate text-start">{sub.name}</p>
-                    <p className="font-mono-main text-[10px] font-bold mt-0.5" style={{ color: daysLeft <= 5 ? 'var(--rust)' : 'var(--ink)', opacity: daysLeft <= 5 ? 1 : 0.35 }}>
-                      {countdownLabel(daysLeft)}
-                    </p>
-                  </div>
-                  <span className="font-mono-main text-sm font-black shrink-0">{formatEGP(sub.cost)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Glance>
-      </div>
-
-      {iOwe.length > 0 && (
-        <div className="order-5 lg:col-start-3 lg:row-start-2">
-          <Glance title={tr('I owe')} to="debts" onOpen={onOpenTab}>
-            <ul className="space-y-5">
-              {iOwe.slice(0, 3).map((debt) => (
-                <li key={debt.id} className="flex items-baseline justify-between gap-3">
-                  <p dir="auto" className="font-sans-main text-sm font-black truncate text-start">{trStored(debt.personName)}</p>
-                  {masked(formatEGP(debt.amount), 'font-mono-main text-sm font-black shrink-0', 'end')}
-                </li>
-              ))}
-            </ul>
-            {iOwe.length > 3 && (
-              <p className="font-mono-main text-[10px] mt-4 text-ink-mute">+{iOwe.length - 3} {tr('more')}</p>
-            )}
-          </Glance>
-        </div>
-      )}
+      <OverviewAside subscriptions={subscriptions} debts={debts} masked={masked} onOpenTab={onOpenTab} />
     </div>
   );
 };

@@ -9,7 +9,7 @@ import {
 import type { Sprint, Task } from '@/domain/work/types';
 import { Button, IconButton } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
-import { SelectMulti } from '@/ui/Form';
+import { SelectMulti } from '@/ui/SelectMenu';
 import { IconPencil as Pencil, IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButton';

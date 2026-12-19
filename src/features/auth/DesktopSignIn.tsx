@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Button } from '@/ui/Button';
 import { googleTokensByPopup } from '@/data/auth';
 import { desktopCallbackUrl, type DesktopSignInRequest } from '@/domain/desktopSignIn';
-import { IconLogin } from '@/ui/icons';
-import { Boil, SketchSvg } from '@/ui/Sketch';
-import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { AuthError } from '@/features/auth/components/AuthError';
+import { AuthScreen } from '@/features/auth/components/AuthScreen';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 import { CustomCursor } from '@/ui/CustomCursor';
 import { tr } from '@/lib/i18n';
 
@@ -15,7 +15,6 @@ import { tr } from '@/lib/i18n';
 export const DesktopSignIn: React.FC<{ request: DesktopSignInRequest }> = ({ request }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Only the Mac app opens this page, so the app is on this Mac: the site stops offering it in this browser.
 
   const signIn = async () => {
     setBusy(true);
@@ -33,32 +32,12 @@ export const DesktopSignIn: React.FC<{ request: DesktopSignInRequest }> = ({ req
   const cancel = () => window.location.replace(desktopCallbackUrl(request, { error: 'cancelled' }));
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      {/* The system's cursor is hidden on every page (global.css): this one draws Haus's, as the app does. */}
-      <CustomCursor />
-      <div className="w-full max-w-md card p-10 md:p-12 text-center">
-        <div className="flex justify-center mb-8 text-ink">
-          <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
-        </div>
-        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-3">{tr('Haus for Mac')}</h1>
-        <p className="text-[12px] font-mono-main text-ink-mute mb-10">{tr('Sign in here, then go back to the app.')}</p>
-
-        {error && (
-          <div className="bg-rust/10 border border-rust text-rust text-[12px] font-black px-4 py-3 mb-8 rounded-box">{error}</div>
-        )}
-
-        <Button onClick={signIn} disabled={busy} className="w-full">
-          {busy ? (
-            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-          ) : (
-            <>
-              <IconLogin size={20} className="rtl:-scale-x-100" />
-              <span>{tr('CONTINUE WITH GOOGLE')}</span>
-            </>
-          )}
-        </Button>
-        <Button tone="ghost" size="sm" onClick={cancel} className="mt-6">{tr('Cancel')}</Button>
-      </div>
-    </div>
+    // The system's cursor is hidden on every page (global.css): this one draws Haus's, as the app does.
+    <AuthScreen title={tr('Haus for Mac')} gap="mb-3" corner={<CustomCursor />}>
+      <p className="text-[12px] font-mono-main text-ink-mute mb-10">{tr('Sign in here, then go back to the app.')}</p>
+      <AuthError message={error} />
+      <GoogleButton onClick={signIn} busy={busy} disabled={busy} />
+      <Button tone="ghost" size="sm" onClick={cancel} className="mt-6">{tr('Cancel')}</Button>
+    </AuthScreen>
   );
 };

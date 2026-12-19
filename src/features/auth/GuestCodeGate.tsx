@@ -6,8 +6,7 @@ import { enteredText } from '@/domain/activity';
 import { markEntered } from '@/features/auth/GuestEntered';
 import { CODE_LENGTH, firstNameOf, formatCode, normalizeCode } from '@/domain/access';
 import { Button } from '@/ui/Button';
-import { Boil, SketchSvg } from '@/ui/Sketch';
-import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { tr } from '@/lib/i18n';
 
 type State = 'asking' | 'waiting' | 'wrong' | 'error';
@@ -75,39 +74,33 @@ export const GuestCodeGate: React.FC<{ user: AuthUser }> = ({ user }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md card p-10 md:p-12 text-center">
-        <div className="flex justify-center mb-8 text-ink">
-          <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
-        </div>
-        <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">{tr('Enter code')}</h1>
-        <p className={`font-mono-main text-[12px] leading-relaxed mb-8 ${state === 'wrong' || state === 'error' ? 'text-rust' : 'text-ink-mute'}`}>
-          {MESSAGE[state]}
-        </p>
+    <AuthScreen title={tr('Enter code')}>
+      <p className={`font-mono-main text-[12px] leading-relaxed mb-8 ${state === 'wrong' || state === 'error' ? 'text-rust' : 'text-ink-mute'}`}>
+        {MESSAGE[state]}
+      </p>
 
-        <div className="flex flex-col gap-3">
-          {/* Always left to right and plain digits, whatever language the keyboard is in. */}
-          <input
-            ref={field}
-            value={formatCode(code)}
-            onChange={(e) => onType(e.target.value)}
-            dir="ltr"
-            lang="en"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            disabled={busy}
-            placeholder="0000 0000"
-            aria-label={tr('8-digit code')}
-            className="w-full text-center font-mono-main text-3xl font-black tracking-[0.2em] outline-none bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box px-4 py-4 disabled:opacity-60"
-          />
-          <p className="font-mono-main text-[10px] text-ink-mute h-4">{busy ? tr('Checking…') : ''}</p>
-          <div className="spring-group flex gap-3">
-            <Button tone="ghost" onClick={ask} disabled={busy || state === 'asking'} className="flex-1">{tr('Ask again')}</Button>
-            <Button tone="outline" onClick={() => signOutUser()} className="flex-1">{tr('Sign out')}</Button>
-          </div>
+      <div className="flex flex-col gap-3">
+        {/* Always left to right and plain digits, whatever language the keyboard is in. */}
+        <input
+          ref={field}
+          value={formatCode(code)}
+          onChange={(e) => onType(e.target.value)}
+          dir="ltr"
+          lang="en"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          disabled={busy}
+          placeholder="0000 0000"
+          aria-label={tr('8-digit code')}
+          className="w-full text-center font-mono-main text-3xl font-black tracking-[0.2em] outline-none bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box px-4 py-4 disabled:opacity-60"
+        />
+        <p className="font-mono-main text-[10px] text-ink-mute h-4">{busy ? tr('Checking…') : ''}</p>
+        <div className="spring-group flex gap-3">
+          <Button tone="ghost" onClick={ask} disabled={busy || state === 'asking'} className="flex-1">{tr('Ask again')}</Button>
+          <Button tone="outline" onClick={() => signOutUser()} className="flex-1">{tr('Sign out')}</Button>
         </div>
       </div>
-    </div>
+    </AuthScreen>
   );
 };

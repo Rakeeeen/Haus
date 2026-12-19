@@ -3,24 +3,17 @@ import { HomeDialogs, type HomeDialog } from '@/features/home/HomeDialogs';
 import { useHomeFocus } from '@/features/home/useHomeFocus';
 import { useHomeWater } from '@/features/home/useHomeWater';
 import { PageFrame } from '@/ui/PageFrame';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NAME } from '@/constants/brand';
-import { SPRING, stagePose } from '@/ui/springPose';
-import { PixelDateTile } from '@/ui/PixelCalendar';
-import { useElementHeight, useMediaQuery } from '@/ui/useElementHeight';
+import { useMediaQuery } from '@/ui/useElementHeight';
 import { signOutUser } from '@/data/auth';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
-import { useFridayGate } from '@/data/useFridayGate';
 import { useGuests } from '@/data/useMembers';
 import { usePrayer } from '@/data/usePrayer';
 import { useWeather } from '@/data/useWeather';
 import type { Viewer } from '@/domain/access';
-import { extraClocksFor, getClockParts, HOME_TIME_ZONE, type WorldClockId } from '@/domain/clock';
-import { emailHash } from '@/lib/hashText';
+import { getClockParts, HOME_TIME_ZONE } from '@/domain/clock';
 import { computeNextPrayer, getDayMoments } from '@/domain/devotion/prayer';
-import { isFocusNightLockedFor } from '@/domain/dayRules';
-import { getDateParts } from '@/domain/month';
 import { lookerKey, peopleOf } from '@/domain/work/people';
 import type { Task } from '@/domain/work/types';
 import { BigCard } from '@/features/home/BigCard';
@@ -32,14 +25,15 @@ import { FingerprintModal } from '@/features/home/FingerprintModal';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { useSystemStatus } from '@/data/useSystemStatus';
 import { useAvatar } from '@/features/home/useAvatar';
-import { useCardSelection } from '@/features/home/useCardSelection';
 import { useDailySnapshot } from '@/features/home/useDailySnapshot';
-import { useDockTouch } from '@/features/home/useDockTouch';
 import { useGreeting } from '@/features/home/useGreeting';
 import { useHomeTasks } from '@/features/home/useHomeTasks';
 import { useNow } from '@/ui/useNow';
-import { useZenMode } from '@/features/home/useZenMode';
 import { useSwipeCards } from '@/features/home/useSwipeCards';
+import { HomeFooter } from '@/features/home/HomeFooter';
+import { useExtraClocks } from '@/features/home/useExtraClocks';
+import { useHomeStage } from '@/features/home/useHomeStage';
+import { useHomeFocusCard } from '@/features/home/useHomeFocusCard';
 
 interface HomeProps {
   navigate: (to: string) => void;
@@ -49,19 +43,12 @@ interface HomeProps {
 
 /**
  * Home: the greeting line, the dock of small cards on the left, the big card, and today's date. This file only wires the
- * pieces together — each has a file of its own beside it: `useGreeting`, `useDailySnapshot`, `useCardSelection`,
- * `useZenMode`, `useDockTouch` (the logic), and `HomeHeader`, `Dock`, `BigCard`, `FingerprintModal` (the parts).
+ * pieces together — each has a file of its own beside it: `useGreeting`, `useDailySnapshot`, `useHomeStage` (the logic:
+ * which card, zen mode, the dock under a finger), and `HomeHeader`, `Dock`, `BigCard`, `HomeFooter` (the parts).
  */
 export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const isOwner = viewer.role === 'owner';
-  // Clocks given to one person: matched on the hash of their email, worked out once.
-  const [extraClocks, setExtraClocks] = useState<WorldClockId[]>([]);
-  useEffect(() => {
-    let current = true;
-    void emailHash(viewer.email).then((hash) => { if (current) setExtraClocks(extraClocksFor(hash)); });
-    return () => { current = false; };
-  }, [viewer.email]);
-  const reduceMotion = useReducedMotion();
+  const extraClocks = useExtraClocks(viewer.email);
   const now = useNow();
   useEffect(() => { document.title = NAME; }, []);
 
@@ -84,10 +71,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const { glasses } = water;
   const weather = useWeather();
   const { dailyHistory, todayKey, journalEntry } = useDailySnapshot(glasses, focus.minutes, now);
-  // A new focus session can't start between Isha and Fajr (the Pomodoro page enforces the same; the card's Start is a second way in).
-  const focusNightLocked = isFocusNightLockedFor(role, times, now);
-  const { friday, includedToday } = useFridayGate(now);
-  const focusFridayLocked = friday && !includedToday;
+  const focusCard = useHomeFocusCard(focus, role, times, now);
   const beforeFajr = now.getTime() < getDayMoments(times, now).fajr;
   const clock = getClockParts(HOME_TIME_ZONE, now);
 
@@ -114,26 +98,9 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const handleLogout = () => (focus.running ? setDialog('logout') : void signOutUser());
 
   // ── The dock and the big card ──────────────────────────────────────────────────────────────────
-  const selection = useCardSelection({ focusRunning: focus.running, beforeFajr, now });
+  const { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight } =
+    useHomeStage({ focusRunning: focus.running, focusActive: pomodoro.mode === 'focus' && focus.running, beforeFajr, now });
   const { displayedCardId } = selection;
-  const zen = useZenMode({ displayedCardId, focusActive: pomodoro.mode === 'focus' && focus.running, now });
-  const touch = useDockTouch();
-  const isLgUp = useMediaQuery('(min-width: 1024px)');
-  const stage = stagePose(
-    reduceMotion || zen.zenActive ? null : touch.stageTouch,
-    reduceMotion || zen.zenActive ? null : touch.pressedCardId ? 'press' : touch.hoveredCardId ? 'hover' : null,
-    isLgUp,
-  );
-
-  // The big card is as tall as the dock (and, in zen mode, as the whole column), measured, not hardcoded.
-  const dockRef = useRef<HTMLDivElement>(null);
-  const mainRef = useRef<HTMLDivElement>(null);
-  const dockHeight = useElementHeight(dockRef);
-  const mainHeight = useElementHeight(mainRef);
-  // Every mount starts with the dock unmeasured, so the first real height is a snap, not a "grows, then shrinks" on every
-  // visit. Set only after that first render has committed, so zen's own height changes (well after mount) still animate.
-  const heightSettledRef = useRef(false);
-  useEffect(() => { if (dockHeight !== null) heightSettledRef.current = true; }, [dockHeight]);
 
   const dockCards = buildDockCards({
     isOwner,
@@ -195,8 +162,8 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         <BigCard
           stage={stage}
           isLgUp={isLgUp}
-          height={(zen.zenActive ? (mainHeight ?? dockHeight) : dockHeight) ?? 740}
-          animateHeight={heightSettledRef.current}
+          height={cardHeight}
+          animateHeight={animateHeight}
           touch={touch}
           zenActive={zen.zenActive}
           zenEdgeArmed={zen.zenEdgeArmed}
@@ -208,13 +175,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
           <BigCardBody
             card={displayedCardId}
             water={{ glasses: water.dayGlasses, fillLevel: water.fillLevel, locked: water.locked, onAddGlass: water.addCup }}
-            focus={{
-              running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode,
-              overtimeSeconds: pomodoro.overtime, timeLeft: pomodoro.timeLeft, totalSecs: focus.totalSecs,
-              onResume: (e) => { e.stopPropagation(); pomodoro.start(); },
-              focusMinutes: focus.minutes, focusHours: focus.hours, nightLocked: focusNightLocked, fridayLocked: focusFridayLocked,
-              onStart: (e) => { e.stopPropagation(); if (!focusNightLocked && !focusFridayLocked) pomodoro.start(); },
-            }}
+            focus={focusCard}
             tasks={{ today: dueToday, blockOf, oldTask, ready: !!work?.ready, cheer, projectName, peopleOf: peopleOfTask, onFinish: (task) => work?.setTaskStatus(task, 'done'), onContextMenu: onTaskMenu }}
             totalPhysical={totalPhysical}
             time={{ clock, extraClocks }}
@@ -222,17 +183,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         </BigCard>
       </main>
 
-      {/* Today's date, centred in whatever room is left under the big card. It fades with the dock in zen mode, on the same
-          spring; it needn't collapse its own height, since zen's height comes from measuring `main`, not from the footer. */}
-      <motion.footer
-        className="w-full max-w-page mx-auto flex-1 flex items-center justify-center overflow-hidden pt-6 sm:pt-10 max-sm:min-h-[132px] max-sm:touch-pan-y max-sm:select-none"
-        {...(isPhone ? swipe : {})}
-        initial={false}
-        animate={{ opacity: zen.zenActive ? 0 : 1, scale: zen.zenActive ? 0.92 : 1, y: stage.footerShift }}
-        transition={{ ...SPRING, opacity: { duration: 0.2 } }}
-      >
-        <PixelDateTile date={getDateParts(now)} width="clamp(56px, 5.5vw, 76px)" />
-      </motion.footer>
+      <HomeFooter now={now} hidden={zen.zenActive} shift={stage.footerShift} swipe={isPhone ? swipe : undefined} />
 
       {isPhone && (
         <PhoneDock cards={dockCards} activeCardId={selection.activeCardId} clock={clock} totalPhysical={totalPhysical} onPick={selection.pickCard} onOpen={openCard} />

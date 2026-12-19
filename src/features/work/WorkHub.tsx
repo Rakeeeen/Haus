@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { whoseOptions } from '@/domain/work/whose';
-import { Avatar } from '@/ui/Avatar';
+import { AvatarStack } from '@/ui/AvatarStack';
 import { manyOf } from '@/lib/useStoredState';
 import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
@@ -98,9 +98,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                     <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</p>
                     {task.date && <p className="font-mono-main text-[12px] tracking-wider text-ink-mute">{shortDate(task.date)}</p>}
                   </div>
-                  <div className={`flex -space-x-1.5 shrink-0 ${editor.personOf(task).length < 2 ? 'max-sm:hidden' : ''}`}>
-                    {editor.personOf(task).slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={22} className="ring-2 ring-[var(--paper-dark)]" />)}
-                  </div>
+                  <AvatarStack people={editor.personOf(task)} size={22} className={editor.personOf(task).length < 2 ? 'max-sm:hidden' : ''} />
                   {projectLabel(task, projectName) && <Chip tone="neutral" className="max-sm:!hidden max-w-[180px] !normal-case !tracking-normal"><span dir="auto" className="truncate">{projectLabel(task, projectName)}</span></Chip>}
                   {(task.status !== 'todo' || canEditTask(task)) && <StatusPicker status={task.status} editable={canEditTask(task)} onPick={(next) => setTaskStatus(task, next)} />}
                   {dayBlocks && <BlockMark place={place ?? null} open={isOpen(task)} />}

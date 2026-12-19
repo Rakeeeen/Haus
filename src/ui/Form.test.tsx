@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { ChooseRow, SelectMenu, SelectMulti, type MenuOption } from '@/ui/Form';
+import { ChooseRow } from '@/ui/Form';
+import { SelectMenu, SelectMulti, type MenuOption } from '@/ui/SelectMenu';
 
 const PROJECTS: MenuOption[] = [
   { value: '', label: 'No project' },

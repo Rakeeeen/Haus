@@ -21,6 +21,7 @@ import { WaterAnalytics } from '@/features/water/WaterAnalytics';
 import { Tabs } from '@/ui/Tabs';
 import { tr, byLang } from '@/lib/i18n';
 import { arabicCount, GLASS } from '@/domain/arabicCount';
+import { PageColumn } from '@/ui/PageColumn';
 
 interface WaterProps {
   navigate: (to: string) => void;
@@ -100,7 +101,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
       />
 
       {/* MAIN CONTENT */}
-      <main className="w-full max-w-page mx-auto flex flex-col gap-6">
+      <PageColumn>
 
         {tab === 'water' && (<>
         {/* The pool: the day's glasses as rings in water, and what to do about it beside it. */}
@@ -163,7 +164,7 @@ export const Water: React.FC<WaterProps> = ({ navigate }) => {
         </>)}
         {tab === 'analytics' && <WaterAnalytics history={history} glasses={glasses} goal={goal} />}
 
-      </main>
+      </PageColumn>
     </PageFrame>
   );
 };

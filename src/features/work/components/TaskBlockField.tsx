@@ -2,7 +2,8 @@ import React from 'react';
 import { useBlocks } from '@/data/useBlocks';
 import { blockPickingDay, blocksOn, blockTime, findBlock } from '@/domain/work/blocks';
 import { dayKey } from '@/domain/work/tasks';
-import { Field, SelectMenu } from '@/ui/Form';
+import { Field } from '@/ui/Form';
+import { SelectMenu } from '@/ui/SelectMenu';
 import { shortDate } from '@/features/work/components/chips';
 import { tr } from '@/lib/i18n';
 

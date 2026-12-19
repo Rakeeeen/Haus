@@ -4,7 +4,7 @@ import { useWorkOptional } from '@/data/useWork';
 import { focusTaskOptions } from '@/domain/focus/taskTime';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import { useHubTasks } from '@/shared/work/useHubTasks';
-import { SelectMenu } from '@/ui/Form';
+import { SelectMenu } from '@/ui/SelectMenu';
 import { tr } from '@/lib/i18n';
 
 /** Which task the session is on — the timer card's first band, changeable at any time. Nothing where there is no work side. */

@@ -5,7 +5,8 @@ import type { Sprint } from '@/domain/work/types';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
-import { Field, SelectMenu, TextArea, TextInput, type MenuOption } from '@/ui/Form';
+import { Field, TextArea, TextInput } from '@/ui/Form';
+import { SelectMenu, type MenuOption } from '@/ui/SelectMenu';
 import { tr } from '@/lib/i18n';
 
 /** A sprint being changed, or a new one (of `projectId` when the screen already knows which). */

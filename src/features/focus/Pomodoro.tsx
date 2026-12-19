@@ -6,6 +6,7 @@ import { Tabs } from '@/ui/Tabs';
 import { FocusAnalysis } from '@/features/focus/FocusAnalysis';
 import { FocusStage } from '@/features/focus/FocusStage';
 import { tr } from '@/lib/i18n';
+import { PageColumn } from '@/ui/PageColumn';
 
 const PAGE_TABS = [{ value: 'focus', label: tr('Focus Time') }, { value: 'analysis', label: tr('Analysis') }] as const;
 
@@ -22,10 +23,10 @@ export const Pomodoro: React.FC<{ navigate: (to: string) => void }> = ({ navigat
         navigate={navigate}
         aside={<Tabs layoutId="pomodoroTab" ruled value={tab} onChange={setTab} options={PAGE_TABS} className="md:mb-1" />}
       />
-      <main className="w-full max-w-page mx-auto flex flex-col gap-6">
+      <PageColumn>
         {tab === 'focus' && <FocusStage />}
         {tab === 'analysis' && <FocusAnalysis />}
-      </main>
+      </PageColumn>
     </PageFrame>
   );
 };

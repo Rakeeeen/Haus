@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Button } from '@/ui/Button';
 import { signInWithGoogle, signInWithGoogleTokens, type GoogleTokens } from '@/data/auth';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 import { ThemeButton } from '@/ui/ThemeButton';
-import { IconLogin } from '@/ui/icons';
-import { Boil, SketchSvg } from '@/ui/Sketch';
-import { LOCK_ICON } from '@/ui/sketchIcons.data';
+import { AuthError } from '@/features/auth/components/AuthError';
+import { AuthScreen } from '@/features/auth/components/AuthScreen';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 import { tr } from '@/lib/i18n';
 
 export const Login: React.FC = () => {
@@ -30,41 +29,10 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden transition-colors duration-300">
-      {/* Theme toggle */}
-      <ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />
-      
-      <div className="w-full max-w-md card p-10 md:p-12 relative z-10 text-center">
-        <div className="flex justify-center mb-8">
-          <div className="w-14 h-14 flex items-center justify-center text-ink">
-            <SketchSvg size={52}><Boil frames={LOCK_ICON.frames} /></SketchSvg>
-          </div>
-        </div>
-        
-        <div className="mb-10">
-          <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight">{tr('Vault gatekeeper')}</h1>
-        </div>
-
-        {error && (
-          <div className="bg-rust/10 border border-rust text-rust text-[12px] font-black px-4 py-3 mb-8 rounded-box">
-             {error}
-          </div>
-        )}
-
-        {/* In the Mac app it stays clickable while it waits: a browser tab closed by mistake is opened again. */}
-        <Button onClick={handleGoogleLogin} disabled={loading && !isDesktopApp()} className="w-full">
-          {loading && isDesktopApp() ? (
-            <span>{tr('FINISH IN YOUR BROWSER…')}</span>
-          ) : loading ? (
-             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-          ) : (
-            <>
-              <IconLogin size={20} className="rtl:-scale-x-100" />
-              <span>{tr('CONTINUE WITH GOOGLE')}</span>
-            </>
-          )}
-        </Button>
-      </div>
-    </div>
+    <AuthScreen title={tr('Vault gatekeeper')} gap="mb-10" corner={<ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />}>
+      <AuthError message={error} />
+      {/* In the Mac app it stays clickable while it waits: a browser tab closed by mistake is opened again. */}
+      <GoogleButton onClick={handleGoogleLogin} busy={loading} disabled={loading && !isDesktopApp()} waiting={isDesktopApp() ? tr('FINISH IN YOUR BROWSER…') : undefined} />
+    </AuthScreen>
   );
 };

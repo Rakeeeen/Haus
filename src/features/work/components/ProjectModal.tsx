@@ -2,58 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
-import { ChooseRow, Field, SelectMenu, SelectMulti, TextInput } from '@/ui/Form';
-import { clearDraft, loadDraft, saveDraft } from '@/lib/draftMemory';
+import { ChooseRow, Field, TextInput } from '@/ui/Form';
+import { SelectMenu, SelectMulti } from '@/ui/SelectMenu';
 import { PRIORITY_COLOR } from '@/features/work/components/chips';
 import { PROJECT_STATUSES } from '@/domain/work/projects';
 import { PRIORITIES } from '@/domain/work/tasks';
 import type { Invitation } from '@/domain/access';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import type { Priority, Project, ProjectStatus } from '@/domain/work/types';
+import { finishedProjectDraft, projectDraftProblem, signedInGuests, type ProjectDraft, type ProjectEditing } from '@/domain/work/projectDraft';
+import { useProjectDraft } from '@/features/work/components/useProjectDraft';
 import { tr, shownName } from '@/lib/i18n';
 
-export type ProjectEditing = { kind: 'edit'; project: Project; client: string | null } | { kind: 'new'; client: string | null };
-
-export interface ProjectDraft {
-  name: string;
-  status: ProjectStatus;
-  priority: Priority | null;
-  /** The project's leads as names, joined (what cards and tables show); written from `leads` and `leadExtra` on save. */
-  lead: string | null;
-  /** Who leads it: Hamed (`OWNER_KEY`) and guests by uid. Every guest here also runs the project (is an admin) and is on it. */
-  leads: string[];
-  /** Names in an older project's `lead` that match nobody Hamed has invited: kept as they were. */
-  leadExtra: string[];
-  date: string | null;
-  endDate: string | null;
-  client: string | null;
-  /** The guests on the project, and whether they see everyone's tasks in it. */
-  memberUids: string[];
-  guestsSeeAll: boolean;
-  /** The members who run the project with Hamed: the guests among the leads (each is also in `memberUids`). */
-  adminUids: string[];
-  /** The names and photos of the members (and Hamed), written onto the project so a guest can name who a task is for. */
-  memberProfiles: Project['memberProfiles'];
-}
-
-/** What the form starts with: the project being changed, or a new one (led by Hamed unless told otherwise). */
-function draftOf(editing: ProjectEditing, owner: { name: string }, guests: readonly Invitation[]): ProjectDraft {
-  const p = editing.kind === 'edit' ? editing.project : null;
-  // The leads: the project's admins, Hamed if his name is in `lead`; a new project is led by Hamed. Other names in an older `lead` are kept as text.
-  const named = (p?.lead ?? '').split(',').map((n) => n.trim()).filter(Boolean);
-  const knownNames = new Map<string, string>([[owner.name, OWNER_KEY], ...guests.filter((g) => g.uid).map((g) => [g.name || g.email, g.uid as string] as const)]);
-  const fromNames = named.map((n) => knownNames.get(n)).filter((k): k is string => !!k);
-  const leads = p ? [...new Set([...fromNames, ...(p.adminUids ?? [])])] : [OWNER_KEY];
-  const leadExtra = named.filter((n) => !knownNames.has(n));
-  return {
-    name: p?.name ?? '', status: p?.status ?? 'active', priority: p?.priority ?? null,
-    lead: p?.lead ?? owner.name, leads, leadExtra, date: p?.date ?? null, endDate: p?.endDate ?? null, client: editing.client,
-    memberUids: p?.memberUids ?? [], guestsSeeAll: p?.guestsSeeAll ?? false, adminUids: p?.adminUids ?? [], memberProfiles: p?.memberProfiles ?? {},
-  };
-}
+export type { ProjectDraft, ProjectEditing };
 
 const NEW = '__new__';
-const DRAFT_KEY = 'work_project_draft';
 
 /** Making or changing a project. Who it is for (the client) is written to the owner-only record, never to the project. */
 export const ProjectModal: React.FC<{
@@ -69,50 +32,21 @@ export const ProjectModal: React.FC<{
   onSave: (editing: ProjectEditing, draft: ProjectDraft) => Promise<void>;
   onDelete: (project: Project) => Promise<void>;
 }> = ({ editing, clients, guests, owner, limited = false, onClose, onSave, onDelete }) => {
-  const [draft, setDraft] = useState<ProjectDraft | null>(null);
+  const { draft, set, setLeads, setMembers, restored, startOver, forget } = useProjectDraft(editing, owner, guests);
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
   const [error, setError] = useState('');
   /** Typing the name of a client who is not in the list yet. */
   const [newClient, setNewClient] = useState(false);
 
-  const [restored, setRestored] = useState(false);
+  useEffect(() => { setSure(false); setError(''); setNewClient(false); }, [editing]);
 
-  useEffect(() => {
-    if (!editing) { setDraft(null); return; }
-    const fresh = draftOf(editing, owner, guests);
-    // A new project closed by accident comes back as it was left, for a few minutes.
-    const saved = editing.kind === 'new' ? loadDraft<ProjectDraft>(DRAFT_KEY) : null;
-    const keep = !!saved && !!saved.name.trim();
-    setDraft(keep ? { ...fresh, ...saved } : fresh);
-    setRestored(keep);
-    setSure(false);
-    setError('');
-    setNewClient(false);
-  }, [editing]);
-
-  // Remembered as it is typed (a new project only).
-  useEffect(() => {
-    if (editing?.kind === 'new' && draft && (draft.name.trim() || draft.client)) saveDraft(DRAFT_KEY, draft);
-  }, [draft, editing]);
-
-  // Everyone who can lead a project: Hamed and the guests he has invited (a guest is on the list once they have signed in).
-  const signedIn = guests.filter((g) => !!g.uid && g.active !== false);
-  const personOf = (key: string) => (key === OWNER_KEY ? owner.name : signedIn.find((g) => g.uid === key)?.name || signedIn.find((g) => g.uid === key)?.email || '');
   // Who can lead: Hamed and the guests who have signed in. A guest who leads is on the project and runs it.
+  const signedIn = signedInGuests(guests);
   const leadOptions = [
     { value: OWNER_KEY, label: shownName(owner.name), photoUrl: owner.photoUrl, withAvatar: true },
     ...signedIn.map((g) => ({ value: g.uid as string, label: g.name || g.email, photoUrl: g.photoUrl, withAvatar: true })),
   ];
-  const setLeads = (leads: string[]) => setDraft((d) => {
-    if (!d) return d;
-    const guestLeads = leads.filter((k) => k !== OWNER_KEY);
-    return { ...d, leads, adminUids: guestLeads, memberUids: [...new Set([...d.memberUids, ...guestLeads])] };
-  });
-  // A guest who leads can't be taken off the project from the members list without ceasing to lead first.
-  const setMembers = (members: string[]) => setDraft((d) => (d ? { ...d, memberUids: [...new Set([...members, ...d.leads.filter((k) => k !== OWNER_KEY)])] } : d));
-
-  const set = <K extends keyof ProjectDraft>(key: K, value: ProjectDraft[K]) => setDraft((d) => (d ? { ...d, [key]: value } : d));
 
   const run = async (job: () => Promise<void>) => {
     setBusy(true);
@@ -123,16 +57,9 @@ export const ProjectModal: React.FC<{
 
   const save = () => {
     if (!draft || !editing) return;
-    if (!draft.name.trim()) { setError(tr('Give the project a name')); return; }
-    if (draft.date && draft.endDate && draft.endDate < draft.date) { setError(tr('The end is before the start')); return; }
-    // Who is on the project is written with their names and photos, so a guest (who can't read the guest list) can name them.
-    const named = Object.fromEntries([
-      [OWNER_KEY, { name: owner.name, photoUrl: owner.photoUrl }],
-      ...signedIn.filter((g) => draft.memberUids.includes(g.uid as string)).map((g) => [g.uid as string, { name: g.name || g.email, photoUrl: g.photoUrl ?? null }] as const),
-    ]);
-    const adminUids = draft.leads.filter((k) => k !== OWNER_KEY && draft.memberUids.includes(k));
-    const lead = [...draft.leads.map(personOf).filter(Boolean), ...draft.leadExtra].join(', ') || null;
-    run(async () => { await onSave(editing, { ...draft, lead, adminUids, memberProfiles: named, name: draft.name.trim() }); clearDraft(DRAFT_KEY); onClose(); });
+    const problem = projectDraftProblem(draft);
+    if (problem) { setError(problem === 'no-name' ? tr('Give the project a name') : tr('The end is before the start')); return; }
+    run(async () => { await onSave(editing, finishedProjectDraft(draft, owner, guests)); forget(); onClose(); });
   };
 
   return (
@@ -142,7 +69,7 @@ export const ProjectModal: React.FC<{
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">
               <span>{tr('Picked up where you left off.')}</span>
-              <Button tone="ghost" size="sm" onClick={() => { clearDraft(DRAFT_KEY); setRestored(false); setDraft(draftOf(editing, owner, guests)); }}>{tr('Start over')}</Button>
+              <Button tone="ghost" size="sm" onClick={startOver}>{tr('Start over')}</Button>
             </div>
           )}
           <Field label={tr('Name')}>

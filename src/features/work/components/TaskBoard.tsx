@@ -6,7 +6,7 @@ import {
 import { projectLabel } from '@/domain/work/projects';
 import { groupByStatus, isOpen, isOverdue, dayKey, TASK_STATUSES } from '@/domain/work/tasks';
 import type { Task, TaskStatus } from '@/domain/work/types';
-import { Avatar } from '@/ui/Avatar';
+import { AvatarStack } from '@/ui/AvatarStack';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
@@ -55,9 +55,7 @@ const TaskCard: React.FC<{
           <span className="ms-auto flex items-center gap-2 shrink-0">
             {place && <BlockMark place={place} open={isOpen(task)} />}
             {people.length > 0 && (
-              <span role="img" aria-label={names} data-tip={names} className="flex items-center -space-x-1.5 rtl:space-x-reverse">
-                {people.slice(0, 3).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={24} className="ring-2 ring-[var(--paper-dark)]" />)}
-              </span>
+              <AvatarStack people={people} label={names} />
             )}
           </span>
         </div>

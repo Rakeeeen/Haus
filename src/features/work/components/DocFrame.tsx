@@ -3,6 +3,7 @@ import { Breadcrumbs, type Crumb } from '@/ui/Breadcrumbs';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import { IconButton } from '@/ui/Button';
 import { PageFrame } from '@/ui/PageFrame';
+import { usePlainPaper } from '@/ui/usePlainPaper';
 import { IconMoreHorizontal } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
@@ -21,6 +22,7 @@ export const DocFrame: React.FC<{
   wide?: boolean;
   children: React.ReactNode;
 }> = ({ crumbs, navigate, status, actions, wide = false, children }) => {
+  usePlainPaper();
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect();

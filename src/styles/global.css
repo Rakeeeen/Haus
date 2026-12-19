@@ -98,8 +98,9 @@
     /* ui/springPose.ts's SPRING, sampled so CSS can run the same physics. */
     --spring: linear(0, 0.079, 0.252, 0.45, 0.633, 0.782, 0.892, 0.966, 1.009, 1.031, 1.038, 1.037, 1.03, 1.023, 1.016, 1.01, 1.005, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1);
     --spring-duration: 0.8s;
-    /* Bead-blasted aluminum, measured off 4K frames of the reference film: per-pixel grain with no direction, over soft
-       light patches. Only the big titles are cut from it; the page itself is one flat tone. */
+    /* Bead-blasted aluminum, measured off 4K frames of the reference film: per-pixel grain with no direction, on the page
+       and in the big titles. Each tile is built for the tone it sits on. */
+    --grain-page: url('./textures/grain-page-light.png');
     --grain-title: url('./textures/grain-title-on-light.png');
     --silver-high: #7C7C7C;
     /* The illustrations' paper shape: the page's silver, set on a card. */
@@ -140,6 +141,7 @@
     --pomo-focus: var(--ink);
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
+    --grain-page: url('./textures/grain-page-dark.png');
     --grain-title: url('./textures/grain-title-on-dark.png');
     --silver-high: #F6F6F6;
     --icon-paper: #2C2C2C;
@@ -164,6 +166,22 @@
     transition: background-color 0.3s ease, color 0.3s ease;
     cursor: none !important;
   }
+
+  /* The page's grain, on a layer of its own that stays put behind everything: painted once, and the page moves over it
+     (as the body's own fixed background, every scroll and every redrawn icon painted the whole thing again). */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--grain-page);
+    /* A 512px tile at 256 CSS px: one grain per device pixel on a Retina screen. */
+    background-size: 256px 256px;
+    will-change: transform;
+  }
+  /* A page you write on (a page, a note): flat paper (ui/usePlainPaper.ts). */
+  html.plain-paper body::before { background-image: none; }
 
   /* === TEXT SELECTION (brand highlight) === */
   ::selection {

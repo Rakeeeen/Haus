@@ -1,7 +1,8 @@
 import React from 'react';
 import { sprintTitle, sortSprints } from '@/domain/work/sprints';
 import type { Project, Sprint } from '@/domain/work/types';
-import { Field, SelectMenu } from '@/ui/Form';
+import { Field } from '@/ui/Form';
+import { SelectMenu } from '@/ui/SelectMenu';
 import { tr } from '@/lib/i18n';
 
 /**

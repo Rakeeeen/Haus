@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
-import { ChooseRow, Field, SelectMenu, SelectMulti, TextArea, TextInput, TitleInput } from '@/ui/Form';
-import { clearDraft, loadDraft, saveDraft } from '@/lib/draftMemory';
+import { ChooseRow, Field, TextArea, TitleInput } from '@/ui/Form';
+import { SelectMenu, SelectMulti } from '@/ui/SelectMenu';
 import { PRIORITIES, TASK_STATUSES } from '@/domain/work/tasks';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import type { Priority, Project, Sprint, Task, TaskStatus } from '@/domain/work/types';
+import { finishedTaskDraft, taskDraftProblem, type TaskDraft, type TaskEditing } from '@/domain/work/taskDraft';
+import { TaskComments } from '@/features/work/components/TaskComments';
+import { useTaskDraft } from '@/features/work/components/useTaskDraft';
 import { TaskSprintField } from '@/features/work/components/TaskSprintField';
-import { useComments } from '@/data/useWork';
-import { PRIORITY_COLOR, shortDate } from '@/features/work/components/chips';
+import { PRIORITY_COLOR } from '@/features/work/components/chips';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { byRecentUse } from '@/domain/work/recentProjects';
 import { useProjectUse } from '@/features/work/useProjectUse';
@@ -17,20 +19,7 @@ import { TaskBlockField } from '@/features/work/components/TaskBlockField';
 import { TaskFocusField } from '@/features/work/components/TaskFocusField';
 import { tr, shownName } from '@/lib/i18n';
 
-/** What the editor is for: an existing task, or a new one that starts with `defaults`. */
-export type TaskEditing = { kind: 'edit'; task: Task } | { kind: 'new'; defaults: Partial<Task> };
-
-type Draft = Pick<Task, 'title' | 'status' | 'priority' | 'date' | 'endDate' | 'projectIds' | 'sprintId' | 'assigneeUids' | 'description'>;
-
-const DRAFT_KEY = 'work_task_draft';
-
-const toDraft = (editing: TaskEditing): Draft => {
-  const t: Partial<Task> = editing.kind === 'edit' ? editing.task : editing.defaults;
-  return {
-    title: t.title ?? '', status: t.status ?? 'todo', priority: t.priority ?? null, date: t.date ?? null, endDate: t.endDate ?? null,
-    projectIds: t.projectIds?.length ? t.projectIds : t.projectId ? [t.projectId] : [], assigneeUids: t.assigneeUids?.length ? t.assigneeUids : [OWNER_KEY], description: t.description ?? '', sprintId: t.sprintId ?? null,
-  };
-};
+export type { TaskEditing };
 
 /** Someone a task can be for: `key` is `OWNER_KEY` for Hamed, the guest's uid otherwise. */
 export interface Assignee { key: string; name: string; photoUrl?: string | null }
@@ -52,8 +41,8 @@ export const TaskModal: React.FC<{
   assigneesFor: (projectId: string | undefined) => readonly Assignee[];
   onClose: () => void;
   /** `block` is the id of the block chosen here ('' for none), or null when the field was not touched. */
-  onCreate: (draft: Draft, block: string | null) => Promise<void>;
-  onUpdate: (id: string, draft: Draft, block: string | null) => Promise<void>;
+  onCreate: (draft: TaskDraft, block: string | null) => Promise<void>;
+  onUpdate: (id: string, draft: TaskDraft, block: string | null) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   /** A two-finger swipe left on the open task: deletes it, with a way back. */
   onSwipeDelete?: (task: Task) => void;
@@ -62,36 +51,13 @@ export const TaskModal: React.FC<{
   canPlan?: (projectId: string) => boolean;
 }> = ({ sprints = [], canPlan = () => false, editing, projects, author, guestUid, canEdit, canDelete, assigneesFor, onClose, onCreate, onUpdate, onDelete, onSwipeDelete }) => {
   const { use: projectUse, markUsed } = useProjectUse();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const { draft, set, restored, startOver, forget, block, setBlock } = useTaskDraft(editing);
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
   const [error, setError] = useState('');
-  const [comment, setComment] = useState('');
   const taskId = editing?.kind === 'edit' ? editing.task.id : null;
-  const { comments, add, remove } = useComments(taskId);
 
-  const [restored, setRestored] = useState(false);
-  const [block, setBlock] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fresh = editing ? toDraft(editing) : null;
-    // A new task closed by accident (Escape, a click beside it) comes back as it was left, for a few minutes.
-    const saved = editing?.kind === 'new' ? loadDraft<Draft>(DRAFT_KEY) : null;
-    const keep = !!saved && !!(saved.title.trim() || saved.description.trim());
-    setDraft(fresh && keep && saved ? { ...fresh, ...saved } : fresh);
-    setRestored(keep);
-    setSure(false);
-    setError('');
-    setComment('');
-    setBlock(null);
-  }, [editing]);
-
-  // Remembered as it is typed (a new task only).
-  useEffect(() => {
-    if (editing?.kind === 'new' && draft && (draft.title.trim() || draft.description.trim())) saveDraft(DRAFT_KEY, draft);
-  }, [draft, editing]);
-
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => (d ? { ...d, [key]: value } : d));
+  useEffect(() => { setSure(false); setError(''); }, [editing]);
 
   const run = async (job: () => Promise<void>) => {
     setBusy(true);
@@ -102,21 +68,15 @@ export const TaskModal: React.FC<{
 
   const save = () => {
     if (!draft || !editing) return;
-    if (!draft.title.trim()) { setError(tr('Give the task a title')); return; }
-    // A task is always for someone: with nobody chosen it is Hamed's.
-    if (draft.date && draft.endDate && draft.endDate < draft.date) { setError(tr('The end is before the start')); return; }
+    const problem = taskDraftProblem(draft);
+    if (problem) { setError(problem === 'no-title' ? tr('Give the task a title') : tr('The end is before the start')); return; }
     run(async () => {
-      // A sprint of a project the task has left is let go of.
-      const sprint = sprints.find((s) => s.id === draft.sprintId);
-      const sprintId = sprint && !draft.projectIds.includes(sprint.projectId) ? null : draft.sprintId;
-      const body = { ...draft, sprintId, title: draft.title.trim(), assigneeUids: draft.assigneeUids.length ? draft.assigneeUids : [OWNER_KEY] };
+      const body = finishedTaskDraft(draft, sprints);
       if (editing.kind === 'edit') await onUpdate(editing.task.id, body, block); else await onCreate(body, block);
-      clearDraft(DRAFT_KEY);
+      forget();
       onClose();
     });
   };
-
-  const sendComment = () => run(async () => { await add(author, comment, guestUid, draft?.title ?? ""); setComment(''); });
 
   // For a task in projects, who it can be for is those projects' members (and Hamed); outside any project, any guest.
   const assignees = assigneesFor(draft?.projectIds[0]);
@@ -134,7 +94,7 @@ export const TaskModal: React.FC<{
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">
               <span>{tr('Picked up where you left off.')}</span>
-              <Button tone="ghost" size="sm" onClick={() => { clearDraft(DRAFT_KEY); setRestored(false); setDraft(editing ? toDraft(editing) : null); }}>{tr('Start over')}</Button>
+              <Button tone="ghost" size="sm" onClick={startOver}>{tr('Start over')}</Button>
             </div>
           )}
           <Field label={tr('Title')}>
@@ -214,26 +174,7 @@ export const TaskModal: React.FC<{
           <Field label={tr('Description')}><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={tr('Details, links, notes…')} /></Field>
 
           {editing.kind === 'edit' && (
-            <div>
-              <p className="font-sans-main uppercase tracking-widest mb-3 text-[12px] font-semibold text-ink-mute">{tr('Comments')}</p>
-              <div className="flex flex-col gap-3 mb-3">
-                {comments.length === 0 && <p className="font-mono-main text-[12px] text-ink-mute">{tr('No comments yet.')}</p>}
-                {comments.map((c) => (
-                  <div key={c.id} className="rounded-box bg-ink/5 px-4 py-3">
-                    <div className="flex items-center justify-between gap-3 mb-1">
-                      <span className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute">{c.author} · {shortDate(c.at.slice(0, 10))}</span>
-                      <button onClick={() => remove(c.id)} className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute hover:text-rust transition-colors">{tr('Delete')}</button>
-                    </div>
-                    <p dir="auto" className="font-mono-main text-[14px] leading-relaxed whitespace-pre-wrap">{c.text}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <TextInput font="sans" dir="auto" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={tr('Add a comment…')}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && comment.trim()) sendComment(); }} />
-                <Button tone="outline" disabled={busy || !comment.trim()} onClick={sendComment}>{tr('Post')}</Button>
-              </div>
-            </div>
+            <TaskComments key={editing.task.id} taskId={editing.task.id} title={draft.title} author={author} guestUid={guestUid} busy={busy} run={run} />
           )}
 
           {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}
