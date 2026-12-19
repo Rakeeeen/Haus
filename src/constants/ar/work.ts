@@ -1,12 +1,12 @@
 /** Tasks, projects, notes and the guests' log. */
 export const WORK = {
   // statuses and priorities (kept in English in the data)
-  'To do': 'لسه', Doing: 'شغال عليه', Dropped: 'اتلغى', 
+  'To do': 'لسه', Doing: 'شغال عليه', Dropped: 'اتلغى',
   'In progress': 'شغالين فيه', 'Being worked on now': 'الشغل عليه دلوقتي', Planning: 'تخطيط', 'Not started yet — still being planned': 'لسه مبدأش، بنخطط له',
   Maintenance: 'متابعة', 'Delivered, and still looked after: fixes and updates': 'اتسلّم ولسه بنتابعه: إصلاحات وتحديثات', 'On hold': 'متأجل', 'Stopped for now, waiting on something': 'واقف دلوقتي ومستني حاجة',
   'Finished and closed': 'خلص واتقفل', 'No client': 'من غير عميل',
   // filters and views
-  Mine: 'بتوعي', Everyone: 'الكل', Board: 'بورد', Table: 'جدول', Calendar: 'كالندر', Timeline: 'خط زمني', Overdue: 'فات ميعادها', 
+  Mine: 'بتوعي', Everyone: 'الكل', Board: 'بورد', Table: 'جدول', Calendar: 'كالندر', Timeline: 'خط زمني', Overdue: 'فات ميعادها',
   'Pick a date': 'اختار يوم', Open: 'مفتوح', Whose: 'بتاعة مين', Day: 'اليوم', Project: 'المشروع', 'No project': 'من غير مشروع', Person: 'الشخص', Show: 'اعرض', Recent: 'الأحدث', 'By project': 'بالمشروع',
   // pages
   'All tasks': 'كل التاسكات', Projects: 'المشاريع', Notes: 'النوتس', 'New task': 'تاسك جديد', 'Search tasks': 'دوّر في التاسكات', 'No tasks match.': 'مفيش تاسكات بالشكل ده.',
@@ -20,21 +20,21 @@ export const WORK = {
   'Numbered list': 'ليستة بأرقام', 'A list with numbers': 'ليستة مترقمة', 'To-do list': 'ليستة تشييك', 'Things to tick': 'حاجات تعلّم عليها', Quote: 'اقتباس', 'Set a passage apart': 'ميّز حتة من الكلام', Code: 'كود', 'Monospace block': 'بلوك كود',
   Divider: 'فاصل', 'A line across the page': 'خط بعرض الصفحة', 'Rows and columns': 'صفوف وعواميد', People: 'الأشخاص', Nature: 'الطبيعة', Food: 'الأكل', Activity: 'الرياضة واللعب', Travel: 'السفر والأماكن', Objects: 'الحاجات', Work: 'الشغل', Symbols: 'الرموز', Brands: 'البراندات',
   'Search icons': 'دوّر على أيقونة', 'Full width': 'بعرض الشاشة', 'Delete {title}': 'امسح {title}',
-  Pages: 'الصفحات', Page: 'صفحة', 'New page': 'صفحة جديدة', 'Page inside': 'صفحة جوّاها', 'No pages yet.': 'لسه مفيش صفحات.', 'Search pages': 'دوّر في الصفحات', 'There is no such page — it may have been deleted.': 'الصفحة دي مش موجودة، ممكن تكون اتمسحت.', 'Delete page': 'امسح الصفحة', 'Sure? Delete it and the pages inside': 'متأكد؟ امسحها هي واللي جوّاها', 'Pages inside': 'صفحات جوّاها', 'A page inside this one': 'صفحة جوه الصفحة دي', 'More': 'المزيد', 'Page icon': 'أيقونة الصفحة', 'Add icon': 'أضف أيقونة', Remove: 'شيل', '{n} inside': '{n} جوّاها', 'Last edited': 'آخر تعديل', 'All projects': 'كل المشاريع', 'Open {title}': 'افتح {title}', 'Edited {when}': 'اتعدّلت {when}', 'Write, or type / for blocks…': 'اكتب، أو دوس / للبلوكات…', Bold: 'تقيل', Italic: 'مايل', Strikethrough: 'مشطوب',
+  Pages: 'الصفحات', Page: 'صفحة', 'New page': 'صفحة جديدة', 'No pages yet.': 'لسه مفيش صفحات.', 'Search pages': 'دوّر في الصفحات', 'There is no such page — it may have been deleted.': 'الصفحة دي مش موجودة، ممكن تكون اتمسحت.', 'Delete page': 'امسح الصفحة', 'Sure? Delete it and the pages inside': 'متأكد؟ امسحها هي واللي جوّاها', 'Pages inside': 'صفحات جوّاها', 'A page inside this one': 'صفحة جوه الصفحة دي', 'More': 'المزيد', 'Page icon': 'أيقونة الصفحة', 'Add icon': 'أضف أيقونة', Remove: 'شيل', '{n} inside': '{n} جوّاها', 'All projects': 'كل المشاريع', 'Open {title}': 'افتح {title}', 'Edited {when}': 'اتعدّلت {when}', 'Write, or type / for blocks…': 'اكتب، أو دوس / للبلوكات…', Bold: 'تقيل', Italic: 'مايل', Strikethrough: 'مشطوب',
   // projects
   'There is no such project — it may have been deleted.': 'المشروع ده مش موجود، ممكن يكون اتمسح.', Client: 'العميل', Lead: 'المسؤول', 'tasks done ·': 'تاسكات خلصت ·',
   'No notes on this project yet.': 'لسه مفيش نوتس على المشروع ده.', 'New project': 'مشروع جديد', 'No projects here.': 'مفيش مشاريع هنا.', 'Drop a project here': 'اسحب مشروع هنا', Progress: 'التقدم',
-  'Give the project a name': 'سمّي المشروع', 'The end is before the start': 'النهاية قبل البداية', 'Picked up where you left off.': 'كمّلنا من مكان ما وقفت.', 'Start over': 'ابدأ من الأول', 
+  'Give the project a name': 'سمّي المشروع', 'The end is before the start': 'النهاية قبل البداية', 'Picked up where you left off.': 'كمّلنا من مكان ما وقفت.', 'Start over': 'ابدأ من الأول',
   '+ New client…': '+ عميل جديد…', "The new client's name": 'اسم العميل الجديد', 'No lead': 'من غير مسؤول', End: 'النهاية', 'Guests on this project': 'الضيوف في المشروع ده',
   'Invite someone from the Guests list on Home first.': 'اعزم حد من ليستة الضيوف في الرئيسية الأول.', Nobody: 'محدش', 'Only their own tasks': 'التاسكات بتاعتهم بس', "Everyone's tasks": 'تاسكات الكل', Save: 'احفظ', 'Add project': 'ضيف مشروع',
   'Change status': 'غيّر الحالة',
   // tasks
   'Heading {n}': 'عنوان {n}', 'Block — {day}': 'البلوك — {day}',
   "Block — today's": 'البلوك — النهاردة', 'The calendar has no blocks that day yet.': 'الكالندر لسه مفيهوش بلوكات اليوم ده.', 'Blocks appear here once the bot has read your calendar.': 'البلوكات بتظهر هنا لما البوت يقرا الكالندر.', Block: 'البلوك', 'No block': 'من غير بلوك',
-  '{n} tasks': '{n} تاسكات', 'Calendar last read': 'آخر قراية للكالندر', '. Check that the Mac and the bot are on.': '. اتأكد إن الماك والبوت شغالين.', 'Mark as not done': 'رجّعها مفتوحة', 
+  '{n} tasks': '{n} تاسكات', 'Calendar last read': 'آخر قراية للكالندر', '. Check that the Mac and the bot are on.': '. اتأكد إن الماك والبوت شغالين.', 'Mark as not done': 'رجّعها مفتوحة',
   'On the timer': 'على التايمر', 'Start focus': 'ابدأ تركيز', 'Use for the next session': 'خليها للجلسة الجاية', 'Move the timer here': 'انقل التايمر هنا',
   'Give the task a title': 'اكتب عنوان للتاسك', 'Task #{n}': 'تاسك #{n}', 'What needs doing?': 'إيه المطلوب؟', For: 'لمين', Description: 'التفاصيل', 'Details, links, notes…': 'تفاصيل، لينكات، ملاحظات…',
-  Comments: 'التعليقات', 'No comments yet.': 'لسه مفيش تعليقات.', 'Add a comment…': 'اكتب تعليق…', Post: 'ابعت', 'Add task': 'ضيف تاسك', 'Nothing here.': 'مفيش حاجة هنا.', Task: 'التاسك', 
+  Comments: 'التعليقات', 'No comments yet.': 'لسه مفيش تعليقات.', 'Add a comment…': 'اكتب تعليق…', Post: 'ابعت', 'Add task': 'ضيف تاسك', 'Nothing here.': 'مفيش حاجة هنا.', Task: 'التاسك',
   Deleted: 'اتمسح', Loading: 'بنحمّل',
   // sprints
   Sprints: 'السبرنتات', Sprint: 'سبرنت', 'Sprint {n}': 'سبرنت {n}', 'New sprint': 'سبرنت جديد', 'Start sprint': 'ابدأ السبرنت', 'Close sprint': 'اقفل السبرنت',

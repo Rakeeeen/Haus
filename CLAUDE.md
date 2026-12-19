@@ -124,7 +124,7 @@ Two kinds of icons, on purpose:
 
 A hand-drawn SVG that isn't generated still **imports these same three constants** instead of
 hardcoding its own numbers. Genuine exceptions with their own hand-tuned stroke: the Pomodoro
-focus ring (scales with its own size), Recharts chart internals, the `MonthFingerprint` ray
+focus ring (scales with its own size), the growth chart's lines (`ui/GrowthChart`), the `MonthFingerprint` ray
 weight (encodes a data value), and `CustomCursor`'s shape outline.
 
 ## Don't

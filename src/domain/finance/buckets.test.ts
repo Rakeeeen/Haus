@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_BUCKET_LIST, balancesOf, bucketNameError, canRemoveBucket, iconForName, removeBucket, saveBucket,
+  DEFAULT_BUCKET_LIST, bucketNameError, canRemoveBucket, iconForName, removeBucket, saveBucket,
 } from '@/domain/finance/buckets';
 
 describe('iconForName', () => {
@@ -45,11 +45,5 @@ describe('saveBucket and removeBucket', () => {
   it('keeps Future: the gold and Thndr count into it', () => {
     expect(canRemoveBucket('mustaqbal')).toBe(false);
     expect(removeBucket(DEFAULT_BUCKET_LIST, { mustaqbal: 10 }, 'mustaqbal').list).toHaveLength(4);
-  });
-});
-
-describe('balancesOf', () => {
-  it('has every bucket in the list, at 0 when none is stored, and nothing else', () => {
-    expect(balancesOf(DEFAULT_BUCKET_LIST.slice(0, 2), { tawarr2: 5, gone: 9 })).toEqual({ mustaqbal: 0, tawarr2: 5 });
   });
 });

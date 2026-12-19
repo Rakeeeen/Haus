@@ -73,8 +73,8 @@ function layout(count: string, goal: string, drawn: boolean, rtl: boolean) {
  * middle (when it stands centred over something). The drawing is measured from that point, so a new width never makes the
  * picture jump; what has to move slides there.
  */
-export const PixelCount: React.FC<{ value: number; of: number; height: number | string; align?: 'start' | 'center'; className?: string }> = ({
-  value, of, height, align = 'start', className = '',
+export const PixelCount: React.FC<{ value: number; of: number; height: number | string; align?: 'start' | 'center' }> = ({
+  value, of, height, align = 'start',
 }) => {
   const drawn = drawsNumerals();
   const rtl = isRtl();
@@ -86,7 +86,7 @@ export const PixelCount: React.FC<{ value: number; of: number; height: number | 
   return (
     <svg
       role="img" aria-label={tr('{value} of {of}', { value, of })} viewBox={`${shift} 0 ${width} ${HEIGHT}`}
-      style={{ height, width: 'auto', maxWidth: '100%', overflow: 'visible' }} className={className}
+      style={{ height, width: 'auto', maxWidth: '100%', overflow: 'visible' }}
     >
       <g className="pixel-slide" style={{ transform: `translateX(${countAt + shift}px)` }}>{digits(count, 1, drawn)}</g>
       <g className="pixel-slide" style={{ transform: `translateX(${marksAt + shift}px)` }}>

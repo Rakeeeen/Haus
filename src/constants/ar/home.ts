@@ -13,7 +13,7 @@ export const HOME = {
   Focus: 'التركيز', Money: 'الفلوس', Cards: 'الكروت', Tasks: 'التاسكات', Finance: 'الفلوس', Time: 'الوقت',
   FINANCE: 'الفلوس', EGP: 'جنيه', TASKS: 'التاسكات', TIME: 'الوقت', WATER: 'المية',
   'GLASSES TODAY': 'كوبايات النهاردة', 'DUE TODAY': 'ميعادها النهاردة', 'Your Focus': 'التركيز', 'FOCUSED TODAY': 'تركيز النهاردة', 'TOTAL BALANCE': 'الرصيد كله',
-  Resume: 'كمّل', 'YOUR FOCUS': 'التركيز', 'focused today': 'ركّزت النهاردة', 'Reopens at Fajr': 'نرجع الفجر',
+  Resume: 'كمّل', 'YOUR FOCUS': 'التركيز', 'Reopens at Fajr': 'نرجع الفجر',
   'Include today from the Water page first': 'احسب النهاردة من صفحة المية الأول', 'REOPENS AT FAJR': 'نرجع الفجر', 'START FOCUS': 'ابدأ تركيز',
   'Annual fingerprint': 'بصمة السنة',
   // tasks card

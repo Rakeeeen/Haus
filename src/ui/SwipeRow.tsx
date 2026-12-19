@@ -33,13 +33,10 @@ export const SwipeRow: React.FC<{
   drag?: boolean;
   /** The row's corner radius class, so the red layer behind it matches. */
   radius?: string;
-  /** What the row is drawn on while it slides, so the red behind it doesn't show through a see-through row. */
-  surface?: string;
   /** Close the gap the row leaves by shrinking its height (a row in a list). Off for something that goes away whole, like a dialog. */
   collapse?: boolean;
-  className?: string;
   children: React.ReactNode;
-}> = ({ onDelete, enabled = true, drag = true, radius = 'rounded-box', collapse = true, surface = 'bg-paper-dark', className = '', children }) => {
+}> = ({ onDelete, enabled = true, drag = true, radius = 'rounded-box', collapse = true, children }) => {
   const root = useRef<HTMLDivElement>(null);
   const slide = useRef<HTMLDivElement>(null);
   const reveal = useRef<HTMLDivElement>(null);
@@ -283,7 +280,7 @@ export const SwipeRow: React.FC<{
   }, [enabled, drag, collapse]);
 
   return (
-    <div ref={root} className={`relative ${className}`} style={{ touchAction: enabled && drag ? 'pan-y' : undefined }}>
+    <div ref={root} className="relative" style={{ touchAction: enabled && drag ? 'pan-y' : undefined }}>
       {/* Its own direction: the red opens on the side the row leaves, which under a finger is the same in both languages. */}
       {enabled && (
         <div ref={reveal} aria-hidden dir={swipeSign() === 1 ? 'ltr' : 'rtl'} className={`absolute inset-0 ${radius} bg-rust text-white items-center justify-end pe-5`} style={{ display: 'none', opacity: 0 }}>
@@ -292,7 +289,7 @@ export const SwipeRow: React.FC<{
           </span>
         </div>
       )}
-      <div ref={slide} className={`relative ${radius} ${surface}`}>{children}</div>
+      <div ref={slide} className={`relative ${radius} bg-paper-dark`}>{children}</div>
     </div>
   );
 };

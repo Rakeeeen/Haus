@@ -35,11 +35,11 @@ export const MONEY = {
   'More than the bucket holds': 'أكتر من اللي في المحفظة', "The bucket can't cover the fee": 'المحفظة مش هتكفي الرسوم',
   // overview
   'Total in banks': 'اللي في البنوك', 'Money in / out': 'فلوس داخلة / خارجة', 'Split income': 'قسّم الدخل', Banks: 'البنوك', 'Move money in {bank}': 'حرّك فلوس في {bank}',
-  Buckets: 'المحافظ', Cash: 'كاش', Gold: 'دهب', 'Change Thndr': 'عدّل ثاندر', 'Free — in the banks, in no bucket': 'فاضي — في البنك ومش في محفظة',
+  Buckets: 'المحافظ', Cash: 'كاش', Gold: 'دهب', 'Change Thndr': 'عدّل ثاندر',
   'The buckets hold more than the banks do': 'المحافظ فيها أكتر من البنوك', 'Sort out': 'ظبّطها', 'Up next': 'اللي جاي', 'No Payit yet.': 'لسه مفيش اشتراكات.', 'I owe': 'عليا', more: 'كمان',
-  'Always visible here': 'ظاهرة دايما هنا', 'Privacy on': 'الأرقام مخفية', 'Privacy off': 'الأرقام ظاهرة',
+  'Privacy on': 'الأرقام مخفية', 'Privacy off': 'الأرقام ظاهرة',
   // bank messages
-  'Already booked on {date}': 'متسجلة قبل كده يوم {date}', 'The bank says {amount} is left': 'البنك بيقول فاضل {amount}', Before: 'قبل', After: 'بعد', 'InstaPay fee': 'رسوم إنستاباي',
+  'Already booked on {date}': 'متسجلة قبل كده يوم {date}', 'The bank says {amount} is left': 'البنك بيقول فاضل {amount}', 'InstaPay fee': 'رسوم إنستاباي',
   "Haus can't read this one": 'مقدرناش نقرا الرسالة دي', Edit: 'عدّل',
   'Waiting for you · {n}': 'مستنياك · {n}', 'Bank messages': 'رسايل البنك', 'Nothing waiting.': 'مفيش حاجة مستنية.',
   'InstaPay received': 'تحويل إنستاباي جالك', Salary: 'المرتب', 'InstaPay sent': 'تحويل إنستاباي بعته', 'Card payment': 'دفع بالكارت',

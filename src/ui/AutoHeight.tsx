@@ -5,7 +5,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
  * its new height on the system's spring, instead of jumping. It clips only while the height is moving: at rest nothing is
  * cut, so a popover (a dropdown, the calendar) opened from inside still shows in full.
  */
-export const AutoHeight: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
+export const AutoHeight: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | undefined>(undefined);
@@ -38,7 +38,6 @@ export const AutoHeight: React.FC<{ children: React.ReactNode; className?: strin
   return (
     <div
       ref={outer}
-      className={className}
       style={{ height, overflow: moving ? 'hidden' : 'visible', transition: 'height var(--spring-duration) var(--spring)' }}
       onTransitionEnd={(e) => { if (e.target === e.currentTarget && e.propertyName === 'height') { window.clearTimeout(settle.current); setMoving(false); } }}
     >

@@ -2,10 +2,10 @@ import { percent } from '@/lib/i18n';
 import React from 'react';
 
 /** How far along something is, 0–1: a thin track with the done part filled. The bar's length changes on the system's spring. */
-export const ProgressBar: React.FC<{ value: number; className?: string; showValue?: boolean }> = ({ value, className = '', showValue = false }) => {
+export const ProgressBar: React.FC<{ value: number; showValue?: boolean }> = ({ value, showValue = false }) => {
   const share = Math.min(1, Math.max(0, value));
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className="flex items-center gap-3">
       <div
         className="relative h-1.5 flex-1 min-w-[48px] rounded-full bg-ink/10 overflow-hidden"
         role="progressbar"

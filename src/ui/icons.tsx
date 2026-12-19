@@ -12,7 +12,7 @@
  *
  * Exceptions (not built through createIcon, but still import these same constants rather than
  * hardcoding their own): the Pomodoro focus ring (scales with its own
- * size), Recharts chart internals, and the wordmark.
+ * size), the growth chart's lines, and the wordmark.
  */
 import React from 'react';
 import {
@@ -23,7 +23,7 @@ import {
   ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon, ComputerIcon,
   TextIcon, TextBoldIcon, TextItalicIcon, TextStrikethroughIcon, Heading01Icon, Heading02Icon, Heading03Icon,
   LeftToRightListBulletIcon, LeftToRightListNumberIcon, RightToLeftListBulletIcon, RightToLeftListNumberIcon,
-  CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon, Folder01Icon, Clock01Icon,
+  CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon,
 } from '@hugeicons/core-free-icons';
 
 /** Every plain icon is built from these three constants. Change one here and it changes
@@ -38,18 +38,17 @@ type HugeIconData = [string, Record<string, unknown>][];
 interface IconProps {
   size?: number;
   className?: string;
-  color?: string;
 }
 
 /** Renders a Hugeicons path set with the system's line ends. */
 function createIcon(data: HugeIconData, displayName: string) {
-  const Icon: React.FC<IconProps> = ({ size = 24, className, color = 'currentColor' }) => (
+  const Icon: React.FC<IconProps> = ({ size = 24, className }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       {data.map(([tag, attrs], i) =>
         React.createElement(tag, {
           ...attrs,
           key: i,
-          stroke: attrs.stroke ? color : undefined,
+          stroke: attrs.stroke ? 'currentColor' : undefined,
           strokeWidth: ICON_STROKE_WIDTH,
           strokeLinecap: ICON_STROKE_LINECAP,
           strokeLinejoin: ICON_STROKE_LINEJOIN,
@@ -104,5 +103,3 @@ export const IconTable = createIcon(Table01Icon as HugeIconData, 'Table');
 export const IconPage = createIcon(File01Icon as HugeIconData, 'Page');
 export const IconMoreHorizontal = createIcon(MoreHorizontalIcon as HugeIconData, 'MoreHorizontal');
 export const IconSmile = createIcon(SmileIcon as HugeIconData, 'Smile');
-export const IconFolder = createIcon(Folder01Icon as HugeIconData, 'Folder');
-export const IconClock = createIcon(Clock01Icon as HugeIconData, 'Clock');

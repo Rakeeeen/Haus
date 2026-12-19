@@ -37,10 +37,6 @@ export const bucketName = (bucket: Pick<BucketInfo, 'name'>): string => trStored
 /** The ids in the list's order. */
 export const bucketIds = (list: readonly BucketInfo[]): string[] => list.map((bucket) => bucket.id);
 
-/** Every bucket in the list with its balance (0 when it has none yet); a stored balance of a bucket not in the list is left out. */
-export const balancesOf = (list: readonly BucketInfo[], buckets: FinanceBuckets): FinanceBuckets =>
-  Object.fromEntries(list.map(({ id }) => [id, buckets[id] || 0]));
-
 // Arabic written loosely: no short vowels or tatweel, and the letters people swap (أ إ آ → ا, ة → ه, ى → ي).
 const loose = (text: string) =>
   text.toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();

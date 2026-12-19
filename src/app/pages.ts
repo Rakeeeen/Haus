@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { preloadWhenIdle } from '@/lib/idlePreload';
 
 /**
- * The pages that load on first visit (which keeps Recharts and the notes editor out of the first screen). `preloadPages` then
+ * The pages that load on first visit (which keeps the notes editor out of the first screen). `preloadPages` then
  * fetches them quietly, in the order they are most likely to be opened, once the first screen is up and the browser is idle —
  * so opening one finds its code already here instead of waiting for the network behind a blank page.
  */

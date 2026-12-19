@@ -7,8 +7,8 @@ import { tr } from '@/lib/i18n';
 export const EditButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Edit')}><Pencil size={13} /></IconButton>
 );
-export const DeleteButton: React.FC<{ onClick: () => void; tip?: string }> = ({ onClick, tip }) => (
-  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Delete')} data-tip={tip} className="hover:!text-rust"><Trash2 size={13} /></IconButton>
+export const DeleteButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <IconButton tone="ghost" size="sm" onClick={onClick} aria-label={tr('Delete')} className="hover:!text-rust"><Trash2 size={13} /></IconButton>
 );
 
 /** Edit / delete floating at the right edge of a card row (the row must be `group relative`). */
