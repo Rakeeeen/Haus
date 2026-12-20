@@ -37,6 +37,9 @@ html[dir='ltr'] .doc-title-stack > .doc-title { text-align: left; }
 .note-editor ul, .note-editor ol { padding-inline-start: 0; }
 .note-editor li { margin-inline-start: 1.5em; }
 .note-editor ul { list-style: disc; }
+/* A dot inside a dot looks different, so it reads as under it: a ring, then a square (and squares below that). */
+.note-editor ul ul { list-style-type: circle; }
+.note-editor ul ul ul { list-style-type: square; }
 .note-editor ol { list-style: decimal; }
 .note-editor li > p { margin: 0; }
 .note-editor ul[data-type="taskList"] { list-style: none; padding-inline-start: 0.2em; }
@@ -123,3 +126,11 @@ body.dark-theme .note-editor [data-text-color="red"] { color: #FF8478; }
 .note-editor .commented-open { background: color-mix(in srgb, var(--sepia-mark) 34%, transparent); }
 .note-editor .comment-mark { display: inline-flex; align-items: center; gap: 0.2em; vertical-align: text-top; margin-inline: 0.25em; padding: 0.15em 0.25em; border-radius: 6px; color: var(--sepia-mark); font-family: var(--font-sans); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; user-select: none; }
 .note-editor .comment-mark:hover { background: color-mix(in srgb, var(--sepia-mark) 16%, transparent); }
+
+/* === Blocks handled whole (components/blocks) === Picked ones are tinted; the rectangle is a finder's; a drop says where
+   it lands with a line, and what is carried follows the pointer as a small card. */
+.note-editor .block-picked { border-radius: 8px; background: color-mix(in srgb, var(--sepia) 24%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sepia) 24%, transparent); cursor: grab; }
+[data-carrying] .note-editor .block-picked { opacity: 0.4; }
+.block-marquee { position: fixed; z-index: 10000; pointer-events: none; border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.block-drop-line { position: fixed; z-index: 10000; height: 3px; margin-top: -1.5px; border-radius: 2px; pointer-events: none; background: var(--sepia-mark); }
+.block-ghost { position: fixed; top: 0; left: 0; z-index: 10001; pointer-events: none; max-width: 260px; padding: 0.5rem 0.9rem; border-radius: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-sans); font-size: 14px; font-weight: 600; background: var(--paper-dark); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / 0.24); }

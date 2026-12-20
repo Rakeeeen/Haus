@@ -47,6 +47,7 @@ export const NoteSelectionMenu: React.FC<{ editor: Editor; comments?: EditorComm
     <BubbleMenu
       editor={editor}
       pluginKey={MENU_KEY}
+      data-no-marquee=""
       getReferencedVirtualElement={() => pickedWords(editor.view)}
       // Kept inside the window: a line by the page's edge would push it off.
       options={{ shift: { padding: 8 } }}

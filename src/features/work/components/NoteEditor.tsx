@@ -11,7 +11,8 @@ import { tr } from '@/lib/i18n';
 import { LIST_PANEL } from '@/ui/menuStyle';
 import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/components/noteBlocks';
 import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
-import { BlockHandle } from '@/features/work/components/BlockHandle';
+import { BlockCanvas } from '@/features/work/components/blocks/BlockCanvas';
+import { BlockPick } from '@/features/work/components/editor/blockPick';
 import { LineDirection } from '@/features/work/components/lineDirection';
 import { PageLink, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { Callout } from '@/features/work/components/editor/calloutNode';
@@ -102,6 +103,7 @@ export const NoteEditor: React.FC<{
       StarterKit,
       Markdown,
       MarkdownPaste,
+      BlockPick,
       TaskList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: { resizable: false } }),
@@ -161,7 +163,7 @@ export const NoteEditor: React.FC<{
     <div>
       {editor && editable && <NoteSelectionMenu editor={editor} comments={comments} />}
       {editor && !editable && comments?.canWrite && <SelectionCommentButton editor={editor} comments={comments} />}
-      {editor && <BlockHandle editor={editor}><EditorContent editor={editor} /></BlockHandle>}
+      {editor && <BlockCanvas editor={editor}><EditorContent editor={editor} /></BlockCanvas>}
       {menu && (
         <ul
           ref={list}

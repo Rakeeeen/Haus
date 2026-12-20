@@ -2,41 +2,46 @@ import React, { useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import { canTurn, kindOf, turnInto, type BlockKind } from '@/features/work/components/editor/turnInto';
 import { TURN_KINDS } from '@/features/work/components/editor/turnKinds';
+import { deleteBlocks, pickedBlocks } from '@/features/work/components/editor/blockPick';
 import { IconButton } from '@/ui/Button';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import { IconDrag } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
 /**
- * Notion's handle: beside the block under the pointer, a small grip whose menu turns it into something else or deletes it.
+ * Notion's handle: beside the block under the pointer, a small grip. Dragged, it carries the block (or all the picked ones,
+ * useBlockGestures); pressed, its menu turns the block into something else or deletes it.
  * (A touch screen has no pointer to follow: there the selection menu's "Turn into" does the first.)
  */
 export const BlockHandle: React.FC<{ editor: Editor; children: React.ReactNode }> = ({ editor, children }) => {
-  const [at, setAt] = useState<{ pos: number; top: number } | null>(null);
+  const [at, setAt] = useState<{ pos: number; index: number; top: number } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   const follow = (e: React.MouseEvent<HTMLDivElement>) => {
     if (menu || !editor.isEditable) return;
     const box = e.currentTarget.getBoundingClientRect();
     let found: typeof at = null;
-    editor.state.doc.forEach((_node, pos) => {
+    editor.state.doc.forEach((_node, pos, index) => {
       const dom = editor.view.nodeDOM(pos);
       if (!(dom instanceof HTMLElement)) return;
       const { top, bottom } = dom.getBoundingClientRect();
-      if (e.clientY >= top && e.clientY <= bottom) found = { pos, top: top - box.top };
+      if (e.clientY >= top && e.clientY <= bottom) found = { pos, index, top: top - box.top };
     });
     // Between two blocks (or on the grip itself) the grip stays where it was.
     if (found) setAt(found);
   };
 
   const node = at ? editor.state.doc.nodeAt(at.pos) : null;
+  // The grip of one of several picked blocks speaks for them all.
+  const picked = at && menu ? pickedBlocks(editor.state) : [];
+  const several = at && picked.length > 1 && picked.includes(at.index);
   const items: MenuItem[] = !at || !node ? [] : [
-    ...(canTurn(node) ? [{
+    ...(!several && canTurn(node) ? [{
       kind: 'submenu' as const, label: tr('Turn into'), value: TURN_KINDS.find((k) => k.value === kindOf(node))?.label,
       options: TURN_KINDS.map((k) => ({ value: k.value, label: k.label, active: k.value === kindOf(node) })),
       onPick: (value: string) => { turnInto(editor, at.pos, value as BlockKind); setAt(null); },
     }] : []),
-    { kind: 'item', label: tr('Delete'), danger: true, onSelect: () => { editor.chain().focus().deleteRange({ from: at.pos, to: at.pos + node.nodeSize }).run(); setAt(null); } },
+    { kind: 'item', label: several ? tr('Delete {n} blocks', { n: picked.length }) : tr('Delete'), danger: true, onSelect: () => { deleteBlocks(editor, several ? picked : [at.index]); setAt(null); } },
   ];
 
   return (
@@ -45,10 +50,12 @@ export const BlockHandle: React.FC<{ editor: Editor; children: React.ReactNode }
       {at && node && editor.isEditable && (
         // Touching the column's edge, so the pointer reaches it without leaving the page's words.
         <IconButton
-          tone="ghost" size="sm" aria-label={tr('Block options')} data-tip={tr('Block options')}
+          tone="ghost" size="sm" aria-label={tr('Drag to move, press for options')} data-tip={tr('Drag to move, press for options')} data-index={at.index}
           className="block-handle !absolute -start-7 max-sm:!hidden" style={{ top: at.top }}
           onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
           onClick={(e) => {
+            // The click that ends a drag by the grip opens nothing.
+            if (e.currentTarget.dataset.dragged !== undefined) { delete e.currentTarget.dataset.dragged; return; }
             const box = e.currentTarget.getBoundingClientRect();
             setMenu((open) => (open ? null : { x: document.documentElement.dir === 'rtl' ? box.left : box.right, y: box.bottom + 4 }));
           }}

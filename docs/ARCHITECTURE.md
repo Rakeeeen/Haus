@@ -247,10 +247,12 @@ and comments), **sprints** and notes. Notion's git field is left out.
   Haus adds to TipTap; `components/comments/` the comments' pieces; its look is `styles/noteEditor.css`, loaded with it.
   Markdown pasted as text becomes blocks (`editor/markdownPaste`); what Notion, Obsidian and GitHub write differently is
   turned into Haus's forms first (`domain/work/markdownDialects`). A toggle eases open and shut (`editor/toggleMotion`).
-  A written block becomes another kind (`editor/turnInto`) from the grip beside it (`components/BlockHandle`) or the menu over a
+  A written block becomes another kind (`editor/turnInto`) from the grip beside it (`components/blocks/BlockHandle`) or the menu over a
   selection, which also links words (`domain/work/webLink`). Code reads the direction of its first letter and keeps 0-9.
   Anything placed by words on screen asks the browser's own range (`editor/textBox`), not `coordsAtPos`: WebKit answers that
   with an empty box at a right-to-left line's end.
+  Blocks are also handled whole, a finder's way (`components/blocks`): a rectangle dragged from empty space picks them
+  (`editor/blockPick`), and the picked ones — or one, by its grip — are dragged to another place (`domain/work/blockDrag`).
 - **Sharing a page.** Hamed invites an e-mail to one page as reader, commenter or editor (`guests` / `guestEmails` on the
   page, written onto it and everything inside it: `data/work/usePageShare.ts`, `domain/work/pageShare.ts`). That person signs
   in with that Google e-mail, needs no code, and gets `#/shared/<page>` and nothing else of Haus (`app/SharedArea.tsx`,
