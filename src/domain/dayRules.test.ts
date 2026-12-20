@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closedFocusDayKey, closedWaterDayKey, focusCloseOut, isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
+import { closedFocusDayKey, closedWaterDayKey, focusCloseOut, focusDayIndex, focusNightCloseOut, isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
 
 const times = { Fajr: '04:00', Sunrise: '05:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:30', Isha: '19:45' };
 const at = (hhmm: string, day = '2026-11-09') => new Date(`${day}T${hhmm}:00`); // 2026-11-09 is a Monday
@@ -68,5 +68,22 @@ describe('focusCloseOut', () => {
   });
   it('closes the right slot across a month boundary', () => {
     expect(focusCloseOut('guest', times, at('00:10', '2026-12-01'))).toMatchObject({ key: key('2026-11-30'), dayIndex: 0 });
+  });
+});
+
+describe('focusDayIndex', () => {
+  it('is today\'s slot by day, and the closed day\'s all night', () => {
+    expect(focusDayIndex('owner', times, at('12:00'))).toBe(0); // Monday
+    expect(focusDayIndex('owner', times, at('22:00'))).toBe(0);
+    expect(focusDayIndex('owner', times, at('00:30', '2026-11-10'))).toBe(0); // Tuesday's small hours are still Monday's
+    expect(focusDayIndex('owner', times, at('04:30', '2026-11-10'))).toBe(1);
+  });
+});
+
+describe('focusNightCloseOut', () => {
+  it('is due from Fajr, and closes yesterday', () => {
+    expect(focusNightCloseOut(times, at('03:59')).due).toBe(false);
+    expect(focusNightCloseOut(times, at('04:00'))).toEqual({ due: true, key: key('2026-11-08'), dayIndex: 6 });
+    expect(focusNightCloseOut(times, at('15:00')).due).toBe(true);
   });
 });

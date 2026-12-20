@@ -2,7 +2,7 @@ import React from 'react';
 import { useFocusLock } from '@/data/useFocusLock';
 import { usePomodoro } from '@/data/usePomodoro';
 import { FOCUS_PACKAGES } from '@/domain/focus/packages';
-import { NightStart } from '@/shared/focus/NightStart';
+import { NightOpen } from '@/shared/focus/NightOpen';
 import { Button } from '@/ui/Button';
 import { FilterSelect } from '@/ui/FilterSelect';
 import { tr } from '@/lib/i18n';
@@ -19,25 +19,25 @@ const Action: React.FC<React.ComponentProps<typeof Button>> = ({ tone = 'outline
 
 /**
  * Start, pause or resume. A new session can't start on an uncounted Friday. Between Isha and Fajr the button looks closed but can
- * be pressed: it asks, and a yes starts a session that counts toward the day that closed.
+ * be pressed: it asks, and a yes opens focus for the night — then it is the ordinary Start.
  */
 const PlayAction: React.FC<{ started: boolean }> = ({ started }) => {
   const { running, start, pause } = usePomodoro();
   const { fridayLocked, nightLocked } = useFocusLock();
   const closed = !running && nightLocked;
   return (
-    <NightStart>
+    <NightOpen>
       {(ask) => (
         <Action
           tone="primary"
-          onClick={running ? pause : closed ? () => ask(start) : start}
+          onClick={running ? pause : closed ? ask : start}
           disabled={!running && fridayLocked}
           aria-disabled={closed && !fridayLocked ? true : undefined}
         >
           {running ? tr('Pause') : started ? tr('Resume') : tr('Start')}
         </Action>
       )}
-    </NightStart>
+    </NightOpen>
   );
 };
 

@@ -9,12 +9,12 @@ const CARD_REVERT_MS = 30_000;
 let lastActiveCardId: CardId = 'time';
 
 /**
- * Which card the big card shows. The system has a pick — Time by default, Focus while a session runs after Fajr — and you
+ * Which card the big card shows. The system has a pick — Time by default, Focus while a session runs, day or night — and you
  * can pick another by clicking; your pick holds for 30 s and then the dock goes back to the system's.
  * `displayedCardId` trails `activeCardId` by a short fade, so the big card changes content while it is invisible.
  */
-export function useCardSelection(opts: { focusRunning: boolean; beforeFajr: boolean; now: Date }) {
-  const { focusRunning, beforeFajr, now } = opts;
+export function useCardSelection(opts: { focusRunning: boolean; now: Date }) {
+  const { focusRunning, now } = opts;
   const [activeCardId, setActiveCardId] = useState<CardId>(() => lastActiveCardId);
   const [displayedCardId, setDisplayedCardId] = useState<CardId>(() => lastActiveCardId);
   const [bigCardVisible, setBigCardVisible] = useState(false);
@@ -38,10 +38,10 @@ export function useCardSelection(opts: { focusRunning: boolean; beforeFajr: bool
     }
   }, [activeCardId]);
 
-  // Time is the default and always wins before Fajr — even over a running focus session. After Fajr a running (or overtime)
-  // focus session takes over until it ends, then it is back to Time.
+  // Time is the default. A running (or overtime) focus session takes over until it ends, then it is back to Time — in the focus
+  // night too, now that a session can be started then.
   useEffect(() => {
-    const priorityCardId: 'pomodoro' | null = !beforeFajr && focusRunning ? 'pomodoro' : null;
+    const priorityCardId: 'pomodoro' | null = focusRunning ? 'pomodoro' : null;
     const targetCardId: CardId = priorityCardId ?? 'time';
     setSystemCardId(targetCardId);
 
@@ -58,7 +58,7 @@ export function useCardSelection(opts: { focusRunning: boolean; beforeFajr: bool
     // nothing re-runs this once the 30 s have passed, and a manual pick would stick forever.
     if (now.getTime() - lastManualClickTime < CARD_REVERT_MS) return;
     if (activeCardId !== targetCardId) setActiveCardId(targetCardId);
-  }, [focusRunning, beforeFajr, lastManualClickTime, activeCardId, now]);
+  }, [focusRunning, lastManualClickTime, activeCardId, now]);
 
   const pickCard = (id: CardId) => {
     setActiveCardId(id);

@@ -7,7 +7,6 @@ import { finishedSession, useFocusRecord } from '@/data/useFocusRecord';
 import { useFocusPlan } from '@/data/useFocusPlan';
 import { useIshaSave } from '@/data/useIshaSave';
 import { useNightPass } from '@/data/useNightPass';
-import { getPomoTodayIdx } from '@/domain/day';
 import { packageBreakMinutes, packageOf, type PackageId } from '@/domain/focus/packages';
 import {
   advanceTimer, breakTimer, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer,
@@ -31,8 +30,9 @@ interface PomodoroContextType {
   taskId: string | undefined;
   /** The timer on screen is the saved one (the server has answered). */
   hydrated: boolean;
-  /** Lets the next session start in the focus night (Isha to Fajr); it counts toward `dayKey`, the day that closed. Then press start. */
-  allowNight: (dayKey: string) => void;
+  /** Focus was opened on purpose in the night (Isha to Fajr), so sessions can start; they count on the day that closed. */
+  nightOpen: boolean;
+  openNight: () => void;
   /** Picks how the next session runs; only while nothing is on the timer. */
   choosePackage: (id: PackageId) => void;
   /** Puts the session (running or about to) on a task, or on none. */
@@ -71,9 +71,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isOvertime, setIsOvertime] = useState(false);
 
   const { sessions, weekStats, setWeekStats, logs, history, record, setNotification } = useFocusRecord();
-  const todayIdx = getPomoTodayIdx();
-
-  const { nightOf, allowNight, clearNight, nightField } = useNightPass();
+  const { nightOf, nightOpen, openNight, stampNight, clearNight, nightField, dayIndex: todayIdx } = useNightPass();
   /** Puts all five timer numbers at once. */
   const applyTimer = useCallback((state: TimerState) => {
     if (state.mode === 'break') clearNight();
@@ -146,7 +144,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [focusDuration, setNotification]);
 
   const finished = useCallback((minutes: number, overtimeSeconds: number) => finishedSession(
-    { minutes, focusMinutes: focusDuration, overtimeSeconds, taskId: plan.current.taskId, dayIndex: todayIdx, nightOf: nightOf.current },
+    { minutes, focusMinutes: focusDuration, overtimeSeconds, taskId: plan.current.taskId, dayIndex: todayIdx },
   ), [focusDuration, todayIdx, plan]);
 
   /** Ends a focus session that ran `minutes`: records it and goes into its break. */
@@ -218,9 +216,10 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Start and pause write the checkpoint at once instead of waiting for the next heartbeat, so a remote reader
   // (the bot) sees a pause made here right away, not "eventually".
   const start = useCallback(() => {
+    stampNight();
     setRunning(true);
     writeCheckpoint({ ...liveTimer.current, running: true });
-  }, [writeCheckpoint]);
+  }, [writeCheckpoint, stampNight]);
 
   const pause = useCallback(() => {
     setRunning(false);
@@ -234,10 +233,11 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [focusDuration, applyTimer, setCheckpoint, clearNight]);
 
   const startNewSession = useCallback(() => {
+    stampNight();
     const next = newSessionTimer(focusDuration);
     applyTimer(next);
     writeCheckpoint(next);
-  }, [focusDuration, applyTimer, writeCheckpoint]);
+  }, [focusDuration, applyTimer, writeCheckpoint, stampNight]);
 
   const choosePackage = useCallback((id: PackageId) => {
     setPlan({ packageId: id, taskId: plan.current.taskId });
@@ -278,11 +278,11 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // One value object per change, so the pages that read the timer re-render when it changes — not whenever this provider does.
   const value = useMemo<PomodoroContextType>(() => ({
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx,
-    focusDuration, breakDuration, packageId: pkg.id, taskId, hydrated, allowNight, choosePackage, setTask, endForTask, startOnTask,
+    focusDuration, breakDuration, packageId: pkg.id, taskId, hydrated, nightOpen, openNight, choosePackage, setTask, endForTask, startOnTask,
     setWeekStats, start, pause, reset: goIdle, startBreak, startNewSession, skipBreak: goIdle, saveProgress,
   }), [
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, focusDuration, breakDuration,
-    pkg.id, taskId, hydrated, allowNight, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
+    pkg.id, taskId, hydrated, nightOpen, openNight, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
   ]);
 
   return <PomodoroContext.Provider value={value}>{children}</PomodoroContext.Provider>;

@@ -15,7 +15,7 @@ describe('useCardSelection', () => {
   const flush = () => act(() => { vi.advanceTimersByTime(300); });
 
   it('starts on Time, the system\'s default', () => {
-    const { result } = renderHook(() => useCardSelection({ focusRunning: false, beforeFajr: false, now: at(0) }));
+    const { result } = renderHook(() => useCardSelection({ focusRunning: false, now: at(0) }));
     flush();
     expect(result.current.activeCardId).toBe('time');
     expect(result.current.displayedCardId).toBe('time');
@@ -24,7 +24,7 @@ describe('useCardSelection', () => {
   });
 
   it('a running focus session takes over after Fajr, and gives it back when it ends', () => {
-    const { result, rerender } = renderHook((p: { running: boolean }) => useCardSelection({ focusRunning: p.running, beforeFajr: false, now: at(0) }), { initialProps: { running: true } });
+    const { result, rerender } = renderHook((p: { running: boolean }) => useCardSelection({ focusRunning: p.running, now: at(0) }), { initialProps: { running: true } });
     flush();
     expect(result.current.activeCardId).toBe('pomodoro');
     rerender({ running: false });
@@ -32,14 +32,14 @@ describe('useCardSelection', () => {
     expect(result.current.activeCardId).toBe('time');
   });
 
-  it('Time always wins before Fajr, even over a running session', () => {
-    const { result } = renderHook(() => useCardSelection({ focusRunning: true, beforeFajr: true, now: at(0) }));
+  it('a running session takes over at any hour, the focus night included', () => {
+    const { result } = renderHook(() => useCardSelection({ focusRunning: true, now: new Date('2026-11-09T00:30:00') }));
     flush();
-    expect(result.current.activeCardId).toBe('time');
+    expect(result.current.activeCardId).toBe('pomodoro');
   });
 
   it('a card you pick holds for 30 seconds, then the system\'s pick returns', () => {
-    const { result, rerender } = renderHook((p: { now: Date }) => useCardSelection({ focusRunning: false, beforeFajr: false, now: p.now }), { initialProps: { now: at(0) } });
+    const { result, rerender } = renderHook((p: { now: Date }) => useCardSelection({ focusRunning: false, now: p.now }), { initialProps: { now: at(0) } });
     flush();
     act(() => result.current.pickCard('water'));
     flush();
@@ -53,7 +53,7 @@ describe('useCardSelection', () => {
   });
 
   it('the big card fades out, swaps, and fades back in', () => {
-    const { result } = renderHook(() => useCardSelection({ focusRunning: false, beforeFajr: false, now: at(0) }));
+    const { result } = renderHook(() => useCardSelection({ focusRunning: false, now: at(0) }));
     flush();
     act(() => result.current.pickCard('tasks'));
     expect(result.current.bigCardVisible).toBe(false);

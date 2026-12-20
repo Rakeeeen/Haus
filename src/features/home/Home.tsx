@@ -13,7 +13,7 @@ import { usePrayer } from '@/data/usePrayer';
 import { useWeather } from '@/data/useWeather';
 import type { Viewer } from '@/domain/access';
 import { getClockParts, HOME_TIME_ZONE } from '@/domain/clock';
-import { computeNextPrayer, getDayMoments } from '@/domain/devotion/prayer';
+import { computeNextPrayer } from '@/domain/devotion/prayer';
 import { lookerKey, peopleOf } from '@/domain/work/people';
 import type { Task } from '@/domain/work/types';
 import { BigCard } from '@/features/home/BigCard';
@@ -72,7 +72,6 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const weather = useWeather();
   const { dailyHistory, todayKey, journalEntry } = useDailySnapshot(glasses, focus.minutes, now);
   const focusCard = useHomeFocusCard(focus, role, times, now);
-  const beforeFajr = now.getTime() < getDayMoments(times, now).fajr;
   const clock = getClockParts(HOME_TIME_ZONE, now);
 
   // ── Header ─────────────────────────────────────────────────────────────────────────────────────
@@ -99,7 +98,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
 
   // ── The dock and the big card ──────────────────────────────────────────────────────────────────
   const { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight } =
-    useHomeStage({ focusRunning: focus.running, focusActive: pomodoro.mode === 'focus' && focus.running, beforeFajr, now });
+    useHomeStage({ focusRunning: focus.running, focusActive: pomodoro.mode === 'focus' && focus.running, now });
   const { displayedCardId } = selection;
 
   const dockCards = buildDockCards({

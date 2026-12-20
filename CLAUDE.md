@@ -85,10 +85,11 @@ are in `docs/DESIGN-SPEC.md`.
   it asks again. `ready` means server-confirmed: every write the app makes by itself must wait for it. Count with `prev => next`.
   A phone asks again after 3 s off the screen (it freezes pages at once). A repeated write (the timer heartbeat) is skipped, not
   held, while unconfirmed (`isServerCurrent`), and something cleared elsewhere stays cleared (`mergeChange`).
-- Focus is closed from Isha to Fajr, but a locked Start can be pressed: `shared/focus/NightStart` asks, and a yes starts one session that
-  counts toward the day that closed (as a late glass of water does). It rides the checkpoint as `night` (the day's `toDateString()`), so
-  the Isha auto-save (`useIshaSave`) leaves it alone, and when it ends it is added to `pomodoro_history[day]` only — never to the live
-  count, logs or week, whose day was zeroed at Isha (`domain/focus/session.ts` `addToDay`; the bot's Done does the same). Don't "fix" it into the live count.
+- Focus is closed from Isha to Fajr, but a closed Start can be pressed: `shared/focus/NightOpen` asks, and a yes only *opens* focus for
+  the rest of that night (`data/useNightPass`, remembered on the device). Then it is the ordinary Start. What is focused in the night
+  counts live on the slot of the day that closed (`domain/dayRules` `focusDayIndex` is `todayIdx` then), so it shows in Home and Today all night;
+  at Fajr `DailyResetManager` moves it to that day's history and zeroes the slot (`closeFocusNight`, own marker). The session carries `night`
+  in its checkpoint so the Isha auto-save leaves it alone. A running focus session takes Home's big card at any hour.
 - A day is closed once and only forward, in a transaction (`data/valuesTransaction.ts`, `domain/dayCloseOut.ts`); so is the
   focus session saved at Isha. Never close or auto-save from a device's own copy.
 - A write of what a `useFirebaseSync` value already holds is skipped (once Firestore has shown the document): each write is a billed

@@ -4,7 +4,7 @@ import { useTaskFocusTime } from '@/data/useFocusRecord';
 import { usePomodoroOptional } from '@/data/usePomodoro';
 import { useWorkOptional } from '@/data/useWork';
 import { taskTimeLabel } from '@/domain/focus/taskTime';
-import { NightStart } from '@/shared/focus/NightStart';
+import { NightOpen } from '@/shared/focus/NightOpen';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Form';
 import { tr } from '@/lib/i18n';
@@ -24,7 +24,7 @@ const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-mono-main text-[14px] text-ink-mute">{taskTimeLabel(spent)}</span>
         {!done && (
-          <NightStart>
+          <NightOpen>
             {(ask) => (
               <Button
                 tone="outline"
@@ -32,12 +32,12 @@ const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer
                 disabled={linked || (!started && fridayLocked)}
                 aria-disabled={closedForNight ? true : undefined}
                 data-tip={!started && fridayLocked ? tr('Include today from the Water page first') : closedForNight ? tr('Reopens at Fajr') : undefined}
-                onClick={() => (closedForNight ? ask(() => timer.startOnTask(taskId)) : timer.startOnTask(taskId))}
+                onClick={() => (closedForNight ? ask() : timer.startOnTask(taskId))}
               >
                 {linked ? tr('On the timer') : !started ? tr('Start focus') : timer.mode === 'break' ? tr('Use for the next session') : tr('Move the timer here')}
               </Button>
             )}
-          </NightStart>
+          </NightOpen>
         )}
       </div>
     </Field>

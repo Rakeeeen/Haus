@@ -7,7 +7,7 @@ import { TimerFaces } from '@/ui/TimerFaces';
 import { FocusVector } from '@/features/home/components/visuals';
 import { byLang, tr } from '@/lib/i18n';
 import { spokenFocus } from '@/domain/arabicCount';
-import { NightStart } from '@/shared/focus/NightStart';
+import { NightOpen } from '@/shared/focus/NightOpen';
 
 /** The big card's body for Focus: live session (ring + digits, swipeable) when one is running or
  *  paused, otherwise today's total and the Start Focus action. */
@@ -83,10 +83,10 @@ export const FocusCardBody: React.FC<{
           {byLang('h', spoken.tail) && <span className="font-mono-main text-3xl font-bold text-ink-mute">{byLang('h', spoken.tail)}</span>}
         </div>
 
-        <NightStart>
+        <NightOpen>
           {(ask) => (
             <Button
-              onClick={(e) => { if (nightLocked && !fridayLocked) { e.stopPropagation(); ask(() => onStart(e)); } else onStart(e); }}
+              onClick={(e) => { if (nightLocked && !fridayLocked) { e.stopPropagation(); ask(); } else onStart(e); }}
               disabled={fridayLocked}
               aria-disabled={nightLocked && !fridayLocked ? true : undefined}
               data-tip={fridayLocked ? tr('Include today from the Water page first') : nightLocked ? tr('Reopens at Fajr') : undefined}
@@ -98,7 +98,7 @@ export const FocusCardBody: React.FC<{
               {nightLocked ? tr('REOPENS AT FAJR') : tr('START FOCUS')}
             </Button>
           )}
-        </NightStart>
+        </NightOpen>
       </div>
     </div>
   );

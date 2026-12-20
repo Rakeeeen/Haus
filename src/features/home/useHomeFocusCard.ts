@@ -7,8 +7,8 @@ import type { useHomeFocus } from '@/features/home/useHomeFocus';
 /** What the big card's focus face shows and does, with the two times a session can't be started from it. */
 export function useHomeFocusCard(focus: ReturnType<typeof useHomeFocus>, role: 'owner' | 'guest', times: PrayerTimes, now: Date) {
   const { pomodoro } = focus;
-  // Between Isha and Fajr the card's Start asks first (`FocusCardBody` does the asking), as the Focus page's does.
-  const nightLocked = isFocusNightLockedFor(role, times, now);
+  // Between Isha and Fajr the card's Start asks first and opens focus for the night (`FocusCardBody` does the asking), as the Focus page's does.
+  const nightLocked = !pomodoro.nightOpen && isFocusNightLockedFor(role, times, now);
   const { friday, includedToday } = useFridayGate(now);
   const fridayLocked = friday && !includedToday;
   return {

@@ -24,11 +24,6 @@ export function closeWaterDay(
   };
 }
 
-function addDay(history: Record<string, FocusDayStats>, key: string, day: FocusDayStats): Record<string, FocusDayStats> {
-  const before = history[key];
-  return { ...history, [key]: before ? { ...before, sessions: before.sessions + day.sessions, minutes: before.minutes + day.minutes } : day };
-}
-
 export interface FocusClose { sessions?: number; week?: FocusWeekDay[]; history?: Record<string, FocusDayStats>; closed: string }
 
 export function closeFocusDay(
@@ -38,7 +33,31 @@ export function closeFocusDay(
   if (isDayClosed(saved.closed, day.key)) return null;
   if (onlyNote) return { closed: day.key };
   const { archived, nextWeek } = closeOutFocusDay(weekOrSeed(saved.week, seed), day.dayIndex, seed);
-  // A night session may already sit on this day (a close-out that was late): the day's own count is added to it, not put over it.
-  const history = archived ? addDay(saved.history, day.key, archived) : undefined;
-  return { closed: day.key, sessions: 0, week: nextWeek, ...(history ? { history } : {}) };
+  return {
+    closed: day.key,
+    sessions: 0,
+    week: nextWeek,
+    ...(archived ? { history: { ...saved.history, [day.key]: archived } } : {}),
+  };
+}
+
+/**
+ * Closing the focus night at Fajr. What was done after Isha sits on the slot of the day that closed (and in the session count):
+ * it is added to that day's history and the slot is zeroed, so a new day starts clean. Today's own sessions stay in the count.
+ */
+export function closeFocusNight(
+  saved: { closed: string; sessions: number; week: FocusWeekDay[] | null; history: Record<string, FocusDayStats> },
+  day: { key: string; dayIndex: number }, seed: FocusWeekDay[],
+): FocusClose | null {
+  if (isDayClosed(saved.closed, day.key)) return null;
+  const week = weekOrSeed(saved.week, seed);
+  const slot = week[day.dayIndex];
+  if (!slot || !(slot.sessions > 0)) return { closed: day.key }; // no night focus: only note the day
+  const before = saved.history[day.key];
+  return {
+    closed: day.key,
+    sessions: Math.max(0, saved.sessions - slot.sessions),
+    week: week.map((d, i) => (i === day.dayIndex ? { sessions: 0, minutes: 0 } : d)),
+    history: { ...saved.history, [day.key]: { sessions: (before?.sessions || 0) + slot.sessions, minutes: (before?.minutes || 0) + (slot.minutes || 0) } },
+  };
 }

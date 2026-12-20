@@ -45,6 +45,17 @@ export function closedFocusDayKey(role: DayRole, times: PrayerTimes | undefined,
   return yesterdayOf(now).toDateString();
 }
 
+/** The slot of the Focus week a session counts on now: through the focus night it is the day that closed, else today's. */
+export function focusDayIndex(role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): number {
+  return mondayFirst(isFocusNightLockedFor(role, times, now) ? new Date(closedFocusDayKey(role, times, now)) : now);
+}
+
+/** The focus night's close-out, due once Fajr has come: what was done in it goes to the day that closed (`closeFocusNight`). */
+export function focusNightCloseOut(times: PrayerTimes | undefined, now: Date = new Date()): FocusCloseOut {
+  const closed = yesterdayOf(now);
+  return { due: now.getTime() >= getDayMoments(times, now).fajr, key: closed.toDateString(), dayIndex: mondayFirst(closed) };
+}
+
 export interface FocusCloseOut {
   /** Whether the day's focus close-out is due yet. */
   due: boolean;

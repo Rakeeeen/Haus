@@ -7,9 +7,9 @@ import { stagePose } from '@/ui/springPose';
 import { useElementHeight, useMediaQuery } from '@/ui/useElementHeight';
 
 /** Home's middle: which card is up, zen mode, how the dock and the big card sit under a finger, and the card's height. */
-export function useHomeStage({ focusRunning, focusActive, beforeFajr, now }: { focusRunning: boolean; focusActive: boolean; beforeFajr: boolean; now: Date }) {
+export function useHomeStage({ focusRunning, focusActive, now }: { focusRunning: boolean; focusActive: boolean; now: Date }) {
   const reduceMotion = useReducedMotion();
-  const selection = useCardSelection({ focusRunning, beforeFajr, now });
+  const selection = useCardSelection({ focusRunning, now });
   const zen = useZenMode({ displayedCardId: selection.displayedCardId, focusActive, now });
   const touch = useDockTouch();
   const isLgUp = useMediaQuery('(min-width: 1024px)');

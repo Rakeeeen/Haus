@@ -169,3 +169,25 @@ describe('a guest\'s first close-out only notes the day', () => {
     expect(store.get('pomodoro_sessions')).toBe(9);
   });
 });
+
+describe('the focus night\'s close-out at Fajr', () => {
+  const sunday = new Date('2026-11-08T12:00:00').toDateString();
+
+  it('moves what was focused after Isha to the day that closed, zeroes its slot, and keeps today\'s sessions', () => {
+    vi.setSystemTime(new Date('2026-11-09T05:00:00')); // Monday after Fajr: Sunday's night (slot 6) ends
+    seed('pomodoro_week', week([0, 0, 0, 0, 0, 0, 2]));
+    seed('pomodoro_sessions', 3);
+    seed('pomodoro_history', { [sunday]: { sessions: 4, minutes: 100 } });
+    run();
+    expect(store.get('pomodoro_history')).toEqual({ [sunday]: { sessions: 6, minutes: 150 } });
+    expect((store.get('pomodoro_week') as { sessions: number }[])[6].sessions).toBe(0);
+    expect(store.get('pomodoro_sessions')).toBe(1);
+  });
+
+  it('does nothing before Fajr', () => {
+    vi.setSystemTime(new Date('2026-11-09T02:00:00'));
+    seed('pomodoro_week', week([0, 0, 0, 0, 0, 0, 2]));
+    run();
+    expect(store.get('system_focus_night_closed')).toBeUndefined();
+  });
+});

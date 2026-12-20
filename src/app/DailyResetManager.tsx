@@ -4,9 +4,9 @@ import { usePrayer } from '@/data/usePrayer';
 import { currentDayRole } from '@/data/dataScope';
 import { updateValuesTogether } from '@/data/valuesTransaction';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
-import { closeFocusDay, closeWaterDay, isDayClosed } from '@/domain/dayCloseOut';
+import { closeFocusDay, closeFocusNight, closeWaterDay, isDayClosed } from '@/domain/dayCloseOut';
 import type { FocusDayStats, FocusWeekDay } from '@/domain/focus/session';
-import { closedWaterDayKey, focusCloseOut, type DayRole } from '@/domain/dayRules';
+import { closedWaterDayKey, focusCloseOut, focusNightCloseOut, type DayRole } from '@/domain/dayRules';
 
 /** How often it checks whether a close-out is due. */
 const CHECK_EVERY_MS = 2 * 60 * 1000;
@@ -26,6 +26,7 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
   // The day being closed right now, so a second check doesn't start the same close-out beside the first.
   const closingWater = useRef('');
   const closingFocus = useRef('');
+  const closingNight = useRef('');
 
   // Real Maghrib/Isha adhan times, refreshed daily from the prayer API — close out
   // "today" for the water and focus/pomodoro resets at these exact moments.
@@ -38,10 +39,13 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
   const focusMarkerKey = guest ? 'system_guest_focus_closed' : 'system_last_pomo_reset_date';
   const [lastResetDate, , lastResetDateReady] = useFirebaseSync<string>(waterMarkerKey, '');
   const [lastPomoIshaResetDate, , lastPomoIshaResetDateReady] = useFirebaseSync<string>(focusMarkerKey, '');
+  // The focus night's own marker: at Fajr what was focused after Isha goes to the day that closed (see `closeFocusNight`).
+  const nightMarkerKey = guest ? 'system_guest_focus_night_closed' : 'system_focus_night_closed';
+  const [lastNightClosed, , lastNightClosedReady] = useFirebaseSync<string>(nightMarkerKey, '');
 
   useEffect(() => {
     // The markers must be the server's, and the day's prayer times loaded: an old copy of either closes the wrong day.
-    if (!lastResetDateReady || !lastPomoIshaResetDateReady || prayerLoading) return;
+    if (!lastResetDateReady || !lastPomoIshaResetDateReady || !lastNightClosedReady || prayerLoading) return;
 
     // Water: at Maghrib the day's glasses are archived under that day and the counter is zeroed.
     const checkWaterReset = () => {
@@ -91,16 +95,40 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
         .finally(() => { closingFocus.current = ''; });
     };
 
+    // Focus can be opened in the night (Isha→Fajr); what was done then sits on the closed day's slot until Fajr moves it to that day's history.
+    const checkNightClose = () => {
+      const close = focusNightCloseOut(prayerTimes, new Date());
+      if (!close.due || isDayClosed(lastNightClosed, close.key) || closingNight.current === close.key) return;
+      closingNight.current = close.key;
+      updateValuesTogether([nightMarkerKey, 'pomodoro_week', 'pomodoro_history', 'pomodoro_sessions'], (saved) => {
+        const next = closeFocusNight({
+          closed: (saved[nightMarkerKey] as string) || '',
+          sessions: Number(saved.pomodoro_sessions) || 0,
+          week: (saved.pomodoro_week as FocusWeekDay[]) ?? null,
+          history: (saved.pomodoro_history as Record<string, FocusDayStats>) || {},
+        }, close, POMODORO_WEEKLY_MOCK);
+        if (!next) return null;
+        return {
+          [nightMarkerKey]: next.closed,
+          ...(next.sessions !== undefined ? { pomodoro_sessions: next.sessions } : {}),
+          ...(next.week ? { pomodoro_week: next.week } : {}),
+          ...(next.history ? { pomodoro_history: next.history } : {}),
+        };
+      }).catch((error) => console.warn('Could not close the focus night, trying again later:', error))
+        .finally(() => { closingNight.current = ''; });
+    };
+
     const runChecks = () => {
       checkWaterReset();
       checkFocusReset();
+      checkNightClose();
     };
 
     const interval = setInterval(runChecks, CHECK_EVERY_MS);
     runChecks();
     return () => clearInterval(interval);
   }, [
-    lastResetDate, lastPomoIshaResetDate, lastResetDateReady, lastPomoIshaResetDateReady,
+    lastResetDate, lastPomoIshaResetDate, lastResetDateReady, lastPomoIshaResetDateReady, lastNightClosed, lastNightClosedReady, nightMarkerKey,
     prayerTimes, prayerLoading, role, guest, waterMarkerKey, focusMarkerKey
   ]);
 

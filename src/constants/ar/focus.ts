@@ -5,8 +5,8 @@ export const FOCUSING = {
   'Skip Break': 'عدّي الراحة', 'Take a break': 'خد راحة', 'Task for this session': 'تاسك الجلسة دي', 'No task': 'من غير تاسك', Length: 'المدة', Restart: 'ابدأ من الأول',
   'Over-focusing': 'وقت زيادة',
   'Focus is closed for tonight': 'التركيز مقفول دلوقتي',
-  'Focus opens again at Fajr. Start now and this session counts toward {day}, the day that just ended.': 'التركيز بيفتح تاني مع الفجر. لو شغّلته دلوقتي الجلسة دي هتتحسب على يوم {day} اللي خلص.',
-  'Start anyway': 'اشتغل برضو', 'Wait for Fajr': 'استنّى الفجر',
+  'Focus opens again at Fajr. Open it now and what you focus counts toward {day}, the day that just ended.': 'التركيز بيفتح تاني مع الفجر. لو فتحته دلوقتي، اللي بتركّز فيه هيتحسب على يوم {day} اللي خلص.',
+  'Open focus': 'افتح التركيز', 'Wait for Fajr': 'استنّى الفجر',
   'Focus Time': 'وقت التركيز', Analysis: 'الأرقام', 'Focus time': 'وقت التركيز', Free: 'مفتوحة',
   'No focus yet': 'لسه مفيش تركيز', '1 session': 'جلسة واحدة',
 } as const;

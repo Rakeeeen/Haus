@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sessionSavedOnce, addToDay,
+import { sessionSavedOnce,
   advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
 } from '@/domain/focus/session';
 
@@ -122,24 +122,5 @@ describe('sessionSavedOnce', () => {
     const next = sessionSavedOnce({ ...saved, checkpoint: { mode: 'focus' } }, session, week);
     expect(next).toMatchObject({ checkpoint: null, sessions: 2, logs: [session.entry], taskTime: { t: { minutes: 10, sessions: 1 } } });
     expect(next?.week[0]).toMatchObject({ minutes: 35 });
-  });
-
-  it('adds a night session to its closed day\'s history and touches nothing that is live', () => {
-    const history = { 'Mon Nov 09 2026': { sessions: 3, minutes: 90 } };
-    const next = sessionSavedOnce({ ...saved, history, checkpoint: { mode: 'focus' } }, { ...session, nightOf: 'Mon Nov 09 2026' }, week);
-    expect(next).toMatchObject({ checkpoint: null, sessions: 1, logs: [], history: { 'Mon Nov 09 2026': { sessions: 4, minutes: 100 } }, taskTime: { t: { minutes: 10, sessions: 1 } } });
-    expect(next?.week).toBe(week);
-  });
-});
-
-describe('addToDay', () => {
-  it('starts a day that has nothing yet, and adds to one that has, keeping what else it holds', () => {
-    expect(addToDay({}, 'a', 25)).toEqual({ a: { sessions: 1, minutes: 25 } });
-    expect(addToDay({ a: { sessions: 2, minutes: 50, logs: [] } as never }, 'a', 10)).toEqual({ a: { sessions: 3, minutes: 60, logs: [] } });
-  });
-  it('does not change the history it was given', () => {
-    const history = { a: { sessions: 1, minutes: 5 } };
-    addToDay(history, 'a', 5);
-    expect(history).toEqual({ a: { sessions: 1, minutes: 5 } });
   });
 });

@@ -224,34 +224,42 @@ describe('a session left running through Isha', () => {
   });
 });
 
-describe('a session started on purpose in the focus night', () => {
-  const day = 'Mon Nov 09 2026'; // the day that closed at Isha
-  const history = () => store.get('pomodoro_history') as Record<string, { sessions: number; minutes: number }> | undefined;
-  beforeEach(() => vi.setSystemTime(new Date('2026-11-09T22:00:00')));
+describe('focus opened on purpose in the night', () => {
+  const day = new Date('2026-11-09T12:00:00').toDateString(); // the day that closed at Isha
+  beforeEach(() => { localStorage.clear(); vi.setSystemTime(new Date('2026-11-09T22:00:00')); });
 
-  it('is not saved at Isha, carries its day in the checkpoint, and runs on', () => {
+  it('stays closed until it is opened, and is open for the rest of that night only', () => {
     const { result } = setup();
-    act(() => result.current.allowNight(day));
+    expect(result.current.nightOpen).toBe(false);
+    act(() => result.current.openNight());
+    expect(result.current.nightOpen).toBe(true);
+    tick(7 * 3600); // past Fajr (the fallback is 04:00)
+    expect(result.current.nightOpen).toBe(false);
+  });
+
+  it('runs through Isha unsaved, carries its day in the checkpoint, and runs on', () => {
+    const { result } = setup();
+    act(() => result.current.openNight());
     act(() => result.current.start());
     tick(35 * 60);
     expect(result.current).toMatchObject({ running: true, sessions: 0, mode: 'focus' });
     expect(store.get('pomodoro_checkpoint')).toMatchObject({ running: true, night: day });
   });
 
-  it('is written to the closed day\'s history when it is saved, and to nothing live', () => {
+  it('counts live on the closed day\'s slot, so it shows all night, even after midnight', () => {
+    vi.setSystemTime(new Date('2026-11-10T00:30:00')); // Tuesday's small hours: still Monday's night
     const { result } = setup();
-    act(() => result.current.allowNight(day));
+    act(() => result.current.openNight());
     act(() => result.current.start());
     tick(15 * 60);
     act(() => result.current.saveProgress());
-    expect(history()).toEqual({ [day]: { sessions: 1, minutes: 15 } });
-    expect(result.current).toMatchObject({ mode: 'break', sessions: 0, logs: [] });
-    expect(store.get('pomodoro_checkpoint')).not.toHaveProperty('night');
+    expect(result.current).toMatchObject({ mode: 'break', sessions: 1, todayIdx: 0 });
+    expect(result.current.weekStats[0]).toMatchObject({ sessions: 1, minutes: 15 });
   });
 
   it('is forgotten when the timer is reset, so the next session is an ordinary one', () => {
     const { result } = setup();
-    act(() => result.current.allowNight(day));
+    act(() => result.current.openNight());
     act(() => result.current.start());
     act(() => result.current.reset());
     vi.setSystemTime(new Date('2026-11-10T10:00:00')); // morning: a session can start again
