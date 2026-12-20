@@ -11,7 +11,7 @@ export const useCustomCursor = (cursorRef: React.RefObject<HTMLDivElement>): voi
     let visible = false;
     let frameId = 0;
 
-    // Hide until first real mousemove
+    // Hide until it first moves
     el.style.opacity = '0';
 
     // The pointer is drawn once per frame, and only when it moved — not every frame while the mouse
@@ -24,7 +24,7 @@ export const useCustomCursor = (cursorRef: React.RefObject<HTMLDivElement>): voi
     };
     const schedule = () => { if (!frameId) frameId = requestAnimationFrame(draw); };
 
-    const onMouseMove = (e: MouseEvent) => {
+    const onMouseMove = (e: PointerEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
       if (!visible) {
@@ -34,7 +34,7 @@ export const useCustomCursor = (cursorRef: React.RefObject<HTMLDivElement>): voi
       schedule();
     };
 
-    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
 
     // A press is held at least MIN_PRESS_MS, so a quick click still shows (as in usePressHold).
     let pressedAt = 0;
@@ -42,13 +42,15 @@ export const useCustomCursor = (cursorRef: React.RefObject<HTMLDivElement>): voi
     const onUp = () => {
       window.setTimeout(() => el.removeAttribute('data-pressed'), Math.max(0, MIN_PRESS_MS - (Date.now() - pressedAt)));
     };
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
 
     return () => {
-      window.removeEventListener('mousedown', onDown);
-      window.removeEventListener('mouseup', onUp);
-      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointermove', onMouseMove);
       cancelAnimationFrame(frameId);
     };
   }, [cursorRef]);

@@ -54,6 +54,8 @@ export function followPointer(editor: Editor, overlay: Overlay, press: PointerEv
   };
 
   const move = (e: PointerEvent) => {
+    // Let go outside the window: no release arrived, but no button is down.
+    if (e.buttons === 0) return end(true);
     last.x = e.clientX;
     last.y = e.clientY;
     if (!moved && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < SLOP) return;

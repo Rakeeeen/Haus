@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import { canTurn, kindOf, turnInto, type BlockKind } from '@/features/work/components/editor/turnInto';
 import { TURN_KINDS } from '@/features/work/components/editor/turnKinds';
@@ -17,19 +17,25 @@ export const BlockHandle: React.FC<{ editor: Editor; children: React.ReactNode }
   const [at, setAt] = useState<{ pos: number; index: number; top: number } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
-  const follow = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (menu || !editor.isEditable) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    let found: typeof at = null;
-    editor.state.doc.forEach((_node, pos, index) => {
-      const dom = editor.view.nodeDOM(pos);
-      if (!(dom instanceof HTMLElement)) return;
-      const { top, bottom } = dom.getBoundingClientRect();
-      if (e.clientY >= top && e.clientY <= bottom) found = { pos, index, top: top - box.top };
-    });
-    // Between two blocks (or on the grip itself) the grip stays where it was.
-    if (found) setAt(found);
-  };
+  // Watched on the window: standing beside a block, in the page's margin, brings its grip too.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const follow = (e: PointerEvent) => {
+      const box = root.current?.getBoundingClientRect();
+      if (!box || menu || e.buttons || !editor.isEditable || editor.isDestroyed) return;
+      // Above or below the page's words there is no block to speak of.
+      if (e.clientY < box.top || e.clientY > box.bottom) return setAt(null);
+      editor.state.doc.forEach((_node, pos, index) => {
+        const dom = editor.view.nodeDOM(pos);
+        if (!(dom instanceof HTMLElement)) return;
+        const { top, bottom } = dom.getBoundingClientRect();
+        // Between two blocks the grip stays where it was.
+        if (e.clientY >= top && e.clientY <= bottom) setAt((now) => (now?.pos === pos && now.top === top - box.top ? now : { pos, index, top: top - box.top }));
+      });
+    };
+    window.addEventListener('pointermove', follow);
+    return () => window.removeEventListener('pointermove', follow);
+  }, [editor, menu]);
 
   const node = at ? editor.state.doc.nodeAt(at.pos) : null;
   // The grip of one of several picked blocks speaks for them all.
@@ -45,7 +51,7 @@ export const BlockHandle: React.FC<{ editor: Editor; children: React.ReactNode }
   ];
 
   return (
-    <div className="relative" onMouseMove={follow} onMouseLeave={() => { if (!menu) setAt(null); }}>
+    <div ref={root} className="relative">
       {children}
       {at && node && editor.isEditable && (
         // Touching the column's edge, so the pointer reaches it without leaving the page's words.

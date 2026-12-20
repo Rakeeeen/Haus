@@ -134,3 +134,5 @@ body.dark-theme .note-editor [data-text-color="red"] { color: #FF8478; }
 .block-marquee { position: fixed; z-index: 10000; pointer-events: none; border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .block-drop-line { position: fixed; z-index: 10000; height: 3px; margin-top: -1.5px; border-radius: 2px; pointer-events: none; background: var(--sepia-mark); }
 .block-ghost { position: fixed; top: 0; left: 0; z-index: 10001; pointer-events: none; max-width: 260px; padding: 0.5rem 0.9rem; border-radius: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-sans); font-size: 14px; font-weight: 600; background: var(--paper-dark); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / 0.24); }
+/* A page's block the cursor stands on (by the arrows). */
+.note-editor.ProseMirror-focused .ProseMirror-selectednode .page-block { background: color-mix(in srgb, var(--ink) 8%, transparent); }

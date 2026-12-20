@@ -31,7 +31,7 @@ export const dropPageLink = (markdown: string, id: string): string =>
 /** The ids of the pages a page's text holds as blocks. */
 export const linkedPageIds = (markdown: string): Set<string> => new Set([...markdown.matchAll(/\(haus-page:([\w-]+)\)/g)].map((m) => m[1]));
 
-const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension, selected, editor }) => {
+const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension }) => {
   const host = (extension.options as PageLinkOptions).now();
   const id = node.attrs.id as string;
   const title = host?.titleOf(id) ?? (node.attrs.title as string);
@@ -41,7 +41,7 @@ const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension, selected,
       {/* A page's block opens it, as Notion's does: the whole line is the link. */}
       <button
         type="button" onClick={() => host?.open(id)}
-        className={`group w-full flex items-center gap-2.5 py-1.5 px-1.5 -mx-1.5 rounded-[8px] text-start cursor-pointer transition-colors hover:bg-ink/6 ${selected && editor.isFocused ? 'bg-ink/8' : ''}`}
+        className="page-block group w-full flex items-center gap-2.5 py-1.5 px-1.5 -mx-1.5 rounded-[8px] text-start cursor-pointer transition-colors hover:bg-ink/6"
       >
         {icon ? <PageIcon value={icon} size={20} className="w-5" /> : <IconPage size={20} className="shrink-0 text-ink-mute" />}
         <span dir="auto" className="min-w-0 truncate font-semibold underline decoration-ink/25 underline-offset-[6px] group-hover:decoration-ink/60">{title.trim() || tr('Untitled')}</span>
