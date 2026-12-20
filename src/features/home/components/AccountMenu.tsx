@@ -4,7 +4,7 @@ import { Segmented } from '@/ui/Segmented';
 import { LIST_RULE, MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } from '@/ui/menuStyle';
 import { IconInstallMac, IconLogOut, IconPause, IconPlay, IconUsers } from '@/ui/icons';
 import { setThemeChoice, subscribeTheme, themeChoice, type ThemeChoice } from '@/lib/theme';
-import { currentLang, setLang, type Lang } from '@/lib/lang';
+import { currentLang, LANGS, setLang } from '@/lib/lang';
 import { tr } from '@/lib/i18n';
 
 const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
@@ -12,8 +12,6 @@ const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
   { value: 'dark', label: tr('Dark') },
   { value: 'system', label: tr('System') },
 ];
-// Each language is named in itself, so it can be found from either side.
-const LANGS: ReadonlyArray<{ value: Lang; label: string }> = [{ value: 'en', label: 'English' }, { value: 'ar', label: 'عربي' }];
 
 const Row: React.FC<{ icon: React.ReactNode; label: string; onSelect: () => void; danger?: boolean; active?: boolean }> = ({ icon, label, onSelect, danger = false, active = false }) => (
   <button type="button" role="menuitem" onClick={onSelect} className={`${MENU_ROW} !justify-start !gap-3 ${active ? 'text-rust hover:bg-rust/10' : MENU_TONE[danger ? 'danger' : 'plain']}`}>

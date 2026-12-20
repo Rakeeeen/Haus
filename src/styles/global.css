@@ -530,6 +530,17 @@ html[data-page-swipe] { overscroll-behavior-x: none; }
 .custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); transition: transform var(--spring-duration) var(--spring); }
 @media (prefers-reduced-motion: reduce) { .custom-cursor-svg { transition: none; } }
 
+/* A row of the pages list (features/work/components/PageLinks): the whole width is the link, lit under the pointer; what it says
+   on the side stands evenly apart and hides on a phone. Here, not with the editor's styles: the list opens without the editor. */
+.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
+.group:hover > .page-row, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
+.page-row-cell { flex-shrink: 0; font-size: 14px; color: var(--ink-mute); }
+/* A row that can be deleted gives that end to its bin: the date steps aside under the pointer, and on a touch screen (where
+   the bin is always there) the row keeps room for both. */
+@media (hover: hover) { .group:hover > .page-row[data-deletable] .page-row-cell:last-child, .group:focus-within > .page-row[data-deletable] .page-row-cell:last-child { opacity: 0; } }
+@media (hover: none) { .page-row[data-deletable] { padding-inline-end: 3.5rem; } }
+@media (max-width: 640px) { .page-row-cell { display: none; } }
+
 /* The right-click menu opens out of the spot that was clicked (its transform-origin is set from there). */
 @keyframes contextMenuIn { from { opacity: 0; transform: scale(0.92); } }
 @media (prefers-reduced-motion: reduce) { [role="menu"] { animation: none !important; } }

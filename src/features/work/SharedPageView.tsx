@@ -15,6 +15,7 @@ import { useSaveWhenIdle } from '@/features/work/useSaveWhenIdle';
 import { useInlineComments } from '@/features/work/useInlineComments';
 import type { MenuItem } from '@/ui/ContextMenu';
 import { tr } from '@/lib/i18n';
+import { currentLang, LANGS, setLang, type Lang } from '@/lib/lang';
 
 type Save = (id: string, patch: Partial<Pick<Page, 'title' | 'markdown' | 'icon'>>) => Promise<void>;
 type Person = CommentAuthor;
@@ -74,6 +75,12 @@ export const SharedPageView: React.FC<{
   if (!page) return <>{nothing}</>;
 
   const others: MenuItem[] = tops.length > 1 ? tops.map((p) => ({ kind: 'item', label: pageTitle(p), onSelect: () => open(p.id) })) : [];
-  const menu: MenuItem[] = [...others, ...(others.length ? [{ kind: 'separator' } as const] : []), { kind: 'item', label: tr('Sign out'), onSelect: onSignOut }];
+  // Haus's own words only: what is written on the page stays in the language it was written in.
+  const language: MenuItem = {
+    kind: 'submenu', label: tr('Language'), value: LANGS.find((l) => l.value === currentLang())?.label,
+    options: LANGS.map((l) => ({ ...l, active: l.value === currentLang() })),
+    onPick: (value) => { if (value !== currentLang()) setLang(value as Lang); },
+  };
+  const menu: MenuItem[] = [...others, ...(others.length ? [{ kind: 'separator' } as const] : []), language, { kind: 'item', label: tr('Sign out'), onSelect: onSignOut }];
   return <SharedDoc key={page.id} page={page} pages={pages} person={person} save={save} open={open} menu={menu} />;
 };

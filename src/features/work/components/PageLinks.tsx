@@ -39,9 +39,14 @@ export const PageLinks: React.FC<{ pages: readonly Page[]; onOpen: (id: string) 
               <span dir="auto" className="block text-[16px] font-semibold leading-6 truncate">{pageTitle(page)}</span>
               {trail && <span dir="auto" className="block text-[14px] leading-5 text-ink-mute truncate">{trail}</span>}
             </span>
-            {details.project && <span dir="auto" className="page-row-cell w-20 truncate">{project ?? ''}</span>}
-            {details.inside && <span className="page-row-cell w-14 whitespace-nowrap">{count > 0 ? tr('{n} inside', { n: count }) : ''}</span>}
-            {details.edited && <span className="page-row-cell w-20 whitespace-nowrap">{edited ?? ''}</span>}
+            {/* Only what a row has to say is drawn, so the space between two of them is always the same. */}
+            {(project || count > 0 || edited) && (
+              <span className="flex items-center gap-6">
+                {project && <span dir="auto" className="page-row-cell max-w-40 truncate">{project}</span>}
+                {count > 0 && <span className="page-row-cell whitespace-nowrap">{tr('{n} inside', { n: count })}</span>}
+                {edited && <span className="page-row-cell whitespace-nowrap">{edited}</span>}
+              </span>
+            )}
           </button>
           {onDelete && (
             <span className="show-on-hover absolute inset-y-0 end-2 flex items-center">

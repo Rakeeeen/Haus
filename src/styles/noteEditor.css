@@ -1,17 +1,5 @@
 /* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
    lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
-/* A row of the pages list (PageLinks): the whole width is the link, lit under the pointer; its side cells hide on a phone,
-   and the last one ends where the row does. */
-.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
-.group:hover > .page-row, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
-.page-row-cell { flex-shrink: 0; font-size: 14px; color: var(--ink-mute); text-align: start; }
-.page-row-cell:last-child { text-align: end; }
-/* A row that can be deleted gives that end to its bin: the date steps aside under the pointer, and on a touch screen (where
-   the bin is always there) the row keeps room for both. */
-@media (hover: hover) { .group:hover > .page-row[data-deletable] .page-row-cell:last-child, .group:focus-within > .page-row[data-deletable] .page-row-cell:last-child { opacity: 0; } }
-@media (hover: none) { .page-row[data-deletable] { padding-inline-end: 3.5rem; } }
-@media (max-width: 640px) { .page-row-cell { display: none; } }
-
 /* === A page's title (features/work/components/DocHead): silver like every screen's, and typed into. The letters are painted
    by a mirror under a see-through field, in the same box, so a long title wraps and the two never part. === */
 .doc-title-stack { display: grid; font-size: clamp(2.5rem, 4.5vw, 4rem); margin-inline: -0.25em; }

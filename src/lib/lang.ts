@@ -3,6 +3,9 @@ const STORAGE_KEY = 'haus_lang';
 /** English, or Egyptian Arabic (right to left). Numbers stay 0-9 in the text; on the Arabic page the font draws them ٠-٩. */
 export type Lang = 'en' | 'ar';
 
+/** Each language is named in itself, so it can be found from either side. */
+export const LANGS: ReadonlyArray<{ value: Lang; label: string }> = [{ value: 'en', label: 'English' }, { value: 'ar', label: 'عربي' }];
+
 /** English where there is nothing to remember it in (a test without a page). */
 export const currentLang = (): Lang => (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === 'ar' ? 'ar' : 'en');
 
@@ -26,8 +29,12 @@ export const swipeSign = (): 1 | -1 => (typeof window !== 'undefined' && window.
 export const startMargin = (): 'marginLeft' | 'marginRight' => (isRtl() ? 'marginRight' : 'marginLeft');
 export const endMargin = (): 'marginLeft' | 'marginRight' => (isRtl() ? 'marginLeft' : 'marginRight');
 
-/** Sets the page's language and direction. Called once before the app renders, so nothing is drawn the wrong way round first. */
+/**
+ * Sets the page's language and direction. Called once before the app renders, so nothing is drawn the wrong way round first.
+ * Someone invited to a page arrives by its link (`#/shared/…`): if they have chosen no language yet, theirs starts in Arabic.
+ */
 export function applyStoredLang(): void {
+  if (localStorage.getItem(STORAGE_KEY) === null && window.location.hash.startsWith('#/shared/')) localStorage.setItem(STORAGE_KEY, 'ar');
   const lang = currentLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

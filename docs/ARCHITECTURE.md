@@ -251,7 +251,7 @@ and comments), **sprints** and notes. Notion's git field is left out.
   page, written onto it and everything inside it: `data/work/usePageShare.ts`, `domain/work/pageShare.ts`). That person signs
   in with that Google e-mail, needs no code, and gets `#/shared/<page>` and nothing else of Haus (`app/SharedArea.tsx`,
   `features/work/SharedPageView.tsx`); firestore.rules enforces it (`rules-tests/pageShare.rules.test.ts`). The bot mails the
-  invitation (`page_invites`).
+  invitation (`page_invites`). Arriving by that link, they start in Arabic (`lib/lang.ts`), and their ⋮ picks Arabic or English; the page's words don't change.
 - **Comments** are on stretches of a page's words: each keeps the words and what stands before them (`domain/work/commentAnchor.ts`)
   in `work_notes/{page}/comments`, never a mark in the text, so a commenter needs no right to change the page. The editor washes
   those words and puts a bubble after them (`editor/commentLayer.ts`); comments whose words have changed are listed under the page.
