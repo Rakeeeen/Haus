@@ -1,20 +1,25 @@
 import { readBankSms, smsKey, type BankSms } from '@/domain/finance/bankSms';
 import { EMPTY_BUCKETS } from '@/domain/finance/defaults';
 import { instapayFee } from '@/domain/finance/fees';
-import { applyMove, moveError, type MoneyMove } from '@/domain/finance/moves';
+import { applyMove, moveError, totalOf, type MoneyMove } from '@/domain/finance/moves';
+import { shareOut } from '@/domain/finance/shares';
 import type { FinanceBanks, FinanceBuckets, FinanceLog, PendingSms } from '@/domain/finance/types';
 import { tr } from '@/lib/i18n';
 
 /** The movement a message asks to be booked. Sending by InstaPay costs a fee; receiving and paying by card do not. */
-export const smsMove = (sms: BankSms): MoneyMove => ({
+const smsMove = (sms: BankSms): MoneyMove => ({
   type: sms.type, amount: sms.amount, bank: sms.bank, bucket: null,
   fee: sms.type === 'withdraw' && sms.instant ? instapayFee(sms.amount) : 0,
 });
 
-/** A message's move put in a wallet (null: none), and why it then can't be booked. */
-export function smsInBucket(move: MoneyMove, bucket: string | null, banks: FinanceBanks, buckets: FinanceBuckets): { move: MoneyMove; error: string | null } {
-  const tagged = { ...move, bucket };
-  return { move: tagged, error: moveError(tagged, banks, buckets) };
+/**
+ * A message's move put in the picked wallets (none, one for all of it, or several with a part each: `given` holds the figures
+ * typed for them), what stays outside them, and why it then can't be booked.
+ */
+export function smsInBuckets(move: MoneyMove, picked: readonly string[], given: Readonly<Record<string, number | undefined>>, banks: FinanceBanks, buckets: FinanceBuckets): { move: MoneyMove; left: number; error: string | null } {
+  const split = picked.length > 1 ? shareOut(totalOf(move), picked, given) : null;
+  const tagged: MoneyMove = split ? { ...move, bucket: null, shares: split.shares } : { ...move, bucket: picked[0] ?? null };
+  return { move: tagged, left: split?.left ?? 0, error: moveError(tagged, banks, buckets) };
 }
 
 export const smsTitle = (sms: BankSms): string => {

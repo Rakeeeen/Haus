@@ -593,7 +593,8 @@ folder named in the layer list. What already broke a rule when it arrived is in 
   into `sms_inbox`, which the rules let it do with the key in `dashboard/sms_key` and only for the words banks use for money
   moving (no one-time codes). Finance's SMS tab shows each as a card (`domain/finance/bankSms.ts` reads it,
   `smsInbox.ts` works out before and after; a refusal, an advert or a new wording reads as nothing). Nothing is booked until
-  Confirm, and the log keeps `smsKey` so a message booked twice is pointed out. `data/useSmsInbox.ts` is the only reader. Test
+  Confirm, and the log keeps `smsKey` so a message booked twice is pointed out. A card's amount can go to
+  one bucket or be split over several (`domain/finance/shares.ts`), logged as a line each. `data/useSmsInbox.ts` is the only reader. Test
   messages are made up: real ones carry names and account numbers. The page no longer shows the Shortcut's address and key
   (it was set up once; to set up another phone, read the key from `dashboard/sms_key` and post to `.../documents/sms_inbox`).
 - **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer tab is `FocusStage`: one card in three bands —

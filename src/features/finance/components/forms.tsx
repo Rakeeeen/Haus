@@ -110,12 +110,14 @@ const TILE_OTHER = 'text-ink-mute hover:text-ink [--chrome-border:color-mix(in_s
  */
 export function ChoiceGrid<T extends string | number>({ options, value, onChange, columns = 2 }: {
   options: ReadonlyArray<Choice<T>>;
-  value: T | null;
+  /** The chosen one, or several where more than one may be (`onChange` is then told which was pressed). */
+  value: T | readonly T[] | null;
   onChange: (value: T) => void;
   /** How many to a row; the last, shorter row keeps the same widths. */
   columns?: number;
 }) {
   const twoLines = options.some((o) => o.sub);
+  const chosen = (one: T) => (Array.isArray(value) ? value.includes(one) : value === one);
   return (
     <div className="flex flex-col gap-2">
       {inRows(options, columns).map((row) => (
@@ -124,9 +126,9 @@ export function ChoiceGrid<T extends string | number>({ options, value, onChange
             <button
               key={String(o.value)}
               type="button"
-              aria-pressed={value === o.value}
+              aria-pressed={chosen(o.value)}
               onClick={() => onChange(o.value)}
-              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide border border-transparent ${twoLines ? TILE_TWO_LINES : `${TILE_ONE_LINE} ${columns >= 4 ? 'px-1.5' : 'px-4'}`} ${value === o.value ? TILE_CHOSEN : TILE_OTHER}`}
+              className={`push cursor-pointer font-sans-main font-bold uppercase tracking-wide border border-transparent ${twoLines ? TILE_TWO_LINES : `${TILE_ONE_LINE} ${columns >= 4 ? 'px-1.5' : 'px-4'}`} ${chosen(o.value) ? TILE_CHOSEN : TILE_OTHER}`}
             >
               <span className="block text-[10px] truncate">{o.label}</span>
               {o.sub && <span className="block text-[10px] font-medium opacity-60 normal-case tracking-normal font-mono-main truncate">{o.sub}</span>}

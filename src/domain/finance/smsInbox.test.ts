@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { smsKey } from '@/domain/finance/bankSms';
-import { previewSms, smsInBucket, smsTitle } from '@/domain/finance/smsInbox';
+import { previewSms, smsInBuckets, smsTitle } from '@/domain/finance/smsInbox';
 import type { FinanceLog, PendingSms } from '@/domain/finance/types';
 
 const banks = { cib: 0, ahly_main: 500, ahly_meeza: 100, bm: 0 };
@@ -28,15 +28,15 @@ describe('previewSms', () => {
   });
 });
 
-describe('smsInBucket', () => {
+describe('smsInBuckets', () => {
   const move = previewSms(item(SENT), banks, []).read!.move;
 
   it('puts the move in a wallet, or in none', () => {
-    expect(smsInBucket(move, 'sadaqa', banks, { sadaqa: 200 })).toEqual({ move: { ...move, bucket: 'sadaqa' }, error: null });
-    expect(smsInBucket(move, null, banks, {}).error).toBeNull();
+    expect(smsInBuckets(move, ['sadaqa'], {}, banks, { sadaqa: 200 })).toEqual({ move: { ...move, bucket: 'sadaqa' }, left: 0, error: null });
+    expect(smsInBuckets(move, [], {}, banks, {}).error).toBeNull();
   });
 
   it('says when the wallet holds less than the move', () => {
-    expect(smsInBucket(move, 'sadaqa', banks, { sadaqa: 10 }).error).toBe('More than the bucket holds');
+    expect(smsInBuckets(move, ['sadaqa'], {}, banks, { sadaqa: 10 }).error).toBe('More than the bucket holds');
   });
 });

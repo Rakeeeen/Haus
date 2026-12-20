@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { TAWARRU, bucketName, type BucketInfo } from '@/domain/finance/buckets';
-import { formatEGP } from '@/domain/finance/money';
+import { bucketName, type BucketInfo } from '@/domain/finance/buckets';
+import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { applyMove, type MoneyMove } from '@/domain/finance/moves';
-import { smsInBucket, smsTitle, type SmsPreview } from '@/domain/finance/smsInbox';
+import { smsInBuckets, smsTitle, type SmsPreview } from '@/domain/finance/smsInbox';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { Button } from '@/ui/Button';
-import { useMediaQuery } from '@/ui/useElementHeight';
-import { ChoiceGrid } from '@/features/finance/components/forms';
 import { useHeld } from '@/features/finance/components/useHeld';
+import { SmsWallets } from '@/features/finance/components/SmsWallets';
 import { BANK_LABELS, BANK_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
 import { tr, trStored } from '@/lib/i18n';
 import { isRtl, locale } from '@/lib/lang';
@@ -40,7 +39,7 @@ const Change: React.FC<{ from: number; to: number; privacyMode: boolean }> = ({ 
 
 /**
  * One waiting bank message, top to bottom: what happened and how much; what confirming changes, a line each; a wallet for it if
- * wanted (a second press takes it off); the choice. Its words are shown only when Haus can't read it.
+ * wanted, or several with a part each (a second press takes one off); the choice. Its words are shown only when Haus can't read it.
  */
 export const SmsCard: React.FC<{
   preview: SmsPreview;
@@ -50,17 +49,22 @@ export const SmsCard: React.FC<{
   bucketList: BucketInfo[];
   privacyMode: boolean;
   onConfirm: (move: MoneyMove) => Promise<void>;
+  /** Opens the money window, with the wallet picked here when it is just one. */
   onEdit: (bucket: string | null) => void;
   onDismiss: () => void;
 }> = ({ preview, banks: liveBanks, buckets: liveBuckets, bucketList, privacyMode, onConfirm, onEdit, onDismiss }) => {
   // One press books it once, however long the writes take; what the card said when it was pressed stays on it till it goes.
   const [booking, setBooking] = useState(false);
   const { shown: { preview: { item, read }, banks, buckets }, hold, release } = useHeld({ preview, banks: liveBanks, buckets: liveBuckets });
-  const [bucket, setBucket] = useState('');
-  // Four names don't fit across a phone.
-  const phone = useMediaQuery('(max-width: 639px)');
+  const [ids, setIds] = useState<string[]>([]);
+  const [typed, setTyped] = useState<Record<string, string>>({});
   // A wallet removed since it was picked counts as none.
-  const picked = bucketList.find((b) => b.id === bucket) ?? null;
+  const picked = bucketList.filter((b) => ids.includes(b.id));
+  const toggle = (id: string) => {
+    setIds((now) => (now.includes(id) ? now.filter((one) => one !== id) : [...now, id]));
+    // Figures typed for one set of wallets say nothing about another.
+    setTyped({});
+  };
 
   const dismiss = <Button tone="ghost" size="sm" onClick={onDismiss}>{tr('Dismiss')}</Button>;
   if (!read) {
@@ -75,7 +79,9 @@ export const SmsCard: React.FC<{
   }
 
   const { sms, before, after } = read;
-  const { move, error } = smsInBucket(read.move, picked?.id ?? null, banks, buckets);
+  const given = Object.fromEntries(Object.entries(typed).filter(([, text]) => text.trim()).map(([id, text]) => [id, evalAmount(text) || 0]));
+  const { move, left, error } = smsInBuckets(read.move, picked.map((b) => b.id), given, banks, buckets);
+  const next = applyMove(banks, buckets, move);
   const Vector = BANK_VECTORS[sms.bank];
   const incoming = sms.type === 'deposit';
   const confirm = async () => {
@@ -112,26 +118,23 @@ export const SmsCard: React.FC<{
           <Line label={tr('Bank balance')}><Change from={before} to={after} privacyMode={privacyMode} /></Line>
           {!!move.fee && <Line label={tr('InstaPay fee')}>{formatEGP(move.fee)}</Line>}
           {/* There whether or not one is picked, so picking moves nothing under the pointer. */}
-          {bucketList.length > 0 && (
+          {bucketList.length > 0 && picked.length < 2 && (
             <Line label={tr('Bucket balance')}>
-              {picked
-                ? <Change from={buckets[picked.id] || 0} to={applyMove(banks, buckets, move).buckets[picked.id]} privacyMode={privacyMode} />
+              {picked.length
+                ? <Change from={buckets[picked[0].id] || 0} to={next.buckets[picked[0].id]} privacyMode={privacyMode} />
                 : <span className="text-ink-faint">—</span>}
             </Line>
           )}
+          {picked.length > 1 && picked.filter((b) => move.shares?.[b.id]).map((b) => (
+            <Line key={b.id} label={bucketName(b)}><Change from={buckets[b.id] || 0} to={next.buckets[b.id] || 0} privacyMode={privacyMode} /></Line>
+          ))}
         </dl>
 
         {bucketList.length > 0 && (
-          <div className="flex flex-col border-t border-ink/8 pb-4 lg:pb-0">
-            <p className="flex items-center min-h-12 font-sans-main text-[14px] text-ink-mute">{tr('Bucket, if you like')}</p>
-            <ChoiceGrid
-              columns={phone ? 2 : bucketList.length}
-              options={bucketList.map((b) => ({ value: b.id, label: bucketName(b) }))}
-              value={picked?.id ?? null}
-              onChange={(id) => setBucket(id === picked?.id ? '' : id)}
-            />
-            {picked?.id === TAWARRU && move.type === 'withdraw' && <p className="pt-2 font-sans-main text-[14px] text-ink-mute">{tr('Taking from Tawarru\' is logged as a debt you owe yourself.')}</p>}
-          </div>
+          <SmsWallets
+            wallets={bucketList} picked={picked} move={move} typed={typed} left={left} onToggle={toggle}
+            onType={(id, text) => setTyped((now) => ({ ...now, [id]: text }))}
+          />
         )}
       </div>
 
@@ -140,7 +143,7 @@ export const SmsCard: React.FC<{
       {/* The yes first, where reading starts; letting it go, alone at the other end. */}
       <div className="spring-group flex items-center gap-2 border-t border-ink/8 pt-5 lg:mt-3">
         <Button tone="ink" onClick={confirm} disabled={booking || !!error} className="max-sm:flex-1 sm:min-w-56">{tr('Confirm')}</Button>
-        <Button tone="outline" onClick={() => onEdit(picked?.id ?? null)}>{tr('Edit')}</Button>
+        <Button tone="outline" onClick={() => onEdit(picked.length === 1 ? picked[0].id : null)}>{tr('Edit')}</Button>
         <span className="sm:flex-1" />
         {dismiss}
       </div>

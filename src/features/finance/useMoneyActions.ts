@@ -1,6 +1,7 @@
 import { smsKey } from '@/domain/finance/bankSms';
 import { upsertById } from '@/domain/finance/collections';
 import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
+import { logParts } from '@/domain/finance/shares';
 import { applyAssignment, applyIncome, remainderOf, repayUrgent, toPercentages, type BucketMatch } from '@/domain/finance/split';
 import { TAWARRU, bucketName, removeBucket } from '@/domain/finance/buckets';
 import type { Debt, PendingSms } from '@/domain/finance/types';
@@ -47,18 +48,22 @@ export function useMoneyActions(finance: ReturnType<typeof useFinance>, inbox: R
     const next = applyMove(banks, buckets, move);
     await Promise.all([
       updateBankBalance(move.bank, next.banks[move.bank]),
-      move.bucket ? updateBucketBalance(move.bucket, next.buckets[move.bucket]) : Promise.resolve(),
+      move.shares ? setBuckets(next.buckets)
+        : move.bucket ? updateBucketBalance(move.bucket, next.buckets[move.bucket]) : Promise.resolve(),
     ]);
-    await addLog({
-      type: move.type,
-      amount: totalOf(move),
-      ...(move.fee ? { fee: move.fee } : {}),
-      bank: BANK_LABELS[move.bank],
-      ...(move.bucket ? { bucket: loggedName(move.bucket) } : {}),
-      mode: move.mode ?? 'manual',
-      ...(move.category ? { category: move.category } : {}),
-      ...(from ? { sms: smsKey(from.text) } : {}),
-    });
+    // A line in the log for each bucket's part (so undoing one gives back just that), and one for what stayed free.
+    for (const [i, part] of logParts(move, totalOf(move)).entries()) {
+      await addLog({
+        type: move.type,
+        amount: part.amount,
+        ...(move.fee && i === 0 ? { fee: move.fee } : {}),
+        bank: BANK_LABELS[move.bank],
+        ...(part.bucket ? { bucket: loggedName(part.bucket) } : {}),
+        mode: move.mode ?? 'manual',
+        ...(move.category ? { category: move.category } : {}),
+        ...(from ? { sms: smsKey(from.text) } : {}),
+      });
+    }
     if (from) inbox.drop(from);
     const debt = urgentDebtFor(move, crypto.randomUUID());
     if (debt) await setDebts((prev) => [...(prev || []), debt]);
