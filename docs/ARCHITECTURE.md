@@ -249,6 +249,8 @@ and comments), **sprints** and notes. Notion's git field is left out.
   turned into Haus's forms first (`domain/work/markdownDialects`). A toggle eases open and shut (`editor/toggleMotion`).
   A written block becomes another kind (`editor/turnInto`) from the grip beside it (`components/BlockHandle`) or the menu over a
   selection, which also links words (`domain/work/webLink`). Code reads the direction of its first letter and keeps 0-9.
+  Anything placed by words on screen asks the browser's own range (`editor/textBox`), not `coordsAtPos`: WebKit answers that
+  with an empty box at a right-to-left line's end.
 - **Sharing a page.** Hamed invites an e-mail to one page as reader, commenter or editor (`guests` / `guestEmails` on the
   page, written onto it and everything inside it: `data/work/usePageShare.ts`, `domain/work/pageShare.ts`). That person signs
   in with that Google e-mail, needs no code, and gets `#/shared/<page>` and nothing else of Haus (`app/SharedArea.tsx`,
@@ -534,8 +536,9 @@ card shows, and the 30 s manual hold), `useZenMode`, `useDockTouch` (hover/press
   timeline) uses `ui/useWheelToSide`: a plain wheel over it scrolls it sideways (`horizontalWheel.ts` decides, and lets the page
   scroll again once the row is at its end); a trackpad and Shift + wheel work as they always did.
 
-An installed app is resumed from memory for days, so `app/useFreshVersion` reloads it, when it comes back to the screen,
-if the site's built files have changed.
+A newer version of the site is never loaded in front of anyone. `app/useNewVersion` notices it (the site's page names a
+built file the running one lacks) and `app/UpdateNotice` offers it, in a browser and in the Mac app; a phone takes it
+silently once the app is put away, since an installed app is resumed from memory for days.
 
 An installed Chrome app on a Mac has no two-finger back / forward of its own, so `ui/useHistorySwipe` gives it one (only
 there and in the Mac app: a browser tab and a Safari web app already have it). The Mac app turns WebKit's own swipe off —

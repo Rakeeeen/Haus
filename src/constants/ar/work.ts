@@ -41,7 +41,7 @@ export const WORK = {
   'On the timer': 'على التايمر', 'Start focus': 'ابدأ تركيز', 'Use for the next session': 'خليها للجلسة الجاية', 'Move the timer here': 'انقل التايمر هنا',
   'Give the task a title': 'اكتب عنوان للتاسك', 'Task #{n}': 'تاسك #{n}', 'What needs doing?': 'إيه المطلوب؟', For: 'لمين', Description: 'التفاصيل', 'Details, links, notes…': 'تفاصيل، لينكات، ملاحظات…',
   Comments: 'التعليقات', 'No comments yet.': 'لسه مفيش تعليقات.', 'Add a comment…': 'اكتب تعليق…', Post: 'ابعت', 'Add task': 'ضيف تاسك', 'Nothing here.': 'مفيش حاجة هنا.', Task: 'التاسك',
-  Deleted: 'اتمسح', Loading: 'بنحمّل',
+  Deleted: 'اتمسح', 'New update': 'تحديث جديد', 'Haus has a new version': 'فيه نسخة جديدة من Haus', 'Refresh the page to get it': 'اعمل refresh للصفحة عشان تاخده', Update: 'حدّث', Loading: 'بنحمّل',
   // sprints
   Sprints: 'السبرنتات', Sprint: 'سبرنت', 'Sprint {n}': 'سبرنت {n}', 'New sprint': 'سبرنت جديد', 'Start sprint': 'ابدأ السبرنت', 'Close sprint': 'اقفل السبرنت',
   Goal: 'الهدف', 'What is this sprint for?': 'السبرنت ده عشان إيه؟', 'Name (optional)': 'الاسم (لو حابب)', Planned: 'متخطط', Running: 'شغال', 'Running now': 'الشغالين دلوقتي', 'No sprint': 'من غير سبرنت',

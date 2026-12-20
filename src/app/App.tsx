@@ -33,7 +33,6 @@ import { usePressHold } from '@/ui/usePressHold';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
-import { useFreshVersion } from '@/app/useFreshVersion';
 import { SharedArea } from '@/app/SharedArea';
 import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
@@ -57,7 +56,6 @@ const AppRoutes: React.FC = () => {
   usePressHold();
   useKeyboardInset();
   useHistorySwipe();
-  useFreshVersion();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, role, firstName, approved, accessError, biometricCleared, setBiometricCleared } = useAuth();

@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/app/App'
+import { UpdateNotice } from '@/app/UpdateNotice'
 import { DesktopSignIn } from '@/features/auth/DesktopSignIn'
 import { desktopSignInRequest } from '@/domain/desktopSignIn'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
@@ -20,7 +21,7 @@ const desktopSignIn = desktopSignInRequest(window.location.search)
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      {desktopSignIn ? <DesktopSignIn request={desktopSignIn} /> : <App />}
+      {desktopSignIn ? <DesktopSignIn request={desktopSignIn} /> : <><App /><UpdateNotice /></>}
     </ErrorBoundary>
   </React.StrictMode>,
 )

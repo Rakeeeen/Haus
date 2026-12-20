@@ -5,6 +5,7 @@ import { BubbleMenu } from '@tiptap/react/menus';
 import { IconButton } from '@/ui/Button';
 import { SELECTION_TOOLS } from '@/features/work/components/noteBlocks';
 import { ColorMenu } from '@/features/work/components/editor/ColorMenu';
+import { pickedWords } from '@/features/work/components/editor/textBox';
 import { LinkMenu } from '@/features/work/components/editor/LinkMenu';
 import { TurnMenu } from '@/features/work/components/editor/TurnMenu';
 import { IconColors, IconComment, IconHighlight, IconLink, IconTurnInto } from '@/ui/icons';
@@ -46,6 +47,7 @@ export const NoteSelectionMenu: React.FC<{ editor: Editor; comments?: EditorComm
     <BubbleMenu
       editor={editor}
       pluginKey={MENU_KEY}
+      getReferencedVirtualElement={() => pickedWords(editor.view)}
       // Kept inside the window: a line by the page's edge would push it off.
       options={{ shift: { padding: 8 } }}
       // Text only: a page's block or a table cell picked whole is not something to make bold.

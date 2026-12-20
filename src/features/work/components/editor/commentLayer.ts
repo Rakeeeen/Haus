@@ -1,3 +1,4 @@
+import { textRects } from '@/features/work/components/editor/textBox';
 import { Extension } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -8,7 +9,7 @@ import { docText } from '@/features/work/components/editor/docText';
 import { tr } from '@/lib/i18n';
 
 /** What the page's editor knows of its comments. */
-export interface CommentsHost {
+interface CommentsHost {
   threads: readonly CommentThread[];
   /** The thread that is open. */
   active: string | null;
@@ -28,7 +29,8 @@ export function commentOn(view: EditorView, from: number, to: number): { anchor:
   const words = docText(view.state.doc);
   const anchor = anchorOf(words.text, words.indexAt(from), words.indexAt(to));
   if (!anchor.quote.trim()) return null;
-  const end = view.coordsAtPos(to);
+  const pieces = textRects(view, from, to);
+  const end = pieces[pieces.length - 1] ?? view.coordsAtPos(from);
   return { anchor, at: new DOMRect(end.left, end.top, 0, end.bottom - end.top) };
 }
 

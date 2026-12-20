@@ -44,20 +44,26 @@ export const DocHead: React.FC<{
         </div>
       )}
       <div className="doc-title-stack">
-        <span aria-hidden dir={dir} className="doc-title text-silver">{title || '\u00A0'}</span>
-        <textarea
-          autoFocus={focusTitle}
-          rows={1}
-          dir={dir}
-          value={title}
-          readOnly={!editable}
-          onChange={(e) => onTitle(e.target.value.replace(/\n+/g, ' '))}
-          onKeyDown={toText}
-          placeholder={tr('Untitled')}
-          aria-label={tr('Title')}
-          spellCheck={false}
-          className="doc-title resize-none overflow-hidden bg-transparent outline-none text-transparent caret-[var(--ink)] placeholder:text-ink-faint"
-        />
+        {editable ? (
+          <>
+            <span aria-hidden dir={dir} className="doc-title text-silver">{title || '\u00A0'}</span>
+            <textarea
+              autoFocus={focusTitle}
+              rows={1}
+              dir={dir}
+              value={title}
+              onChange={(e) => onTitle(e.target.value.replace(/\n+/g, ' '))}
+              onKeyDown={toText}
+              placeholder={tr('Untitled')}
+              aria-label={tr('Title')}
+              spellCheck={false}
+              className="doc-title resize-none overflow-hidden bg-transparent outline-none text-transparent caret-[var(--ink)] placeholder:text-ink-faint"
+            />
+          </>
+        ) : (
+          // Only read: no field at all, or a press would leave a typing cursor blinking in the title.
+          <h1 dir={dir} className="doc-title text-silver">{title || tr('Untitled')}</h1>
+        )}
       </div>
     </header>
   );

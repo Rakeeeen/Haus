@@ -32,7 +32,9 @@ describe('a note someone else wrote', () => {
   it('is only read, with no delete, and can be asked about', async () => {
     page();
     expect(screen.getByTestId('editor').getAttribute('data-editable')).toBe('false');
-    expect((screen.getByLabelText('Title') as HTMLInputElement).readOnly).toBe(true);
+    // Read, the title is a heading: no field to press into.
+    expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy();
+    expect(screen.queryByLabelText('Title')).toBeNull();
     expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Ask to edit' }));
     expect(requestEdit).toHaveBeenCalledWith(sara);
