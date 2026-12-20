@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
@@ -11,6 +11,7 @@ import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
 import { FUTURE, TAWARRU, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/features/finance/components/forms';
 import { FeeField } from '@/features/finance/components/FeeField';
+import { useHeld } from '@/features/finance/components/useHeld';
 import { useMoveForm, type BucketChoice, type MoveDraft } from '@/features/finance/components/useMoveForm';
 import { Segmented } from '@/ui/Segmented';
 import { tr, trStored } from '@/lib/i18n';
@@ -49,9 +50,11 @@ export const MoneyMoveModal: React.FC<{
   /** The buckets there are, in their order. */
   bucketList: BucketInfo[];
   onConfirm: (move: MoneyMove | null, bucketMatch: BucketMatch | null) => Promise<void>;
-}> = ({ isOpen, onClose, initial, banks, buckets, bucketList, onConfirm }) => {
+}> = ({ isOpen, onClose, initial, banks: liveBanks, buckets: liveBuckets, bucketList, onConfirm }) => {
   const { type, setType, amount, setAmount, bank, setBank, bucket, setBucket, bucketAmount, setBucketAmount, feeChoice, setFeeChoice } = useMoveForm(isOpen, initial);
   const [saving, setSaving] = useState(false);
+  const { shown: { banks, buckets }, hold, release } = useHeld({ banks: liveBanks, buckets: liveBuckets });
+  useEffect(() => { if (isOpen) release(); }, [isOpen, release]);
   useBodyScrollLock(isOpen);
 
   const matching = type === 'match';
@@ -90,10 +93,14 @@ export const MoneyMoveModal: React.FC<{
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (error || saving) return;
+    hold();
     setSaving(true);
     try {
       await onConfirm(move, bucketMatch);
       onClose();
+    } catch (failed) {
+      release();
+      throw failed;
     } finally {
       setSaving(false);
     }

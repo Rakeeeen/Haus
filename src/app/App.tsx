@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { HashRouter, Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, useNavigate, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Home } from '@/features/home/Home';
 import { Login } from '@/features/auth/Login';
 import { TouchIDGate } from '@/features/auth/TouchIDGate';
@@ -34,6 +34,7 @@ import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { useFreshVersion } from '@/app/useFreshVersion';
+import { SharedArea } from '@/app/SharedArea';
 import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage, preloadPages } from '@/app/pages';
 import '@/styles/global.css';
 
@@ -50,6 +51,8 @@ const AnimatedPage: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     <Suspense fallback={null}>{children}</Suspense>
   </motion.div>
 );
+const SharedToOwn: React.FC = () => <Navigate to={`/work/pages/${useParams().id}`} replace />;
+
 const AppRoutes: React.FC = () => {
   usePressHold();
   useKeyboardInset();
@@ -83,12 +86,12 @@ const AppRoutes: React.FC = () => {
     );
   }
 
-  // Signed in with Google but not invited (or the invitation couldn't be checked): nothing is loaded.
+  // Signed in with Google but not invited to Haus: only pages shared with their e-mail, if any; nothing else is loaded.
   if (role === 'none') {
     return (
       <div className="min-h-screen">
         <CustomCursor />
-        <NoAccess user={user} error={accessError} />
+        <SharedArea user={user} firstName={firstName} nothing={<NoAccess user={user} error={accessError} />} />
       </div>
     );
   }
@@ -140,7 +143,9 @@ const AppRoutes: React.FC = () => {
         <Route path="/work/notes" element={<AnimatedPage><Notes navigate={nav} /></AnimatedPage>} />
         <Route path="/work/notes/:id" element={<AnimatedPage><NotePage navigate={nav} /></AnimatedPage>} />
         {role === 'owner' && <Route path="/work/pages" element={<AnimatedPage><Pages navigate={nav} /></AnimatedPage>} />}
-        {role === 'owner' && <Route path="/work/pages/:id" element={<AnimatedPage><PageView navigate={nav} /></AnimatedPage>} />}
+        {role === 'owner' && <Route path="/work/pages/:id" element={<AnimatedPage><PageView navigate={nav} me={{ name: user.displayName || firstName, email: user.email ?? '', photoUrl: user.photoURL }} /></AnimatedPage>} />}
+        {/* A shared page's link: Hamed goes to the page itself; a guest of Haus who was invited to it reads it as anyone invited. */}
+        <Route path="/shared/:id" element={role === 'owner' ? <SharedToOwn /> : <SharedArea user={user} firstName={firstName} nothing={<Navigate to="/" replace />} />} />
         {role === 'owner' && <Route path="/finance" element={<AnimatedPage><Finance navigate={nav} /></AnimatedPage>} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

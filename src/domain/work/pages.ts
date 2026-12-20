@@ -16,6 +16,7 @@ export function normalizePage(raw: Partial<Page> & { id: string }): Page {
     id: raw.id, title: raw.title ?? '', icon: raw.icon ?? '', markdown: raw.markdown ?? '', parentId: raw.parentId ?? null,
     projectId: raw.projectId ?? null, createdAt: raw.createdAt ?? '', updatedAt: raw.updatedAt ?? '',
     ...(raw.wide ? { wide: true } : {}),
+    ...(raw.guestEmails?.length ? { guests: raw.guests ?? {}, guestEmails: raw.guestEmails } : {}),
   };
 }
 

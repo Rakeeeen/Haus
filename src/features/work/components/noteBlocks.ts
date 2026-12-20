@@ -3,10 +3,12 @@ import type { Editor, Range } from '@tiptap/core';
 import { isRtl } from '@/lib/lang';
 import { tr } from '@/lib/i18n';
 import {
-  IconBold, IconChecklist, IconCode, IconDivider, IconHeading1, IconHeading2, IconHeading3, IconItalic, IconListBullet,
-  IconListBulletRtl, IconListNumber, IconListNumberRtl, IconPage, IconQuote, IconStrike, IconTable, IconText,
+  IconBold, IconCallout, IconChecklist, IconCode, IconDivider, IconHeading1, IconHeading2, IconHeading3, IconItalic, IconListBullet,
+  IconListBulletRtl, IconListNumber, IconListNumberRtl, IconPage, IconQuote, IconStrike, IconTable, IconText, IconToggle, IconToggleRtl,
 } from '@/ui/icons';
 import type { HostRef } from '@/features/work/components/pageLinkNode';
+import { CALLOUT_ICON } from '@/features/work/components/editor/calloutNode';
+import { makeToggle } from '@/features/work/components/editor/toggleKeys';
 
 type Icon = React.FC<{ size?: number; className?: string }>;
 
@@ -20,6 +22,15 @@ export interface NoteTool { label: string; Icon: Icon; isActive: (editor: Editor
 const rtl = isRtl();
 const ListBullet = rtl ? IconListBulletRtl : IconListBullet;
 const ListNumber = rtl ? IconListNumberRtl : IconListNumber;
+const ToggleMark = rtl ? IconToggleRtl : IconToggle;
+
+/** The line becomes a toggle, plain (0) or as a heading of that size. */
+const toggleBlock = (level: 0 | 1 | 2 | 3): NoteBlock => ({
+  title: level ? tr('Toggle heading {n}', { n: level }) : tr('Toggle list'),
+  hint: level ? tr('A title that opens and closes') : tr('A line that opens and closes'),
+  Icon: ToggleMark,
+  run: (e, r) => { e.chain().focus().deleteRange(r).run(); makeToggle(e, level); },
+});
 /** A new table: three by three, the first row its heading, as Notion makes one. */
 const TABLE = { rows: 3, cols: 3, withHeaderRow: true } as const;
 
@@ -31,6 +42,11 @@ export const NOTE_BLOCKS: readonly NoteBlock[] = [
   { title: tr('Bulleted list'), hint: tr('A list with dots'), Icon: ListBullet, run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
   { title: tr('Numbered list'), hint: tr('A list with numbers'), Icon: ListNumber, run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
   { title: tr('To-do list'), hint: tr('Things to tick'), Icon: IconChecklist, run: (e, r) => e.chain().focus().deleteRange(r).toggleTaskList().run() },
+  toggleBlock(0),
+  toggleBlock(1),
+  toggleBlock(2),
+  toggleBlock(3),
+  { title: tr('Callout'), hint: tr('A box with an icon'), Icon: IconCallout, run: (e, r) => e.chain().focus().deleteRange(r).wrapIn('callout', { icon: CALLOUT_ICON }).run() },
   { title: tr('Table'), hint: tr('Rows and columns'), Icon: IconTable, run: (e, r) => e.chain().focus().deleteRange(r).insertTable(TABLE).run() },
   { title: tr('Quote'), hint: tr('Set a passage apart'), Icon: IconQuote, run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
   { title: tr('Code'), hint: tr('Monospace block'), Icon: IconCode, run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
@@ -49,7 +65,7 @@ export const SELECTION_TOOLS: readonly NoteTool[] = [
 export const pageBlock = (host: HostRef): NoteBlock => ({
   title: tr('Page'), hint: tr('A page inside this one'), Icon: IconPage,
   run: (e, r) => {
-    const id = host.current?.create();
+    const id = host.current?.create?.();
     if (!id) return;
     // One step: the "/page" typed is swapped for the page's block, then the new page opens — nothing waits on the server.
     e.chain().focus().deleteRange(r).insertContent({ type: 'pageLink', attrs: { id, title: '' } }).run();

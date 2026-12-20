@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageIcon } from '@/features/work/components/PageIcon';
 import { IconSmile } from '@/ui/icons';
+import { QuietButton } from '@/ui/QuietButton';
 import { textDirection } from '@/lib/textDirection';
 import { isRtl } from '@/lib/lang';
 import { IconPicker } from '@/features/work/components/IconPicker';
@@ -37,10 +38,7 @@ export const DocHead: React.FC<{
               className="grid place-items-center w-20 h-20 -ms-2 rounded-[16px] transition-colors enabled:hover:bg-ink/6"
             ><PageIcon value={icon.value} size={64} /></button>
           ) : editable && (
-            <button
-              type="button" onClick={() => setPicking(true)}
-              className="flex items-center gap-2 h-8 px-2 -ms-2 rounded-[8px] font-sans-main text-[14px] text-ink-mute transition-colors hover:bg-ink/6 hover:text-ink"
-            ><IconSmile size={16} />{tr('Add icon')}</button>
+            <QuietButton onClick={() => setPicking(true)} className="-ms-2"><IconSmile size={16} />{tr('Add icon')}</QuietButton>
           )}
           {picking && <IconPicker value={icon.value} onPick={icon.onChange} onClose={() => setPicking(false)} />}
         </div>

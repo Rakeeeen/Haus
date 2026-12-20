@@ -19,6 +19,7 @@ const loaders = {
   pages: () => import('@/features/work/Pages'),
   pageView: () => import('@/features/work/PageView'),
   activity: () => import('@/features/work/Activity'),
+  sharedPageView: () => import('@/features/work/SharedPageView'),
   projectPage: () => import('@/features/work/ProjectPage'),
 };
 
@@ -33,6 +34,7 @@ export const Notes = lazy(() => loaders.notes().then((m) => ({ default: m.Notes 
 export const NotePage = lazy(() => loaders.notePage().then((m) => ({ default: m.NotePage })));
 export const Pages = lazy(() => loaders.pages().then((m) => ({ default: m.Pages })));
 export const PageView = lazy(() => loaders.pageView().then((m) => ({ default: m.PageView })));
+export const SharedPageView = lazy(() => loaders.sharedPageView().then((m) => ({ default: m.SharedPageView })));
 export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
 export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ default: m.ProjectPage })));
 

@@ -5,7 +5,9 @@ rules_version = '2';
 // Everything is denied unless a rule below allows it. Signing in with Google is not enough:
 //  - the OWNER is one fixed account (by uid, which can't be spoofed or changed);
 //  - a GUEST is a Google account the owner has invited (a document in /members, keyed by the
-//    lower-case email), has not switched off, and who has typed in a one-time code the owner gave them.
+//    lower-case email), has not switched off, and who has typed in a one-time code the owner gave them;
+//  - an INVITEE is a Google account whose e-mail the owner put on one page: that page and what is inside it,
+//    as far as their role there, and nothing else of Haus.
 // Anyone else — a stranger who signed in with Google — can read and write nothing.
 //
 // Deploy with `node backend/scripts/deploy-rules.js` (the bot's service account; `--rollback` undoes it).
@@ -374,11 +376,65 @@ service cloud.firestore {
         && after.get('editorUids', []).toSet().difference(before.get('viewerUids', []).toSet()).size() == 0;
     }
 
+    // ── A page shared with someone by e-mail ─────────────────────────────────────────
+    // A page (kind 'page') carries `guests` ({ email: 'read' | 'comment' | 'edit' }) and the same e-mails in `guestEmails`,
+    // written by Hamed's app onto the shared page and every page inside it (src/domain/work/pageShare.ts). Being on a page
+    // gives nothing else: not the other pages, not the notes, not the work side. No code is asked: Google vouches for the e-mail.
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Only Hamed's app can put `guestEmails` on anything (a guest's notes may hold no such field), so the field is the invitation.
+    function invitedTo(data) {
+      return signedIn() && myEmail() in data.get('guestEmails', []);
+    }
+
+    function roleOnPage(data) {
+      return invitedTo(data) ? data.get('guests', {}).get(myEmail(), '') : '';
+    }
+
+    // An editor changes what is written: never where the page sits, who is invited, or anything else.
+    function inviteeMayEditPage() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return roleOnPage(before) == 'edit'
+        && after.diff(before).affectedKeys().hasOnly(['title', 'markdown', 'icon', 'updatedAt'])
+        && after.title is string && after.title.size() <= 300
+        && after.markdown is string && after.markdown.size() <= 300000
+        && after.icon is string && after.icon.size() <= 100
+        // Later than before, so Hamed's devices, which read by changes, see it.
+        && after.updatedAt is string && after.updatedAt.size() <= 40 && after.updatedAt > before.updatedAt;
+    }
+
     match /work_notes/{id} {
-      allow read: if isOwner() || (isApprovedGuest() && request.auth.uid in resource.data.get('viewerUids', []));
+      allow read: if isOwner() || invitedTo(resource.data) || (isApprovedGuest() && request.auth.uid in resource.data.get('viewerUids', []));
       allow create: if isOwner() || (isApprovedGuest() && guestMayAddNote());
-      allow update: if isOwner() || (isApprovedGuest() && guestMayEditNote());
+      allow update: if isOwner() || inviteeMayEditPage() || (isApprovedGuest() && guestMayEditNote());
       allow delete: if isOwner() || (isApprovedGuest() && resource.data.get('authorUid', null) == request.auth.uid);
+
+      // Comments on a page: everyone on it reads them; a commenter or an editor writes one, signed as themself, and may
+      // take their own back. Hamed reads, writes and removes any.
+      match /comments/{commentId} {
+        allow read: if isOwner() || invitedTo(get(notePath(id)).data);
+        allow create: if (isOwner() || roleOnPage(get(notePath(id)).data) in ['comment', 'edit'])
+          && onlyKeys(['author', 'authorEmail', 'text', 'at', 'quote', 'prefix', 'photoUrl'])
+          // Their Google picture's link, if they have one.
+          && request.resource.data.get('photoUrl', '') is string && request.resource.data.get('photoUrl', '').size() <= 1000
+          && (!('photoUrl' in request.resource.data) || request.resource.data.photoUrl.matches('https://.*'))
+          // The words it is on, or none for a comment on the whole page (the page is never marked: a commenter may not change it).
+          && request.resource.data.quote is string && request.resource.data.quote.size() <= 500
+          && request.resource.data.prefix is string && request.resource.data.prefix.size() <= 60
+          && request.resource.data.author is string && request.resource.data.author.size() <= 100
+          && request.resource.data.authorEmail == myEmail()
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+          && request.resource.data.at is string && request.resource.data.at.size() <= 40;
+        allow delete: if isOwner() || (invitedTo(get(notePath(id)).data) && resource.data.authorEmail == myEmail());
+      }
+    }
+
+    // The invitation e-mails waiting for the bot: Hamed's alone.
+    match /page_invites/{id} {
+      allow read, write: if isOwner();
     }
 
     // A guest who can read a note but not change it asks for permission here (one request per note and person, id

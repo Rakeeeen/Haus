@@ -144,6 +144,19 @@ describe('catching up on what happened while the bot was off', () => {
   });
 });
 
+describe('page invitations', () => {
+  const invite = { email: 'x@y.co', pageId: 'nt_1', title: 'البحث', role: 'read', at: '2026-11-10T11:00:00Z' };
+
+  it('mails one once, with the page’s own link', async () => {
+    const world = await start({ 'mail_state/invites': { since: '2026-11-10T10:00:00Z' } });
+    world.snapshot('page_invites', [['added', 'nt_1_x@y.co', invite]]);
+    world.snapshot('page_invites', [['modified', 'nt_1_x@y.co', invite]]);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].to).toBe('x@y.co');
+    expect(sent[0].text).toContain('/#/shared/nt_1');
+  });
+});
+
 describe('invitations', () => {
   const member = (addedAt) => ({ email: 'new@x.co', active: true, name: 'Nour', addedAt });
 

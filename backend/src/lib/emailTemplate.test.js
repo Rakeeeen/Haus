@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { describe, expect, it } from 'vitest';
-import { IMAGE_FILES, MAX_LISTED, assetsOf, daysPhrase, esc, invitationEmail, prettyDay, snippet, tasksAssignedEmail, tasksCount, tasksOverdueEmail, tasksPhrase, whenOf, whenSent } from './emailTemplate.js';
+import { IMAGE_FILES, MAX_LISTED, assetsOf, daysPhrase, esc, invitationEmail, pageInviteEmail, prettyDay, snippet, tasksAssignedEmail, tasksCount, tasksOverdueEmail, tasksPhrase, whenOf, whenSent } from './emailTemplate.js';
 
 const APP = 'https://example.com/Haus/';
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'public', 'mail');
@@ -116,6 +116,21 @@ describe('invitationEmail', () => {
     const evil = invitationEmail({ inviter: 'حامد', name: '<script>alert(1)</script>', email: 'a@b.co', appUrl: APP });
     expect(evil.html).not.toContain('<script>alert');
     expect(evil.html).toContain('&lt;script&gt;');
+  });
+});
+
+describe('pageInviteEmail', () => {
+  const mail = pageInviteEmail({ inviter: 'حامد', title: 'البحث <b>', role: 'comment', appUrl: APP, pageId: 'nt_1', at: '2026-12-20T10:00:00Z' });
+
+  it('says who shared which page, what may be done, and opens it straight', () => {
+    expect(mail.subject).toBe('حامد شارك معاك صفحة «البحث <b>»');
+    expect(mail.html).toContain('تقراها وتعلّق عليها');
+    expect(mail.text).toContain(`${APP.replace(/\/+$/, '')}/#/shared/nt_1`);
+  });
+
+  it('never lets a title become markup', () => {
+    expect(mail.html).not.toContain('البحث <b>');
+    expect(mail.html).toContain('&lt;b&gt;');
   });
 });
 

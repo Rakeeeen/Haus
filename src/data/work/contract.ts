@@ -1,3 +1,4 @@
+import type { PageRole } from '@/domain/work/pageShare';
 import type { Note, NoteEditRequest, Page, Project, ProjectPrivate, Sprint, Task, TaskStatus } from '@/domain/work/types';
 import type { SprintFields } from '@/domain/work/sprints';
 
@@ -56,6 +57,10 @@ export interface WorkContextType {
   updateTask: (id: string, patch: Partial<Omit<Task, 'id'>>, options?: { record?: boolean }) => Promise<void>;
   /** Moves a task to a status (when the person may change it), stamping when it was finished or reopened. */
   setTaskStatus: (task: Task, status: TaskStatus) => Promise<void>;
+  /** A focus session started on this task: a waiting one moves to Doing. Gives where it was, when it moved. */
+  startTask: (id: string) => Promise<TaskStatus | null>;
+  /** The session ended with the task unfinished: back to where the timer took it from. */
+  stopTask: (id: string, from: TaskStatus) => Promise<void>;
   /** The tick: finishes an open task, reopens a finished one. */
   toggleTaskDone: (task: Task) => Promise<void>;
   removeTask: (id: string, options?: { record?: boolean; remember?: boolean }) => Promise<void>;
@@ -94,6 +99,9 @@ export interface WorkContextType {
   updatePage: (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId' | 'wide'>>) => Promise<void>;
   /** Deletes the page and every page inside it. */
   removePage: (id: string) => Promise<void>;
+  /** Invites an e-mail to a page and everything inside it, or changes what they may do there. */
+  sharePage: (page: Page, email: string, role: PageRole) => Promise<void>;
+  unsharePage: (page: Page, email: string) => Promise<void>;
   /** Hamed any note; a guest the ones they wrote and the ones they were given permission for. */
   canEditNote: (note: Note) => boolean;
   /** Hamed any note; a guest only their own. */

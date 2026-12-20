@@ -1,5 +1,5 @@
 import { getDocument, listWhereIn, setDocument, watchChangesSince, watchCollection } from '../lib/firestore.js';
-import { invitationEmail, tasksAssignedEmail, tasksOverdueEmail } from '../lib/emailTemplate.js';
+import { invitationEmail, pageInviteEmail, tasksAssignedEmail, tasksOverdueEmail } from '../lib/emailTemplate.js';
 import { createMailer } from '../lib/mailer.js';
 
 // Email for the moments a person is brought in: being invited to Haus, and being given a task — and, for Hamed, a guest who
@@ -55,6 +55,13 @@ export function invitationToMail(member, since) {
   if (!member?.email || member.active !== true || !member.addedAt) return null;
   if (since && member.addedAt <= since) return null; // made before this began, or the bot was set up since: not for us to announce
   return `invite:${member.email}:${member.addedAt}`.replace(/\//g, '_');
+}
+
+/** The id a page invitation is mailed under: once per invitation (the page, the e-mail and the moment). Null when it isn't to be mailed. */
+export function pageInviteToMail(invite, since) {
+  if (!invite?.email || !invite.pageId || !invite.at) return null;
+  if (since && invite.at <= since) return null;
+  return `page:${invite.pageId}:${invite.email}:${invite.at}`.replace(/\//g, '_');
 }
 
 /** A task's last day: its end, or its day when it has no end. Null for a task with no date. */
@@ -163,6 +170,26 @@ export async function startMailWatch({ mailer, store, batchMs = BATCH_MS, saveMs
     since = state?.since ?? new Date().toISOString();
     if (!state) await setDocument('mail_state', 'invites', { since });
     watchCollection('members', (snap) => snap.docChanges().forEach((change) => change.type !== 'removed' && mailInvitation(change.doc.data())));
+  });
+
+  // ── Pages shared with someone ──────────────────────────────────────────────────
+  // Hamed's app leaves one of these when he invites an e-mail to a page (src/data/work/usePageShare.ts).
+  const mailPageInvite = (invite) => safely('Page invitation email', async () => {
+    const id = pageInviteToMail(invite, since);
+    if (!id || inFlight.has(id)) return;
+    inFlight.add(id);
+    try {
+      if (await getDocument('mail_sent', id)) return;
+      await mailer.send({ to: invite.email, ...pageInviteEmail({ inviter: ownerName, title: invite.title, role: invite.role, appUrl, pageId: invite.pageId, at: invite.at }) });
+      await setDocument('mail_sent', id, { at: new Date().toISOString() });
+      console.log(`📧 Shared a page with ${invite.email}`);
+    } catch (error) {
+      inFlight.delete(id);
+      throw error;
+    }
+  });
+  await safely('Page invitation watcher', async () => {
+    watchCollection('page_invites', (snap) => snap.docChanges().forEach((change) => change.type !== 'removed' && mailPageInvite(change.doc.data())));
   });
 
   // ── Tasks ──────────────────────────────────────────────────────────────────────

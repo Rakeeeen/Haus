@@ -32,7 +32,7 @@ const Property: React.FC<{ label: string; children: React.ReactNode }> = ({ labe
 /** One project: what it is, how far along, and its tasks in columns. */
 export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
   const { id } = useParams<{ id: string }>();
-  const { role, tasks, notes, privates, ready, loadNotes, canEditTask, canDeleteTask, deleteTaskWithUndo, isProjectAdmin, setTaskStatus, toggleTaskDone, addNote } = useWork();
+  const { role, tasks, notes, privates, ready, loadNotes, canEditTask, isProjectAdmin, setTaskStatus, toggleTaskDone, addNote } = useWork();
   useEffect(() => { loadNotes?.(); }, [loadNotes]);
   const { guests, projects, clients, editing: projectEditing, setEditing: setProjectEditing, save, remove } = useProjectEditing();
   const editor = useTaskEditor(author, authorPhoto);
@@ -110,8 +110,6 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
           canEdit={canEditTask}
           onMove={setTaskStatus}
           onToggleDone={toggleTaskDone}
-          canDelete={canDeleteTask}
-          onDelete={deleteTaskWithUndo}
           onContextMenu={onContextMenu}
           onAdd={openNew}
         />

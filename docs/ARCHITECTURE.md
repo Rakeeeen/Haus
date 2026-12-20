@@ -232,12 +232,27 @@ and comments), **sprints** and notes. Notion's git field is left out.
   is one of Phosphor's filled set, stored as `ph:<name>` (`domain/work/pageIcons.ts`, with the Arabic search words in
   `constants/ar/iconWords.ts`); an older page's emoji is still shown. The set is `features/work/components/pageIcons.data.json`,
   written by `node scripts/icons/page-icons.mjs` and fetched only when an icon is drawn (`pageIconSet.ts`).
+  The blocks and marks Markdown has none of its own for are written as the HTML that means them
+  (`features/work/components/editor/`, round trips tested in `markdown.test.ts`): a toggle or a heading that opens and closes
+  `<details data-level="1-3"><summary>…`, a callout `<aside data-icon="ph:…">`, a highlight `<mark data-color="…">` (drawn as a
+  highlighter pen, `colors.ts`) and coloured words `<span data-text-color="…">`. Whether a toggle stands open is kept on the
+  device, not in the page. `> ` makes a toggle and `" ` a quote, as in Notion.
   The editor saves only a real change of the text: loading a page writes nothing. They are documents of
   `work_notes` with `kind: 'page'` and `parentId` (null at the top), so the notes' one changes-only listener reads them and the
   notes' rules already let Hamed write them — no new collection, no rules change; `useWorkLists` splits them off, so they never
   show among the notes. `domain/work/pages.ts` has the tree (children, the line above a page, everything inside one);
   `data/work/usePageWrites.ts` writes them (deleting a page deletes what is inside it, each with its marker). The save after
   typing stops is `features/work/useSaveWhenIdle.ts`, shared with the notes. The Haus MCP's `haus_notes` lists them with `kind`.
+- **The page's editor** is split: `components/NoteEditor.tsx` makes it; `components/editor/` holds the blocks, marks and keys
+  Haus adds to TipTap; `components/comments/` the comments' pieces; its look is `styles/noteEditor.css`, loaded with it.
+- **Sharing a page.** Hamed invites an e-mail to one page as reader, commenter or editor (`guests` / `guestEmails` on the
+  page, written onto it and everything inside it: `data/work/usePageShare.ts`, `domain/work/pageShare.ts`). That person signs
+  in with that Google e-mail, needs no code, and gets `#/shared/<page>` and nothing else of Haus (`app/SharedArea.tsx`,
+  `features/work/SharedPageView.tsx`); firestore.rules enforces it (`rules-tests/pageShare.rules.test.ts`). The bot mails the
+  invitation (`page_invites`).
+- **Comments** are on stretches of a page's words: each keeps the words and what stands before them (`domain/work/commentAnchor.ts`)
+  in `work_notes/{page}/comments`, never a mark in the text, so a commenter needs no right to change the page. The editor washes
+  those words and puts a bubble after them (`editor/commentLayer.ts`); comments whose words have changed are listed under the page.
 - **Importing Notion.** `node backend/scripts/import-notion.js "<export folder>"` reads a Notion Markdown & CSV export
   (`backend/src/lib/notionImport.js`, tested) and says what it found; `--write` imports it. Ids come from the export and
   anything already in Haus is left alone, so it can be run again. Notion leaves comments out of its exports, and a task's
@@ -271,14 +286,15 @@ that order — for him only; the calendar itself is never shown.
   face; while it runs the hand points at the time now; its words are the tooltip) (Home's Tasks card, the Tasks home and All tasks filtered to a day); lists of many days are left as they
   were. `data/useBlocks` is the only reader. The Tasks home says so when the calendar hasn't been read for three hours.
 
-## The water pool and squared drawings
+## Water's bowl and squared drawings
 
-The day's water is a pool (`shared/water/WaterPool`): the glasses are rings in the water, and a new glass drops in and pushes
-them out. The physics is pure and tested (`domain/waterPool.ts`: a round wave equation, rings on springs, `blendSurface` /
-`blendRings` to draw between two simulation steps so the motion is even on any refresh rate); `shared/water/useWaterPool` runs
-it, `glPool.ts` + `poolShader.ts` draw it with WebGL2 (`paintPool.ts` is the canvas fallback). After Maghrib the pool is night
-water with the new moon. The Water page's week is seven small pools (`features/water/RippleWeek`); the hand-drawn icon is
-`ripple` in `scripts/illustrations/shapes.py`.
+The day's water stands in an old drinking bowl (`shared/water/WaterBowl`): it fills with each glass up to the brim at the goal,
+a pour sends a wave across it, the cursor stirs it, and after Maghrib it rests under the new moon (`BowlNight`). The bowl, its
+zigzag band, its small icon and the moon are hand-drawn (`bowlart`, `bowl`, `moon` in `scripts/illustrations/shapes.py`, which
+also gives where the water may stand and how wide the bowl is at each height). The physics is pure and tested
+(`domain/waterSurface.ts`: a row of columns on springs, and the level by volume, so the narrow foot rises faster than the
+belly); `useWaterWave` runs it and writes the outlines straight into the SVG. The icon (`BowlIcon`) is the same bowl small; the
+Water page's week is seven of them.
 
 Every square-grid drawing (clocks, digits, the date tile, `ui/PixelCount` for "n of 12") shares one look,
 `ui/pixelStyle.ts`: sharp squares a tenth of a side apart. In Arabic the count is drawn in Thmanyah's digits instead
@@ -524,8 +540,9 @@ it slides a snapshot of the page, which for a single-page app is blank or stale 
 older app that still swipes by itself doesn't set it, and the page leaves the swipe alone.
 While the fingers pull, `ui/HistorySwipeArrow` (fed by `ui/historySwipeView`) draws Chrome's arrow: a bubble that comes in from
 the side with the fingers, turns solid once the swipe counts, and leaves when they lift; where the Navigation API says
-there is no page that way, nothing is drawn and nothing happens. It stands aside wherever something else wants the swipe: a
-swipe row, the focus carousel, a sideways scroller that can still move, a dialog or a field.
+there is no page that way, nothing is drawn and nothing happens. It stands aside only where something really uses the swipe
+(`ui/swipeTaken`): the focus carousel, a sideways scroller or a field that can still move that way, or a dialog. Words being
+written don't, and no row is swiped to delete (deleting is the task's right-click menu or its window's button).
 In the Mac app the swipe is driven by the trackpad's own phases: `desktop/src-tauri/src/scroll_phase.rs` watches scroll events
 (only looks, never takes them) and tells the page `haus:scroll` "began" / "ended". The page then locks the gesture's direction
 once (`lockAxis`): a sideways gesture is `preventDefault`ed (wheel listener not passive) so it never scrolls the page up or

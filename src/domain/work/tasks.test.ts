@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   addDays, blankTask, compareTasks, coversDay, dayKey, filterTasks, groupByStatus, isOverdue, lastDayOf, monthGrid, moveToStatus,
-  homeStatuses, nextTaskNo, parseDayKey, sortTasks,
+  homeStatuses, nextTaskNo, parseDayKey, sortTasks, becomesDoingOnFocus,
 } from '@/domain/work/tasks';
 import { normalizeTask } from '@/domain/work/sharing';
 import type { Task } from '@/domain/work/types';
@@ -193,5 +193,11 @@ describe('homeStatuses', () => {
   });
   it('lists To do and Doing while nothing is chosen', () => {
     expect(homeStatuses([])).toEqual(['todo', 'doing']);
+  });
+});
+
+describe('becomesDoingOnFocus', () => {
+  it('moves only a waiting or set-aside task to Doing', () => {
+    expect((['todo', 'hold', 'doing', 'done', 'dropped'] as const).filter(becomesDoingOnFocus)).toEqual(['todo', 'hold']);
   });
 });

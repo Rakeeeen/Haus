@@ -45,7 +45,7 @@ const STATUSES = [
 const isView = oneOf<View>(['board', 'table', 'calendar']);
 
 export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
-  const { tasks, sprints, projects, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, setTaskStatus, toggleTaskDone, me } = useWork();
+  const { tasks, sprints, projects, ready, canEditTask, setTaskStatus, toggleTaskDone, me } = useWork();
   const [storedWhose, setWhose] = useWhoseTasks('all');
   const [view, setView] = usePreference<View>('work_tasks_view', 'board', isView);
   const [dayChoice, setDayChoice] = usePreference<DayChoice>('work_tasks_day', 'all', oneOf(DAYS.map((d) => d.value)));
@@ -134,13 +134,11 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
           canEdit={canEditTask}
           onMove={setTaskStatus}
           onToggleDone={toggleTaskDone}
-          canDelete={canDeleteTask}
-          onDelete={deleteTaskWithUndo}
           onContextMenu={onContextMenu}
           onAdd={(status) => openNew({ status })}
         />
       ) : view === 'table' ? (
-        <TaskTable tasks={shown} blocks={dayBlocks} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} canDelete={canDeleteTask} onDelete={deleteTaskWithUndo} onContextMenu={onContextMenu} />
+        <TaskTable tasks={shown} blocks={dayBlocks} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} onContextMenu={onContextMenu} />
       ) : (
         <TaskCalendar tasks={calendarTasks} onOpen={openTask} onContextMenu={onContextMenu} onAddOnDay={(d) => openNew({ date: d })} />
       )}

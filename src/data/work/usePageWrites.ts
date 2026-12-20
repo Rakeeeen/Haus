@@ -17,9 +17,12 @@ export function usePageWrites(pagesRef: Ref<Page[]>) {
    */
   const addPage = useCallback((parentId: string | null = null, projectId: string | null = null) => {
     const ref = doc(collection(db, NOTES));
-    void setDoc(ref, blankPage(parentId, projectId));
+    // A page made inside a shared one is shared the same way: what is inside goes with the page.
+    const parent = pagesRef.current.find((p) => p.id === parentId);
+    const shared = parent?.guestEmails?.length ? { guests: parent.guests ?? {}, guestEmails: parent.guestEmails } : {};
+    void setDoc(ref, { ...blankPage(parentId, projectId), ...shared });
     return ref.id;
-  }, []);
+  }, [pagesRef]);
 
   const updatePage = useCallback(async (id: string, patch: Partial<Pick<Page, 'title' | 'icon' | 'markdown' | 'projectId' | 'wide'>>) => {
     await setDoc(doc(db, NOTES, id), { ...patch, updatedAt: new Date().toISOString() }, { merge: true });

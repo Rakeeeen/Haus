@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { canComment, canEditShared, roleOnPage, sharedPageLink, withGuest, withoutGuest } from '@/domain/work/pageShare';
+
+describe('inviting someone to a page', () => {
+  it('adds and changes by e-mail, whatever its capitals, and keeps the list in step', () => {
+    const one = withGuest({}, 'Sara@Example.com', 'read');
+    expect(one).toEqual({ guests: { 'sara@example.com': 'read' }, guestEmails: ['sara@example.com'] });
+    const two = withGuest(withGuest(one, 'ali@example.com', 'comment'), 'sara@example.com', 'edit');
+    expect(two.guestEmails).toEqual(['ali@example.com', 'sara@example.com']);
+    expect(roleOnPage(two, 'SARA@example.com')).toBe('edit');
+  });
+
+  it('takes someone off, leaving the others', () => {
+    const both = withGuest(withGuest({}, 'a@x.com', 'read'), 'b@x.com', 'edit');
+    expect(withoutGuest(both, 'A@x.com')).toEqual({ guests: { 'b@x.com': 'edit' }, guestEmails: ['b@x.com'] });
+    expect(roleOnPage(withoutGuest(both, 'a@x.com'), 'a@x.com')).toBeNull();
+  });
+
+  it('lets a reader only read, a commenter comment, and an editor do both', () => {
+    expect([canComment('read'), canComment('comment'), canComment('edit')]).toEqual([false, true, true]);
+    expect([canEditShared('read'), canEditShared('comment'), canEditShared('edit'), canEditShared(null)]).toEqual([false, false, true, false]);
+  });
+
+  it('makes the address of a shared page', () => {
+    expect(sharedPageLink('https://haus.rakeeeen.com/', 'p1')).toBe('https://haus.rakeeeen.com/#/shared/p1');
+  });
+});

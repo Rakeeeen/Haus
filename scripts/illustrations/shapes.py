@@ -14,17 +14,6 @@ def disc(c,r,n=10,sq=1):
 # for the line boil, and the parts that move are drawn on their own, at rest.
 ICON_W = 84
 
-def water_icon(seed):
-    p = Pen(seed, w=ICON_W, wob=1.6)
-    p.line([(210, 90), (500, 84), (790, 92)])
-    p.line([(226, 96), (270, 500), (320, 900)])
-    p.line([(774, 100), (730, 500), (680, 896)])
-    p.line([(318, 902), (500, 912), (684, 900)])
-    return p
-
-# The glass's inside: the water fills this, set a little off the glass like the paper shapes.
-WATER_INSIDE = [(262, 136), (740, 140), (664, 866), (338, 866)]
-
 def focus_icon(seed):
     p = Pen(seed, w=ICON_W, wob=1.6)
     p.blob(disc((560, 590), 350, 12), rough=12, corner=.32)
@@ -71,7 +60,6 @@ def time_minute(seed=6):
     return p
 
 ICONS = {
-    'water': {'still': water_icon, 'parts': {}},
     'focus': {'still': focus_icon, 'parts': {'hand': focus_hand}},
     'finance': {'still': finance_icon, 'parts': {'coin': finance_coin}},
     'time': {'still': time_icon, 'parts': {'hour': time_hour, 'minute': time_minute}},
@@ -382,28 +370,94 @@ ICONS.update({
 })
 
 
-# Water's ripple: a drop falling into water and the two rings it sends out, seen a little from the side. The drop is
-# still; the app moves the rings (shared/water/RippleIcon): each glass sends them out and they settle back like water.
-# The surface is at y=700.
-RIPPLE_DROP = [(500, 110), (548, 210), (606, 318), (628, 410), (604, 490), (552, 532), (500, 542), (448, 532),
-               (396, 490), (372, 410), (394, 318), (452, 210)]
+# Water's vessel: an old drinking bowl, the kind milk and water were drunk from: a wide mouth, a round belly on a small
+# foot, two lug handles and a band of zigzag. `bowlwide` and `bowlart` are the big one (a computer's, a phone's); `bowl` is
+# the same bowl as an icon. The water inside is drawn by the app (shared/water/WaterBowl), cut to *_INSIDE; `moon` is for the night.
+def _arc(cx, cy, rx, ry, a0, a1, n=16):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
-def ripple_icon(seed):
-    p = Pen(seed, w=ICON_W, wob=1.4)
-    p.blob([(x + 30, y + 30) for x, y in RIPPLE_DROP], rough=6, corner=.3)
-    p.line(RIPPLE_DROP, closed=True)
+def _mirror(pts):
+    return [(1000 - x, y) for x, y in pts]
+
+# The big bowl in two shapes: wide and open across a computer's card, deeper on a phone. Each gives the right side from the
+# rim down (mirrored for the left), the mouth (centre height and radii), the right handle, the foot's heights and the band
+# of zigzag (each rail's ends and sag, and how many teeth), and its line weights.
+_TALL = dict(side=[(890, 150), (912, 240), (898, 350), (846, 462), (756, 552), (668, 608), (636, 622)],
+             cx_top=150, rx=390, ry=62, lip=28, handle=[(906, 226), (960, 236), (970, 290), (938, 326), (892, 322)],
+             foot=(696, 708, 718), top_rail=(288, 66, 96, 904), low_rail=(374, 66, 108, 892), teeth=22, line=21, band=13, zig=11)
+_WIDE = dict(side=[(950, 90), (954, 132), (930, 190), (866, 250), (770, 296), (690, 320), (636, 330)],
+             cx_top=90, rx=450, ry=50, lip=18, handle=[(956, 122), (992, 130), (996, 166), (972, 190), (932, 194)],
+             foot=(374, 382, 390), top_rail=(160, 44, 58, 942), low_rail=(204, 46, 84, 916), teeth=34, line=11, band=7, zig=6)
+
+def _inside(b):
+    side, y = b['side'], b['cx_top']
+    return _arc(500, y, b['rx'], b['ry'], 180, 0, 20) + side[1:] + [(500, side[-1][1] + 21)] + _mirror(side[1:])[::-1]
+
+BOWL_ART_INSIDE, BOWL_WIDE_INSIDE = _inside(_TALL), _inside(_WIDE)
+
+def _bowl(b, seed):
+    side, y, w = b['side'], b['cx_top'], b['line']
+    foot_y, base_y, base_low = b['foot']
+    floor = side[-1][1]
+    p = Pen(seed, w=w, wob=1.5 if w > 15 else .8)
+    p.blob([(x + w * .8, v + w) for x, v in side + [(500, floor + 24)] + _mirror(side)[::-1]], rough=w / 4, corner=.3)
+    p.blob([(382, floor + 18), (654, floor + 18), (668, base_y + 16), (368, base_y + 16)], rough=4, corner=.12)
+    p.line(side)
+    p.line(_mirror(side))
+    p.circle((500, y), b['rx'], b['ry'], w=w + 2)
+    p.line(_arc(500, y + b['lip'], b['rx'] - 2, b['ry'] + 4, 172, 8), w=w * .7)
+    p.line(b['handle']); p.line(_mirror(b['handle']))
+    p.line([(364, floor), (500, floor + 20), (636, floor)])
+    leg = [(362, floor + 4), (350, foot_y), (366, base_y)]
+    p.line(leg); p.line(_mirror(leg))
+    p.line([(362, base_y), (500, base_low), (638, base_y)])
     return p
 
-def ripple_inner(seed):
-    p = Pen(seed, w=70, wob=1.2)
-    p.circle((500, 700), 220, 74)
+def _sag(t, y0, sag, x0, x1):
+    u = 2 * t - 1
+    return (x0 + (x1 - x0) * t, y0 + sag * math.sqrt(max(0, 1 - u * u)))
+
+def _band(b, seed):
+    p = Pen(seed, w=b['band'], wob=1.3 if b['line'] > 15 else .7)
+    p.line([_sag(i / 18, *b['top_rail']) for i in range(19)])
+    p.line([_sag(i / 18, *b['low_rail']) for i in range(19)])
+    n, pad = b['teeth'], b['line']
+    zig = []
+    for i in range(1, n):
+        x, top = _sag(i / n, *b['top_rail'])
+        _, low = _sag(i / n, *b['low_rail'])
+        zig.append((x, top + pad if i % 2 else low - pad * .85))
+    for a, z in zip(zig, zig[1:]):
+        p.line([a, ((a[0] + z[0]) / 2, (a[1] + z[1]) / 2), z], w=b['zig'])
     return p
 
-def ripple_outer(seed):
-    p = Pen(seed, w=62, wob=1.2)
-    p.circle((500, 714), 410, 150)
+def bowlart_icon(seed): return _bowl(_TALL, seed)
+def bowlart_band(seed): return _band(_TALL, seed)
+def bowlwide_icon(seed): return _bowl(_WIDE, seed)
+def bowlwide_band(seed): return _band(_WIDE, seed)
+
+_SMALL = [(900, 380), (866, 560), (752, 696), (630, 752)]
+BOWL_INSIDE = _arc(500, 380, 362, 84, 180, 0, 16) + [(830, 550), (728, 670), (610, 722), (390, 722), (272, 670), (170, 550)]
+
+def bowl_icon(seed):
+    p = Pen(seed, w=74, wob=1.4)
+    p.blob([(x + 26, y + 26) for x, y in _SMALL + [(500, 764)] + _mirror(_SMALL)[::-1]], rough=8, corner=.3)
+    p.line(_SMALL)
+    p.line(_mirror(_SMALL))
+    p.circle((500, 380), 400, 116)
+    p.line([(370, 756), (344, 868), (500, 882), (656, 868), (630, 756)])
+    return p
+
+def moon_icon(seed):
+    p = Pen(seed, w=44, wob=1.4)
+    crescent = _arc(500, 500, 330, 330, 40, 320, 18) + _arc(668, 500, 250, 236, 296, 64, 14)[1:-1]
+    p.blob([(x + 22, y + 22) for x, y in crescent], rough=6, corner=.2)
+    p.line(crescent, closed=True)
     return p
 
 ICONS.update({
-    'ripple': {'still': ripple_icon, 'parts': {'inner': ripple_inner, 'outer': ripple_outer}},
+    'bowlart': {'still': bowlart_icon, 'parts': {'band': bowlart_band}},
+    'bowlwide': {'still': bowlwide_icon, 'parts': {'band': bowlwide_band}},
+    'bowl': {'still': bowl_icon, 'parts': {}},
+    'moon': {'still': moon_icon, 'parts': {}},
 })

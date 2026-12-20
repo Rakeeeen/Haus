@@ -11,7 +11,6 @@ import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
 import { DoneTick } from '@/features/work/components/DoneTick';
-import { SwipeRow } from '@/ui/SwipeRow';
 import { PriorityChip, shortDate } from '@/features/work/components/chips';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
@@ -64,7 +63,7 @@ const TaskCard: React.FC<{
   );
 };
 
-const DraggableCard: React.FC<React.ComponentProps<typeof TaskCard> & { onSwipeDelete?: () => void }> = ({ onSwipeDelete, ...props }) => {
+const DraggableCard: React.FC<React.ComponentProps<typeof TaskCard>> = (props) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: props.task.id, disabled: props.editable === false });
   return (
     <div
@@ -73,10 +72,7 @@ const DraggableCard: React.FC<React.ComponentProps<typeof TaskCard> & { onSwipeD
       {...listeners}
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0 : 1, touchAction: 'manipulation' }}
     >
-      {/* On the board a sideways drag already moves a card to another column, so only the trackpad's two-finger swipe deletes. */}
-      <SwipeRow drag={false} enabled={!!onSwipeDelete} onDelete={() => onSwipeDelete?.()}>
-        <TaskCard {...props} />
-      </SwipeRow>
+      <TaskCard {...props} />
     </div>
   );
 };
@@ -84,8 +80,8 @@ const DraggableCard: React.FC<React.ComponentProps<typeof TaskCard> & { onSwipeD
 const Column: React.FC<{
   status: TaskStatus; label: string; tasks: Task[]; projectName: (id: string | null) => string | null; personOf?: PersonOf; canEdit: (task: Task) => boolean;
   onOpen: (task: Task) => void; onToggleDone: (task: Task) => void; onAdd?: (status: TaskStatus) => void;
-  canDelete: (task: Task) => boolean; onDelete?: (task: Task) => void; onContextMenu?: (e: React.MouseEvent, task: Task) => void; blocks?: DayBlocks;
-}> = ({ status, label, tasks, projectName, personOf, canEdit, onOpen, onToggleDone, onAdd, canDelete, onDelete, onContextMenu, blocks }) => {
+  onContextMenu?: (e: React.MouseEvent, task: Task) => void; blocks?: DayBlocks;
+}> = ({ status, label, tasks, projectName, personOf, canEdit, onOpen, onToggleDone, onAdd, onContextMenu, blocks }) => {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
     <div
@@ -99,7 +95,7 @@ const Column: React.FC<{
       <AutoHeight>
         <div className="flex flex-col gap-2.5">
           {tasks.map((task) => (
-          <DraggableCard key={task.id} task={task} place={blocks?.placeOf(task)} projectName={projectLabel(task, projectName)} people={personOf?.(task) ?? []} editable={canEdit(task)} onOpen={() => onOpen(task)} onToggleDone={() => onToggleDone(task)} onSwipeDelete={onDelete && canDelete(task) ? () => onDelete(task) : undefined} onContextMenu={onContextMenu ? (e) => onContextMenu(e, task) : undefined} />
+          <DraggableCard key={task.id} task={task} place={blocks?.placeOf(task)} projectName={projectLabel(task, projectName)} people={personOf?.(task) ?? []} editable={canEdit(task)} onOpen={() => onOpen(task)} onToggleDone={() => onToggleDone(task)} onContextMenu={onContextMenu ? (e) => onContextMenu(e, task) : undefined} />
         ))}
         {onAdd && (
           <Button tone="ghost" size="sm" onClick={() => onAdd(status)} className="justify-start !px-2">
@@ -131,11 +127,9 @@ export const TaskBoard: React.FC<{
   onToggleDone: (task: Task) => void;
   onAdd?: (status: TaskStatus) => void;
   /** A two-finger swipe left on a card deletes it (with a way back), when this says the task may be deleted. */
-  canDelete?: (task: Task) => boolean;
-  onDelete?: (task: Task) => void;
   /** A right click on a card (the screen's task menu). */
   onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ tasks, blocks, projectName, personOf, showDropped = false, canEdit = () => true, onOpen, onMove, onToggleDone, onAdd, canDelete = () => false, onDelete, onContextMenu }) => {
+}> = ({ tasks, blocks, projectName, personOf, showDropped = false, canEdit = () => true, onOpen, onMove, onToggleDone, onAdd, onContextMenu }) => {
   const [dragging, setDragging] = useState<Task | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -170,7 +164,7 @@ export const TaskBoard: React.FC<{
       <div className={`grid grid-cols-1 gap-4 ${columns.length === 5 ? 'md:grid-cols-3 lg:grid-cols-5' : 'md:grid-cols-4'}`}>
         {columns.map((c) => (
           <Column key={c.value} status={c.value} label={c.label} blocks={blocks} tasks={(c.value !== 'done' && blocks?.order(groups[c.value])) || groups[c.value]} projectName={projectName} personOf={personOf} canEdit={canEdit}
-            onOpen={onOpen} onToggleDone={onToggleDone} onAdd={onAdd} canDelete={canDelete} onDelete={onDelete} onContextMenu={onContextMenu} />
+            onOpen={onOpen} onToggleDone={onToggleDone} onAdd={onAdd} onContextMenu={onContextMenu} />
         ))}
       </div>
       <DragOverlay dropAnimation={null}>

@@ -1,6 +1,6 @@
 import { tr } from '@/lib/i18n';
 import { useCallback, useEffect, useRef } from 'react';
-import { collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocFromServer, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { logActivity } from '@/data/activityLog';
 import { markDeleted } from '@/data/deltaSync';
@@ -8,7 +8,7 @@ import { pushUndo, setUndoFallback, type Step } from '@/lib/undoStack';
 import { playTaskDone } from '@/lib/sound';
 import { asNewTask, forget as forgetDeleted, isDeletedList, remember as rememberDeleted, restorable as restorableDeleted, type DeletedEntry } from '@/domain/work/deletedTasks';
 import { createdText, deletedText, statusChangeText, type ActivityType } from '@/domain/activity';
-import { blankTask, moveToStatus, nextTaskNo, statusLabel } from '@/domain/work/tasks';
+import { becomesDoingOnFocus, blankTask, moveToStatus, nextTaskNo, statusLabel } from '@/domain/work/tasks';
 import { adminProjectOf, assignableIn, canEditAsGuest, isAdminOf, OWNER_KEY, viewersOf } from '@/domain/work/sharing';
 import type { Project, Task, TaskStatus } from '@/domain/work/types';
 import { ADMIN_TASK_FIELDS, GUEST_TASK_FIELDS, TASKS, clean, projectsIn, type NewTask, type Ref } from '@/data/work/contract';
@@ -137,6 +137,38 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     if (canEditTask(task)) await updateTask(task.id, moveToStatus(task, status));
   }, [canEditTask, updateTask]);
 
+  /** The task as the server has it: this device's copy may be old, and the task finished elsewhere since. */
+  const savedStatus = useCallback(async (id: string) => ((await getDocFromServer(doc(db, TASKS, id))).data() as Pick<Task, 'status'> | undefined)?.status, []);
+
+  /**
+   * A focus session started on this task: one still waiting moves to Doing. Gives the status it moved from (null when it
+   * didn't move). Not kept for ⌘Z: the timer moves it back by itself.
+   */
+  const startTask = useCallback(async (id: string): Promise<TaskStatus | null> => {
+    const task = tasksRef.current.find((t) => t.id === id);
+    if (!task || !becomesDoingOnFocus(task.status) || !canEditTask(task)) return null;
+    try {
+      const saved = await savedStatus(id);
+      if (!saved || !becomesDoingOnFocus(saved)) return null;
+      await updateTask(id, moveToStatus(task, 'doing'), { record: false });
+      return saved;
+    } catch (error) {
+      console.warn('Could not move the task on the timer to Doing:', error);
+      return null;
+    }
+  }, [canEditTask, savedStatus, updateTask]);
+
+  /** The session on this task ended with it unfinished: it goes back where the timer took it from, unless moved since. */
+  const stopTask = useCallback(async (id: string, from: TaskStatus) => {
+    const task = tasksRef.current.find((t) => t.id === id);
+    if (!task || !canEditTask(task)) return;
+    try {
+      if ((await savedStatus(id)) === 'doing') await updateTask(id, moveToStatus(task, from), { record: false });
+    } catch (error) {
+      console.warn('Could not move the task off the timer back:', error);
+    }
+  }, [canEditTask, savedStatus, updateTask]);
+
   const toggleTaskDone = useCallback((task: Task) => setTaskStatus(task, task.status === 'done' ? 'todo' : 'done'), [setTaskStatus]);
 
   // The tasks deleted lately, as they were, kept on this device (a copy per person) so ⌘Z can bring one back.
@@ -183,5 +215,5 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     return () => setUndoFallback(null);
   }, [readLog, addStep]);
 
-  return { canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, toggleTaskDone, removeTask, stepsRef };
+  return { canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, startTask, stopTask, toggleTaskDone, removeTask, stepsRef };
 }

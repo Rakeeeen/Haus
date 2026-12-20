@@ -114,6 +114,9 @@ export function groupByStatus(tasks: readonly Task[]): Record<TaskStatus, Task[]
   return groups;
 }
 
+/** A task nobody is on yet (or one set aside): starting a focus session on it says it is being worked on. */
+export const becomesDoingOnFocus = (status: TaskStatus): boolean => status === 'todo' || status === 'hold';
+
 /**
  * What a task becomes when it is moved to `status` (dragged to another column, say): the status, when it
  * was last changed, and when it was finished — cleared again if it is reopened.

@@ -9,7 +9,7 @@ export const SHARED = {
   Sa: 'س', Su: 'ح', Mo: 'ن', Tu: 'ث', We: 'ر', Th: 'خ', Fr: 'ج',
   Hour: 'الساعة', Minute: 'الدقيقة', 'AM or PM': 'الصبح ولا بالليل',
   // dialogs and buttons
-  Close: 'اقفل', Cancel: 'ألغي', Confirm: 'أكّد', Delete: 'امسح', Release: 'سيب', Breadcrumb: 'مكانك',
+  Close: 'اقفل', Cancel: 'ألغي', Confirm: 'أكّد', Delete: 'امسح', Breadcrumb: 'مكانك',
   'View {n}': 'شوف رقم {n}', '{value} of {of}': '{value} من {of}',
   // theme
   Light: 'فاتح', Dark: 'غامق', System: 'زي الجهاز', 'Theme: {name} — switch to {next}': 'الشكل: {name} — اقلب على {next}',

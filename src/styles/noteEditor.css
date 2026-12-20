@@ -1,0 +1,131 @@
+/* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
+   lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
+/* A row of the pages list (PageLinks): the whole width is the link, lit under the pointer; its side cells hide on a phone,
+   and the last one ends where the row does. */
+.page-row { width: 100%; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: start; font-family: var(--font-sans); cursor: pointer; transition: background-color 0.15s; }
+.group:hover > .page-row, .page-row:focus-visible { background-color: color-mix(in srgb, var(--ink) 6%, transparent); outline: none; }
+.page-row-cell { flex-shrink: 0; font-size: 14px; color: var(--ink-mute); text-align: start; }
+.page-row-cell:last-child { text-align: end; }
+/* A row that can be deleted gives that end to its bin: the date steps aside under the pointer, and on a touch screen (where
+   the bin is always there) the row keeps room for both. */
+@media (hover: hover) { .group:hover > .page-row[data-deletable] .page-row-cell:last-child, .group:focus-within > .page-row[data-deletable] .page-row-cell:last-child { opacity: 0; } }
+@media (hover: none) { .page-row[data-deletable] { padding-inline-end: 3.5rem; } }
+@media (max-width: 640px) { .page-row-cell { display: none; } }
+
+/* === A page's title (features/work/components/DocHead): silver like every screen's, and typed into. The letters are painted
+   by a mirror under a see-through field, in the same box, so a long title wraps and the two never part. === */
+.doc-title-stack { display: grid; font-size: clamp(2.5rem, 4.5vw, 4rem); margin-inline: -0.25em; }
+html .doc-title-stack > .doc-title {
+  grid-area: 1 / 1; width: 100%; min-width: 0; margin: 0; padding: 0.08em 0.25em 0.16em;
+  font-family: var(--font-display, var(--font-sans)) !important; font-size: inherit; font-weight: 900; line-height: 1.45;
+  letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* What was written lines up with the page, whatever its first letter. */
+html[dir='rtl'] .doc-title-stack > .doc-title { text-align: right; }
+html[dir='ltr'] .doc-title-stack > .doc-title { text-align: left; }
+/* The mirror only paints. It has a layer of its own (`.text-silver`), which would put it over the field and take its clicks. */
+.doc-title-stack > span.doc-title { pointer-events: none; }
+.doc-title-stack > textarea.doc-title { position: relative; z-index: 1; }
+
+/* === A note's page (features/work/components/NoteEditor) === The look of a Notion page: roomy lines, big titles, plain
+   lists and ticks. Every block sets its own direction (dir="auto"), so Arabic and English sit side by side. */
+.note-editor { outline: none; min-height: 50vh; font-family: var(--font-sans); font-size: 1.1rem; line-height: 1.8; }
+.note-editor > * + * { margin-top: 0.55em; }
+.note-editor h1 { font-size: 1.95rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; margin-top: 1.5em; }
+.note-editor h1:dir(rtl) { letter-spacing: 0; } /* joined letters take no tracking, in either page */
+.note-editor h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.3; margin-top: 1.3em; }
+.note-editor h3 { font-size: 1.18rem; font-weight: 700; line-height: 1.35; margin-top: 1.1em; }
+.note-editor p.is-empty::before,
+.note-editor p.is-editor-empty::before,
+.note-editor [data-toggle-summary].is-empty::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--ink) 28%, var(--fade, transparent));
+}
+/* Each item keeps its room on its own starting side (a margin, which follows the item's direction; the list's padding would
+   follow the page's): an English item in an Arabic list has its bullet on the left, an Arabic one on the right. */
+.note-editor ul, .note-editor ol { padding-inline-start: 0; }
+.note-editor li { margin-inline-start: 1.5em; }
+.note-editor ul { list-style: disc; }
+.note-editor ol { list-style: decimal; }
+.note-editor li > p { margin: 0; }
+.note-editor ul[data-type="taskList"] { list-style: none; padding-inline-start: 0.2em; }
+.note-editor ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.65em; margin-inline-start: 0; }
+.note-editor ul[data-type="taskList"] li > label { flex-shrink: 0; margin-top: 0.42em; user-select: none; }
+.note-editor ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.note-editor ul[data-type="taskList"] input[type="checkbox"] {
+  width: 1.1em; height: 1.1em; border-radius: 50%; cursor: pointer; display: block;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.note-editor ul[data-type="taskList"] input[type="checkbox"]:checked { background: var(--forest); border-color: var(--forest); }
+.note-editor ul[data-type="taskList"] li[data-checked="true"] > div { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 45%, var(--fade, transparent)); }
+.note-editor blockquote {
+  border-inline-start: 3px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  padding-inline-start: 1em;
+  color: color-mix(in srgb, var(--ink) 72%, var(--fade, transparent));
+}
+.note-editor code { font-family: var(--font-mono), monospace; font-size: 0.9em; padding: 0.1em 0.38em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.note-editor pre { padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); overflow-x: auto; direction: ltr; text-align: left; }
+.note-editor pre code { padding: 0; background: none; }
+.note-editor hr { border: none; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); margin: 1.6em 0; }
+.note-editor a { color: var(--sepia-mark); text-decoration: underline; text-underline-offset: 3px; }
+.note-editor strong { font-weight: 800; }
+/* A table (TableKit): hairlines, the first row as its heading, and it scrolls sideways on a narrow screen rather than squeezing.
+   Each cell reads in its own direction, like every block. */
+.note-editor .tableWrapper { overflow-x: auto; margin: 1.2em 0; }
+.note-editor table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.note-editor th, .note-editor td {
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  padding: 0.45em 0.7em; vertical-align: top; min-width: 6em; position: relative;
+}
+.note-editor th { font-weight: 700; text-align: start; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.note-editor th > p, .note-editor td > p { margin: 0; }
+.note-editor .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--sepia-mark) 14%, transparent); pointer-events: none; }
+
+/* === Toggles, callouts and colours (features/work/components/editor) ===
+   A toggle's arrow stands where its line starts and turns down when open; closed, only its line shows. */
+.note-editor .toggle { display: flex; align-items: flex-start; gap: 0.35em; }
+.note-editor .toggle-arrow { flex-shrink: 0; display: grid; place-items: center; width: 1.5em; height: 1.8em; border-radius: 6px; color: var(--ink-soft); cursor: pointer; user-select: none; }
+.note-editor .toggle-arrow:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.note-editor .toggle-arrow svg { transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.note-editor .toggle:dir(rtl) > .toggle-arrow svg { transform: scaleX(-1); }
+.note-editor .toggle[data-open="true"] > .toggle-arrow svg { transform: rotate(90deg); }
+.note-editor .toggle-body { flex: 1; min-width: 0; }
+.note-editor .toggle-body > * + * { margin-top: 0.35em; }
+.note-editor .toggle[data-open="false"] > .toggle-body > * + * { display: none; }
+.note-editor [data-toggle-summary] { min-height: 1.8em; }
+.note-editor .toggle[data-level="1"] > .toggle-body > [data-toggle-summary] { font-size: 1.95rem; font-weight: 900; line-height: 1.35; }
+.note-editor .toggle[data-level="2"] > .toggle-body > [data-toggle-summary] { font-size: 1.5rem; font-weight: 800; line-height: 1.4; }
+.note-editor .toggle[data-level="3"] > .toggle-body > [data-toggle-summary] { font-size: 1.18rem; font-weight: 700; }
+.note-editor .toggle[data-level="1"] > .toggle-arrow { height: 2.65rem; }
+.note-editor .toggle[data-level="2"] > .toggle-arrow { height: 2.1rem; }
+.note-editor .callout { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.note-editor .callout-body { flex: 1; min-width: 0; }
+.note-editor .callout-body > div > * + * { margin-top: 0.4em; }
+/* The highlighter: the stroke itself is drawn behind the words (colors.ts), and again on every line they wrap onto. */
+.note-editor mark { background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; color: inherit; padding: 0.04em 0.3em; margin-inline: -0.16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.note-editor [data-text-color="purple"] { color: #6A2FD0; }
+.note-editor [data-text-color="gray"] { color: #6B6B6B; }
+.note-editor [data-text-color="brown"] { color: #85573B; }
+.note-editor [data-text-color="orange"] { color: #B45F0E; }
+.note-editor [data-text-color="green"] { color: #1F7A4A; }
+.note-editor [data-text-color="blue"] { color: #1F62B0; }
+.note-editor [data-text-color="pink"] { color: #B12F73; }
+.note-editor [data-text-color="red"] { color: #B73328; }
+body.dark-theme .note-editor [data-text-color="purple"] { color: #AE87FF; }
+body.dark-theme .note-editor [data-text-color="gray"] { color: #A6A6A6; }
+body.dark-theme .note-editor [data-text-color="brown"] { color: #C99A7C; }
+body.dark-theme .note-editor [data-text-color="orange"] { color: #F0A24E; }
+body.dark-theme .note-editor [data-text-color="green"] { color: #62D197; }
+body.dark-theme .note-editor [data-text-color="blue"] { color: #74AEF5; }
+body.dark-theme .note-editor [data-text-color="pink"] { color: #F07FB8; }
+body.dark-theme .note-editor [data-text-color="red"] { color: #FF8478; }
+@media (prefers-reduced-motion: reduce) { .note-editor .toggle-arrow svg { transition: none; } }
+/* Commented words (features/work/components/editor/commentLayer.ts): washed in, lined under, with their bubble after. */
+.note-editor .commented { background: color-mix(in srgb, var(--sepia-mark) 14%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--sepia-mark) 60%, transparent); }
+.note-editor .commented-open { background: color-mix(in srgb, var(--sepia-mark) 34%, transparent); }
+.note-editor .comment-mark { display: inline-flex; align-items: center; gap: 0.2em; vertical-align: text-top; margin-inline: 0.25em; padding: 0.15em 0.25em; border-radius: 6px; color: var(--sepia-mark); font-family: var(--font-sans); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; user-select: none; }
+.note-editor .comment-mark:hover { background: color-mix(in srgb, var(--sepia-mark) 16%, transparent); }

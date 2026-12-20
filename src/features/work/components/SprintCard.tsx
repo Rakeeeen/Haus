@@ -116,14 +116,14 @@ export const SprintCard: React.FC<{
   onClose: () => void;
   onDelete: (sprint: Sprint) => Promise<void>;
 }> = ({ sprint, projectName, actions, onEdit, onClose, onDelete }) => {
-  const { tasks, canEditTask, canDeleteTask, toggleTaskDone, setTaskStatus, deleteTaskWithUndo } = useWork();
+  const { tasks, canEditTask, toggleTaskDone, setTaskStatus } = useWork();
   const mine = tasksOfSprint(tasks, sprint);
   return (
     <article className="flex flex-col gap-3">
       <SprintHead sprint={sprint} projectName={projectName} onEdit={onEdit} onClose={onClose} onDelete={onDelete} />
       {mine.length === 0 ? <p className="font-mono-main text-[14px] text-ink-mute">{tr('No tasks in this sprint yet.')}</p> : (
         <TaskTable tasks={mine} projectName={() => projectName} personOf={actions.personOf} canEdit={canEditTask} onOpen={actions.onOpen}
-          onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} canDelete={canDeleteTask} onDelete={deleteTaskWithUndo} onContextMenu={actions.onContextMenu} />
+          onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} onContextMenu={actions.onContextMenu} />
       )}
       <SprintAdd sprint={sprint} onNewTask={() => actions.onNewTask(sprint)} />
     </article>

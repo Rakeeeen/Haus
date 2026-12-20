@@ -193,6 +193,28 @@ export function invitationEmail({ inviter, name, appUrl, at }) {
   };
 }
 
+const PAGE_ROLES = { read: 'تقراها', comment: 'تقراها وتعلّق عليها', edit: 'تقراها وتعدّل فيها' };
+
+/** "Someone shared a page with you": what they may do there, and a button straight to it. */
+export function pageInviteEmail({ inviter, title, role, appUrl, pageId, at }) {
+  const b = builder(appUrl);
+  const who = oneLine(inviter) || 'حد';
+  const name = oneLine(title) || 'من غير عنوان';
+  const link = `${appUrl.replace(/\/+$/, '')}/#/shared/${encodeURIComponent(pageId)}`;
+  const can = PAGE_ROLES[role] ?? PAGE_ROLES.read;
+  const body = `
+    ${paragraph(b, `${who} شارك معاك صفحة «${name}»، وتقدر ${can}.`)}
+    ${box(`${b.words('ادخل بحساب جوجل بتاع الإيميل ده، وهتلاقي الصفحة على طول.', { size: 16, weight: 700, width: 450, lineHeight: 1.7 })}${when(b, at, 'العزومة اتبعتت')}`)}
+    ${button(b, link, 'افتح الصفحة')}
+    ${SPACER}`;
+  const html = frame(b, { title: `صفحة من ${who}`, preheader: `${who} شارك معاك «${name}».`, hero: 'hero-invitation.jpg', icon: 'icon-lock.gif', body });
+  return {
+    subject: `${who} شارك معاك صفحة «${name}»`,
+    html,
+    text: [`${who} شارك معاك صفحة «${name}»، وتقدر ${can}.`, '', link, '', 'ادخل بحساب جوجل بتاع الإيميل ده.'].join('\n'),
+  };
+}
+
 /** The most tasks listed in one email; the rest are counted. */
 export const MAX_LISTED = 8;
 

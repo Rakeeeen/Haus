@@ -11,7 +11,9 @@ export type MenuItem =
   | { kind: 'item'; label: string; hint?: string; onSelect: () => void; danger?: boolean; disabled?: boolean }
   /** A line that opens a list to pick one from (a status, a priority); `value` is what is picked now, shown on the line. */
   | { kind: 'submenu'; label: string; value?: string; options: ReadonlyArray<{ value: string; label: string; active?: boolean }>; onPick: (value: string) => void; disabled?: boolean }
-  | { kind: 'separator' };
+  | { kind: 'separator' }
+  /** A quiet line that only says something (when the page was last saved). */
+  | { kind: 'note'; label: string };
 
 const WIDTH = 264;
 
@@ -42,6 +44,7 @@ export const ContextMenu: React.FC<{
 
   const rows = items.map((item, i) => {
     if (item.kind === 'separator') return <div key={i} className={LIST_RULE} />;
+    if (item.kind === 'note') return <p key={i} className="px-3 py-1.5 font-sans-main text-[12px] leading-5 text-ink-mute">{item.label}</p>;
     if (item.kind === 'submenu') {
       return (
         <button

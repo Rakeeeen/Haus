@@ -10,12 +10,13 @@ export interface PageLinkHost {
   titleOf: (id: string) => string | null;
   iconOf: (id: string) => string;
   open: (id: string) => void;
-  /** Makes a page inside this one and gives its id at once. */
-  create: () => string;
+  /** Makes a page inside this one and gives its id at once; absent for someone who may not. */
+  create?: () => string;
 }
 
-/** Read through a ref, so the editor (made once) always reaches the page's latest. */
 export type HostRef = { readonly current: PageLinkHost | null };
+/** Read through a function, so the editor (made once) reaches the page's latest: TipTap would copy a ref given as it was then. */
+type PageLinkOptions = { now: () => PageLinkHost | null };
 
 /**
  * How a page inside a page is written in the Markdown: a link of its own kind, on a line of its own —
@@ -31,7 +32,7 @@ export const dropPageLink = (markdown: string, id: string): string =>
 export const linkedPageIds = (markdown: string): Set<string> => new Set([...markdown.matchAll(/\(haus-page:([\w-]+)\)/g)].map((m) => m[1]));
 
 const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension, selected, editor }) => {
-  const host = (extension.options as { host: HostRef }).host.current;
+  const host = (extension.options as PageLinkOptions).now();
   const id = node.attrs.id as string;
   const title = host?.titleOf(id) ?? (node.attrs.title as string);
   const icon = host?.iconOf(id) ?? '';
@@ -50,13 +51,13 @@ const PageLinkView: React.FC<ReactNodeViewProps> = ({ node, extension, selected,
 };
 
 /** A page inside this page, as a block of the text. Only a page's editor has it (`NoteEditor` with `pages`). */
-export const PageLink = Node.create<{ host: HostRef }>({
+export const PageLink = Node.create<PageLinkOptions>({
   name: 'pageLink',
   group: 'block',
   atom: true,
   selectable: true,
   draggable: true,
-  addOptions: () => ({ host: { current: null } }),
+  addOptions: () => ({ now: () => null }),
   addAttributes: () => ({ id: { default: '' }, title: { default: '' } }),
   parseHTML: () => [{ tag: 'div[data-page-link]', getAttrs: (el) => ({ id: (el as HTMLElement).dataset.pageLink ?? '' }) }],
   renderHTML: ({ node }) => ['div', { 'data-page-link': node.attrs.id }],
@@ -74,6 +75,6 @@ export const PageLink = Node.create<{ host: HostRef }>({
   parseMarkdown: (token, helpers) => helpers.createNode('pageLink', { id: (token as { id?: string }).id ?? '', title: token.text ?? '' }),
   renderMarkdown(node) {
     const id = String(node.attrs?.id ?? '');
-    return pageLinkMarkdown(id, this.options.host.current?.titleOf(id) ?? String(node.attrs?.title ?? ''));
+    return pageLinkMarkdown(id, this.options.now()?.titleOf(id) ?? String(node.attrs?.title ?? ''));
   },
 });

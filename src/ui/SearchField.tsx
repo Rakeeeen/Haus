@@ -4,7 +4,7 @@ import { tr } from '@/lib/i18n';
 
 /**
  * A search box in the shape of the buttons it sits beside: a round outline with the same small capital label, one size
- * whether it is in use or not. Escape (or its cross) empties it. Pressing it pushes nothing; in a row of buttons it yields
+ * whether it is in use or not, as tall as the row it stands in. Escape (or its cross) empties it. Pressing it pushes nothing; in a row of buttons it yields
  * to a neighbour's push like any of them.
  */
 export const SearchField: React.FC<{
@@ -17,7 +17,7 @@ export const SearchField: React.FC<{
   return (
     <div
       onClick={() => input.current?.focus()}
-      className={`search-field push inline-flex items-center gap-2 rounded-full ${wide ? 'h-10 flex-1 min-w-0 px-4' : 'h-8 w-44 px-3.5'} border border-transparent cursor-text [--chrome-border:color-mix(in_srgb,var(--ink)_28%,transparent)] hover:[--chrome-border:color-mix(in_srgb,var(--ink)_55%,transparent)] focus-within:[--chrome-border:var(--ink)]`}
+      className={`search-field push self-stretch inline-flex items-center gap-2 rounded-full ${wide ? 'min-h-10 flex-1 min-w-0 px-4' : 'min-h-8 w-44 px-3.5'} border border-transparent cursor-text [--chrome-border:color-mix(in_srgb,var(--ink)_28%,transparent)] hover:[--chrome-border:color-mix(in_srgb,var(--ink)_55%,transparent)] focus-within:[--chrome-border:var(--ink)]`}
     >
       <IconSearch size={wide ? 16 : 13} className="shrink-0 text-ink-mute" />
       <input

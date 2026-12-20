@@ -1,23 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decideSwipe, velocityOf } from '@/ui/swipeDecision';
-
-describe('decideSwipe', () => {
-  const t = 200;
-  it('a slow pull must reach the line', () => {
-    expect(decideSwipe({ pull: 190, threshold: t, velocity: 0.05 })).toBe('back');
-    expect(decideSwipe({ pull: 210, threshold: t, velocity: 0.05 })).toBe('delete');
-  });
-  it('a quick flick deletes from a short way', () => {
-    expect(decideSwipe({ pull: 80, threshold: t, velocity: 1.2 })).toBe('delete');
-    expect(decideSwipe({ pull: 30, threshold: t, velocity: 1.2 })).toBe('back');
-  });
-  it('a hand already coming back is a change of mind, even past the line', () => {
-    expect(decideSwipe({ pull: 260, threshold: t, velocity: -0.6 })).toBe('back');
-  });
-  it('a pause past the line, with the hand still, deletes', () => {
-    expect(decideSwipe({ pull: 230, threshold: t, velocity: 0 })).toBe('delete');
-  });
-});
+import { velocityOf } from '@/ui/swipeDecision';
 
 describe('velocityOf', () => {
   it('is distance over time for the last moments, leftward positive', () => {

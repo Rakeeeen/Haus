@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { SPRING } from '@/ui/springPose';
-import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON, WATER_ICON } from '@/ui/sketchIcons.data';
+import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH, ICON_STROKE_LINEJOIN } from '@/ui/icons';
 import { monthRings } from '@/domain/fingerprint';
@@ -57,27 +55,9 @@ export const SidebarActiveVector: React.FC = () => (
 // Hand-drawn, like the illustrations (see scripts/illustrations): a thick ink line over a flat
 // paper shape set a little off it. Each is drawn three times, slightly differently, and the
 // three are flicked through four times a second, the "line boil" of a hand-drawn animation.
-// Whatever the old dotted icon showed is still shown: the glass fills with the day's water,
-// the stopwatch hand turns while a session runs, the clock tells the time.
+// Whatever the old dotted icon showed is still shown: the
+// stopwatch hand turns while a session runs, the clock tells the time.
 // size=20 → small card   size=36 → big card corner
-
-// WATER — a glass; fillLevel 0–1 is how full it is, and it fills on the system's spring.
-// The water is the glass's inside moved (34, 30), so it spans y 166–896 and empty shows none.
-export const WaterVector: React.FC<{ size?: number; fillLevel?: number }> = ({ size = 20, fillLevel = 0.5 }) => {
-  const clipId = `water-${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const level = Math.min(1, Math.max(0, fillLevel));
-  return (
-    <SketchSvg size={size}>
-      <defs>
-        <clipPath id={clipId}>
-          <motion.rect x={0} width={1000} height={1000} initial={false} animate={{ y: 896 - level * 730 }} transition={SPRING} />
-        </clipPath>
-      </defs>
-      <path d={WATER_ICON.inside} fill="var(--icon-paper)" transform="translate(34 30)" clipPath={`url(#${clipId})`} />
-      <Boil frames={WATER_ICON.frames} />
-    </SketchSvg>
-  );
-};
 
 // FOCUS — a stopwatch whose hand turns; paused=true stops it where it is.
 export const FocusVector: React.FC<{ size?: number; paused?: boolean }> = ({ size = 20, paused = false }) => (

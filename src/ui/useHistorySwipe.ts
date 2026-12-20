@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { HISTORY_SWIPE_PX, historySwipe, lockAxis } from '@/ui/historySwipeDecision';
 import { clearSwipe, endSwipe, pullSwipe } from '@/ui/historySwipeView';
+import { isSwipeTaken } from '@/ui/swipeTaken';
 import { createWheelSwipes, WHEEL_IDLE_MS } from '@/ui/wheelPager';
 import { appLeavesSwipeToPage, onDesktopEvent } from '@/lib/desktopShell';
 
@@ -15,22 +16,6 @@ function canGo(way: 'back' | 'forward'): boolean {
   const navigation = (window as unknown as { navigation?: { canGoBack?: boolean; canGoForward?: boolean } }).navigation;
   const can = way === 'back' ? navigation?.canGoBack : navigation?.canGoForward;
   return can ?? true;
-}
-
-/** Whether something under the pointer wants this sideways step for itself, as the browser would judge it. */
-function isTaken(target: EventTarget | null, dx: number): boolean {
-  if (document.documentElement.style.overscrollBehaviorX === 'none') return true; // over a swipe row (ui/swipeMotion)
-  for (let el = target instanceof Element ? target : null; el && el !== document.documentElement; el = el.parentElement) {
-    if (el.matches('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return true;
-    const style = getComputedStyle(el);
-    if (style.overscrollBehaviorX === 'contain' || style.overscrollBehaviorX === 'none') return true;
-    const scrolls = (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
-    // Measured from the left edge: a right-to-left row's `scrollLeft` is 0 at its right end and negative from there.
-    const max = el.scrollWidth - el.clientWidth;
-    const fromLeft = style.direction === 'rtl' ? max + el.scrollLeft : el.scrollLeft;
-    if (scrolls && (dx < 0 ? fromLeft > 0 : fromLeft < max - 1)) return true;
-  }
-  return false;
 }
 
 const px = (e: WheelEvent, d: number) => (e.deltaMode === 1 ? d * 16 : d);
@@ -94,11 +79,11 @@ export function useHistorySwipe(): void {
       if (axis === null) {
         sumX += dx; sumY += dy;
         axis = lockAxis(sumX, sumY);
-        if (axis === 'x') { travelled = sumX; spoiled = isTaken(e.target, dx); }
+        if (axis === 'x') { travelled = sumX; spoiled = isSwipeTaken(e.target, dx); }
         else return;
       } else if (axis === 'x') travelled += dx;
       else return;
-      if (spoiled || isTaken(e.target, dx)) { spoiled = true; clearSwipe(); return; }
+      if (spoiled || isSwipeTaken(e.target, dx)) { spoiled = true; clearSwipe(); return; }
       e.preventDefault();
       if (travelled !== 0 && canGo(travelled < 0 ? 'back' : 'forward')) pullSwipe(travelled, HISTORY_SWIPE_PX);
     };
@@ -111,7 +96,7 @@ export function useHistorySwipe(): void {
       const delta = px(e, e.deltaX);
       const step = swipes.step(delta, performance.now());
       if (step.started) { travelled = 0; spoiled = false; }
-      if (e.defaultPrevented || isTaken(e.target, delta)) { if (!spoiled) clearSwipe(); spoiled = true; }
+      if (e.defaultPrevented || isSwipeTaken(e.target, delta)) { if (!spoiled) clearSwipe(); spoiled = true; }
       travelled += step.move;
       // The arrow follows the fingers while the swipe still counts, and only toward a page there is.
       if (!spoiled && travelled !== 0 && canGo(travelled < 0 ? 'back' : 'forward')) pullSwipe(travelled, HISTORY_SWIPE_PX);

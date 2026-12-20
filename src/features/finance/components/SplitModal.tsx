@@ -10,6 +10,7 @@ import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types'
 import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
 import { TAWARRU, bucketIds, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { AmountInput, ChoiceGrid, Field, ModalForm, SumInput } from '@/features/finance/components/forms';
+import { useHeld } from '@/features/finance/components/useHeld';
 import { tr, trStored, percent } from '@/lib/i18n';
 
 export type SplitResult =
@@ -48,13 +49,15 @@ export const SplitModal: React.FC<{
   template: Percentages;
   debts: Debt[];
   onConfirm: (result: SplitResult) => Promise<void>;
-}> = ({ isOpen, onClose, mode, buckets, bucketList, free, template, debts, onConfirm }) => {
+}> = ({ isOpen, onClose, mode, buckets: liveBuckets, bucketList, free: liveFree, template, debts, onConfirm }) => {
   const [amount, setAmount] = useState('');
   const [bank, setBank] = useState<keyof FinanceBanks | null>(null);
   /** What's been typed in the bucket rows; null until the first edit, so they follow the suggestion. */
   const [typed, setTyped] = useState<BucketTexts | null>(null);
   const [repay, setRepay] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { shown: { buckets, free }, hold, release } = useHeld({ buckets: liveBuckets, free: liveFree });
+  useEffect(() => { if (isOpen) release(); }, [isOpen, release]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -86,10 +89,14 @@ export const SplitModal: React.FC<{
       ? bank && { kind: 'income', bank, amount: base, allocations, repayUrgent: showRepay && repay }
       : { kind: 'assign', allocations, direction: taking ? -1 : 1 };
     if (!result || error || saving) return;
+    hold();
     setSaving(true);
     try {
       await onConfirm(result);
       onClose();
+    } catch (failed) {
+      release();
+      throw failed;
     } finally {
       setSaving(false);
     }

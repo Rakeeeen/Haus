@@ -8,7 +8,6 @@ import type { PersonOf } from '@/features/work/components/TaskBoard';
 import { StatusPicker } from '@/features/work/components/StatusPicker';
 import { DoneTick } from '@/features/work/components/DoneTick';
 import { PriorityChip, shortDate } from '@/features/work/components/chips';
-import { SwipeRow } from '@/ui/SwipeRow';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
 import { tr } from '@/lib/i18n';
@@ -24,12 +23,9 @@ export const TaskTable: React.FC<{
   personOf?: PersonOf;
   onSetStatus?: (task: Task, status: TaskStatus) => void;
   onToggleDone: (task: Task) => void;
-  /** Swiping a row left deletes it (with a way back), for the tasks this says may be deleted. */
-  canDelete?: (task: Task) => boolean;
-  onDelete?: (task: Task) => void;
   /** A right click on a row (the screen's task menu). */
   onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ tasks, blocks, projectName, personOf, canEdit = () => true, onOpen, onToggleDone, onSetStatus, canDelete = () => false, onDelete, onContextMenu }) => {
+}> = ({ tasks, blocks, projectName, personOf, canEdit = () => true, onOpen, onToggleDone, onSetStatus, onContextMenu }) => {
   const today = dayKey(new Date());
   const sorted = sortTasks(tasks);
   const rows = blocks?.order(sorted) ?? sorted;
@@ -43,8 +39,8 @@ export const TaskTable: React.FC<{
       {rows.map((task) => {
         const place = blocks?.placeOf(task);
         return (
-        <SwipeRow key={task.id} radius="rounded-none" enabled={!!onDelete && canDelete(task)} onDelete={() => onDelete?.(task)}>
         <div
+          key={task.id}
           onClick={() => onOpen(task)}
           onContextMenu={(e) => onContextMenu?.(e, task)}
           className="grid grid-cols-[28px_minmax(0,1fr)] md:grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px] items-center gap-x-4 gap-y-1 px-5 py-3 border-b border-ink/6 cursor-pointer bg-paper-dark hover:bg-ink/4 transition-colors"
@@ -68,7 +64,6 @@ export const TaskTable: React.FC<{
           <span className={`hidden md:block font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date) || '—'}</span>
           <span className="hidden md:block"><PriorityChip priority={task.priority} /></span>
         </div>
-        </SwipeRow>
         );
       })}
     </div>

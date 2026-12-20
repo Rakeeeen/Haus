@@ -39,9 +39,9 @@ export const PageLinks: React.FC<{ pages: readonly Page[]; onOpen: (id: string) 
               <span dir="auto" className="block text-[16px] font-semibold leading-6 truncate">{pageTitle(page)}</span>
               {trail && <span dir="auto" className="block text-[14px] leading-5 text-ink-mute truncate">{trail}</span>}
             </span>
-            {details.project && <span dir="auto" className="page-row-cell w-44 truncate">{project ?? ''}</span>}
-            {details.inside && <span className="page-row-cell w-24">{count > 0 ? tr('{n} inside', { n: count }) : ''}</span>}
-            {details.edited && <span className="page-row-cell w-28">{edited ?? ''}</span>}
+            {details.project && <span dir="auto" className="page-row-cell w-20 truncate">{project ?? ''}</span>}
+            {details.inside && <span className="page-row-cell w-14 whitespace-nowrap">{count > 0 ? tr('{n} inside', { n: count }) : ''}</span>}
+            {details.edited && <span className="page-row-cell w-20 whitespace-nowrap">{edited ?? ''}</span>}
           </button>
           {onDelete && (
             <span className="show-on-hover absolute inset-y-0 end-2 flex items-center">

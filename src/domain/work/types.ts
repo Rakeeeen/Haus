@@ -1,3 +1,4 @@
+import type { PageRole } from '@/domain/work/pageShare';
 /** The shapes the work side takes (projects, tasks, comments). No behaviour — just contracts. */
 
 export type TaskStatus = 'todo' | 'doing' | 'hold' | 'done' | 'dropped';
@@ -153,6 +154,9 @@ export interface Page {
   icon: string;
   /** Read across the whole width instead of in a column in the middle. */
   wide?: boolean;
+  /** Who is invited to this page, by e-mail, and as what (domain/work/pageShare.ts). */
+  guests?: Record<string, PageRole>;
+  guestEmails?: string[];
   markdown: string;
   parentId: string | null;
   /** The project the page is about, as a note's. */

@@ -10,14 +10,16 @@ import { textDirection } from '@/lib/textDirection';
  * own and takes the page's: on an Arabic page it starts on the right. A list item, a to-do and a quote take their first line's
  * direction as a whole, so the bullet, the tick box and the quote's rule stand on the side the line starts from.
  */
-const SIDED = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote']);
+const SIDED = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote', 'toggle', 'toggleSummary', 'callout']);
 
 function decorate(doc: PMNode): DecorationSet {
   const marks: Decoration[] = [];
   doc.descendants((node, pos) => {
     if (!SIDED.has(node.type.name)) return true;
-    // A list item or a quote goes by its first block; a line by its own text.
-    const text = node.isTextblock ? node.textContent : node.firstChild?.textContent ?? '';
+    // A list item, a quote, a toggle or a callout goes by its first line; a line by its own text.
+    let first = node;
+    while (!first.isTextblock && first.firstChild) first = first.firstChild;
+    const text = first.textContent;
     const dir = textDirection(text);
     if (dir) marks.push(Decoration.node(pos, pos + node.nodeSize, { dir }));
     return true;

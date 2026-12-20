@@ -6,13 +6,12 @@ import { ChooseRow, Field, TextArea, TitleInput } from '@/ui/Form';
 import { SelectMenu, SelectMulti } from '@/ui/SelectMenu';
 import { PRIORITIES, TASK_STATUSES } from '@/domain/work/tasks';
 import { OWNER_KEY } from '@/domain/work/sharing';
-import type { Priority, Project, Sprint, Task, TaskStatus } from '@/domain/work/types';
+import type { Priority, Project, Sprint, TaskStatus } from '@/domain/work/types';
 import { finishedTaskDraft, taskDraftProblem, type TaskDraft, type TaskEditing } from '@/domain/work/taskDraft';
 import { TaskComments } from '@/features/work/components/TaskComments';
 import { useTaskDraft } from '@/features/work/components/useTaskDraft';
 import { TaskSprintField } from '@/features/work/components/TaskSprintField';
 import { PRIORITY_COLOR } from '@/features/work/components/chips';
-import { SwipeRow } from '@/ui/SwipeRow';
 import { byRecentUse } from '@/domain/work/recentProjects';
 import { useProjectUse } from '@/features/work/useProjectUse';
 import { TaskBlockField } from '@/features/work/components/TaskBlockField';
@@ -44,12 +43,10 @@ export const TaskModal: React.FC<{
   onCreate: (draft: TaskDraft, block: string | null) => Promise<void>;
   onUpdate: (id: string, draft: TaskDraft, block: string | null) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
-  /** A two-finger swipe left on the open task: deletes it, with a way back. */
-  onSwipeDelete?: (task: Task) => void;
   sprints?: readonly Sprint[];
   /** May this person put tasks into this project's sprints? */
   canPlan?: (projectId: string) => boolean;
-}> = ({ sprints = [], canPlan = () => false, editing, projects, author, guestUid, canEdit, canDelete, assigneesFor, onClose, onCreate, onUpdate, onDelete, onSwipeDelete }) => {
+}> = ({ sprints = [], canPlan = () => false, editing, projects, author, guestUid, canEdit, canDelete, assigneesFor, onClose, onCreate, onUpdate, onDelete }) => {
   const { use: projectUse, markUsed } = useProjectUse();
   const { draft, set, restored, startOver, forget, block, setBlock } = useTaskDraft(editing);
   const [busy, setBusy] = useState(false);
@@ -89,7 +86,6 @@ export const TaskModal: React.FC<{
   return (
     <AppModal isOpen={editing !== null} onClose={onClose} title={editing?.kind === 'edit' ? tr('Task #{n}', { n: editing.task.no }) : tr('New task')} maxWidth="max-w-2xl">
       {draft && editing && (
-        <SwipeRow drag={false} collapse={false} radius="rounded-none" enabled={editing.kind === 'edit' && canDelete && !!onSwipeDelete} onDelete={() => { if (editing.kind === 'edit') onSwipeDelete?.(editing.task); }}>
         <div className="flex flex-col gap-5 sm:max-h-[72vh] sm:overflow-y-auto sm:pe-1">
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-box bg-ink/5 px-4 py-2.5 font-mono-main text-[14px] text-ink-mute">
@@ -189,7 +185,6 @@ export const TaskModal: React.FC<{
             {canEdit && <Button tone="primary" disabled={busy} onClick={save}>{editing.kind === 'edit' ? tr('Save') : tr('Add task')}</Button>}
           </div>
         </div>
-        </SwipeRow>
       )}
     </AppModal>
   );

@@ -1,6 +1,6 @@
 import { arabicCount, MINUTE, spokenFocusLine } from '@/domain/arabicCount';
 import { formatAmount } from '@/domain/finance/money';
-import { RippleIcon } from '@/shared/water/RippleIcon';
+import { BowlIcon } from '@/shared/water/BowlIcon';
 import { WATER_GOAL } from '@/domain/water';
 import type { Task } from '@/domain/work/types';
 import type { TaskProgress } from '@/domain/work/progress';
@@ -31,7 +31,7 @@ export function buildDockCards(input: { isOwner: boolean; glasses: number; dueTo
         : `${Math.floor(focus.timeLeft / 60)}:${String(focus.timeLeft % 60).padStart(2, '0')}`)
     : byLang(`${focus.minutes > 0 ? focus.hours : '0'}h`, spokenFocusLine(focus.minutes));
   const cards: DockCard[] = [
-    { id: 'water', title: tr('Water'), Vector: RippleIcon, route: 'water', metric: null, subText: tr('GLASSES TODAY'), count: { value: glasses, of: WATER_GOAL } },
+    { id: 'water', title: tr('Water'), Vector: BowlIcon, route: 'water', metric: null, subText: tr('GLASSES TODAY'), count: { value: glasses, of: WATER_GOAL } },
     { id: 'tasks', title: tr('Tasks'), Vector: TasksVector, route: 'work', metric: String(dueToday.length), subText: tr('DUE TODAY'), dots: taskProgress },
     {
       id: 'pomodoro', title: tr('Your Focus'), Vector: FocusVector, route: 'pomodoro', metric: focusMetric,

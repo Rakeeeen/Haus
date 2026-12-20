@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { WaterVector, FocusVector } from '@/features/home/components/visuals';
+import { FocusVector } from '@/features/home/components/visuals';
+import { BowlIcon } from '@/shared/water/BowlIcon';
 import type { Achievement } from '@/domain/greeting';
 
 /** A finished daily goal: one small card-vector per glass / hour, fading in one after another. */
@@ -18,7 +19,7 @@ export const AchievementRow: React.FC<{ achievement: Achievement }> = ({ achieve
         transition={{ delay: 0.15 + i * 0.07, duration: 0.35 }}
       >
         {achievement.kind === 'water'
-          ? <WaterVector size={SIZE} fillLevel={1} />
+          ? <BowlIcon size={SIZE} fillLevel={1} />
           : <FocusVector size={SIZE} />}
       </motion.span>
     ))}

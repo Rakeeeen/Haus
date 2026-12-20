@@ -6,7 +6,6 @@ import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
 import { useWork } from '@/data/useWork';
 import { useProjectUse } from '@/features/work/useProjectUse';
-import { SwipeRow } from '@/ui/SwipeRow';
 import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { byMostOpened } from '@/domain/work/recentProjects';
 import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
@@ -38,7 +37,7 @@ const TASK_STATUS_OPTIONS = [{ value: 'todo', label: tr('To do') }, { value: 'do
 
 /** The way into the work side: Projects, Tasks, Notes; the projects and the tasks, each narrowed the way you choose. */
 export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
-  const { role, me, projects, tasks, privates, ready, canEditTask, canDeleteTask, deleteTaskWithUndo, toggleTaskDone, setTaskStatus } = useWork();
+  const { role, me, projects, tasks, privates, ready, canEditTask, toggleTaskDone, setTaskStatus } = useWork();
   const editor = useTaskEditor(author, authorPhoto);
   const work = useWork();
   const { onContextMenu, menu } = useTaskMenu(work, (task) => editor.open({ kind: 'edit', task }));
@@ -91,8 +90,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
               {shownTasks.map((task) => {
                 const place = dayBlocks?.placeOf(task);
                 return (
-                <SwipeRow key={task.id} radius="rounded-none" enabled={canDeleteTask(task)} onDelete={() => deleteTaskWithUndo(task)}>
-                <div className="flex items-center gap-3 py-3 pe-3 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
+                <div key={task.id} className="flex items-center gap-3 py-3 pe-3 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
                   {canEditTask(task) ? <DoneTick done={task.status === 'done'} onToggle={() => toggleTaskDone(task)} /> : <span className="w-5 h-5 shrink-0" />}
                   <div className="min-w-0 flex-1 cursor-pointer" onClick={() => editor.open({ kind: 'edit', task })}>
                     <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</p>
@@ -103,7 +101,6 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                   {(task.status !== 'todo' || canEditTask(task)) && <StatusPicker status={task.status} editable={canEditTask(task)} onPick={(next) => setTaskStatus(task, next)} />}
                   {dayBlocks && <BlockMark place={place ?? null} open={isOpen(task)} />}
                 </div>
-                </SwipeRow>
                 );
               })}
               <Button tone="ghost" size="sm" onClick={() => editor.open({ kind: 'new', defaults: { date: day.kind === 'day' ? day.day : dayKey(new Date()) } })} className="justify-start !px-2 mt-2">

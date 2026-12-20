@@ -7,6 +7,7 @@ import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { Button } from '@/ui/Button';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { ChoiceGrid } from '@/features/finance/components/forms';
+import { useHeld } from '@/features/finance/components/useHeld';
 import { BANK_LABELS, BANK_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
 import { tr, trStored } from '@/lib/i18n';
 import { isRtl, locale } from '@/lib/lang';
@@ -51,9 +52,10 @@ export const SmsCard: React.FC<{
   onConfirm: (move: MoneyMove) => Promise<void>;
   onEdit: (bucket: string | null) => void;
   onDismiss: () => void;
-}> = ({ preview: { item, read }, banks, buckets, bucketList, privacyMode, onConfirm, onEdit, onDismiss }) => {
-  // One press books it once, however long the writes take.
+}> = ({ preview, banks: liveBanks, buckets: liveBuckets, bucketList, privacyMode, onConfirm, onEdit, onDismiss }) => {
+  // One press books it once, however long the writes take; what the card said when it was pressed stays on it till it goes.
   const [booking, setBooking] = useState(false);
+  const { shown: { preview: { item, read }, banks, buckets }, hold, release } = useHeld({ preview, banks: liveBanks, buckets: liveBuckets });
   const [bucket, setBucket] = useState('');
   // Four names don't fit across a phone.
   const phone = useMediaQuery('(max-width: 639px)');
@@ -77,11 +79,14 @@ export const SmsCard: React.FC<{
   const Vector = BANK_VECTORS[sms.bank];
   const incoming = sms.type === 'deposit';
   const confirm = async () => {
+    hold();
     setBooking(true);
     try {
       await onConfirm(move);
-    } finally {
+    } catch (error) {
+      release();
       setBooking(false);
+      throw error;
     }
   };
 

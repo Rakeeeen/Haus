@@ -6,7 +6,7 @@ import { Markdown } from '@tiptap/markdown';
 import { dropPageLink, linkedPageIds, PageLink } from '@/features/work/components/pageLinkNode';
 
 const editorWith = (markdown: string, titles: Record<string, string> = {}) => new Editor({
-  extensions: [StarterKit, Markdown, PageLink.configure({ host: { current: { titleOf: (id) => titles[id] ?? null, iconOf: () => '', open: () => {}, create: () => 'new' } } })],
+  extensions: [StarterKit, Markdown, PageLink.configure({ now: () => ({ titleOf: (id: string) => titles[id] ?? null, iconOf: () => '', open: () => {}, create: () => 'new' }) })],
   content: markdown, contentType: 'markdown',
 });
 
