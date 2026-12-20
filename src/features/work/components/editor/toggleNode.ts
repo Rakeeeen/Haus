@@ -3,6 +3,7 @@ import { Plugin, TextSelection } from '@tiptap/pm/state';
 import { tr } from '@/lib/i18n';
 import { htmlBlockEnd } from '@/features/work/components/editor/htmlBlock';
 import { flipToggle, toggleKeys } from '@/features/work/components/editor/toggleKeys';
+import { foldToggle } from '@/features/work/components/editor/toggleMotion';
 import { wasOpen } from '@/features/work/components/editor/toggleState';
 
 const OPENING = /^<details(?: data-level="([1-3])")?>[ \t]*\n<summary>(.*)<\/summary>[ \t]*(?:\n|$)/;
@@ -92,10 +93,14 @@ export const Toggle = Node.create({
         contentDOM: body,
         update: (next) => {
           if (next.type.name !== 'toggle') return false;
-          show(next.attrs.level as number, next.attrs.open as boolean);
+          const level = next.attrs.level as number;
+          const open = next.attrs.open as boolean;
+          if (open === (dom.dataset.open === 'true')) show(level, open);
+          else foldToggle(dom, body, open, () => show(level, open));
           return true;
         },
-        ignoreMutation: (change) => change.type !== 'selection' && (change.target === dom || arrow.contains(change.target)),
+        // What is changed for the look of it is not the page being written.
+        ignoreMutation: (change) => change.type !== 'selection' && (change.target === dom || arrow.contains(change.target) || (change.type === 'attributes' && change.target === body)),
       };
     };
   },

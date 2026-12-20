@@ -36,6 +36,17 @@ describe('useFreshVersion', () => {
     expect(moved).toHaveBeenCalledTimes(1);
   });
 
+  it('stays put after a screen added its own stylesheet to the running page', async () => {
+    serve(page('old'));
+    const reload = start();
+    const lazy = document.createElement('link');
+    lazy.rel = 'stylesheet';
+    lazy.setAttribute('href', '/assets/NoteEditor-abc.css');
+    document.head.appendChild(lazy);
+    await comeBack();
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it('leaves a page that is not ours alone', async () => {
     serve('<h1>Sign in to the Wi-Fi</h1>');
     const reload = start();

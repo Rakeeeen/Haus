@@ -14,6 +14,7 @@ import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu'
 import { LineDirection } from '@/features/work/components/lineDirection';
 import { PageLink, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { Callout } from '@/features/work/components/editor/calloutNode';
+import { MarkdownPaste } from '@/features/work/components/editor/markdownPaste';
 import { CommentLayer, commentKey } from '@/features/work/components/editor/commentLayer';
 import { SelectionCommentButton } from '@/features/work/components/comments/SelectionCommentButton';
 import type { EditorComments } from '@/features/work/useInlineComments';
@@ -98,6 +99,7 @@ export const NoteEditor: React.FC<{
     extensions: [
       StarterKit.configure({ link: { openOnClick: false } }),
       Markdown,
+      MarkdownPaste,
       TaskList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: { resizable: false } }),

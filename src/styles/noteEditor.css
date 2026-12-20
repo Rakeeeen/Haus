@@ -90,12 +90,14 @@ html[dir='ltr'] .doc-title-stack > .doc-title { text-align: left; }
 .note-editor .toggle { display: flex; align-items: flex-start; gap: 0.35em; }
 .note-editor .toggle-arrow { flex-shrink: 0; display: grid; place-items: center; width: 1.5em; height: 1.8em; border-radius: 6px; color: var(--ink-soft); cursor: pointer; user-select: none; }
 .note-editor .toggle-arrow:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.note-editor .toggle-arrow svg { transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1); }
-.note-editor .toggle:dir(rtl) > .toggle-arrow svg { transform: scaleX(-1); }
+.note-editor .toggle-arrow svg { transition: transform 0.26s cubic-bezier(0.23, 1, 0.32, 1); }
+/* Turned, not mirrored: from a mirrored arrow to a turned one there is no in-between, so it jumped. */
+.note-editor .toggle:dir(rtl) > .toggle-arrow svg { transform: rotate(180deg); }
 .note-editor .toggle[data-open="true"] > .toggle-arrow svg { transform: rotate(90deg); }
-.note-editor .toggle-body { flex: 1; min-width: 0; }
+.note-editor .toggle-body { flex: 1; min-width: 0; display: flow-root; }
 .note-editor .toggle-body > * + * { margin-top: 0.35em; }
-.note-editor .toggle[data-open="false"] > .toggle-body > * + * { display: none; }
+/* Hidden once closed; still drawn while it is closing (editor/toggleMotion). */
+.note-editor .toggle[data-open="false"]:not([data-folding]) > .toggle-body > * + * { display: none; }
 .note-editor [data-toggle-summary] { min-height: 1.8em; }
 .note-editor .toggle[data-level="1"] > .toggle-body > [data-toggle-summary] { font-size: 1.95rem; font-weight: 900; line-height: 1.35; }
 .note-editor .toggle[data-level="2"] > .toggle-body > [data-toggle-summary] { font-size: 1.5rem; font-weight: 800; line-height: 1.4; }

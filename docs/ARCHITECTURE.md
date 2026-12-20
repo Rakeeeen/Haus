@@ -245,6 +245,8 @@ and comments), **sprints** and notes. Notion's git field is left out.
   typing stops is `features/work/useSaveWhenIdle.ts`, shared with the notes. The Haus MCP's `haus_notes` lists them with `kind`.
 - **The page's editor** is split: `components/NoteEditor.tsx` makes it; `components/editor/` holds the blocks, marks and keys
   Haus adds to TipTap; `components/comments/` the comments' pieces; its look is `styles/noteEditor.css`, loaded with it.
+  Markdown pasted as text becomes blocks (`editor/markdownPaste`); what Notion, Obsidian and GitHub write differently is
+  turned into Haus's forms first (`domain/work/markdownDialects`). A toggle eases open and shut (`editor/toggleMotion`).
 - **Sharing a page.** Hamed invites an e-mail to one page as reader, commenter or editor (`guests` / `guestEmails` on the
   page, written onto it and everything inside it: `data/work/usePageShare.ts`, `domain/work/pageShare.ts`). That person signs
   in with that Google e-mail, needs no code, and gets `#/shared/<page>` and nothing else of Haus (`app/SharedArea.tsx`,
