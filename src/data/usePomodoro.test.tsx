@@ -224,6 +224,43 @@ describe('a session left running through Isha', () => {
   });
 });
 
+describe('a session started on purpose in the focus night', () => {
+  const day = 'Mon Nov 09 2026'; // the day that closed at Isha
+  const history = () => store.get('pomodoro_history') as Record<string, { sessions: number; minutes: number }> | undefined;
+  beforeEach(() => vi.setSystemTime(new Date('2026-11-09T22:00:00')));
+
+  it('is not saved at Isha, carries its day in the checkpoint, and runs on', () => {
+    const { result } = setup();
+    act(() => result.current.allowNight(day));
+    act(() => result.current.start());
+    tick(35 * 60);
+    expect(result.current).toMatchObject({ running: true, sessions: 0, mode: 'focus' });
+    expect(store.get('pomodoro_checkpoint')).toMatchObject({ running: true, night: day });
+  });
+
+  it('is written to the closed day\'s history when it is saved, and to nothing live', () => {
+    const { result } = setup();
+    act(() => result.current.allowNight(day));
+    act(() => result.current.start());
+    tick(15 * 60);
+    act(() => result.current.saveProgress());
+    expect(history()).toEqual({ [day]: { sessions: 1, minutes: 15 } });
+    expect(result.current).toMatchObject({ mode: 'break', sessions: 0, logs: [] });
+    expect(store.get('pomodoro_checkpoint')).not.toHaveProperty('night');
+  });
+
+  it('is forgotten when the timer is reset, so the next session is an ordinary one', () => {
+    const { result } = setup();
+    act(() => result.current.allowNight(day));
+    act(() => result.current.start());
+    act(() => result.current.reset());
+    vi.setSystemTime(new Date('2026-11-10T10:00:00')); // morning: a session can start again
+    act(() => result.current.start());
+    expect(store.get('pomodoro_checkpoint')).toMatchObject({ running: true });
+    expect(store.get('pomodoro_checkpoint')).not.toHaveProperty('night');
+  });
+});
+
 describe('focus packages', () => {
   const settle = () => act(async () => { await Promise.resolve(); });
   const taskTime = () => store.get('focus_task_time') as Record<string, { minutes: number; sessions: number }> | undefined;

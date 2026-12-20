@@ -5,7 +5,7 @@ import { updateValuesTogether } from '@/data/valuesTransaction';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
 import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
 import {
-  recordSession, sessionSavedOnce, weekOrSeed,
+  addToDay, recordSession, sessionSavedOnce, weekOrSeed,
   type FinishedSession, type FocusCheckpoint, type FocusDayStats, type FocusLogEntry, type FocusNotification, type FocusWeekDay,
 } from '@/domain/focus/session';
 
@@ -14,11 +14,14 @@ export const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { 
 
 /** A finished session of `minutes`, as it is logged and as the bot is told. */
 export function finishedSession(
-  { minutes, focusMinutes, overtimeSeconds, taskId, dayIndex }: { minutes: number; focusMinutes: number; overtimeSeconds: number; taskId?: string; dayIndex: number },
+  { minutes, focusMinutes, overtimeSeconds, taskId, dayIndex, nightOf }: {
+    minutes: number; focusMinutes: number; overtimeSeconds: number; taskId?: string; dayIndex: number; nightOf?: string;
+  },
   at: Date = new Date(),
 ): FinishedSession {
   return {
     dayIndex,
+    ...(nightOf ? { nightOf } : {}),
     // Firestore refuses `undefined`, so the task is only there when there is one.
     entry: { time: clockTime(at), duration: minutes, ...(taskId ? { taskId } : {}) },
     notification: { id: crypto.randomUUID(), type: 'focus_complete', focusMinutes, overtimeSeconds, focusedMinutes: minutes, at: at.toISOString() },
@@ -30,15 +33,16 @@ export function finishedSession(
  * `next`. Every open device tries; only the first one saves. Resolves to whether this one did.
  */
 export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint | null): Promise<boolean> {
-  return updateValuesTogether(['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'focus_notification', 'focus_task_time'], (saved) => {
+  return updateValuesTogether(['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'pomodoro_history', 'focus_notification', 'focus_task_time'], (saved) => {
     const written = sessionSavedOnce({
       checkpoint: saved.pomodoro_checkpoint, sessions: saved.pomodoro_sessions,
       logs: saved.pomodoro_logs as FocusLogEntry[] | undefined, week: saved.pomodoro_week as FocusWeekDay[] | undefined,
+      history: saved.pomodoro_history as Record<string, FocusDayStats> | undefined,
       taskTime: saved.focus_task_time as TaskTime | undefined,
     }, session, POMODORO_WEEKLY_MOCK, next);
     return written && {
       pomodoro_checkpoint: written.checkpoint, pomodoro_sessions: written.sessions, pomodoro_logs: written.logs,
-      pomodoro_week: written.week, focus_notification: written.notification, focus_task_time: written.taskTime,
+      pomodoro_week: written.week, pomodoro_history: written.history, focus_notification: written.notification, focus_task_time: written.taskTime,
     };
   });
 }
@@ -51,18 +55,20 @@ export function useFocusRecord() {
   const [sessions, setSessions] = useFirebaseSync<number>('pomodoro_sessions', 0);
   const [rawWeekStats, setWeekStats] = useFirebaseSync<FocusWeekDay[]>('pomodoro_week', POMODORO_WEEKLY_MOCK);
   const [logs, setLogs] = useFirebaseSync<FocusLogEntry[]>('pomodoro_logs', []);
-  const [history] = useFirebaseSync<Record<string, FocusDayStats & { logs?: FocusLogEntry[] }>>('pomodoro_history', {});
+  const [history, setHistory] = useFirebaseSync<Record<string, FocusDayStats & { logs?: FocusLogEntry[] }>>('pomodoro_history', {});
   const [, setTaskTime] = useFirebaseSync<TaskTime>('focus_task_time', {});
   const [, setNotification] = useFirebaseSync<FocusNotification | null>('focus_notification', null);
 
   /** A session finished by a press: the same writes as `saveSessionOnce`, one value at a time, so it works offline. */
-  const record = useCallback(({ dayIndex, entry, notification }: FinishedSession) => {
+  const record = useCallback(({ dayIndex, nightOf, entry, notification }: FinishedSession) => {
+    void setNotification(notification);
+    if (entry.taskId) setTaskTime((all) => addTaskTime(all, entry.taskId, entry.duration, new Date(notification.at)));
+    // A night session belongs to the day that closed at Isha, whose live count is gone: it goes to that day's history.
+    if (nightOf) { setHistory((all) => addToDay(all, nightOf, entry.duration)); return; }
     setSessions((s) => s + 1);
     setLogs((l) => [entry, ...l]);
-    void setNotification(notification);
     setWeekStats((week) => recordSession(weekOrSeed(week, POMODORO_WEEKLY_MOCK), dayIndex, entry.duration));
-    if (entry.taskId) setTaskTime((all) => addTaskTime(all, entry.taskId, entry.duration, new Date(notification.at)));
-  }, [setSessions, setLogs, setWeekStats, setTaskTime, setNotification]);
+  }, [setSessions, setLogs, setWeekStats, setHistory, setTaskTime, setNotification]);
 
   return {
     sessions, weekStats: weekOrSeed(rawWeekStats, POMODORO_WEEKLY_MOCK), setWeekStats, logs, history, record, setNotification,

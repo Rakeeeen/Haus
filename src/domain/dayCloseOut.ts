@@ -24,6 +24,11 @@ export function closeWaterDay(
   };
 }
 
+function addDay(history: Record<string, FocusDayStats>, key: string, day: FocusDayStats): Record<string, FocusDayStats> {
+  const before = history[key];
+  return { ...history, [key]: before ? { ...before, sessions: before.sessions + day.sessions, minutes: before.minutes + day.minutes } : day };
+}
+
 export interface FocusClose { sessions?: number; week?: FocusWeekDay[]; history?: Record<string, FocusDayStats>; closed: string }
 
 export function closeFocusDay(
@@ -33,10 +38,7 @@ export function closeFocusDay(
   if (isDayClosed(saved.closed, day.key)) return null;
   if (onlyNote) return { closed: day.key };
   const { archived, nextWeek } = closeOutFocusDay(weekOrSeed(saved.week, seed), day.dayIndex, seed);
-  return {
-    closed: day.key,
-    sessions: 0,
-    week: nextWeek,
-    ...(archived ? { history: { ...saved.history, [day.key]: archived } } : {}),
-  };
+  // A night session may already sit on this day (a close-out that was late): the day's own count is added to it, not put over it.
+  const history = archived ? addDay(saved.history, day.key, archived) : undefined;
+  return { closed: day.key, sessions: 0, week: nextWeek, ...(history ? { history } : {}) };
 }

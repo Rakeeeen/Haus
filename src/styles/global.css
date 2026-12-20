@@ -390,7 +390,8 @@
     transition: left var(--spring-duration) var(--spring), right var(--spring-duration) var(--spring);
   }
   /* Off goes silver, never a washed-out purple. */
-  .btn:disabled {
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
     --chrome-bg: color-mix(in srgb, var(--ink) 8%, transparent);
     --chrome-border: transparent;
     color: color-mix(in srgb, var(--ink) 35%, var(--fade, transparent));
@@ -427,14 +428,14 @@
   .btn-ghost { color: color-mix(in srgb, var(--ink) 55%, var(--fade, transparent)); }
 
   @media (hover: hover) {
-    .btn-primary:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--sepia) 84%, #FFFFFF); }
-    .btn-ink:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--ink) 80%, var(--paper)); }
-    .btn-danger:hover:not(:disabled) { --chrome-bg: color-mix(in srgb, var(--rust) 84%, #FFFFFF); }
-    .btn-outline:hover:not(:disabled) {
+    .btn-primary:hover:not(:disabled):not([aria-disabled='true']) { --chrome-bg: color-mix(in srgb, var(--sepia) 84%, #FFFFFF); }
+    .btn-ink:hover:not(:disabled):not([aria-disabled='true']) { --chrome-bg: color-mix(in srgb, var(--ink) 80%, var(--paper)); }
+    .btn-danger:hover:not(:disabled):not([aria-disabled='true']) { --chrome-bg: color-mix(in srgb, var(--rust) 84%, #FFFFFF); }
+    .btn-outline:hover:not(:disabled):not([aria-disabled='true']) {
       --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
       --chrome-border: color-mix(in srgb, var(--ink) 55%, transparent);
     }
-    .btn-ghost:hover:not(:disabled) {
+    .btn-ghost:hover:not(:disabled):not([aria-disabled='true']) {
       color: var(--ink);
       --chrome-bg: color-mix(in srgb, var(--ink) 7%, transparent);
     }

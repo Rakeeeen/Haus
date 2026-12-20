@@ -1,7 +1,9 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
+import { currentDayRole } from '@/data/dataScope';
 import { usePrayer } from '@/data/usePrayer';
 import { finishedSession, saveSessionOnce } from '@/data/useFocusRecord';
 import type { FocusPlan } from '@/data/useFocusPlan';
+import { isFocusNightLockedFor } from '@/domain/dayRules';
 import { getDayMoments } from '@/domain/devotion/prayer';
 import { idleTimer, minutesSoFar, type TimerState } from '@/domain/focus/session';
 
@@ -12,8 +14,9 @@ const CHECK_EVERY_MS = 30_000;
  * running (or in overtime) when Isha comes just keeps counting, with no button left to save it. DailyResetManager's Isha
  * close-out can't catch it either: it archives only what was already committed to `pomodoro_week`, never the live timer.
  * So here the session is saved by itself, once a day, and the timer goes idle — not into a break, which is locked too.
+ * A session started on purpose in that night (`night`) is left alone until the night is over.
  */
-export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer, plan }: {
+export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer, plan, night }: {
   mode: 'focus' | 'break';
   running: boolean;
   isOvertime: boolean;
@@ -22,6 +25,7 @@ export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx
   liveTimer: MutableRefObject<TimerState>;
   applyTimer: (state: TimerState) => void;
   plan: MutableRefObject<FocusPlan>;
+  night: MutableRefObject<string | undefined>;
 }) {
   const { times: prayerTimes } = usePrayer();
   const savedOn = useRef('');
@@ -31,6 +35,7 @@ export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx
       const now = new Date();
       if (savedOn.current === now.toDateString()) return;
       if (now.getTime() < getDayMoments(prayerTimes, now).isha) return;
+      if (night.current && isFocusNightLockedFor(currentDayRole(), prayerTimes, now)) return;
       savedOn.current = now.toDateString();
       // The live numbers come from the ref, not from this effect's closure: that keeps them out of its deps, so the interval
       // isn't torn down and rebuilt on every countdown tick.
@@ -45,5 +50,5 @@ export function useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx
     const interval = setInterval(check, CHECK_EVERY_MS);
     check();
     return () => clearInterval(interval);
-  }, [mode, running, isOvertime, prayerTimes, focusDuration, todayIdx, liveTimer, applyTimer, plan]);
+  }, [mode, running, isOvertime, prayerTimes, focusDuration, todayIdx, liveTimer, applyTimer, plan, night]);
 }

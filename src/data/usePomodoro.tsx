@@ -6,6 +6,7 @@ import { useEndPackage } from '@/data/useEndPackage';
 import { finishedSession, useFocusRecord } from '@/data/useFocusRecord';
 import { useFocusPlan } from '@/data/useFocusPlan';
 import { useIshaSave } from '@/data/useIshaSave';
+import { useNightPass } from '@/data/useNightPass';
 import { getPomoTodayIdx } from '@/domain/day';
 import { packageBreakMinutes, packageOf, type PackageId } from '@/domain/focus/packages';
 import {
@@ -30,6 +31,8 @@ interface PomodoroContextType {
   taskId: string | undefined;
   /** The timer on screen is the saved one (the server has answered). */
   hydrated: boolean;
+  /** Lets the next session start in the focus night (Isha to Fajr); it counts toward `dayKey`, the day that closed. Then press start. */
+  allowNight: (dayKey: string) => void;
   /** Picks how the next session runs; only while nothing is on the timer. */
   choosePackage: (id: PackageId) => void;
   /** Puts the session (running or about to) on a task, or on none. */
@@ -70,14 +73,16 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { sessions, weekStats, setWeekStats, logs, history, record, setNotification } = useFocusRecord();
   const todayIdx = getPomoTodayIdx();
 
+  const { nightOf, allowNight, clearNight, nightField } = useNightPass();
   /** Puts all five timer numbers at once. */
   const applyTimer = useCallback((state: TimerState) => {
+    if (state.mode === 'break') clearNight();
     setTimeLeft(state.timeLeft);
     setOvertime(state.overtime);
     setIsOvertime(state.isOvertime);
     setMode(state.mode);
     setRunning(state.running);
-  }, []);
+  }, [clearNight]);
 
   // ── The checkpoint ───────────────────────────────────────────────────────────────────────────────
   // A snapshot of the in-progress timer, so a reload or crash mid-session doesn't lose everything since the last completed
@@ -98,8 +103,8 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   /** The timer and its plan, as the checkpoint holds them. */
   const snapshot = useCallback((state: TimerState): FocusCheckpoint => {
     lastWrite.current = Date.now();
-    return { ...state, ...plan.current, writtenBy: instanceId.current, at: lastWrite.current };
-  }, [plan]);
+    return { ...state, ...plan.current, ...nightField(state), writtenBy: instanceId.current, at: lastWrite.current };
+  }, [plan, nightField]);
   const writeCheckpoint = useCallback((state: TimerState = liveTimer.current) => {
     setCheckpoint(snapshot(state));
   }, [setCheckpoint, snapshot]);
@@ -122,6 +127,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Said together with the timer it adopts, so nothing takes the empty timer of the first moment for the real one.
     setHydrated(true);
     if (!isFirstRun && checkpoint?.writtenBy === instanceId.current) return;
+    nightOf.current = checkpoint?.mode === 'focus' ? checkpoint.night : undefined;
     if (!checkpoint) { applyTimer(idleTimer(packageOf(plan.current.packageId).focusMinutes)); return; }
     setPlan(checkpoint);
     const own = packageOf(checkpoint.packageId).breakMinutes;
@@ -140,7 +146,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [focusDuration, setNotification]);
 
   const finished = useCallback((minutes: number, overtimeSeconds: number) => finishedSession(
-    { minutes, focusMinutes: focusDuration, overtimeSeconds, taskId: plan.current.taskId, dayIndex: todayIdx },
+    { minutes, focusMinutes: focusDuration, overtimeSeconds, taskId: plan.current.taskId, dayIndex: todayIdx, nightOf: nightOf.current },
   ), [focusDuration, todayIdx, plan]);
 
   /** Ends a focus session that ran `minutes`: records it and goes into its break. */
@@ -222,9 +228,10 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [writeCheckpoint]);
 
   const goIdle = useCallback(() => {
+    clearNight();
     applyTimer(idleTimer(focusDuration));
     setCheckpoint(null);
-  }, [focusDuration, applyTimer, setCheckpoint]);
+  }, [focusDuration, applyTimer, setCheckpoint, clearNight]);
 
   const startNewSession = useCallback(() => {
     const next = newSessionTimer(focusDuration);
@@ -266,16 +273,16 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     finishIntoBreak(minutesSoFar(focusDuration, timeLeft, overtime), overtime);
   }, [mode, focusDuration, timeLeft, overtime, finishIntoBreak]);
 
-  useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer, plan });
+  useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer, plan, night: nightOf });
 
   // One value object per change, so the pages that read the timer re-render when it changes — not whenever this provider does.
   const value = useMemo<PomodoroContextType>(() => ({
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx,
-    focusDuration, breakDuration, packageId: pkg.id, taskId, hydrated, choosePackage, setTask, endForTask, startOnTask,
+    focusDuration, breakDuration, packageId: pkg.id, taskId, hydrated, allowNight, choosePackage, setTask, endForTask, startOnTask,
     setWeekStats, start, pause, reset: goIdle, startBreak, startNewSession, skipBreak: goIdle, saveProgress,
   }), [
     timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, focusDuration, breakDuration,
-    pkg.id, taskId, hydrated, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
+    pkg.id, taskId, hydrated, allowNight, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
   ]);
 
   return <PomodoroContext.Provider value={value}>{children}</PomodoroContext.Provider>;

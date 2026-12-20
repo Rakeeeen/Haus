@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closedWaterDayKey, focusCloseOut, isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
+import { closedFocusDayKey, closedWaterDayKey, focusCloseOut, isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
 
 const times = { Fajr: '04:00', Sunrise: '05:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:30', Isha: '19:45' };
 const at = (hhmm: string, day = '2026-11-09') => new Date(`${day}T${hhmm}:00`); // 2026-11-09 is a Monday
@@ -39,6 +39,21 @@ describe('closedWaterDayKey', () => {
   it('is always yesterday for a guest, whatever the hour', () => {
     expect(closedWaterDayKey('guest', times, at('00:05'))).toBe(key('2026-11-08'));
     expect(closedWaterDayKey('guest', times, at('23:50'))).toBe(key('2026-11-08'));
+  });
+});
+
+describe('closedFocusDayKey', () => {
+  it('is today for Hamed from Isha to midnight, and yesterday from midnight to Fajr', () => {
+    expect(closedFocusDayKey('owner', times, at('19:45'))).toBe(key('2026-11-09'));
+    expect(closedFocusDayKey('owner', times, at('23:59'))).toBe(key('2026-11-09'));
+    expect(closedFocusDayKey('owner', times, at('00:30'))).toBe(key('2026-11-08'));
+    expect(closedFocusDayKey('owner', times, at('03:59'))).toBe(key('2026-11-08'));
+  });
+  it('is always yesterday for a guest', () => {
+    expect(closedFocusDayKey('guest', times, at('00:30'))).toBe(key('2026-11-08'));
+  });
+  it('crosses a month boundary', () => {
+    expect(closedFocusDayKey('owner', times, at('01:00', '2026-12-01'))).toBe(key('2026-11-30'));
   });
 });
 

@@ -163,6 +163,29 @@ export async function resumeFocusRemote() {
   return { ok: true };
 }
 
+/** Adds a finished session to today's count, log and week slot. */
+async function addLiveSession(minutes, taskId) {
+  const [sessions, week, logs] = await Promise.all([
+    getDashboardValue('pomodoro_sessions', 0),
+    getDashboardValue('pomodoro_week', DEFAULT_WEEK),
+    getDashboardValue('pomodoro_logs', []),
+  ]);
+  await setDashboardValue('pomodoro_sessions', (sessions || 0) + 1);
+  const nowTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  await setDashboardValue('pomodoro_logs', [{ time: nowTime, duration: minutes, ...(taskId ? { taskId } : {}) }, ...(logs || [])]);
+  const todayIdx = getPomoTodayIdx();
+  await setDashboardValue('pomodoro_week', normalizeWeek(week).map((d, i) =>
+    i === todayIdx ? { ...d, sessions: (d.sessions || 0) + 1, minutes: (d.minutes || 0) + minutes } : d
+  ));
+}
+
+/** Adds a finished night session to the history of the closed day `dayKey` (a `toDateString()`). */
+async function addNightSession(dayKey, minutes) {
+  const history = await getDashboardValue('pomodoro_history', {});
+  const day = history[dayKey] || { sessions: 0, minutes: 0 };
+  await setDashboardValue('pomodoro_history', { ...history, [dayKey]: { ...day, sessions: (day.sessions || 0) + 1, minutes: (day.minutes || 0) + minutes } });
+}
+
 /** Saves the session so far and starts a break — same math as saveProgress()/startBreak() in usePomodoro.tsx. */
 export async function doneFocusRemote() {
   const cp = await readCheckpoint();
@@ -176,16 +199,10 @@ export async function doneFocusRemote() {
     : Math.max(1, Math.floor((pkg.focusMinutes * 60 - timeLeft + overtime) / 60));
   const breakMins = packageBreakMinutes(pkg, focusGained);
 
-  const [sessions, week, logs] = await Promise.all([
-    getDashboardValue('pomodoro_sessions', 0),
-    getDashboardValue('pomodoro_week', DEFAULT_WEEK),
-    getDashboardValue('pomodoro_logs', []),
-  ]);
-
-  await setDashboardValue('pomodoro_sessions', (sessions || 0) + 1);
-
-  const nowTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-  await setDashboardValue('pomodoro_logs', [{ time: nowTime, duration: focusGained, ...(cp.taskId ? { taskId: cp.taskId } : {}) }, ...(logs || [])]);
+  // A session started in the focus night (Isha to Fajr) counts toward the day that closed, in its history — as the web app does.
+  const night = typeof cp.night === 'string' ? cp.night : null;
+  if (night) await addNightSession(night, focusGained);
+  else await addLiveSession(focusGained, cp.taskId);
 
   if (cp.taskId) {
     const taskTime = await getDashboardValue('focus_task_time', {});
@@ -195,12 +212,6 @@ export async function doneFocusRemote() {
     const days = { ...spent.days, [day]: (spent.days?.[day] || 0) + focusGained };
     await setDashboardValue('focus_task_time', { ...taskTime, [cp.taskId]: { minutes: spent.minutes + focusGained, sessions: spent.sessions + 1, days } });
   }
-
-  const todayIdx = getPomoTodayIdx();
-  const updatedWeek = normalizeWeek(week).map((d, i) =>
-    i === todayIdx ? { ...d, sessions: (d.sessions || 0) + 1, minutes: (d.minutes || 0) + focusGained } : d
-  );
-  await setDashboardValue('pomodoro_week', updatedWeek);
 
   await writeCheckpoint({
     timeLeft: breakMins * 60, overtime: 0, isOvertime: false, running: true, mode: 'break',

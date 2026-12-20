@@ -36,6 +36,15 @@ export function closedWaterDayKey(role: DayRole, times: PrayerTimes | undefined,
   return yesterdayOf(now).toDateString();
 }
 
+/**
+ * The day a session started in the focus night belongs to — the one that just closed, as a late glass of water does. Hamed's
+ * day closed at Isha: today's until midnight, yesterday's from midnight until Fajr. A guest's closed at the last midnight.
+ */
+export function closedFocusDayKey(role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): string {
+  if (role === 'owner' && now.getTime() >= getDayMoments(times, now).fajr) return startOfDay(now).toDateString();
+  return yesterdayOf(now).toDateString();
+}
+
 export interface FocusCloseOut {
   /** Whether the day's focus close-out is due yet. */
   due: boolean;

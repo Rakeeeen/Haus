@@ -7,6 +7,7 @@ import { TimerFaces } from '@/ui/TimerFaces';
 import { FocusVector } from '@/features/home/components/visuals';
 import { byLang, tr } from '@/lib/i18n';
 import { spokenFocus } from '@/domain/arabicCount';
+import { NightStart } from '@/shared/focus/NightStart';
 
 /** The big card's body for Focus: live session (ring + digits, swipeable) when one is running or
  *  paused, otherwise today's total and the Start Focus action. */
@@ -82,17 +83,22 @@ export const FocusCardBody: React.FC<{
           {byLang('h', spoken.tail) && <span className="font-mono-main text-3xl font-bold text-ink-mute">{byLang('h', spoken.tail)}</span>}
         </div>
 
-        <Button
-          onClick={onStart}
-          disabled={nightLocked || fridayLocked}
-          data-tip={nightLocked ? tr('Reopens at Fajr') : fridayLocked ? tr('Include today from the Water page first') : undefined}
-          className="shrink-0"
-        >
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-            <polygon points="2,1 9,5 2,9" />
-          </svg>
-          {nightLocked ? tr('REOPENS AT FAJR') : tr('START FOCUS')}
-        </Button>
+        <NightStart>
+          {(ask) => (
+            <Button
+              onClick={(e) => { if (nightLocked && !fridayLocked) { e.stopPropagation(); ask(() => onStart(e)); } else onStart(e); }}
+              disabled={fridayLocked}
+              aria-disabled={nightLocked && !fridayLocked ? true : undefined}
+              data-tip={fridayLocked ? tr('Include today from the Water page first') : nightLocked ? tr('Reopens at Fajr') : undefined}
+              className="shrink-0"
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+                <polygon points="2,1 9,5 2,9" />
+              </svg>
+              {nightLocked ? tr('REOPENS AT FAJR') : tr('START FOCUS')}
+            </Button>
+          )}
+        </NightStart>
       </div>
     </div>
   );
