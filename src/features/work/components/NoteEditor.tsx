@@ -11,6 +11,7 @@ import { tr } from '@/lib/i18n';
 import { LIST_PANEL } from '@/ui/menuStyle';
 import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/components/noteBlocks';
 import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
+import { BlockHandle } from '@/features/work/components/BlockHandle';
 import { LineDirection } from '@/features/work/components/lineDirection';
 import { PageLink, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { Callout } from '@/features/work/components/editor/calloutNode';
@@ -97,7 +98,8 @@ export const NoteEditor: React.FC<{
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ link: { openOnClick: false } }),
+      // A press on a link opens it (the Mac app hands it to the browser); the selection menu changes it.
+      StarterKit,
       Markdown,
       MarkdownPaste,
       TaskList,
@@ -159,7 +161,7 @@ export const NoteEditor: React.FC<{
     <div>
       {editor && editable && <NoteSelectionMenu editor={editor} comments={comments} />}
       {editor && !editable && comments?.canWrite && <SelectionCommentButton editor={editor} comments={comments} />}
-      <EditorContent editor={editor} />
+      {editor && <BlockHandle editor={editor}><EditorContent editor={editor} /></BlockHandle>}
       {menu && (
         <ul
           ref={list}

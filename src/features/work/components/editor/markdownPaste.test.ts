@@ -13,7 +13,8 @@ const open = (content = '') => {
   editor.commands.focus('end');
   return editor;
 };
-afterEach(() => editor?.destroy());
+// A closed editor still has a short timer of its own to run; the page must outlive it.
+afterEach(async () => { editor?.destroy(); await new Promise((done) => setTimeout(done, 30)); });
 
 const paste = (text: string, extra: Record<string, string> = {}) => {
   const data: Record<string, string> = { 'text/plain': text, ...extra };

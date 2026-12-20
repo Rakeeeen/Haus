@@ -56,10 +56,14 @@ html[dir='ltr'] .doc-title-stack > .doc-title { text-align: left; }
   color: color-mix(in srgb, var(--ink) 72%, var(--fade, transparent));
 }
 .note-editor code { font-family: var(--font-mono), monospace; font-size: 0.9em; padding: 0.1em 0.38em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.note-editor pre { padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); overflow-x: auto; direction: ltr; text-align: left; }
+.note-editor pre { padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); overflow-x: auto; text-align: start; }
+/* Code reads left to right, unless what is written in it starts in Arabic (lineDirection gives it `dir`). */
+.note-editor pre:not([dir='rtl']) { direction: ltr; }
+/* An address or a program keeps 0-9 on the Arabic page: written ٠-٩ it reads as something else. */
+html[lang='ar'] .note-editor :is(code, pre), html[lang='ar'] .note-link-input { font-family: "General Sans", "Thmanyah Sans", system-ui, sans-serif; }
 .note-editor pre code { padding: 0; background: none; }
 .note-editor hr { border: none; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); margin: 1.6em 0; }
-.note-editor a { color: var(--sepia-mark); text-decoration: underline; text-underline-offset: 3px; }
+.note-editor a { color: var(--sepia-mark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .note-editor strong { font-weight: 800; }
 /* A table (TableKit): hairlines, the first row as its heading, and it scrolls sideways on a narrow screen rather than squeezing.
    Each cell reads in its own direction, like every block. */

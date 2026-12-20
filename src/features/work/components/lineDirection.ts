@@ -10,7 +10,7 @@ import { textDirection } from '@/lib/textDirection';
  * own and takes the page's: on an Arabic page it starts on the right. A list item, a to-do and a quote take their first line's
  * direction as a whole, so the bullet, the tick box and the quote's rule stand on the side the line starts from.
  */
-const SIDED = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote', 'toggle', 'toggleSummary', 'callout']);
+const SIDED = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote', 'toggle', 'toggleSummary', 'callout', 'codeBlock']);
 
 function decorate(doc: PMNode): DecorationSet {
   const marks: Decoration[] = [];

@@ -16,7 +16,7 @@
  */
 import React from 'react';
 import {
-  Refresh01Icon, Undo02Icon, PlusSignIcon, ArrowLeft01Icon, ArrowRight01Icon, Sun01Icon, Moon01Icon, Camera01Icon, MoreVerticalIcon, Logout04Icon, Money01Icon, Delete02Icon, PencilEdit01Icon, PlayIcon, PauseIcon, Login03Icon, ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon, ComputerIcon, TextIcon, TextBoldIcon, TextItalicIcon, TextStrikethroughIcon, Heading01Icon, Heading02Icon, Heading03Icon, LeftToRightListBulletIcon, LeftToRightListNumberIcon, RightToLeftListBulletIcon, RightToLeftListNumberIcon, CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon, InformationCircleIcon, HighlighterIcon, ColorsIcon, Comment01Icon, ArrowUp02Icon,
+  Refresh01Icon, Undo02Icon, PlusSignIcon, ArrowLeft01Icon, ArrowRight01Icon, Sun01Icon, Moon01Icon, Camera01Icon, MoreVerticalIcon, Logout04Icon, Money01Icon, Delete02Icon, PencilEdit01Icon, PlayIcon, PauseIcon, Login03Icon, ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon, ComputerIcon, TextIcon, TextBoldIcon, TextItalicIcon, TextStrikethroughIcon, Heading01Icon, Heading02Icon, Heading03Icon, LeftToRightListBulletIcon, LeftToRightListNumberIcon, RightToLeftListBulletIcon, RightToLeftListNumberIcon, CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon, InformationCircleIcon, HighlighterIcon, ColorsIcon, Comment01Icon, ArrowUp02Icon, Link01Icon, DragDropVerticalIcon, Exchange01Icon,
 } from '@hugeicons/core-free-icons';
 
 /** Every plain icon is built from these three constants. Change one here and it changes
@@ -94,6 +94,9 @@ export const IconCode = createIcon(SourceCodeIcon as HugeIconData, 'Code');
 export const IconDivider = createIcon(MinusSignIcon as HugeIconData, 'Divider');
 export const IconComment = createIcon(Comment01Icon as HugeIconData, 'Comment');
 export const IconArrowUp = createIcon(ArrowUp02Icon as HugeIconData, 'ArrowUp');
+export const IconLink = createIcon(Link01Icon as HugeIconData, 'Link');
+export const IconDrag = createIcon(DragDropVerticalIcon as HugeIconData, 'Drag');
+export const IconTurnInto = createIcon(Exchange01Icon as HugeIconData, 'TurnInto');
 export const IconToggle = createIcon(ArrowRight01Icon as HugeIconData, 'Toggle');
 export const IconToggleRtl = createIcon(ArrowLeft01Icon as HugeIconData, 'ToggleRtl');
 export const IconCallout = createIcon(InformationCircleIcon as HugeIconData, 'Callout');
