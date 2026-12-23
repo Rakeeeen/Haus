@@ -18,7 +18,7 @@ export const NoticeFloat: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) 
         // In the middle of the top edge, where no page keeps a button of its own.
         <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={MENU_EXIT} transition={MENU_SPRING} className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center">
           <div className="pointer-events-auto rounded-full bg-paper-dark">
-            <NoticeButton shown={shown} unread onHold={arrival.hold} onRelease={arrival.release} onPress={() => { arrival.dismiss(); markRead(); onGo(shown.to); }} />
+            <NoticeButton shown={shown} unread alone onHold={arrival.hold} onRelease={arrival.release} onPress={() => { arrival.dismiss(); markRead(); onGo(shown.to); }} />
           </div>
         </motion.div>
       )}

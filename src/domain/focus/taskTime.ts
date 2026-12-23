@@ -26,6 +26,10 @@ export function durationLabel(total: number): string {
   return byLang(time, arabicDuration(total));
 }
 
+/** A time in Arabic in the fewest letters ("2:05 س", "25 د"), for a space too narrow for the spoken words. */
+export const briefDuration = (total: number): string =>
+  total < 60 ? `${total} د` : `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} س`;
+
 /** A task's time as it reads: "2h 15m · 4 sessions". */
 export function taskTimeLabel(spent: TaskTime[string] | undefined): string {
   if (!spent) return tr('No focus yet');

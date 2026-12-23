@@ -23,6 +23,8 @@ export interface DockCard {
   route: string | null;
   /** The big number; null where the card draws something instead (Time's and Water's squared digits). */
   metric: string | null;
+  /** The number as the phone's bar says it, where `metric` is too long for it. */
+  short?: string;
   subText: string;
   /** Tasks only: the dots under the counter. */
   dots?: TaskProgress;

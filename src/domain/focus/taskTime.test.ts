@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTaskTime, focusTaskOptions, taskTimeLabel } from '@/domain/focus/taskTime';
+import { addTaskTime, briefDuration, focusTaskOptions, taskTimeLabel } from '@/domain/focus/taskTime';
 import type { Task } from '@/domain/work/types';
 
 const task = (id: string, extra: Partial<Task> = {}) =>
@@ -26,5 +26,13 @@ describe('time on tasks', () => {
     expect(offered('a')).toEqual(['b', 'a']);
     expect(offered('done')).toEqual(['b', 'a']);
     expect(offered('hidden')).toEqual(['hidden', 'b', 'a']);
+  });
+});
+
+describe('a time in the fewest letters', () => {
+  it('says minutes under an hour, and hours with minutes past it', () => {
+    expect(briefDuration(0)).toBe('0 د');
+    expect(briefDuration(25)).toBe('25 د');
+    expect(briefDuration(125)).toBe('2:05 س');
   });
 });
