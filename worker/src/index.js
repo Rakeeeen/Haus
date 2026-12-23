@@ -28,7 +28,7 @@ async function dependencies(env) {
     // Without the two keys nothing is pushed, and the rest goes on as before.
     push: vapid && ((device, payload) => sendPush(device, payload, vapid)),
     prayers: prayers(store),
-    slack: slack(env.SLACK_BOT_TOKEN, JSON.parse(env.SLACK_EMAILS || '{}')),
+    slack: slack(env.SLACK_BOT_TOKEN, JSON.parse(env.SLACK_EMAILS || '{}'), store),
     calendar: events,
     ownerUid: env.OWNER_UID,
     ownerName: env.OWNER_NAME,

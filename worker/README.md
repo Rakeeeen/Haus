@@ -7,6 +7,10 @@ message, water on the hour, a subscription due). Cloudflare's free plan; nothing
 The app calls `POST /task` with the signed-in person's Firebase ID token after making or changing a task. The Worker reads
 the task itself with the service account, so a caller can only announce a task they are on.
 
+Messages go the way the team writes: a chat gets the day's date once ("Wed 23 Dec") and everything that day is a reply in its
+thread. That is the updates channel, and the Haus app's chat with each person (their new and late tasks, naming them so that
+Slack notifies them).
+
 ## Setting it up, once
 
 ### 1. The Slack app (Hamed, about ten clicks)

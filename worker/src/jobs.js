@@ -38,7 +38,8 @@ export async function taskEvent(deps, who, { taskId, before = null }) {
     const projects = (await Promise.all((task.projectIds ?? []).map((id) => deps.store.get(`work_projects/${id}`)))).map((p) => p?.name).filter(Boolean);
     for (const key of given) {
       const to = await person(deps, key);
-      if (to && await deps.slack.dm(to.email, assignedText(task, to.name, projects, deps.appUrl))) sent += 1;
+      if (!to) console.warn(`No Slack message: no e-mail on file for ${key}`);
+      if (to && await deps.slack.dm(to.email, (mention) => assignedText(task, mention, projects, deps.appUrl))) sent += 1;
       sent += await notify(key, { key: `task-new:${taskId}`, title: 'عندك تاسك جديدة' });
     }
   }
@@ -81,7 +82,7 @@ export async function tellOverdue(deps, now = new Date()) {
       if (told.has(id)) continue;
       const to = await person(deps, key);
       if (!to) continue;
-      const slacked = await deps.slack.dm(to.email, overdueText(task, to.name, late, deps.appUrl));
+      const slacked = await deps.slack.dm(to.email, (mention) => overdueText(task, mention, late, deps.appUrl), now);
       const pushed = await pushTo(deps, uidOf(deps, key), { kind: 'tasks', key: `task-late:${id}`, to: 'work/tasks', title: 'تاسك متأخرة', body: task.title }, devices);
       if (!slacked && !pushed) continue;
       told.add(id);

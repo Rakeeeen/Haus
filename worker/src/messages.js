@@ -5,6 +5,12 @@ const STATUS = { todo: 'لسه', doing: 'شغالين عليها', hold: 'متو
 /** The changes worth a line in the updates channel; a title being typed is not one. */
 const WATCHED = ['status', 'date', 'endDate', 'priority'];
 
+/** The line a day's private messages hang under, written the way the team dates its own ("Wed 23 Dec", Cairo's day). */
+export function dayLabel(now) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(now).map((p) => [p.type, p.value]));
+  return `${parts.weekday} ${parts.day} ${parts.month}`;
+}
+
 const link = (appUrl) => `<${appUrl.replace(/\/+$/, '')}/#/work/tasks|افتحها في هاوس>`;
 const when = (task) => (deadlineOf(task) ? `الميعاد: ${deadlineOf(task)}` : '');
 

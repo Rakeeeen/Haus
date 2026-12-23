@@ -4,6 +4,7 @@ import { decodeFields, encodeFields } from './firestore.js';
 import { verifyIdToken } from './google.js';
 import { syncCalendar, taskEvent, tellOverdue } from './jobs.js';
 import { updateText } from './messages.js';
+import { slack } from './slack.js';
 
 /** A pretend store holding these documents, and a Slack that only remembers what it was asked. */
 function pretend(docs = {}) {
@@ -17,7 +18,7 @@ function pretend(docs = {}) {
         list: async (collection) => Object.entries(docs).filter(([p]) => p.startsWith(`${collection}/`)).map(([p, d]) => ({ id: p.split('/')[1], ...d })),
         set: vi.fn(async (path, value) => { docs[path] = value; }),
       },
-      slack: { dm: async (email, text) => (sent.push({ to: email, text }), true), post: async (channel, text) => sent.push({ to: channel, text }) },
+      slack: { dm: async (email, textFor) => (sent.push({ to: email, text: textFor('<@U1>') }), true), post: async (channel, text) => sent.push({ to: channel, text }) },
       calendar: async () => [{ id: 'e1', summary: 'Meet', start: { dateTime: '2026-12-23T10:00:00Z' }, end: { dateTime: '2026-12-23T11:00:00Z' } }],
     },
   };
@@ -71,7 +72,33 @@ describe('on the minute', () => {
     expect(await tellOverdue(deps, new Date('2026-12-23T06:00:00Z'))).toBe(0);
     expect(await tellOverdue(deps, new Date('2026-12-23T07:00:00Z'))).toBe(1);
     expect(await tellOverdue(deps, new Date('2026-12-23T07:30:00Z'))).toBe(0);
-    expect(sent[0].text).toContain('تاسك متأخرة يا Sara');
+    expect(sent[0].text).toContain('تاسك متأخرة يا <@U1>');
+  });
+});
+
+describe('the date thread', () => {
+  it('writes the date once a day in each chat, puts messages in its thread, and names the person of a private one', async () => {
+    const posted = [];
+    const saved = {};
+    const fetchImpl = async (url, { body }) => {
+      if (url.endsWith('lookupByEmail')) return { json: async () => ({ ok: true, user: { id: 'U7' } }) };
+      posted.push(JSON.parse(body));
+      return { json: async () => ({ ok: true, channel: 'D7', ts: `${posted.length}` }) };
+    };
+    const store = { get: async (path) => saved[path] ?? null, set: async (path, value) => { saved[path] = value; } };
+    const client = slack('token', {}, store, fetchImpl);
+    const say = (words) => (mention) => `${words} ${mention}`;
+    await client.dm('a@x.test', say('one'), new Date('2026-12-23T08:00:00Z'));
+    await client.dm('a@x.test', say('two'), new Date('2026-12-23T12:00:00Z'));
+    await client.dm('a@x.test', say('three'), new Date('2026-12-24T08:00:00Z'));
+    expect(posted.map((m) => [m.channel, m.text, m.thread_ts])).toEqual([
+      ['U7', 'Wed 23 Dec', undefined], ['D7', 'one <@U7>', '1'], ['D7', 'two <@U7>', '1'],
+      ['U7', 'Thu 24 Dec', undefined], ['D7', 'three <@U7>', '4'],
+    ]);
+    posted.length = 0;
+    await client.post('C1', 'first', new Date('2026-12-24T09:00:00Z'));
+    await client.post('C1', 'second', new Date('2026-12-24T10:00:00Z'));
+    expect(posted.map((m) => [m.text, m.thread_ts])).toEqual([['Thu 24 Dec', undefined], ['first', '1'], ['second', '1']]);
   });
 });
 
