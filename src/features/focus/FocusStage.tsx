@@ -11,7 +11,7 @@ import { ProgressBar } from '@/ui/ProgressBar';
 
 /**
  * One card with the clock as its subject: what is happening above it, how far through and on which task under it, and the
- * one thing to do at its foot. Today's sessions stand beside it at the same height (under it on a narrow screen).
+ * one thing to do at its foot. Today's sessions stand beside it, as tall as they need (under it on a narrow screen).
  */
 export const FocusStage: React.FC = () => {
   const { mode, isOvertime } = usePomodoro();

@@ -86,13 +86,15 @@ const ZERO = process.env.AUDIT_ZERO === '1';
 const values = {
   hydration_glasses: ZERO ? 0 : 5,
   system_last_reset_date: TODAY,
-  pomodoro_sessions: 3,
+  // Without it the app closes last night's focus as it opens, and today's sessions are taken off the count with it.
+  system_focus_night_closed: day(-1),
+  pomodoro_sessions: ZERO ? 0 : 4,
   pomodoro_week: [
     { day: 'Sat', sessions: 4, minutes: 110 }, { day: 'Sun', sessions: 6, minutes: 175 }, { day: 'Mon', sessions: 2, minutes: 50 },
-    { day: 'Tue', sessions: ZERO ? 0 : 3, minutes: ZERO ? 0 : 85 }, { day: 'Wed', sessions: 0, minutes: 0 }, { day: 'Thu', sessions: 0, minutes: 0 }, { day: 'Fri', sessions: 0, minutes: 0 },
+    { day: 'Tue', sessions: ZERO ? 0 : 4, minutes: ZERO ? 0 : 110 }, { day: 'Wed', sessions: 0, minutes: 0 }, { day: 'Thu', sessions: 0, minutes: 0 }, { day: 'Fri', sessions: 0, minutes: 0 },
   ],
   pomodoro_logs: [
-    { time: '8:10 AM', duration: 25, taskId: 'task-1' }, { time: '9:00 AM', duration: 35, taskId: 'task-2' }, { time: '10:05 AM', duration: 25 },
+    { time: '10:05 AM', duration: 25 }, { time: '9:35 AM', duration: 25, taskId: 'task-1' }, { time: '9:00 AM', duration: 35, taskId: 'task-2' }, { time: '8:10 AM', duration: 25, taskId: 'task-1' },
   ],
   focus_task_time: { 'task-1': 60, 'task-2': 35 },
   finance_banks: { cib: 48250.5, ahly_main: 12800, ahly_meeza: 1350, bm: 230000 },
