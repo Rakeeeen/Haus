@@ -7,7 +7,7 @@ import { blockOf, blocksOn, byBlock, coversDay, dayKey, isOpen, isOverdue, norma
  * What the raw-records tool may open. The collections of sign-in (fingerprints, device and guest codes, approvals) and
  * the bot's own mail records are deliberately not here.
  */
-export const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_notes', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
+const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_notes', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
 
 /** Stored values that are keys: no tool ever shows them (`sms_key` lets its holder add a bank message). */
 const SECRET_IDS = ['sms_key'];
@@ -193,7 +193,7 @@ export function createTools(unfiltered, now = () => new Date()) {
 }
 
 /** The dashboard values under the names the report builder reads (the same list as features/report/collect.js). */
-export function reportInput(values) {
+function reportInput(values) {
   const get = (key, fallback) => values[key] ?? fallback;
   return {
     glasses: get('hydration_glasses', 0), hydrationHistory: get('hydration_history', {}), dailyHistory: get('daily_history', {}),

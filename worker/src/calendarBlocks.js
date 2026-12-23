@@ -2,7 +2,7 @@
 // both). What is kept of an event is only what Haus needs: its name and when it runs.
 
 /** How far ahead the blocks are kept: enough that a Mac that was off for days still leaves the app a schedule. */
-export const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 14;
 
 const MINUTE = 60_000;
 /** Waits after a failed read: quick at first (a Mac waking up has no network for a moment), then up to five minutes. */

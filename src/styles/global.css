@@ -550,7 +550,6 @@ html[data-app-pointer] *, html[data-app-pointer] *::before, html[data-app-pointe
 @media (max-width: 640px) { .page-row-cell { display: none; } }
 
 /* The right-click menu opens out of the spot that was clicked (its transform-origin is set from there). */
-@keyframes contextMenuIn { from { opacity: 0; transform: scale(0.92); } }
 @media (prefers-reduced-motion: reduce) { [role="menu"] { animation: none !important; } }
 
 /* === Hand-drawn icons === ui's sketch icons (home/components/visuals.tsx). Three redraws of
