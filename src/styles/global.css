@@ -792,6 +792,8 @@ html[lang='ar'] body { --fade: var(--paper); }
    header (lib/snowChoice.ts). */
 .snow { pointer-events: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; color: rgb(84 104 138 / 0.55); }
 body.dark-theme .snow { color: rgb(255 255 255 / 0.42); }
+/* What has piled up lies over the page (under dialogs and notices), and lets every press through. */
+.snow.snow-ground { z-index: 30; }
 html.plain-paper .snow { display: none; }
 
 /* === Tabs (app/TabBar) === The strip takes the room the page had above itself. */

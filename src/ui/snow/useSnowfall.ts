@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
-import { CELL, paint } from '@/ui/snow/snowPaint';
+import { CELL, dotTile, paintAir, paintGround, type GroundInk } from '@/ui/snow/snowPaint';
 
 /** How often the sky is looked at: flakes jump a few times a second each, so this is all the drawing there is. */
 const TICK_MS = 50;
@@ -10,10 +10,10 @@ const COLOUR_MS = 1000;
 const FADE_MS = 1200;
 
 /**
- * The scene on a canvas: it ticks only while there is something to do, follows the pointer and the window, and counts the
+ * The scene on its two canvases, the air behind the page and the ground over it: it ticks only while there is something to do, follows the pointer and the window, and counts the
  * time it was off the screen. Returns how to tell it whether it is `snowing` now, and how to take it all down.
  */
-function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D) {
   let scene: Scene | undefined;
   let snowing = false;
   let ground = 0;
@@ -22,19 +22,28 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   let last: { x: number; y: number } | null = null;
   const fit = () => {
     const scale = window.devicePixelRatio || 1;
-    el.width = window.innerWidth * scale;
-    el.height = window.innerHeight * scale;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    for (const ctx of [air, floor]) {
+      ctx.canvas.width = window.innerWidth * scale;
+      ctx.canvas.height = window.innerHeight * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    }
     const field = { cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) };
     if (scene) refit(scene, field);
     else scene = newScene(field, Date.now());
   };
-  let colour = '';
+  let ink: GroundInk | null = null;
   let readAt = 0;
+  const readInk = (): GroundInk => {
+    const colour = getComputedStyle(air.canvas).color;
+    const paper = getComputedStyle(document.body).backgroundColor;
+    return ink && ink.colour === colour && ink.paper === paper ? ink : { colour, paper, dots: floor.createPattern(dotTile(colour), 'repeat') };
+  };
   const draw = () => {
     if (!scene) return;
-    if (!colour || Date.now() - readAt > COLOUR_MS) { colour = getComputedStyle(el).color; readAt = Date.now(); }
-    paint(ctx, scene, colour, window.innerHeight, ground);
+    if (!ink || Date.now() - readAt > COLOUR_MS) { ink = readInk(); readAt = Date.now(); }
+    paintAir(air, scene, ink.colour);
+    paintGround(floor, scene, ink, window.innerHeight, ground);
   };
   // Where the pointer is and where the snow last felt it: the air moves once a tick, however often the mouse reports.
   let pointer: { x: number; y: number } | null = null;
@@ -72,15 +81,15 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   };
 }
 
-/** Runs the snow on `canvas`: it starts falling from the top when `on`, and runs out when not. Nothing for someone who asked for less motion. */
-export function useSnowfall(canvas: RefObject<HTMLCanvasElement | null>, on: boolean): void {
+/** Runs the snow on its canvases: it starts falling from the top when `on`, and runs out when not. Nothing for someone who asked for less motion. */
+export function useSnowfall(air: RefObject<HTMLCanvasElement | null>, floor: RefObject<HTMLCanvasElement | null>, on: boolean): void {
   const snow = useRef<ReturnType<typeof runSnow> | null>(null);
   useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext('2d');
-    if (!el || !ctx || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    snow.current = runSnow(el, ctx);
+    const back = air.current?.getContext('2d');
+    const front = floor.current?.getContext('2d');
+    if (!back || !front || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    snow.current = runSnow(back, front);
     return () => { snow.current?.stop(); snow.current = null; };
-  }, [canvas]);
+  }, [air, floor]);
   useEffect(() => { snow.current?.set(on); }, [on]);
 }

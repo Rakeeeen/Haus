@@ -5,23 +5,16 @@ export type Pile = number[];
 
 export const emptyPile = ({ cols }: Field): Pile => new Array(cols).fill(0);
 
-/** How high a column may get: low in the middle, banked up towards the sides, never quite level. */
-export function pileLimit(col: number, cols: number): number {
-  const side = Math.abs(col / Math.max(1, cols - 1) - 0.5) * 2;
-  return Math.round(4 + 6 * side * side + Math.sin(col / 7) + Math.sin(col / 17));
-}
-
-/** A flake comes to rest at `col`, rolling to a lower neighbour first; a full spot takes no more. */
-export function settle(pile: Pile, col: number, random: Random): void {
-  const cols = pile.length;
-  const near = [col, col - 1, col + 1].filter((c) => c >= 0 && c < cols);
+/** A flake comes to rest at `col`, rolling to a lower neighbour first. Nothing stops it growing short of `highest`, the screen. */
+export function settle(pile: Pile, col: number, random: Random, highest: number): void {
+  const near = [col, col - 1, col + 1].filter((c) => c >= 0 && c < pile.length);
   const lowest = near.reduce((best, c) => (pile[c] < pile[best] || (pile[c] === pile[best] && random() < 0.3) ? c : best), col);
-  if (pile[lowest] < pileLimit(lowest, cols)) pile[lowest] += 1;
+  if (pile[lowest] < highest) pile[lowest] += 1;
 }
 
 /** `flakes` more snow, fallen anywhere. */
-export function heap(pile: Pile, flakes: number, random: Random): void {
-  for (let i = 0; i < flakes; i++) settle(pile, Math.floor(random() * pile.length), random);
+export function heap(pile: Pile, flakes: number, random: Random, highest: number): void {
+  for (let i = 0; i < flakes; i++) settle(pile, Math.floor(random() * pile.length), random, highest);
 }
 
 /** A little of it goes: a few columns lose a cell. */

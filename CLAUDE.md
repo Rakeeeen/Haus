@@ -114,8 +114,8 @@ are in `docs/DESIGN-SPEC.md`.
 - **Snow** (`ui/snow`, December to February only, on until turned off with the ❄ in Home's header, `lib/snowChoice.ts`):
   **Home only**, one canvas behind everything. Pixel flakes jump a grid cell at a time (never a smooth fall — Hamed wants it
   "like code"). It starts from the top and runs out; it is never switched on or off all at once. Gusts push all of it; the
-  pointer pushes only what is around it (`snowScene.stir`). A low pile of the same dots lies along the bottom (never on
-  cards), thicker after time away, and scatters where it is brushed. The reference is claude.ai's winter theme. None on
+  pointer pushes only what is around it (`snowScene.stir`). A pile of the same dots builds up from the bottom **with no
+  limit, over the content** (Hamed wants it to; it takes no clicks), thicker after time away, and scatters where it is brushed. The reference is claude.ai's winter theme. None on
   writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
 - Every screen is laid out in one column, `max-w-page` (global.css). Don't give a screen a width of its own.
 
