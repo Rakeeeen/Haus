@@ -4,6 +4,8 @@ import { CELL, paint } from '@/ui/snow/snowPaint';
 
 /** How often the sky is looked at: flakes jump a few times a second each, so this is all the drawing there is. */
 const TICK_MS = 50;
+/** How often its colour is read again (the theme may have changed): asking costs a style pass. */
+const COLOUR_MS = 1000;
 /** How long the ground takes to fade out or back (ms) when the page it belongs to is left. */
 const FADE_MS = 1200;
 
@@ -25,19 +27,24 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     scene = newScene({ cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) }, Date.now());
   };
-  const draw = () => paint(ctx, scene, getComputedStyle(el).color, window.innerHeight, ground);
+  let colour = '';
+  let readAt = 0;
+  const draw = () => {
+    if (!colour || Date.now() - readAt > COLOUR_MS) { colour = getComputedStyle(el).color; readAt = Date.now(); }
+    paint(ctx, scene, colour, window.innerHeight, ground);
+  };
+  // Where the pointer is and where the snow last felt it: the air moves once a tick, however often the mouse reports.
+  let pointer: { x: number; y: number } | null = null;
   const step = () => {
     if (document.hidden) return;
+    if (pointer && last && snowing) stir(scene, { ...pointer, dx: pointer.x - last.x, dy: pointer.y - last.y });
+    last = pointer;
     tick(scene, Date.now(), snowing);
     ground = Math.max(0, Math.min(1, ground + (snowing ? TICK_MS : -TICK_MS) / FADE_MS));
     draw();
     if (!snowing && isStill(scene)) { clearInterval(timer); timer = undefined; }
   };
-  const onPointer = (e: PointerEvent) => {
-    const at = { x: e.clientX / CELL, y: e.clientY / CELL };
-    if (last && snowing) stir(scene, { ...at, dx: at.x - last.x, dy: at.y - last.y });
-    last = at;
-  };
+  const onPointer = (e: PointerEvent) => { pointer = { x: e.clientX / CELL, y: e.clientY / CELL }; };
   const onVisibility = () => {
     if (document.hidden) hiddenAt = Date.now();
     else if (hiddenAt !== null && snowing) thicken(scene, Date.now() - hiddenAt);
