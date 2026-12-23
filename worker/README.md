@@ -81,14 +81,9 @@ In a terminal, in this folder:
 node scripts/vapid.mjs
 ```
 
-It prints two keys. Put the **public** one in `wrangler.toml` as `VAPID_PUBLIC_KEY`, and in GitHub → **Settings** →
-**Secrets and variables** → **Actions** → **Variables** as `VITE_VAPID_PUBLIC_KEY`. Then:
-
-```bash
-npx wrangler secret put VAPID_PRIVATE_KEY
-```
-
-Paste the **private** one (nowhere else, not in chat). Then `npx wrangler deploy`, publish the site and the rules
+It makes the two keys, puts the private one into Cloudflare without printing it, and writes the public one into
+`wrangler.toml`. Then in GitHub → **Settings** → **Secrets and variables** → **Actions** → **Variables**, add
+`VITE_VAPID_PUBLIC_KEY` with that public key. Then `npx wrangler deploy`, publish the site and the rules
 (`node ../mcp/scripts/deploy-rules.js`), and on each device: Haus → Settings → Notifications → "While Haus is closed". On
 an iPhone, add Haus to the Home Screen first. The Mac app can't receive these; a Mac gets them through Chrome or Safari.
 
