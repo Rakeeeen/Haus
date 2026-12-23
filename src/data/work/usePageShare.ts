@@ -1,14 +1,10 @@
 import { useCallback } from 'react';
-import { deleteDoc, doc, setDoc, writeBatch } from 'firebase/firestore';
+import { doc, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { withGuest, withoutGuest, type PageRole, type PageShare } from '@/domain/work/pageShare';
 import { descendantsOf } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
 import { NOTES, type Ref } from '@/data/work/contract';
-
-/** What the bot reads to e-mail an invitation (backend/src/features/mailNotifications.js). */
-const INVITES = 'page_invites';
-const inviteId = (pageId: string, email: string) => `${pageId}_${email}`;
 
 /** Hamed's side of sharing a page: the invitations are written onto it and everything inside it, in one go. */
 export function usePageShare(pagesRef: Ref<Page[]>) {
@@ -24,18 +20,14 @@ export function usePageShare(pagesRef: Ref<Page[]>) {
     await batch.commit();
   }, [pagesRef]);
 
+  // No e-mail goes out: Hamed sends the page's link himself (the "copy link" button).
   const sharePage = useCallback(async (page: Page, email: string, role: PageRole) => {
     const address = email.trim().toLowerCase();
-    const isNew = !page.guests?.[address];
     await writeTree(page, (each) => withGuest(each, address, role));
-    if (!isNew) return;
-    await setDoc(doc(db, INVITES, inviteId(page.id, address)), { email: address, pageId: page.id, title: page.title, role, at: new Date().toISOString() })
-      .catch((error) => console.warn('Could not queue the invitation e-mail:', error));
   }, [writeTree]);
 
   const unsharePage = useCallback(async (page: Page, email: string) => {
     await writeTree(page, (each) => withoutGuest(each, email));
-    await deleteDoc(doc(db, INVITES, inviteId(page.id, email.toLowerCase()))).catch(() => {});
   }, [writeTree]);
 
   return { sharePage, unsharePage };

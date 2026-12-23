@@ -3,11 +3,11 @@
 (The system's name is Haus — a house, the one place everything of Hamed's is run from. The site is served by GitHub Pages at `https://haus.rakeeeen.com/` (a custom domain, so it is served from the root — `base` in `vite.config.ts` must stay `'/'` and `public/CNAME` must keep the domain; Pages' Source must be "GitHub Actions", otherwise it serves the raw source and the page is blank); the Firebase project is still `rakeeen-home` — a Firebase project's ID can't be renamed.)
 
 Personal life-dashboard for Hamed — water, focus/Pomodoro and finance, with the day's
-rhythm taken from the real prayer times. React + TypeScript + Vite + Firebase (Firestore + Auth), deployed
-to GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. A companion
-Discord bot lives in `backend/` (Payit reminders, the Discord panels and the daily PDF
-report — not deployed by the same workflow, run separately). A Mac app lives in `desktop/` (Tauri: the live site in a
-window, a menu bar mark with water/focus and the running focus clock, sign-in through the browser, native Touch ID —
+rhythm taken from the real prayer times. Everything that can be set is in one window (your picture, or ⌘,). React + TypeScript + Vite + Firebase (Firestore + Auth), deployed
+to GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. `worker/` is a
+Cloudflare Worker for the Slack messages and the calendar blocks (`worker/README.md`); `mcp/` is Haus for Claude, read only,
+and publishes `firestore.rules`. Neither is deployed by that workflow. A Mac app lives in `desktop/` (Tauri: the live site in a
+window with tabs, sign-in through the browser, native Touch ID —
 see "The Mac app" in docs/ARCHITECTURE.md; released by `desktop/scripts/release.sh`, not by the workflow; the installed app updates itself from that release). Only `lib/desktopShell.ts`
 talks to it. The logo's one source is `public/favicon.svg`; `swift scripts/icons/build.swift` redraws every icon from it.
 
@@ -78,7 +78,7 @@ are in `docs/DESIGN-SPEC.md`.
 - Hamed's tasks, projects, project clients and notes are **read by their changes only** (`data/deltaSync.ts`): a new session reads what
   changed since the newest `updatedAt` the device holds, not every document. So **every write to those collections must stamp
   `updatedAt`**, and a deletion leaves a marker (`markDeleted`, `<collection>_deleted/{id}`, allowed by firestore.rules). A
-  write that skips either is seen only at the weekly full read. The bot reads tasks the same way (`watchChangesSince`). The Firestore
+  write that skips either is seen only at the weekly full read.  The Firestore
   cache is never trimmed (`CACHE_SIZE_UNLIMITED`) because this relies on it.
 - **Nothing is written before the server answers** (`data/syncedValue.ts`): a device's own copy may be days old (a phone).
   A change made before then is held and applied to the server's value (`domain/mergeChange.ts`), and after the page has slept
@@ -94,51 +94,50 @@ are in `docs/DESIGN-SPEC.md`.
   focus session saved at Isha. Never close or auto-save from a device's own copy.
 - A write of what a `useFirebaseSync` value already holds is skipped (once Firestore has shown the document): each write is a billed
   read for every other open screen. To see where reads go, type `hausReads()` in the browser console (`data/readMeter.ts`; set
-  `localStorage.hausMeter = '1'` and reload to also count every document the server sends); the bot logs its own every hour (`📊`).
+  `localStorage.hausMeter = '1'` and reload to also count every document the server sends).
 - To measure reads or try a rules change without spending real reads: the local emulator (`npx firebase emulators:start --only firestore
   --project demo-haus`, Java from Homebrew: `JAVA_HOME=/opt/homebrew/opt/openjdk`). `npm run test:rules` runs the rules tests there.
 - The Pomodoro checkpoint is written once a minute, not every few seconds: it carries `at` (when its numbers were true) and every
-  reader (the tab, the Discord bot — `backend/src/lib/timer.js`) carries a running timer forward with `advanceTimer`. Writes are
+  reader carries a running timer forward with `advanceTimer`. Writes are
   limited too (20,000 a day); don't shorten the heartbeat.
 - The hand-drawn icons' "line boil" has **no CSS animation per icon**: `ui/boilClock.ts` is one timer that sets `data-boil-a/b/c`
   on `<html>`, and the CSS shows the matching redraw of every icon. Without a clock (reduced motion, hidden tab, `paused`) each
-  icon shows its first redraw, still. Each clock hand is its own layer over the face (`ClockHandLayer`), so it moves on every frame without
-  painting the face's squares again (the minute and hour hands are set only once they have moved a quarter of a degree). The stopwatch hand, the coin and the masked-value spinners stay smooth: stepping them
-  measured no difference and looked choppy.
+  icon shows its first redraw, still. **Anything that keeps moving is moved as an HTML box of
+  its own** (a clock hand on `ClockHandLayer`, the stopwatch hand and note in `Layered`), so the
+  browser moves it without redrawing; a moving shape *inside* an SVG redraws the page on every frame. A wall clock's second hand
+  and the focus dial's hand are handed to the compositor as one endless turn (`ui/useClockHands.ts`, `ui/useDialSweep.ts`): no
+  frame loop in the page, and **the second hand moves at the screen's frame rate (Hamed wants that; never step it)**. Hidden amounts sit still behind a
+  mashrabiya (`ui/Mashrabiya`) that swings open under the pointer. Measure performance without a frame-counting loop in the page: it wakes the browser each frame and charges every animation.
 - The page's background is a fine grain with **no light patches** (Hamed wants the grain, not the white blotches); a page you
   write on is plain (`ui/usePlainPaper.ts`). `.text-silver` has its own layer (`will-change: transform`),
   so the icons' redraws don't repaint the titles.
+- **Snow** (`ui/snow`, December to February only, on until turned off with the ❄ in Home's header, `lib/snowChoice.ts`):
+  **Home only**, one canvas behind everything. Pixel flakes jump a grid cell at a time (never a smooth fall — Hamed wants it
+  "like code"). It starts from the top and runs out; it is never switched on or off all at once. Gusts push all of it; the
+  pointer pushes only what is around it (`snowScene.stir`). A low pile of the same dots lies along the bottom (never on
+  cards), thicker after time away, and scatters where it is brushed. The reference is claude.ai's winter theme. None on
+  writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
 - Every screen is laid out in one column, `max-w-page` (global.css). Don't give a screen a width of its own.
 
 ## Icon system
 
-Two kinds of icons, on purpose:
+Everything is drawn in one hand (`scripts/illustrations`, `hand.py`): a confident ink line like a felt pen over clean flat
+blocks. Edit the drawings, then run `python3 scripts/illustrations/build.py`; never edit the generated `*.data.ts`.
 
-- **Hand-drawn icons** (the four sections, the dock's arrow, sign-in's lock and fingerprint,
-  Finance's banks and buckets, Focus's hourglass face) are drawn in Anthropic's spirit: a thick ink line with a hand's
-  tremor over a flat paper shape set a little off it, and a "line boil" (three redraws flicked
-  through four times a second). They're generated: edit `scripts/illustrations/shapes.py`, run
-  `python3 scripts/illustrations/build.py`, which writes `src/ui/sketchIcons.data.ts`. Render them
-  with `ui/Sketch.tsx` (`Boil`, `SketchSvg`). Paper is `--icon-paper`, ink is `currentColor`.
-- **Plain UI icons** (play, pause, plus, log out, sun/moon…) live in `src/ui/icons.tsx`, the
-  **only** file allowed to import from `@hugeicons/core-free-icons`. They get a light touch of
-  the same style, kept light because they're controls: round ends and joins, and no SVG filter (it
-  can flash dark when the icon is redrawn). Three constants are the whole system:
-  `ICON_STROKE_WIDTH` (2), `ICON_STROKE_LINECAP` (`'round'`), `ICON_STROKE_LINEJOIN` (`'round'`).
-  Features import them from `@/ui/icons` (`Icon<Name>`), never from an icon library directly.
-  New plain icon → add it to `icons.tsx` first.
+- **Big icons** (the sections, the dock's arrow, sign-in, Finance's banks and buckets; `sections.py`, `money.py`) have two
+  paper tones (`--icon-paper`, `--icon-lit`), ink in `currentColor` and a "line boil" (three redraws). Render them with
+  `ui/Sketch.tsx` (`Boil`, `SketchSvg`). Water's bowls (`shapes.py`) have insides the app fills with water.
+- **Plain icons** (play, plus, bold…; `plain.py`) are one ink line, no paper, no boil. `src/ui/icons.tsx` turns them into
+  components; features import `Icon<Name>` from there. New plain icon → draw it in `plain.py` first.
 
-A hand-drawn SVG that isn't generated still **imports these same three constants** instead of
-hardcoding its own numbers. Genuine exceptions with their own hand-tuned stroke: the Pomodoro
-focus ring (scales with its own size), the growth chart's lines (`ui/GrowthChart`), the `MonthFingerprint` ray
-weight (encodes a data value), and `CustomCursor`'s shape outline.
+`icons.tsx` also holds `ICON_STROKE_WIDTH` / `ICON_STROKE_LINECAP` / `ICON_STROKE_LINEJOIN` for the drawings that are still
+SVG strokes (the focus ring, the growth chart, the month fingerprint, the cursor): import them, don't hardcode.
 
 ## Don't
 
 - Don't add a new top-level folder under `src/` without updating
   `docs/ARCHITECTURE.md`.
-- Don't import an icon from any icon library directly in a feature file —
-  add it to `src/ui/icons.tsx` (plain) or `scripts/illustrations` (hand-drawn).
+- Don't bring in an icon library: every icon is drawn in `scripts/illustrations`.
 - Don't hardcode `strokeLinecap`/`strokeLinejoin`/a stroke-width number on any
   hand-drawn icon-like SVG — import `ICON_STROKE_LINECAP` /
   `ICON_STROKE_LINEJOIN` / `ICON_STROKE_WIDTH` from `@/ui/icons` instead.
@@ -151,7 +150,7 @@ weight (encodes a data value), and `CustomCursor`'s shape outline.
 - Don't use the browser's native `title="…"` for a hover hint — put `data-tip="…"` on the element
   (`ui/TooltipLayer.tsx` draws it in the app's own style); an icon-only button also needs an `aria-label`.
 - Don't put a secret in a `VITE_` variable: it is compiled into the website's public JavaScript, whatever
-  GitHub Secrets does for the repo. Anything that must stay secret (a webhook, a token) is used by the bot —
-  the app writes an event to Firestore and the bot acts on it (see the focus timer's Discord messages).
+  GitHub Secrets does for the repo. Anything that must stay secret (a token, a key) lives in the Worker —
+  the app asks it with the signed-in person's token and it acts (see `data/slackRelay.ts`).
 - Don't commit with a dev-auth bypass still active, or with `.env.local` /
   secrets in the diff.

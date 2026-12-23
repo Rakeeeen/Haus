@@ -1,7 +1,8 @@
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { formatAmount } from '@/domain/finance/money';
-import { MaskedValue, FinanceVector } from '@/features/home/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
+import { FinanceVector } from '@/features/home/components/visuals';
 import { tr } from '@/lib/i18n';
 
 /** The big card's body for Finance: the physical total, masked like the Finance page itself. */
@@ -12,7 +13,7 @@ export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhys
     <div className="flex items-end gap-4 max-sm:justify-center">
       <div className="flex items-baseline gap-2">
         {totalPhysical > 0 ? (
-          <MaskedValue className="text-4xl sm:text-5xl lg:text-6xl leading-none numeral-box">
+          <MaskedValue align="start-center-phone" className="text-4xl sm:text-5xl lg:text-6xl leading-none numeral-box">
             <span className="font-mono-main font-black text-ink">
               {formatAmount(totalPhysical)}
             </span>

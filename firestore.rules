@@ -10,7 +10,7 @@ rules_version = '2';
 //    as far as their role there, and nothing else of Haus.
 // Anyone else — a stranger who signed in with Google — can read and write nothing.
 //
-// Deploy with `node backend/scripts/deploy-rules.js` (the bot's service account; `--rollback` undoes it).
+// Deploy with `node mcp/scripts/deploy-rules.js` (the service account kept in mcp/; `--rollback` undoes it).
 // See docs/ARCHITECTURE.md, "Access".
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -430,11 +430,6 @@ service cloud.firestore {
           && request.resource.data.at is string && request.resource.data.at.size() <= 40;
         allow delete: if isOwner() || (invitedTo(get(notePath(id)).data) && resource.data.authorEmail == myEmail());
       }
-    }
-
-    // The invitation e-mails waiting for the bot: Hamed's alone.
-    match /page_invites/{id} {
-      allow read, write: if isOwner();
     }
 
     // A guest who can read a note but not change it asks for permission here (one request per note and person, id

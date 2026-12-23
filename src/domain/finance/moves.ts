@@ -23,7 +23,7 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 /** What actually moves: a withdrawal takes its fee along; a deposit is what arrived. */
 export const totalOf = (move: MoneyMove) => (move.type === 'withdraw' ? cents(move.amount + (move.fee ?? 0)) : move.amount);
 
-/** Why a move can't be made, or null when it can. Mirrors the Discord bot's rules. */
+/** Why a move can't be made, or null when it can. */
 export function moveError(move: MoneyMove, banks: FinanceBanks, buckets: FinanceBuckets): string | null {
   if (!Number.isFinite(move.amount) || move.amount <= 0) return tr('Enter an amount');
   if (move.type === 'withdraw') {

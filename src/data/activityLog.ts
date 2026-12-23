@@ -8,7 +8,7 @@ const LOG = 'activity_log';
 
 /**
  * Writes one line about what a guest just did. Best effort: a failed log never gets in the way of what they were doing.
- * (firestore.rules lets only an approved guest write one about themself; the bot reads these and tells Discord.)
+ * (firestore.rules lets only an approved guest write one about themself.)
  */
 export async function logActivity(entry: { uid: string; name: string; type: ActivityType; text: string; taskId?: string }): Promise<void> {
   try {

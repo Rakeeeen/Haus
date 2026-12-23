@@ -6,7 +6,7 @@ import { tr } from '@/lib/i18n';
 
 /**
  * Hamed's monthly salary, set by hand when it changes: what Hamed's Share is worked out from (the salary less Payit), here and
- * in the bot's daily report. Opens on the current salary; the amount can be a sum ("6500+500").
+ * in what the MCP server answers. Opens on the current salary; the amount can be a sum ("6500+500").
  */
 export const SalaryModal: React.FC<{
   isOpen: boolean;

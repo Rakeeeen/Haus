@@ -1,7 +1,7 @@
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import type { StoredGoldPrices } from '@/domain/finance/goldRefresh';
 
-/** The Firestore document the prices live in — the web app writes it, and the Discord bot reads it. */
+/** The Firestore document the prices live in — the web app writes it. */
 export const GOLD_PRICES_KEY = 'gold_prices';
 
 /**

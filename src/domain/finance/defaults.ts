@@ -9,6 +9,6 @@ export const EMPTY_BUCKETS: FinanceBuckets = { tawarr2: 0, mustaqbal: 0, basmala
 
 /**
  * Hamed's monthly salary until he sets one: he changes it from the Payit tab (stored as `finance_salary`), and both the app and
- * the bot's daily report read that. Lives in `constants/finance.json` so the bot falls back to the very same number.
+ * the MCP server reads that. Lives in `constants/finance.json` so it falls back to the very same number.
  */
 export const MONTHLY_SALARY_EGP: number = finance.monthlySalaryEGP;

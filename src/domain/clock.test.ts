@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { emailHash } from '@/lib/hashText';
-import { HOME_TIME_ZONE, hoursFromHome, offsetLabel, clockLayout, extraClocksFor, clockRowsThatFit, getClockParts, MAX_CLOCK_ROWS, to12Hour, zoneOffsetMs } from '@/domain/clock';
+import { HOME_TIME_ZONE, hoursFromHome, offsetLabel, clockLayout, extraClocksFor, clockRowsThatFit, getClockParts, MAX_CLOCK_ROWS, to12Hour } from '@/domain/clock';
 
 describe('getClockParts', () => {
   // 2026-10-07 12:00 UTC
@@ -65,20 +65,6 @@ describe('clockLayout', () => {
   });
 });
 
-describe('zoneOffsetMs', () => {
-  const hour = 3_600_000;
-  const winter = Date.UTC(2026, 0, 15, 12);
-  const summer = Date.UTC(2026, 6, 15, 12);
-  it('is zero for UTC', () => {
-    expect(zoneOffsetMs('UTC', winter)).toBe(0);
-  });
-  it('follows daylight saving time, by the platform\'s own rules', () => {
-    expect(zoneOffsetMs('Europe/London', winter)).toBe(0);
-    expect(zoneOffsetMs('Europe/London', summer)).toBe(hour);
-    expect(zoneOffsetMs('Africa/Cairo', winter)).toBe(2 * hour);
-    expect(zoneOffsetMs('Asia/Dubai', summer)).toBe(4 * hour);
-  });
-});
 
 describe('to12Hour', () => {
   it.each([['00:00', '12:00 AM'], ['09:05', '9:05 AM'], ['12:00', '12:00 PM'], ['13:30', '1:30 PM'], ['23:59', '11:59 PM']])('%s → %s', (input, expected) => {

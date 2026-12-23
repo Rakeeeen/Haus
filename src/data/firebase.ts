@@ -39,6 +39,8 @@ export const db = initializeFirestore(app, {
 });
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+// Always ask which account.
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 if (EMULATOR) {
   connectFirestoreEmulator(db, '127.0.0.1', 8080);

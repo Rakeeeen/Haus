@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { uploadImage } from '@/lib/cloudinary';
 import { clearDraft, DRAFT_TTL_MS, loadDraft, saveDraft } from '@/lib/draftMemory';
 import { playTaskDone } from '@/lib/sound';
 import { applyStoredTheme, setThemeChoice } from '@/lib/theme';
@@ -83,21 +82,6 @@ describe('theme', () => {
     expect(meta.content).toBe('#D6D6D6');
     style.remove();
     meta.remove();
-  });
-});
-
-describe('uploadImage', () => {
-  const file = new File(['x'], 'a.png', { type: 'image/png' });
-  it('returns the https address Cloudinary gives', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ secure_url: 'https://img/x.png' }) });
-    vi.stubGlobal('fetch', fetchMock);
-    expect(await uploadImage(file)).toBe('https://img/x.png');
-    expect(fetchMock.mock.calls[0][0]).toContain('/image/upload');
-    expect((fetchMock.mock.calls[0][1].body as FormData).get('upload_preset')).toBe('rakeeen_home');
-  });
-  it('rejects with Cloudinary\'s own reason', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: { message: 'File too large' } }) }));
-    await expect(uploadImage(file)).rejects.toThrow('File too large');
   });
 });
 

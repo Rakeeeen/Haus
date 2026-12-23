@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** The local Discord bot's address (subscription reminders). Defaults to http://localhost:3001. */
-  readonly VITE_BACKEND_URL?: string;
-  /** Webhook the Pomodoro posts focus start / finish messages to. */
+  /** The Cloudflare Worker that tells Slack about tasks (worker/README.md). Public: it only takes signed-in requests. */
+  readonly VITE_WORKER_URL?: string;
   /** goldapi.io key for the gold spot price. */
   readonly VITE_GOLD_API_KEY?: string;
 }

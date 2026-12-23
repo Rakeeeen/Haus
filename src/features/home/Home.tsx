@@ -1,19 +1,14 @@
 import { BigCardBody } from '@/features/home/BigCardBody';
-import { HomeDialogs, type HomeDialog } from '@/features/home/HomeDialogs';
 import { useHomeFocus } from '@/features/home/useHomeFocus';
 import { useHomeWater } from '@/features/home/useHomeWater';
 import { PageFrame } from '@/ui/PageFrame';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NAME } from '@/constants/brand';
 import { useMediaQuery } from '@/ui/useElementHeight';
-import { signOutUser } from '@/data/auth';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
-import { useGuests } from '@/data/useMembers';
 import { usePrayer } from '@/data/usePrayer';
-import { useWeather } from '@/data/useWeather';
 import type { Viewer } from '@/domain/access';
 import { getClockParts, HOME_TIME_ZONE } from '@/domain/clock';
-import { computeNextPrayer } from '@/domain/devotion/prayer';
 import { lookerKey, peopleOf } from '@/domain/work/people';
 import type { Task } from '@/domain/work/types';
 import { BigCard } from '@/features/home/BigCard';
@@ -23,10 +18,11 @@ import { buildDockCards } from '@/features/home/dockCards';
 import { Dock } from '@/features/home/Dock';
 import { FingerprintModal } from '@/features/home/FingerprintModal';
 import { HomeHeader } from '@/features/home/HomeHeader';
-import { useSystemStatus } from '@/data/useSystemStatus';
-import { useAvatar } from '@/features/home/useAvatar';
 import { useDailySnapshot } from '@/features/home/useDailySnapshot';
 import { useGreeting } from '@/features/home/useGreeting';
+import { useBlocks } from '@/data/useBlocks';
+import { blockNow } from '@/domain/dayLine';
+import { WATER_GOAL } from '@/domain/water';
 import { useHomeTasks } from '@/features/home/useHomeTasks';
 import { useNow } from '@/ui/useNow';
 import { useSwipeCards } from '@/features/home/useSwipeCards';
@@ -53,10 +49,8 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   useEffect(() => { document.title = NAME; }, []);
 
   // ── Data ───────────────────────────────────────────────────────────────────────────────────────
-  const [dialog, setDialog] = useState<HomeDialog>(null);
-  const closeDialog = () => setDialog(null);
-  const system = useSystemStatus(isOwner);
-  const guestList = useGuests(isOwner, dialog === 'guests');
+  // The year's fingerprint, opened by pressing the name in the greeting.
+  const [fingerprint, setFingerprint] = useState(false);
   const { work, dueToday, blockOf, progress, oldTask, cheer, onTaskMenu, taskMenu, projectName } = useHomeTasks(now);
 
   const [financeBanks] = useFirebaseSync<Record<string, number>>('finance_banks', {});
@@ -64,37 +58,22 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const focus = useHomeFocus();
   const { pomodoro } = focus;
 
-  const { times, hijriDate } = usePrayer();
-  const nextPrayer = useMemo(() => computeNextPrayer(times, now), [times, now]);
+  const { times } = usePrayer();
   const role = isOwner ? 'owner' : 'guest';
   const water = useHomeWater(role, times, now);
   const { glasses } = water;
-  const weather = useWeather();
-  const { dailyHistory, todayKey, journalEntry } = useDailySnapshot(glasses, focus.minutes, now);
+  const { dailyHistory } = useDailySnapshot(glasses, focus.minutes);
   const focusCard = useHomeFocusCard(focus, role, times, now);
   const clock = getClockParts(HOME_TIME_ZONE, now);
 
   // ── Header ─────────────────────────────────────────────────────────────────────────────────────
-  const greeting = useGreeting({
-    isOwner,
-    guestFirstName: viewer.firstName,
-    now,
-    glasses,
-    focusMinutes: focus.minutes,
-    session: { mode: pomodoro.mode, running: pomodoro.running, overtime: pomodoro.isOvertime, timeLeft: pomodoro.timeLeft, overtimeSeconds: pomodoro.overtime, totalSecs: focus.totalSecs },
-    times,
-    hijriDate,
-    nextPrayer,
-    weather,
-    dailyHistory,
-    todayKey,
-    journalEntry,
-  });
-  const avatar = useAvatar();
-  const lookerPhoto = isOwner ? avatar.avatarUrl ?? viewer.photoUrl : viewer.photoUrl;
-  const peopleOfTask = (task: Task) => peopleOf(task, work?.projects ?? [], { key: lookerKey(isOwner, work?.guestUid ?? null), name: viewer.firstName, photoUrl: lookerPhoto });
-  // Logging out stops a running focus session, so it asks first.
-  const handleLogout = () => (focus.running ? setDialog('logout') : void signOutUser());
+  const { calendar } = useBlocks(isOwner);
+  // Until the tasks have arrived there is nothing true to say about them: the plain greeting stands.
+  const facts = work?.ready
+    ? { ...progress, focusMinutes: focus.minutes, glasses, goal: WATER_GOAL, block: blockNow(calendar.blocks, now) }
+    : null;
+  const greeting = useGreeting({ isOwner, guestFirstName: viewer.firstName, chosenName: viewer.chosenName, now, times, facts });
+  const peopleOfTask = (task: Task) => peopleOf(task, work?.projects ?? [], { key: lookerKey(isOwner, work?.guestUid ?? null), name: viewer.firstName, photoUrl: viewer.photoUrl });
 
   // ── The dock and the big card ──────────────────────────────────────────────────────────────────
   const { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight } =
@@ -118,23 +97,12 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const hasFaces = displayedCardId === 'pomodoro' && (focus.running || pomodoro.isOvertime || focus.paused);
   return (
     <PageFrame className="relative max-sm:pb-[calc(7rem+env(safe-area-inset-bottom))]">
-      {/* Hamed picks his own picture; a guest's is the one from their Google account, and can't be changed here. */}
-      {isOwner && <input type="file" ref={avatar.fileInputRef} className="hidden" accept="image/*" onChange={avatar.onFileChange} />}
-
       <HomeHeader
-        greeting={greeting.displayed}
-        greetingVisible={greeting.visible}
-        journalEntry={journalEntry}
-        onNameClick={() => setDialog('fingerprint')}
-        photoUrl={isOwner ? avatar.avatarUrl : viewer.photoUrl}
-        initial={isOwner ? 'R' : viewer.firstName.charAt(0).toUpperCase()}
-        uploading={avatar.uploading}
-        onAvatarClick={isOwner ? avatar.openPicker : undefined}
-        isOwner={isOwner}
-        onOpenGuests={() => setDialog('guests')}
-        paused={system.paused}
-        onTogglePause={() => (system.paused ? void system.setPaused(false) : setDialog('pause'))}
-        onLogout={handleLogout}
+        greeting={greeting}
+        onNameClick={() => setFingerprint(true)}
+        photoUrl={viewer.photoUrl}
+        name={viewer.chosenName ?? viewer.firstName}
+        onGo={navigate}
       />
 
       <main
@@ -188,9 +156,8 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         <PhoneDock cards={dockCards} activeCardId={selection.activeCardId} clock={clock} totalPhysical={totalPhysical} onPick={selection.pickCard} onOpen={openCard} />
       )}
 
-      <HomeDialogs open={dialog} onClose={closeDialog} isOwner={isOwner} avatar={avatar} system={system} guests={guestList} />
       {taskMenu}
-      <FingerprintModal isOpen={dialog === 'fingerprint'} onClose={closeDialog} year={now.getFullYear()} currentMonth={now.getMonth()} dailyHistory={dailyHistory} />
+      <FingerprintModal isOpen={fingerprint} onClose={() => setFingerprint(false)} year={now.getFullYear()} currentMonth={now.getMonth()} dailyHistory={dailyHistory} />
     </PageFrame>
   );
 };

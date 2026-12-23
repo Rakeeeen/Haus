@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { AR } from '@/constants/ar';
 
 /**
@@ -27,12 +26,5 @@ describe('the Arabic voice', () => {
   it('uses Arabic punctuation in Arabic: ؟ ؛ «»', () => {
     const slips = arabic.flatMap(([line, said]) => LATIN_MARKS.filter((mark) => said.includes(mark)).map((mark) => `${line} → ${mark}`));
     expect(slips).toEqual([]);
-  });
-
-  it('holds the emails to the same words', () => {
-    const mail = readFileSync(new URL('../../../backend/src/lib/emailTemplate.js', import.meta.url), 'utf8');
-    const sentences = (mail.match(/['`][^'`]*[؀-ۿ][^'`]*['`]/g) ?? []).join('\n');
-    expect(sentences).toContain('تاسك'); // the file was read and its Arabic found
-    expect(NOT_SAID.filter((word) => sentences.includes(word))).toEqual([]);
   });
 });

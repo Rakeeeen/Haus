@@ -4,7 +4,6 @@ import { tr } from '@/lib/i18n';
 /**
  * How a session is run. `free` is the open one: 25 minutes, then overtime until a break is asked for, the break a fifth of what
  * was focused. A package is fixed: when its focus runs out the session is logged and its break starts by itself.
- * The Discord bot mirrors this (backend/src/lib/timer.js).
  */
 export const FOCUS_PACKAGES = [
   { id: 'free', label: tr('Free'), focusMinutes: 25, breakMinutes: null },

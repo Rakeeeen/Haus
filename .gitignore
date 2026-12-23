@@ -32,29 +32,23 @@ dist-ssr
 
 # Firebase
 .firebase
-backend/serviceAccountKey.json
-
-# Backend runtime data (not source, regenerated at runtime)
-backend/subscriptions.json
-backend/subscriptions-sent.json
-backend/gold_cache.json
 
 # Serena (local code-intelligence cache)
 .serena/
 
-# The ruleset the last deploy replaced (backend/scripts/deploy-rules.js --rollback)
-backend/.rules-previous
-
 # Claude Code: this machine's own permissions (launch.json, which the preview uses, stays tracked)
 .claude/settings.local.json
 
-backend/mail-preview/
-
-# The online MCP server: its access key, and the folder backend/scripts/mcp-online.js sends to Vercel
-backend/mcp-access-key.txt
-backend/.mcp-deploy/
 firebase-debug.log
 firestore-debug.log
 
 # The screen audit (npm run audit:screens) and other pictures made while checking: made again whenever needed
 reports/
+
+# mcp/: the service account key, the online server's key and folder, and what the old Mac bot kept
+mcp/serviceAccountKey.json
+mcp/access-key.txt
+mcp/.deploy/
+mcp/.rules-previous
+mcp/.bot-backup/
+mcp/node_modules/

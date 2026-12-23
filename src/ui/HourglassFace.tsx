@@ -5,25 +5,19 @@ import { Boil, SketchSvg } from '@/ui/Sketch';
 import { HOURGLASS_ICON } from '@/ui/sketchIcons.data';
 
 /** The chambers' extent on the 1000-unit canvas (scripts/illustrations/shapes.py). */
-const UPPER = { top: 130, neck: 470 };
-const LOWER = { neck: 530, bottom: 870 };
+const UPPER = { top: 184, neck: 462 };
+const LOWER = { neck: 538, bottom: 816 };
 const SPAN = UPPER.neck - UPPER.top;
-/**
- * The sand is set a little off the glass, down and right, like every hand-drawn icon's paper.
- * Flipped for a break, the offset turns over too, so it is reversed to stay down and right.
- */
-const OFFSET = { upright: 'translate(18 16)', flipped: 'translate(-18 -16)' };
-
 /**
  * The glass fills only the middle of the canvas, so the picture is cropped to it (with room for the
  * line, the paper's offset and the boil): the glass sits close to whatever is beside it, and `size`
  * is the glass's own height.
  */
-const CROP = { x: 270, y: 90, width: 460, height: 820 };
+const CROP = { x: 220, y: 60, width: 560, height: 880 };
 const VIEW_BOX = `${CROP.x} ${CROP.y} ${CROP.width} ${CROP.height}`;
 
 /** In overtime the sand takes on the overtime colour too, a little of it, so the whole glass shifts. */
-const OVERTIME_SAND = 'color-mix(in srgb, var(--pomo-overtime) 40%, var(--icon-paper))';
+const OVERTIME_SAND = 'color-mix(in srgb, var(--pomo-overtime) 45%, var(--icon-lit))';
 
 /**
  * Focus's third face: a hand-drawn hourglass. The sand (paper) runs from the upper chamber to the
@@ -70,7 +64,7 @@ export const HourglassFace: React.FC<{
           <clipPath id={`${id}-u`}><rect x={0} width={1000} y={upperSand.y} height={upperSand.h} style={ease} /></clipPath>
           <clipPath id={`${id}-l`}><rect x={0} width={1000} y={lowerSand.y} height={lowerSand.h} style={ease} /></clipPath>
         </defs>
-        <g transform={flipped ? OFFSET.flipped : OFFSET.upright} fill={overtime ? OVERTIME_SAND : 'var(--icon-paper)'}>
+        <g fill={overtime ? OVERTIME_SAND : 'var(--icon-lit)'}>
           <path d={HOURGLASS_ICON.inside} clipPath={`url(#${id}-u)`} />
           <path d={HOURGLASS_ICON.lower} clipPath={`url(#${id}-l)`} />
           {flowing && <rect x={494} width={12} y={flipped ? lowerSand.y - 60 : UPPER.neck} height={60} />}

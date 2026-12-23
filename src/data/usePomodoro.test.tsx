@@ -103,7 +103,7 @@ describe('the focus timer', () => {
     expect(result.current.timeLeft).toBe(1470);
   });
 
-  it('runs into overtime at zero, and tells Discord the time is up', () => {
+  it('runs into overtime at zero, and says the time is up', () => {
     const { result } = setup();
     act(() => result.current.start());
     tick(1500);
@@ -178,7 +178,7 @@ describe('the focus timer', () => {
 });
 
 describe('a timer changed elsewhere', () => {
-  it('is adopted: another device (or the bot) starting a session starts it here', () => {
+  it('is adopted: another device starting a session starts it here', () => {
     store.set('pomodoro_checkpoint', { timeLeft: 900, overtime: 0, isOvertime: false, running: true, mode: 'focus', writtenBy: 'the-bot' });
     const { result } = setup();
     expect(result.current).toMatchObject({ timeLeft: 900, running: true, mode: 'focus' });

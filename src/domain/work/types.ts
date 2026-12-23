@@ -16,13 +16,13 @@ export interface Task {
   date: string | null;
   /** The day it ends, when it spans days; null for a one-day task. */
   endDate: string | null;
-  /** The task's first project (what older code and the bot read); always `projectIds[0]`. */
+  /** The task's first project (what older code reads); always `projectIds[0]`. */
   projectId: string | null;
   /** Every project it belongs to — a task can be in several. */
   projectIds: string[];
   /** The sprint of one of its projects it was put in (see `sprintOfTask`: stale once the task leaves that project). */
   sprintId: string | null;
-  /** Who it is for, by name — the first of `assigneeUids` (what older code and the bot read). */
+  /** Who it is for, by name — the first of `assigneeUids` (what older code reads). */
   assignee: string | null;
   /** The uid of the first person it is for, when that is a guest (null when it is Hamed's). */
   assigneeUid: string | null;
@@ -33,7 +33,7 @@ export interface Task {
   assigneeUids: string[];
   /** The uid of the guest who made it, if a guest did. */
   createdByUid: string | null;
-  /** The project admin who last changed it (set only when an admin does; Hamed's own changes reset it to null). Tells the bot whose doing a change was. */
+  /** The project admin who last changed it (set only when an admin does; Hamed's own changes reset it to null). Says whose doing a change was. */
   updatedByUid?: string | null;
   /**
    * The guests who may see this task (firestore.rules checks it): decided by the project's sharing, see

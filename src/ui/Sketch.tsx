@@ -1,17 +1,19 @@
+// audit-disable-file index-key -- a drawing's layers and strokes never move
+
 import React, { useEffect } from 'react';
 import { boilSpeed, joinBoil } from '@/ui/boilClock';
 import type { Layers } from '@/ui/sketchIcons.data';
 
 /**
- * Renders the hand-drawn icons (scripts/illustrations → sketchIcons.data.ts): a thick ink line over
- * a flat paper shape set a little off it. Paper is --icon-paper and ink follows the text colour,
- * so both follow the theme.
+ * Renders the hand-drawn icons (scripts/illustrations → sketchIcons.data.ts): a thick ink line over flat paper shapes, one
+ * part of them lit. Paper is --icon-paper, the lit part --icon-lit, and ink follows the text colour, so all follow the theme.
  */
-export const Sketch: React.FC<{ layers: Layers }> = ({ layers }) => (
+const Sketch: React.FC<{ layers: Layers }> = ({ layers }) => (
   <>
-    {layers.map(([paper, ink], i) => (
+    {layers.map(([paper, ink, lit], i) => (
       <React.Fragment key={i}>
         <g fill="var(--icon-paper)">{paper.map((d, j) => <path key={j} d={d} />)}</g>
+        {lit && <g fill="var(--icon-lit)">{lit.map((d, j) => <path key={j} d={d} />)}</g>}
         <g fill="currentColor">{ink.map((d, j) => <path key={j} d={d} />)}</g>
       </React.Fragment>
     ))}

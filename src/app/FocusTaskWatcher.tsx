@@ -8,7 +8,7 @@ import type { TaskStatus } from '@/domain/work/types';
 const RETRY_MS = 5_000;
 
 /**
- * Keeps the task and the timer in step, from anywhere (this screen, another device, the bot): a focus session running on a
+ * Keeps the task and the timer in step, from anywhere (this screen or another device): a focus session running on a
  * waiting task moves it to Doing, and a session that ends with the task unfinished moves it back; finishing the task ends
  * its session.
  */

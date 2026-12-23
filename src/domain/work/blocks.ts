@@ -1,5 +1,5 @@
 /**
- * Time blocks: when in the day a task is meant to be done. The blocks come from Hamed's calendar (the bot reads them into
+ * Time blocks: when in the day a task is meant to be done. The blocks come from Hamed's calendar (the Worker reads them into
  * `dashboard/calendar_blocks`); which block a task is in is chosen on the task (`dashboard/block_links`). Both are the
  * owner's alone, and nothing about blocks is written on a task itself (guests can read those).
  *
@@ -21,7 +21,7 @@ export interface CalendarBlock {
 
 export interface CalendarBlocks {
   blocks: CalendarBlock[];
-  /** When the calendar was last read (the bot refreshes it at least hourly), or null before the first read. */
+  /** When the calendar was last read (the Worker refreshes it at least hourly), or null before the first read. */
   fetchedAt: string | null;
 }
 
@@ -52,7 +52,7 @@ export const NO_LINKS: BlockLinks = { tasks: {} };
 
 const DAY_STARTS_AT_HOUR = 4;
 const HOUR_MS = 3_600_000;
-/** The bot writes at least once an hour; past this, something is stopping it. */
+/** The Worker writes at least once an hour; past this, something is stopping it. */
 const STALE_AFTER_MS = 3 * HOUR_MS;
 /** A link is forgotten this long after its day, so the saved value stays small. */
 const KEEP_LINKS_DAYS = 30;

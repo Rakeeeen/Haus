@@ -26,13 +26,6 @@ describe('usePrayer', () => {
     expect(c.result.current.times).toBe(a.result.current.times);
   });
 
-  it('keeps the hijri date, as text and as numbers', async () => {
-    const { result } = renderHook(() => usePrayer());
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.hijri).toBe('9 جمادى الأولى 1448 هـ');
-    expect(result.current.hijriDate).toEqual({ day: 9, month: 5 });
-  });
-
   it('shows what was saved at once, and does not fetch again the same day', async () => {
     localStorage.setItem('prayer_times', JSON.stringify(timings));
     localStorage.setItem('prayer_fetched_on', new Date().toDateString());

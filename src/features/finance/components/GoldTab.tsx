@@ -5,7 +5,8 @@ import { removeById, upsertById } from '@/domain/finance/collections';
 import type { StoredGoldPrices } from '@/domain/finance/goldRefresh';
 import { goldAssetValue, goldSummary, type GoldPrices } from '@/domain/finance/insights';
 import type { GoldAsset } from '@/domain/finance/types';
-import { AnimatedValue, MaskedValue } from '@/features/finance/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
+import { AnimatedValue } from '@/features/finance/components/visuals';
 import { Field, ModalForm, SumInput, TextInput } from '@/features/finance/components/forms';
 import { Segmented } from '@/ui/Segmented';
 import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance/components/lists';
@@ -19,8 +20,7 @@ type Carat = 24 | 21;
 
 /** When the prices were fetched, as "2026-10-28 6:10 AM". */
 const updatedAt = (epochMs: number) => {
-  const d = new Date(epochMs);
-  const two = (n: number) => String(n).padStart(2, '0');
+  const d = new Date(epochMs), two = (n: number) => String(n).padStart(2, '0');
   return byLang(
     `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${clock12(d)}`,
     `${d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}، ${clock12(d)}`,

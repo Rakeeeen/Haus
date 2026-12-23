@@ -1,4 +1,4 @@
-//! The Mac app's own settings (`app/DesktopSettings.tsx` shows them, opened with ⌘, or "Settings…" in the menu bar mark).
+//! The Mac app's own settings (`ui/MacSettingsFields.tsx` shows them, in the settings' "App" section).
 //! They belong to this Mac, not to Haus's data, so they live in a small file in the app's folder, not in Firestore.
 
 use std::path::PathBuf;
@@ -14,15 +14,13 @@ use crate::login_item;
 pub struct Settings {
     /// Haus starts when the Mac does (kept by macOS as a login item, `login_item.rs`, read back from there).
     pub open_at_login: bool,
-    /// Started at login: the window opens (true), or Haus waits in the menu bar (false).
+    /// Started at login: the window opens (true), or Haus waits in the Dock (false).
     pub login_shows_window: bool,
-    /// While a focus session runs: the clock and the time left (true), or the clock alone (false).
-    pub show_time: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { open_at_login: false, login_shows_window: false, show_time: true }
+        Self { open_at_login: false, login_shows_window: false }
     }
 }
 
@@ -65,6 +63,5 @@ pub fn set_settings(app: AppHandle, store: State<'_, SettingsStore>, settings: S
     }
     save(&app, &settings)?;
     *store.0.lock().unwrap() = settings.clone();
-    crate::tray::settings_changed(&app);
     Ok(load(&app))
 }

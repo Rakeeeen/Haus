@@ -7,7 +7,7 @@ const HIDDEN_WRITE_GAP_MS = 5_000;
 
 /**
  * While the timer runs: a checkpoint every minute, and one when the tab is hidden. The checkpoint carries the time it was taken
- * (`at`), so whoever reads it (another tab, the Discord bot) works out what the timer shows now (`advanceTimer`) — the heartbeat
+ * (`at`), so whoever reads it (another tab or device) works out what the timer shows now (`advanceTimer`) — the heartbeat
  * is only there to say "this tab is still alive". It used to be every 3 s, about 1200 writes an hour, each one also read by every
  * other open tab: that was most of the day's writes.
  */

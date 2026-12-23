@@ -18,7 +18,7 @@ export function useEndForTask({ plan, liveTimer, setPlan, setTask, finished, fin
   finished: (minutes: number, overtimeSeconds: number) => FinishedSession;
   finishIntoBreak: (minutes: number, overtimeSeconds: number) => void;
   snapshot: (state: TimerState) => FocusCheckpoint;
-  onBreak: (next: TimerState, breakMinutes: number) => void;
+  onBreak: (next: TimerState) => void;
 }) {
   const saving = useRef(false);
   return useCallback(() => {
@@ -35,13 +35,12 @@ export function useEndForTask({ plan, liveTimer, setPlan, setTask, finished, fin
     // A page just woken may be counting a session another device has already finished.
     if (!isServerCurrent('pomodoro_checkpoint')) return;
     saving.current = true;
-    const breakMinutes = packageBreakMinutes(pkg, minutes);
-    const next = breakTimer(breakMinutes);
+    const next = breakTimer(packageBreakMinutes(pkg, minutes));
     const session = finished(minutes, state.overtime); // carries the task, so before it comes off
     const onBreakCheckpoint = { ...snapshot(next) };
     delete onBreakCheckpoint.taskId;
     saveSessionOnce(session, onBreakCheckpoint)
-      .then((saved) => { unlink(); if (saved) onBreak(next, breakMinutes); })
+      .then((saved) => { unlink(); if (saved) onBreak(next); })
       .catch((error) => console.warn('Could not save the session of the finished task, trying again:', error))
       .finally(() => { saving.current = false; });
   }, [plan, liveTimer, setPlan, setTask, finished, finishIntoBreak, snapshot, onBreak]);

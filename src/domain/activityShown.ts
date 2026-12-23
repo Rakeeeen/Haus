@@ -1,5 +1,5 @@
 /**
- * The log's sentences are stored in English (by each guest's device, and the bot reads them), so in Arabic they are reworded
+ * The log's sentences are stored in English (by each guest's device), so in Arabic they are reworded
  * here as they are shown. A sentence that matches nothing is shown as it was written. Mirrors `domain/activity` and the step
  * sentences in `domain/presence`.
  */

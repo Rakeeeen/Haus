@@ -28,8 +28,19 @@ export function withoutGuest(page: { guests?: Record<string, PageRole> }, email:
   return shareOf(rest);
 }
 
-/** The address of a shared page, for the invitation and the "copy link" button. */
-export const sharedPageLink = (origin: string, pageId: string): string => `${origin.replace(/\/+$/, '')}/#/shared/${pageId}`;
+/** Six letters that stand for a page in its short link: worked out from its id (FNV-1a), so there is nothing to store. */
+export function shareCode(pageId: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < pageId.length; i += 1) hash = Math.imul(hash ^ pageId.charCodeAt(i), 16777619) >>> 0;
+  return hash.toString(36).padStart(6, '0').slice(-6);
+}
+
+/** The page a link means: by its id (the older, long link) or by its code (the short one). */
+export const findShared = <T extends { id: string }>(pages: readonly T[], link: { id?: string; code?: string }): T | undefined =>
+  pages.find((page) => page.id === link.id || (!!link.code && shareCode(page.id) === link.code));
+
+/** The address of a shared page, for the "copy link" button. */
+export const sharedPageLink = (origin: string, pageId: string): string => `${origin.replace(/\/+$/, '')}/s/${shareCode(pageId)}`;
 
 /** A comment on a page. */
 export interface PageComment {

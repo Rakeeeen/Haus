@@ -12,7 +12,7 @@ import {
 /** The time of day as a focus log line shows it. */
 export const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { hour: 'numeric', minute: '2-digit', hour12: true });
 
-/** A finished session of `minutes`, as it is logged and as the bot is told. */
+/** A finished session of `minutes`, as it is logged and announced. */
 export function finishedSession(
   { minutes, focusMinutes, overtimeSeconds, taskId, dayIndex }: { minutes: number; focusMinutes: number; overtimeSeconds: number; taskId?: string; dayIndex: number },
   at: Date = new Date(),
@@ -46,7 +46,7 @@ export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint 
 /** All the focus ever spent on each task. */
 export const useTaskFocusTime = () => useFirebaseSync<TaskTime>('focus_task_time', {})[0];
 
-/** What finished focus sessions are written to: today's count and log, the week, the time per task, and the bot's note. */
+/** What finished focus sessions are written to: today's count and log, the week, the time per task, and the note the notifications read. */
 export function useFocusRecord() {
   const [sessions, setSessions] = useFirebaseSync<number>('pomodoro_sessions', 0);
   const [rawWeekStats, setWeekStats] = useFirebaseSync<FocusWeekDay[]>('pomodoro_week', POMODORO_WEEKLY_MOCK);

@@ -1,165 +1,63 @@
-import { arabicCount, DAY, GLASS, HOUR, MINUTE } from '@/domain/arabicCount';
-import { byLang } from '@/lib/i18n';
-import type { DayPhase } from '@/domain/devotion/prayer';
-import { pickBlessing, pickPoolLine } from '@/domain/linePool';
-import { DAILY_TARGET_HOURS } from '@/domain/focus/report';
+/**
+ * The line at the top of Home has two states: a greeting for the part of the day (`constants/greetings`), and, in the quarter
+ * of an hour before a prayer, a countdown to it in three steps: 15, 10, 5. Everything follows today's real prayer times.
+ */
+import { arabicCount, MINUTE } from '@/domain/arabicCount';
+import { getDayMoments, getDayPhase, type DayPhase, type PrayerTimes } from '@/domain/devotion/prayer';
 
-export interface DayTotals { water: number; focus: number; workout: number }
+export type Period = 'lateNight' | 'dawn' | 'morning' | 'noon' | 'afternoon' | 'golden' | 'evening' | 'night' | 'friday';
 
-/** Whole days since the most recent day (before `todayKey`) with any logged activity; null if there is none. */
-export function daysSinceActive(history: Record<string, DayTotals>, todayKey: string): number | null {
-  let latest: string | null = null;
-  for (const [key, d] of Object.entries(history)) {
-    if (key >= todayKey) continue;
-    if ((d?.water || 0) + (d?.focus || 0) + (d?.workout || 0) <= 0) continue;
-    if (!latest || key > latest) latest = key;
+const PERIOD_OF: Record<DayPhase, Period> = {
+  deepNight: 'lateNight', fajrHour: 'dawn', morning: 'morning', hunting: 'morning', midday: 'noon', push: 'afternoon',
+  birdsHome: 'afternoon', goldenHour: 'golden', dusk: 'evening', ishaNear: 'night', night: 'night',
+};
+
+/** The daytime parts that are Friday's own on a Friday. */
+const FRIDAY_PARTS: readonly Period[] = ['morning', 'noon', 'afternoon'];
+/** The parts that get the winter lines too. */
+const WINTER_PARTS: readonly Period[] = ['lateNight', 'dawn', 'evening', 'night'];
+const WINTER_MONTHS = [11, 0, 1];
+
+export function periodOf(times: PrayerTimes | undefined, now: Date = new Date()): Period {
+  const period = PERIOD_OF[getDayPhase(times, now)];
+  return now.getDay() === 5 && FRIDAY_PARTS.includes(period) ? 'friday' : period;
+}
+
+/** The lines `period` draws from, with a key naming that pile (its own shuffle, so nothing repeats within it). */
+export function poolFor<T>(lines: Record<Period | 'winter' | 'anytime', readonly T[]>, period: Period, now: Date = new Date()): { key: string; pool: T[] } {
+  const winter = WINTER_PARTS.includes(period) && WINTER_MONTHS.includes(now.getMonth());
+  return {
+    key: winter ? `${period}+winter` : period,
+    pool: [...lines[period], ...lines.anytime, ...(winter ? lines.winter : [])],
+  };
+}
+
+type Prayer = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
+export interface Countdown { prayer: Prayer; minutes: 15 | 10 | 5 }
+
+const MIN = 60_000;
+
+/** The prayer at most 15 minutes away, and which of the three steps it is in; null otherwise (and until the times are known). */
+export function prayerCountdown(times: PrayerTimes | undefined, now: Date = new Date()): Countdown | null {
+  if (!times?.Fajr) return null;
+  const { fajr, dhuhr, asr, maghrib, isha } = getDayMoments(times, now);
+  const prayers: ReadonlyArray<readonly [Prayer, number]> = [['Fajr', fajr], ['Dhuhr', dhuhr], ['Asr', asr], ['Maghrib', maghrib], ['Isha', isha]];
+  for (const [prayer, at] of prayers) {
+    const left = at - now.getTime();
+    if (left <= 0 || left > 15 * MIN) continue;
+    return { prayer, minutes: left > 10 * MIN ? 15 : left > 5 * MIN ? 10 : 5 };
   }
-  if (!latest) return null;
-  return Math.round((Date.parse(todayKey) - Date.parse(latest)) / 86_400_000);
-}
-
-/** Welcome-back line after a gap, only while today is still empty. */
-export function getAbsenceLine(daysAway: number | null, todayEmpty: boolean): string | null {
-  if (!todayEmpty || daysAway === null || daysAway < 2) return null;
-  return byLang(`BACK AFTER ${daysAway} DAYS ... THE DASHBOARD MISSED YOU `, `بقالك ${arabicCount(daysAway, DAY)} غايب ... والداشبورد مشتاقلك `);
-}
-
-const DAYTIME: DayPhase[] = ['morning', 'hunting', 'midday', 'push', 'birdsHome'];
-/** Phases in which a low glass count is worth a nudge (water closes at Maghrib). */
-const WATER_NUDGE_PHASES: DayPhase[] = ['hunting', 'midday', 'push', 'birdsHome'];
-/** The week's-trend lines are a morning framing, not something to repeat all day. */
-const TREND_PHASES: DayPhase[] = ['fajrHour', 'morning', 'hunting'];
-/** Early enough in the day that "still early" is true — before the afternoon push. */
-const EARLY_DAY: DayPhase[] = ['morning', 'hunting', 'midday', 'push'];
-
-/** Glasses that fill the day — the same goal the Water screen counts toward. */
-export const WATER_GOAL_GLASSES = 12;
-
-/** A finished daily goal, celebrated in the header with that many small vectors instead of a sentence. */
-export interface Achievement { kind: 'water' | 'focus'; count: number }
-
-/** The goal reached today, if any; water is checked first. */
-export function getAchievement(glasses: number, focusMinutes: number): Achievement | null {
-  if (glasses >= WATER_GOAL_GLASSES) return { kind: 'water', count: WATER_GOAL_GLASSES };
-  if (focusMinutes >= DAILY_TARGET_HOURS * 60) return { kind: 'focus', count: DAILY_TARGET_HOURS };
   return null;
 }
 
-/** Lines that quote today's real numbers back — only when there's something worth praising. */
-export function getProgressLine(glasses: number, focusMinutes: number, phase: DayPhase): string | null {
-  if (focusMinutes >= 120) return byLang(`${Math.floor(focusMinutes / 60)}H OF FOCUS ALREADY ... LOOK AT YOU GO `, `${arabicCount(Math.floor(focusMinutes / 60), HOUR)} تركيز لحد دلوقتي ... الله عليك `);
-  if (glasses >= 8 && EARLY_DAY.includes(phase)) return byLang(`${glasses} GLASSES AND THE DAY IS BARELY WARM ... SHOW OFF `, `${arabicCount(glasses, GLASS)} واليوم لسه في أوله ... بتستعرض `);
-  return null;
-}
+const PRAYER_WORDS: Record<Prayer, readonly [string, string]> = {
+  Fajr: ['Fajr', 'الفجر'], Dhuhr: ['Dhuhr', 'الضهر'], Asr: ['Asr', 'العصر'], Maghrib: ['Maghrib', 'المغرب'], Isha: ['Isha', 'العشا'],
+};
 
-export interface Weather { temp: number; code: number }
-
-/** WMO codes that mean rain / drizzle / showers / thunderstorm. */
-const WET = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
-
-/** A weather remark, daytime only, and only when the weather is actually notable. */
-export function getWeatherLine(w: Weather | null, phase: DayPhase): string | null {
-  if (!w || !DAYTIME.includes(phase)) return null;
-  if (WET.has(w.code)) return byLang("IT'S RAINING ... PERFECT EXCUSE TO STAY IN AND GET THINGS DONE ", 'الدنيا بتمطر ... حجة حلوة تقعد وتخلّص اللي وراك ');
-  if (w.temp >= 38) return byLang(`${Math.round(w.temp)}° OUTSIDE ... DRINK LIKE A CAMEL ON PURPOSE `, `${Math.round(w.temp)}° برا ... اشرب مية زي الجمل `);
-  if (w.temp <= 12) return byLang(`${Math.round(w.temp)}° OUTSIDE ... SWEATER WEATHER, NO ARGUING `, `${Math.round(w.temp)}° برا ... البس تقيل من غير مناقشة `);
-  return null;
-}
-
-export interface LiveFocus {
-  /** Minutes of the CURRENT focus session so far (overtime included); 0 when none is in progress. */
-  elapsedMin: number;
-  /** Minutes left on the session's goal; 0 once in overtime. */
-  remainingMin: number;
-  /** Minutes already banked today from finished sessions. */
-  savedTodayMin: number;
-}
-
-/**
- * Lines about a focus session WHILE it runs — no need to press Done. Totals count the
- * live session on top of what's already saved today. Returns null when nothing is in
- * progress or it's too early to say anything.
- */
-export function getLiveFocusLine({ elapsedMin, remainingMin, savedTodayMin }: LiveFocus): string | null {
-  if (elapsedMin < 1) return null;
-  const todayMin = savedTodayMin + elapsedMin;
-  if (remainingMin > 0 && remainingMin <= 5) return byLang(`${Math.ceil(remainingMin)} MIN LEFT ... YOU CAN SEE THE FINISH LINE `, `فاضل ${arabicCount(Math.ceil(remainingMin), MINUTE)} ... خط النهاية باين أهو `);
-  if (todayMin >= 120) return byLang(`${Math.floor(todayMin / 60)}H OF FOCUS TODAY ... YOUR PHONE IS CRYING SOMEWHERE `, `${arabicCount(Math.floor(todayMin / 60), HOUR)} تركيز النهاردة ... موبايلك بيعيط في حتة `);
-  if (elapsedMin >= 30) return byLang(`${Math.floor(elapsedMin / 30) * 30} MIN DEEP ... THE WORLD CAN WAIT `, `بقالك ${arabicCount(Math.floor(elapsedMin / 30) * 30, MINUTE)} مركّز ... الدنيا تستنى `);
-  if (elapsedMin >= 10) return byLang('IN THE ZONE ... DO NOT DISTURB, EVEN YOURSELF ', 'انت في الزون ... ممنوع الإزعاج، حتى من نفسك ');
-  return null;
-}
-
-const WEEK_PATTERN_LINES: Record<string, string> = byLang({
-  momentum: "THREE GOOD DAYS IN A ROW ... YOU'RE ON A ROLL ",
-  slump: 'THIS WEEK WAS SLOW ... IT HAPPENS, TODAY IS NEW ',
-  rising: "THINGS ARE LOOKING UP ... KEEP THE STREAK WARM ",
-  fading: 'YOU HAVE BEEN QUIET LATELY ... COME SAY HI ',
-}, {
-  momentum: 'تلات أيام حلوة ورا بعض ... ماشي صح ',
-  slump: 'الأسبوع ده كان هادي ... بيحصل، والنهاردة يوم جديد ',
-  rising: 'الأمور بتتحسن ... خليك مكمّل ',
-  fading: 'بقالك فترة ساكت ... تعالى سلّم علينا ',
-});
-
-export interface GreetingInputs {
-  phase: DayPhase;
-  /** From `getLiveFocusLine` — a focus session is running. */
-  liveFocus: string | null;
-  /** A prayer is minutes away; it outranks the live focus line. */
-  prayerImminent: boolean;
-  /** From `getOccasionLine`. */
-  occasion: string | null;
-  absence: string | null;
-  weekPattern: string;
-  weather: string | null;
-  progress: string | null;
-  glasses: number;
-  focusMinutes: number;
-  focusRunning: boolean;
-  isFriday: boolean;
-  now: Date;
-}
-
-/**
- * The header line, most notable condition first: a running focus session, a prayer or
- * occasion, a return after absence, weather, real numbers, then the nudges
- * (low water, no focus), Friday, the week's trend (mornings only, so it never buries
- * the rest of the day), and finally today's line from the rotating pool for this part of the day
- * (love, design & art, nature — see `pickPoolLine`).
- *
- * A focus session otherwise wins outright for as long as it runs — for someone who's at
- * their desk focusing most of the day, that's literally every line but one, forever. Once
- * every few minutes it steps aside so everything below actually gets a turn, falling
- * straight back to the focus line itself if nothing else has anything to say that minute.
- */
-export function pickGreetingLine(g: GreetingInputs): string {
-  const waterLow = g.glasses < 3 && WATER_NUDGE_PHASES.includes(g.phase);
-  const noFocus = g.focusMinutes === 0 && !g.focusRunning &&
-    (g.phase === 'push' || g.phase === 'birdsHome' || g.phase === 'goldenHour' || g.phase === 'dusk');
-  const yieldLiveFocus = g.now.getMinutes() % 5 === 0;
-
-  if (g.liveFocus && !g.prayerImminent && !yieldLiveFocus) return g.liveFocus;
-  if (g.occasion) return g.occasion;
-  if (g.absence) return g.absence;
-  if (g.weather) return g.weather;
-  if (g.progress) return g.progress;
-  if (waterLow) return byLang('YOUR WATER BOTTLE IS FEELING LONELY ... ', 'إزازة المية حاسة بالوحدة ... ');
-  if (noFocus) return byLang('NO FOCUS YET ... THE TIMER IS GETTING BORED ', 'لسه مفيش تركيز ... التايمر زهق من الانتظار ');
-  if (g.isFriday) return byLang("HAPPY JUMU'AH ... SURAT AL-KAHF IS WAITING ", 'جمعة مباركة ... سورة الكهف مستنياك ');
-  if (TREND_PHASES.includes(g.phase) && WEEK_PATTERN_LINES[g.weekPattern]) return WEEK_PATTERN_LINES[g.weekPattern];
-  if (g.liveFocus && !g.prayerImminent) return g.liveFocus;
-  return pickPoolLine(g.phase, g.now);
-}
-
-/** What the header shows: a sentence, or — once a daily goal is reached — vectors plus a blessing. */
-export interface HeaderChoice { text: string; achievement: Achievement | null }
-
-/**
- * `pickGreetingLine`, plus the goal celebration: a finished goal replaces everything except
- * an occasion (Eid, Ramadan, a prayer a few minutes away) with its row of vectors and a blessing.
- */
-export function pickHeader(g: GreetingInputs & { achievement: Achievement | null }): HeaderChoice {
-  if (g.achievement && !g.occasion) return { text: pickBlessing(g.now), achievement: g.achievement };
-  return { text: pickGreetingLine(g), achievement: null };
+/** The words around the countdown's number: `before` 15 `unit` `after` and then the name. Friday's noon prayer is Jumu'ah. */
+export function countdownWords({ prayer, minutes }: Countdown, lang: 'en' | 'ar', now: Date = new Date()): { before: string; unit: string; after: string } {
+  const jumuah = prayer === 'Dhuhr' && now.getDay() === 5;
+  const [en, ar] = jumuah ? ['Jumu’ah', 'الجمعة'] : PRAYER_WORDS[prayer];
+  if (lang === 'en') return { before: `${en} in `, unit: 'minutes', after: ', ' };
+  return { before: 'فاضل ', unit: arabicCount(minutes, MINUTE).split(' ')[1], after: ` على ${ar} يا ` };
 }

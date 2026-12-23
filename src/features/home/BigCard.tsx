@@ -30,7 +30,8 @@ export const BigCard: React.FC<{
   /** On a phone, a sideways swipe on the card moves to the next one; left out where the card swipes its own faces. */
   swipe?: ReturnType<typeof useSwipeCards>;
   children: React.ReactNode;
-}> = ({ stage, isLgUp, height, animateHeight, touch, zenActive, zenEdgeArmed, onExitZen, visible, onOpen, swipe, children }) => (
+}> = ({ stage, isLgUp, height, animateHeight, touch, zenActive, zenEdgeArmed, onExitZen, visible, onOpen, swipe, children }) => {
+  return (
   <div
     className={`flex-1 flex flex-col items-stretch min-h-[280px] max-sm:flex-none max-sm:min-h-[31.5rem] lg:min-h-0 ${swipe ? 'touch-pan-y' : ''}`}
     {...swipe}
@@ -59,4 +60,5 @@ export const BigCard: React.FC<{
       </div>
     </motion.div>
   </div>
-);
+  );
+};

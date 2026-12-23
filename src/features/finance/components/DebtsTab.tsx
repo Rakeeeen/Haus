@@ -4,7 +4,7 @@ import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { removeById } from '@/domain/finance/collections';
 import { debtTotals } from '@/domain/finance/insights';
 import type { Debt } from '@/domain/finance/types';
-import { MaskedValue } from '@/features/finance/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
 import { Field, ModalForm, SumInput, TextInput } from '@/features/finance/components/forms';
 import { Segmented } from '@/ui/Segmented';
 import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance/components/lists';

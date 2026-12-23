@@ -1,0 +1,14 @@
+{
+  "name": "haus-mcp",
+  "private": true,
+  "type": "module",
+  "description": "Haus for Claude (read only): the MCP server on this Mac and online, and the script that publishes firestore.rules",
+  "scripts": {
+    "start": "node src/server.js",
+    "online": "node scripts/online.js",
+    "deploy-rules": "node scripts/deploy-rules.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

@@ -116,3 +116,13 @@ describe('guestStatus', () => {
     expect(guestStatus({ active: true, uid: 'g' }, now - (GUEST_APPROVAL_DAYS + 1) * day, now)).toBe('signed-in');
   });
 });
+
+import { chosenNameOf } from '@/domain/access';
+
+describe('a chosen name', () => {
+  it('counts only when it differs from the Google account', () => {
+    expect(chosenNameOf('Hamed Walid', 'Hamed Walid')).toBeNull();
+    expect(chosenNameOf('Ghorab', 'Hamed Walid')).toBe('Ghorab');
+    expect(chosenNameOf(null, undefined)).toBeNull();
+  });
+});

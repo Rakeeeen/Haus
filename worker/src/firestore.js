@@ -1,0 +1,56 @@
+// Firestore over its REST interface, as the service account: just the few things the Worker does.
+
+/** A Firestore REST value as a plain one. */
+function decode(value) {
+  if ('stringValue' in value) return value.stringValue;
+  if ('integerValue' in value) return Number(value.integerValue);
+  if ('doubleValue' in value) return value.doubleValue;
+  if ('booleanValue' in value) return value.booleanValue;
+  if ('timestampValue' in value) return value.timestampValue;
+  if ('arrayValue' in value) return (value.arrayValue.values ?? []).map(decode);
+  if ('mapValue' in value) return decodeFields(value.mapValue.fields);
+  return null;
+}
+export const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
+
+/** A plain value as Firestore REST wants it. */
+function encode(value) {
+  if (value === null || value === undefined) return { nullValue: null };
+  if (typeof value === 'string') return { stringValue: value };
+  if (typeof value === 'boolean') return { booleanValue: value };
+  if (typeof value === 'number') return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  if (Array.isArray(value)) return { arrayValue: { values: value.map(encode) } };
+  return { mapValue: { fields: encodeFields(value) } };
+}
+export const encodeFields = (object) => Object.fromEntries(Object.entries(object).map(([k, v]) => [k, encode(v)]));
+
+export function firestore(projectId, token, fetchImpl = fetch) {
+  const root = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
+  const call = async (path, init = {}) => {
+    const response = await fetchImpl(`${root}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+    if (response.status === 404) return null;
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error?.message || `Firestore ${response.status}`);
+    return body;
+  };
+  return {
+    /** One document's fields, or null. */
+    async get(path) {
+      const doc = await call(`/${path}`);
+      return doc ? decodeFields(doc.fields) : null;
+    },
+    /** Every document of a collection, as `{ id, ...fields }`. */
+    async list(collection) {
+      const found = [];
+      let pageToken = '';
+      do {
+        const page = await call(`/${collection}?pageSize=300${pageToken ? `&pageToken=${pageToken}` : ''}`);
+        for (const doc of page?.documents ?? []) found.push({ id: doc.name.split('/').pop(), ...decodeFields(doc.fields) });
+        pageToken = page?.nextPageToken ?? '';
+      } while (pageToken);
+      return found;
+    },
+    /** Writes a whole document. */
+    set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
+  };
+}

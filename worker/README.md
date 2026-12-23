@@ -1,0 +1,78 @@
+# Haus Worker
+
+The one part of Haus that runs without Hamed's computer: Slack messages about tasks, the calendar blocks (every minute) and
+the 9 a.m. late-task messages. Cloudflare's free plan; nothing here costs money.
+
+The app calls `POST /task` with the signed-in person's Firebase ID token after making or changing a task. The Worker reads
+the task itself with the service account, so a caller can only announce a task they are on.
+
+## Setting it up, once
+
+### 1. The Slack app (Hamed, about ten clicks)
+
+1. Open <https://api.slack.com/apps> while signed in to Slack in the browser.
+2. **Create New App** → **From scratch**. Name: `Haus`. Workspace: `rakeeen`. **Create App**.
+3. In the left list: **OAuth & Permissions**.
+4. Scroll to **Scopes** → **Bot Token Scopes** → **Add an OAuth Scope**, and add these four, one by one:
+   `chat:write`, `users:read`, `users:read.email`, `im:write`.
+5. Scroll up → **Install to Workspace** → **Allow**.
+6. You now see **Bot User OAuth Token**, starting `xoxb-`. **Copy** it. Do not send it to anyone, Claude included.
+7. In Slack: make a channel `haus-updates`. In it type `/invite @Haus` and send.
+8. Click the channel's name at the top → at the very bottom of the window is **Channel ID** (starts `C`). Copy it.
+
+### 2. Signing in to Cloudflare (Hamed, one click)
+
+In a terminal, in this folder:
+
+```bash
+npx wrangler login
+```
+
+A browser page opens: press **Allow**.
+
+### 3. The secrets (Hamed types them; each command asks for the value, you paste and press Enter)
+
+```bash
+npx wrangler secret put SLACK_BOT_TOKEN
+```
+Paste the `xoxb-…` token.
+
+```bash
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT < ../mcp/serviceAccountKey.json
+```
+Sends the key file the old bot used, now in `mcp/` (the calendar is already shared with it).
+
+```bash
+npx wrangler secret put CALENDAR_ID
+```
+The same value as `CALENDAR_ID` in `mcp/.bot-backup/.env` (open that file yourself and copy the line’s value).
+
+```bash
+npx wrangler secret put UPDATES_CHANNEL
+```
+The channel ID from step 1.8.
+
+```bash
+npx wrangler secret put OWNER_EMAIL
+```
+Your Slack e-mail.
+
+```bash
+npx wrangler secret put SLACK_EMAILS
+```
+For whoever's Slack e-mail differs from their Haus one, as `{"haus@address":"slack@address"}`.
+
+### 4. Publish and connect
+
+```bash
+npx wrangler deploy
+```
+
+It prints the Worker's address (`https://haus-worker.<name>.workers.dev`). In GitHub → the repository → **Settings** →
+**Secrets and variables** → **Actions** → **Variables** → **New repository variable**: name `VITE_WORKER_URL`, value the
+address. The next push builds the site with it.
+
+### 5. When it works
+
+The old Mac bot is already gone. Once the calendar and a test task have gone through, `mcp/.bot-backup/` (the bot's old
+settings and records) can be deleted.

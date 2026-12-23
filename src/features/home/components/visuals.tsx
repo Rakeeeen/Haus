@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
-import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH, ICON_STROKE_LINEJOIN } from '@/ui/icons';
+import type { Layers } from '@/ui/sketchIcons.data';
+import { ICON_STROKE_LINEJOIN } from '@/ui/icons';
 import { monthRings } from '@/domain/fingerprint';
 
 /**
@@ -9,39 +10,6 @@ import { monthRings } from '@/domain/fingerprint';
  * mask, the dot-matrix section icons, and the monthly "fingerprint" chart.
  * No app state — just props in, SVG out.
  */
-
-export const MaskedValue: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
-  const [revealed, setRevealed] = useState(false);
-  return (
-    <span className={`relative inline-block cursor-pointer select-none ${className}`}
-      onMouseEnter={() => setRevealed(true)}
-      onMouseLeave={() => setRevealed(false)}
-    >
-      <span className="absolute inset-0 flex items-center justify-start max-sm:justify-center transition-opacity duration-200"
-        style={{ opacity: revealed ? 0 : 1, pointerEvents: 'none' }}
-        aria-hidden>
-        <svg width="2.2em" height="0.8em" viewBox="0 0 44 14" fill="none">
-          <style>{`@keyframes mvr{to{transform:rotate(360deg)}}@keyframes mvrr{to{transform:rotate(-360deg)}}`}</style>
-          {[0,1,2].map(i => {
-            const cx = 7 + i * 15, cy = 7, r = 4;
-            const anim = i === 1 ? 'mvrr' : 'mvr';
-            const seconds = 2 + i * 0.5;
-            return (
-              <g key={i} style={{ animation: `${anim} ${seconds}s linear infinite`, animationPlayState: revealed ? 'paused' : 'running', transformOrigin: `${cx}px ${cy}px`, opacity: 0.25 + i * 0.2 }}>
-                <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-                <line x1={cx - r * 0.5} y1={cy - r * 0.866} x2={cx + r * 0.5} y2={cy + r * 0.866} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-                <line x1={cx + r * 0.5} y1={cy - r * 0.866} x2={cx - r * 0.5} y2={cy + r * 0.866} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-              </g>
-            );
-          })}
-        </svg>
-      </span>
-      <span className="transition-opacity duration-200" style={{ opacity: revealed ? 1 : 0 }}>
-        {children}
-      </span>
-    </span>
-  );
-};
 
 // Priority indicator — a hand-drawn arrow pointing at the card that matters now, with the
 // same line boil as the section icons.
@@ -59,27 +27,28 @@ export const SidebarActiveVector: React.FC = () => (
 // stopwatch hand turns while a session runs, the clock tells the time.
 // size=20 → small card   size=36 → big card corner
 
+/** A still drawing with one part moving over it, on a layer of its own (only that layer is moved, nothing is redrawn). */
+const Layered: React.FC<{ size: number; still: readonly Layers[]; moving: readonly Layers[]; paused?: boolean; className?: string; style?: React.CSSProperties }> = ({ size, still, moving, paused, className = '', style }) => (
+  <span className="relative inline-block align-middle" style={{ width: size, height: size }}>
+    <SketchSvg size={size} className="block"><Boil frames={still} /></SketchSvg>
+    <span className={`absolute inset-0 ${className}`} style={{ ...style, animationPlayState: paused ? 'paused' : 'running' }}>
+      <SketchSvg size={size} className="block"><Boil frames={moving} /></SketchSvg>
+    </span>
+  </span>
+);
+
 // FOCUS — a stopwatch whose hand turns; paused=true stops it where it is.
 export const FocusVector: React.FC<{ size?: number; paused?: boolean }> = ({ size = 20, paused = false }) => (
-  <SketchSvg size={size}>
-    <Boil frames={FOCUS_ICON.frames} />
-    <g style={{ transformOrigin: '480px 540px', animation: 'focusHandSpin 9s linear infinite', animationPlayState: paused ? 'paused' : 'running' }}>
-      <Boil frames={FOCUS_ICON.parts.hand} />
-    </g>
-  </SketchSvg>
+  <Layered size={size} still={FOCUS_ICON.frames} moving={FOCUS_ICON.parts.hand} paused={paused}
+    style={{ transformOrigin: '50% 56%', animation: 'focusHandSpin 9s linear infinite' }} />
 );
 
-// FINANCE — a coin over a small stack; the coin floats down and back, slowly.
+// FINANCE — a wallet; the note standing out of it slips down and back, slowly.
 export const FinanceVector: React.FC<{ size?: number }> = ({ size = 20 }) => (
-  <SketchSvg size={size}>
-    <Boil frames={FINANCE_ICON.frames} />
-    <g className="sketch-float">
-      <Boil frames={FINANCE_ICON.parts.coin} />
-    </g>
-  </SketchSvg>
+  <Layered size={size} still={FINANCE_ICON.frames} moving={FINANCE_ICON.parts.note} className="sketch-float" />
 );
 
-// TASKS — a clipboard with its ticked lines.
+// TASKS — a sheet with its first line ticked.
 export const TasksVector: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <SketchSvg size={size}>
     <Boil frames={TASKS_ICON.frames} />
@@ -105,8 +74,8 @@ export const TimeVector: React.FC<{ size?: number }> = ({ size = 20 }) => {
   return (
     <SketchSvg size={size}>
       <Boil frames={TIME_ICON.frames} />
-      <g transform={`rotate(${hourDeg} 500 500)`}><Boil frames={TIME_ICON.parts.hour} /></g>
-      <g transform={`rotate(${minuteDeg} 500 500)`}><Boil frames={TIME_ICON.parts.minute} /></g>
+      <g transform={`rotate(${hourDeg} 500 545)`}><Boil frames={TIME_ICON.parts.hour} /></g>
+      <g transform={`rotate(${minuteDeg} 500 545)`}><Boil frames={TIME_ICON.parts.minute} /></g>
     </SketchSvg>
   );
 };

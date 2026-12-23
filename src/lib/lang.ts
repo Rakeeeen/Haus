@@ -31,10 +31,10 @@ export const endMargin = (): 'marginLeft' | 'marginRight' => (isRtl() ? 'marginL
 
 /**
  * Sets the page's language and direction. Called once before the app renders, so nothing is drawn the wrong way round first.
- * Someone invited to a page arrives by its link (`#/shared/…`): if they have chosen no language yet, theirs starts in Arabic.
+ * Someone invited to a page arrives by its link (`#/s/…`, or the older `#/shared/…`): if they have chosen no language yet, theirs starts in Arabic.
  */
 export function applyStoredLang(): void {
-  if (localStorage.getItem(STORAGE_KEY) === null && window.location.hash.startsWith('#/shared/')) localStorage.setItem(STORAGE_KEY, 'ar');
+  if (localStorage.getItem(STORAGE_KEY) === null && /^#\/(shared|s)\//.test(window.location.hash)) localStorage.setItem(STORAGE_KEY, 'ar');
   const lang = currentLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

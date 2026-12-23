@@ -34,8 +34,8 @@ export default defineConfig({
   },
   test: {
     // Pure logic in src/domain/** runs in plain node — no DOM needed yet. The Discord bot's own
-    // pure modules (backend/src/**) are plain JS and test the same way.
-    include: ['src/**/*.{test,spec}.{ts,tsx}', 'backend/src/**/*.test.js'],
+    // pure modules (mcp/src/**, worker/src/**) are plain JS and test the same way.
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'mcp/src/**/*.test.js', 'worker/src/**/*.test.js'],
     environment: 'node',
     // Tests that need a browser (components, hooks) say so with `// @vitest-environment jsdom` at the top of their file.
     setupFiles: ['src/setupTests.ts'],

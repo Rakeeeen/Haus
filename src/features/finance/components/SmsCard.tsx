@@ -7,7 +7,8 @@ import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import { Button } from '@/ui/Button';
 import { useHeld } from '@/features/finance/components/useHeld';
 import { SmsWallets } from '@/features/finance/components/SmsWallets';
-import { BANK_LABELS, BANK_VECTORS, MaskedValue } from '@/features/finance/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
+import { BANK_LABELS, BANK_VECTORS } from '@/features/finance/components/visuals';
 import { tr, trStored } from '@/lib/i18n';
 import { isRtl, locale } from '@/lib/lang';
 

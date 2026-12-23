@@ -6,7 +6,7 @@ import { SalaryModal } from '@/features/finance/components/SalaryModal';
 import { shareAfterSubscriptions, subMatchesFilter, type SubFilter } from '@/domain/finance/subscriptions';
 import { upcomingRenewals } from '@/domain/finance/insights';
 import type { Subscription } from '@/domain/finance/types';
-import { MaskedValue } from '@/features/finance/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
 import { EmptyState } from '@/features/finance/components/lists';
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { captionLabel } from '@/features/finance/components/labels';

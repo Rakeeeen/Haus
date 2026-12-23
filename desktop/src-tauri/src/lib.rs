@@ -1,20 +1,20 @@
 //! Haus on the Mac: the live site (https://haus.rakeeeen.com) in a window of its own, so every deploy reaches the app
-//! without a new download, plus what only an app can do — a mark in the menu bar (`tray`), signing in through the
+//! without a new download, plus what only an app can do — signing in through the
 //! browser (`sign_in`), Touch ID (`touch_id`), the app's own settings (`settings`, ⌘,), updates of
 //! the app itself (`updater`), a ⌘Q that must be held (`quit`) and the trackpad's finger phases for the page's swipes
 //! (`scroll_phase`).
 //!
-//! Closing the window hides it: the page keeps running behind the menu bar mark (the focus timer, the water count), and
-//! the Dock icon or "Open Haus" brings it back. "Quit Haus", or ⌘Q held, ends it.
+//! Closing the window hides it: the page keeps running (the focus timer, the notifications), and the Dock icon brings it
+//! back. "Quit Haus", or ⌘Q held, ends it.
 
-mod clock_icon;
 mod login_item;
+mod notify;
+mod pointer;
 mod quit;
 mod scroll_phase;
 mod settings;
 mod sign_in;
 mod touch_id;
-mod tray;
 mod updater;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -60,16 +60,6 @@ fn tune_webview(window: &WebviewWindow) {
         use objc2_foundation::NSString;
 
         let view = &*(webview.inner() as *mut AnyObject);
-        // The page below the title bar, not under it: there the web view's hidden cursor (Haus draws its own) also hid the
-        // Mac's over the window's close / minimise / zoom buttons.
-        let window: *mut AnyObject = msg_send![view, window];
-        if let Some(window) = window.as_ref() {
-            const FULL_SIZE_CONTENT_VIEW: u64 = 1 << 15;
-            let mask: u64 = msg_send![window, styleMask];
-            if mask & FULL_SIZE_CONTENT_VIEW != 0 {
-                let _: () = msg_send![window, setStyleMask: mask & !FULL_SIZE_CONTENT_VIEW];
-            }
-        }
         // Back / forward with two fingers is the page's (`ui/useHistorySwipe`): WebKit's own slides a snapshot of the page,
         // which for a single-page app is blank or stale until it redraws.
         let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: Bool::NO];
@@ -104,6 +94,22 @@ fn tune_webview(window: &WebviewWindow) {
 #[cfg(not(target_os = "macos"))]
 fn tune_webview(_window: &WebviewWindow) {}
 
+/// No title bar of its own: the page's tab strip is the title bar, the window's buttons lying over its left end. The page is
+/// told, so an older app's page (with a title bar) lays itself out as before.
+#[cfg(target_os = "macos")]
+fn with_overlay_title_bar<'a, R: tauri::Runtime, M: Manager<R>>(builder: WebviewWindowBuilder<'a, R, M>) -> WebviewWindowBuilder<'a, R, M> {
+    builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(tauri::LogicalPosition::new(14.0, 28.0))
+        .initialization_script("window.__hausOverlay = true;")
+}
+
+#[cfg(not(target_os = "macos"))]
+fn with_overlay_title_bar<'a, R: tauri::Runtime, M: Manager<R>>(builder: WebviewWindowBuilder<'a, R, M>) -> WebviewWindowBuilder<'a, R, M> {
+    builder
+}
+
 fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
     // The site this build shows: the live one, or a local one while testing (`devUrl`, or `frontendDist` set to a URL).
     let build = &app.config().build;
@@ -111,7 +117,7 @@ fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
     if let Some(tauri::utils::config::FrontendDist::Url(url)) = &build.frontend_dist {
         homes.push(url.clone());
     }
-    let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Haus")
         .inner_size(1280.0, 860.0)
         .min_inner_size(380.0, 560.0)
@@ -127,8 +133,8 @@ fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .on_new_window(|url, _features| {
             open_in_browser(&url);
             NewWindowResponse::Deny
-        })
-        .build()?;
+        });
+    let window = with_overlay_title_bar(builder).build()?;
     tune_webview(&window);
     Ok(())
 }
@@ -149,6 +155,15 @@ fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         }
         first.append(&MenuItem::with_id(app, "quit-app", "Quit Haus", true, Some("CmdOrCtrl+Q"))?)?;
     }
+    // ⌘W closes a tab in the page (`app/useTabs`), and the page closes the window after the last one: so the menu's own
+    // "Close Window", which would take the key first, goes.
+    for submenu in menu.items()?.iter().filter_map(|item| item.as_submenu()) {
+        for item in submenu.items()? {
+            if item.as_predefined_menuitem().is_some_and(|close| close.text().is_ok_and(|text| text.starts_with("Close"))) {
+                submenu.remove(&item)?;
+            }
+        }
+    }
     Ok(menu)
 }
 
@@ -156,14 +171,14 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(tray::TrayStore::default())
         .manage(settings::SettingsStore::default())
         .invoke_handler(tauri::generate_handler![
-            tray::set_tray,
+            pointer::set_own_pointer,
             sign_in::start_google_sign_in,
             touch_id::touch_id,
             settings::get_settings,
-            settings::set_settings
+            settings::set_settings,
+            notify::notify
         ])
         .menu(app_menu)
         .on_menu_event(|app, event| {
@@ -176,6 +191,9 @@ pub fn run() {
             }
         })
         .on_page_load(|webview, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                pointer::reset(webview.app_handle());
+            }
             // Tells the page the swipe is its to handle (`lib/desktopShell.ts`, `appLeavesSwipeToPage`).
             if payload.event() == PageLoadEvent::Finished {
                 let _ = webview.eval("window.__hausPageSwipe = true; document.documentElement.setAttribute('data-page-swipe', '')");
@@ -188,14 +206,17 @@ pub fn run() {
             login_item::move_from_old_agent();
             let settings = settings::load(handle);
             *app.state::<settings::SettingsStore>().0.lock().unwrap() = settings.clone();
-            // Started at login, Haus can wait in the menu bar; opened any other way, its window comes up.
+            // Started at login, Haus can wait in the Dock with no window; opened any other way, its window comes up.
             create_main_window(handle, !at_login || settings.login_shows_window)?;
-            tray::create(handle)?;
             quit::watch(handle);
             scroll_phase::watch(handle);
+            pointer::watch(handle);
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::Focused(false) = event {
+                pointer::give_back(window.app_handle());
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();

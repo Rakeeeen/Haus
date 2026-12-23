@@ -7,8 +7,6 @@
 //   public/favicon-light.png, favicon-dark.png, favicon.png   128 px, the mark filling the tab icon (dark ink / light grey)
 //   public/apple-touch-icon.png, icon-192.png, icon-512.png   the iPhone and installed-app tiles: white mark on black
 //   desktop/src-tauri/icons/app-icon.png                      1024 px, the Mac app's Dock icon, inside Apple's icon grid
-//   desktop/src-tauri/icons/tray-logo.png                     36 px, the menu bar mark, black on transparent (a template
-//                                                             image: macOS tints it for a light or dark menu bar)
 import AppKit
 
 let root = FileManager.default.currentDirectoryPath
@@ -61,9 +59,6 @@ png(1024, "desktop/src-tauri/icons/app-icon.png") { _ in
   NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185).fill()
   mark(WHITE).draw(in: body.insetBy(dx: 170, dy: 170))
 }
-// The menu bar is 18 pt tall (36 px at 2×), but its marks are about 14 pt: the mark sits 28 px tall, centred, like the
-// menu bar's own symbols (the app hands it over at 2×, so these 36 px are 18 pt, not 36).
-png(36, "desktop/src-tauri/icons/tray-logo.png") { mark("#000000").draw(in: $0.insetBy(dx: 4, dy: 4)) }
 
 // ── The DMG's window: what opening Haus.dmg shows, Haus's card paper with the dock's hand-drawn arrow from Haus to the
 // Applications folder. Finder lays the two icons over it at the points `tauri.conf.json` gives (bundle.macOS.dmg); the

@@ -1,29 +1,26 @@
 // @vitest-environment jsdom
 import type React from 'react';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HomeHeader } from '@/features/home/HomeHeader';
 
-const base: Omit<React.ComponentProps<typeof HomeHeader>, 'isOwner' | 'onAvatarClick'> = {
-  greeting: { before: 'Hello ', name: 'Sara', after: '', achievement: null },
-  greetingVisible: true, journalEntry: null, onNameClick: () => {}, photoUrl: 'https://example.com/me.jpg', initial: 'S', uploading: false,
-  onOpenGuests: () => {}, onLogout: () => {},
+const base: React.ComponentProps<typeof HomeHeader> = {
+  greeting: { id: 'g', before: 'Hello ', count: null, middle: '', name: 'Sara', after: '' },
+  onNameClick: () => {}, photoUrl: 'https://example.com/me.jpg', name: 'Sara', onGo: () => {},
 };
 
 describe('the profile picture', () => {
-  it('is pressed by Hamed to change it', async () => {
-    const pick = vi.fn();
-    render(<HomeHeader {...base} isOwner onAvatarClick={pick} />);
-    await userEvent.click(screen.getByAltText('Avatar'));
-    expect(pick).toHaveBeenCalled();
+  it('is the Google photo, and opens the settings', () => {
+    const onGo = vi.fn();
+    render(<HomeHeader {...base} onGo={onGo} />);
+    const button = screen.getByRole('button', { name: 'Settings' });
+    expect(button.querySelector('img')?.getAttribute('src')).toBe('https://example.com/me.jpg');
+    fireEvent.click(button);
+    expect(onGo).toHaveBeenCalledWith('settings');
   });
 
-  it('is the Google photo for a guest: nothing to press, and no camera to suggest changing it', async () => {
-    const { container } = render(<HomeHeader {...base} isOwner={false} />);
-    const picture = screen.getByAltText('Avatar').parentElement as HTMLElement;
-    expect(picture.className).not.toContain('cursor-pointer');
-    expect(container.querySelector('svg.lucide-camera, [data-icon="camera"]')).toBeNull();
-    expect(picture.children.length).toBe(1); // the photo alone, without the hover overlay
+  it('is the first letter when the account has no photo', () => {
+    render(<HomeHeader {...base} photoUrl={null} />);
+    expect(screen.getByRole('button', { name: 'Settings' }).textContent).toBe('S');
   });
 });

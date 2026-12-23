@@ -3,7 +3,7 @@ import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { NO_CALENDAR, NO_LINKS, toCalendar, toLinks, withTaskBlock, type BlockLinks, type CalendarBlock, type CalendarBlocks } from '@/domain/work/blocks';
 
 /**
- * The calendar's blocks (written by the bot, only read here) and which block each task is in. Both live in the owner's own
+ * The calendar's blocks (written by the Worker, only read here) and which block each task is in. Both live in the owner's own
  * values, so a guest never reads them: pass `enabled: false` and nothing is asked of Firestore.
  */
 export function useBlocks(enabled: boolean) {

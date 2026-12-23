@@ -1,4 +1,4 @@
-import { AR_CHEERS } from '@/constants/ar/lines';
+import { AR_CHEERS } from '@/constants/ar/cheers';
 import { byLang } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { CHEERS, cheerFor, drawCheer, validBag, type CheerBag } from '@/domain/work/cheers';

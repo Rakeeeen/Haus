@@ -17,7 +17,7 @@ export function useEndPackage({ plan, finished, finishIntoBreak, snapshot, onBre
   finished: (minutes: number, overtimeSeconds: number) => FinishedSession;
   finishIntoBreak: (minutes: number, overtimeSeconds: number) => void;
   snapshot: (state: TimerState) => FocusCheckpoint;
-  onBreak: (next: TimerState, breakMinutes: number) => void;
+  onBreak: (next: TimerState) => void;
 }) {
   const ending = useRef(false);
   const endPackage = useCallback(() => {
@@ -27,10 +27,9 @@ export function useEndPackage({ plan, finished, finishIntoBreak, snapshot, onBre
     // A page just woken may be counting a session another device has already finished.
     if (!isServerCurrent('pomodoro_checkpoint')) return;
     ending.current = true;
-    const breakMinutes = packageBreakMinutes(pkg, pkg.focusMinutes);
-    const next = breakTimer(breakMinutes);
+    const next = breakTimer(packageBreakMinutes(pkg, pkg.focusMinutes));
     saveSessionOnce(finished(pkg.focusMinutes, 0), snapshot(next))
-      .then((saved) => { if (saved) onBreak(next, breakMinutes); })
+      .then((saved) => { if (saved) onBreak(next); })
       .catch((error) => {
         console.warn('Could not save the finished session, trying again:', error);
         setTimeout(() => { ending.current = false; }, RETRY_END_MS);

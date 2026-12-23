@@ -13,7 +13,7 @@ const shapeOf = (art: SketchIcon, shape: { day: string; night: string; brim: [nu
   ...shape,
   art,
   water: art.water!,
-  paper: [art.frames[0].map(([paper]) => [paper, []] as const)] as readonly Layers[],
+  paper: [art.frames[0].map(([paper, , lit]) => [paper, [], lit] as const)] as readonly Layers[],
   ink: [art.frames[0].map(([, ink]) => [[], ink] as const)] as readonly Layers[],
 });
 const WIDE = shapeOf(BOWLWIDE_ICON, { day: '0 24 1000 384', night: '0 -66 1000 474', brim: [90, 432, 40], moon: 'translate(590 250) scale(.1 -.08)', sky: 'translate(0 -22) scale(1 .8)' });

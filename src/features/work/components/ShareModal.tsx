@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
+import { CopyButton } from '@/ui/CopyButton';
 import { TextInput } from '@/ui/Form';
 import { Segmented } from '@/ui/Segmented';
 import { SelectMenu } from '@/ui/SelectMenu';
@@ -25,7 +26,6 @@ export const ShareModal: React.FC<{
   const [role, setRole] = useState<PageRole>('read');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const [copied, setCopied] = useState(false);
   const invited = Object.entries(page.guests ?? {}).sort(([a], [b]) => a.localeCompare(b));
 
   const run = async (job: () => Promise<void>) => {
@@ -38,11 +38,10 @@ export const ShareModal: React.FC<{
     e.preventDefault();
     if (isValidEmail(email)) void run(async () => { await onShare(email, role); setEmail(''); });
   };
-  const copy = () => void navigator.clipboard.writeText(sharedPageLink(window.location.origin, page.id)).then(() => setCopied(true));
 
   return (
     <AppModal isOpen={isOpen} onClose={onClose} title={tr('Share')}>
-      <p className="font-sans-main text-[14px] leading-relaxed text-ink-mute mb-5">{tr('They sign in with that Google e-mail and see this page and what is inside it, nothing else.')}</p>
+      <p className="font-sans-main text-[14px] leading-relaxed text-ink-mute mb-5">{tr('They sign in with that Google e-mail and see this page and what is inside it, nothing else. Send them the link.')}</p>
 
       <form onSubmit={invite} className="flex flex-col gap-3 mb-6">
         <TextInput font="sans" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr('Google email')} aria-label={tr('Google email')} />
@@ -66,7 +65,7 @@ export const ShareModal: React.FC<{
         </ul>
       )}
 
-      <Button tone="outline" className="w-full" onClick={copy}>{copied ? tr('Link copied') : tr('Copy the page link')}</Button>
+      <CopyButton text={sharedPageLink(window.location.origin, page.id)} label={tr('Copy the page link')} copiedLabel={tr('Link copied')} />
     </AppModal>
   );
 };

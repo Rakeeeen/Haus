@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canComment, canEditShared, roleOnPage, sharedPageLink, withGuest, withoutGuest } from '@/domain/work/pageShare';
+import { canComment, canEditShared, roleOnPage, findShared, shareCode, sharedPageLink, withGuest, withoutGuest } from '@/domain/work/pageShare';
 
 describe('inviting someone to a page', () => {
   it('adds and changes by e-mail, whatever its capitals, and keeps the list in step', () => {
@@ -22,6 +22,10 @@ describe('inviting someone to a page', () => {
   });
 
   it('makes the address of a shared page', () => {
-    expect(sharedPageLink('https://haus.rakeeeen.com/', 'p1')).toBe('https://haus.rakeeeen.com/#/shared/p1');
+    expect(sharedPageLink('https://haus.rakeeeen.com/', 'p1')).toBe(`https://haus.rakeeeen.com/s/${shareCode('p1')}`);
+    expect(shareCode('p1')).toMatch(/^[0-9a-z]{6}$/);
+    expect(findShared([{ id: 'p1' }, { id: 'p2' }], { code: shareCode('p2') })?.id).toBe('p2');
+    expect(findShared([{ id: 'p1' }], { id: 'p1' })?.id).toBe('p1');
+    expect(findShared([{ id: 'p1' }], {})).toBeUndefined();
   });
 });

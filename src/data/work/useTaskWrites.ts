@@ -6,6 +6,7 @@ import { logActivity } from '@/data/activityLog';
 import { markDeleted } from '@/data/deltaSync';
 import { pushUndo, setUndoFallback, type Step } from '@/lib/undoStack';
 import { playTaskDone } from '@/lib/sound';
+import { tellSlack } from '@/data/slackRelay';
 import { asNewTask, forget as forgetDeleted, isDeletedList, remember as rememberDeleted, restorable as restorableDeleted, type DeletedEntry } from '@/domain/work/deletedTasks';
 import { createdText, deletedText, statusChangeText, type ActivityType } from '@/domain/activity';
 import { becomesDoingOnFocus, blankTask, moveToStatus, nextTaskNo, statusLabel } from '@/domain/work/tasks';
@@ -47,6 +48,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       const { projectIds: _ids, endDate, sprintId, ...others } = body;
       await setDoc(ref, clean({ ...others, ...(endDate ? { endDate } : {}), ...(sprintId ? { sprintId } : {}) }));
       note('task_created', createdText(title), ref.id);
+      tellSlack(ref.id, null);
       return ref.id;
     }
     // A guest's task is for themself, made by themself, and numbered 0 (the numbers are Hamed's running count).
@@ -62,6 +64,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       : withProjects;
     await setDoc(ref, clean({ ...body, viewerUids }));
     note('task_created', createdText(title), ref.id);
+    tellSlack(ref.id, null);
     return ref.id;
   }, [uid, guestName, note]);
 
@@ -90,6 +93,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       const allowed = Object.fromEntries(Object.entries(fields)
         .filter(([k]) => names.includes(k) && (k !== 'endDate' || stamped.endDate || current?.endDate) && (k !== 'sprintId' || stamped.sprintId || current?.sprintId)));
       await setDoc(doc(db, TASKS, id), clean(allowed), { merge: true });
+      if (current) tellSlack(id, current);
       if (current && stamped.status && stamped.status !== current.status) note('task_status', statusChangeText(current.title, current.status, stamped.status), id);
       return;
     }
@@ -106,6 +110,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       : stamped;
     // Hamed's own change: an earlier change by a project's admin must not be taken for this one.
     await setDoc(doc(db, TASKS, id), clean({ ...withViewers, updatedByUid: null }), { merge: true });
+    if (current) tellSlack(id, current);
   }, [uid, note]);
 
   // ── Making, changing and removing tasks. Each is remembered for ⌘Z / ⌘⇧Z as a step that hands back the step that takes it back ──

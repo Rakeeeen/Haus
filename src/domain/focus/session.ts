@@ -24,9 +24,9 @@ export interface FocusWeekDay {
   minutes?: number;
 }
 
-/** What the app tells the Discord bot happened in a focus session; the bot turns it into a message. */
+/** What happened in a focus session, for the notifications to say. */
 export interface FocusNotification {
-  /** Unique per event, so the bot posts each one once. */
+  /** Unique per event, so each is said once. */
   id: string;
   type: 'focus_timer_up' | 'focus_complete' | 'break_complete';
   /** The session's goal, in minutes. */
@@ -67,13 +67,15 @@ export interface TimerState {
   isOvertime: boolean;
   running: boolean;
   mode: 'focus' | 'break';
+  /** How long a break was set for. It travels with the timer: a package's break depends on how long the focus ran. */
+  breakMinutes?: number;
 }
 
-/** A snapshot of the timer kept in Firestore, so a reload (or another device, or the bot) can pick it up. */
+/** A snapshot of the timer kept in Firestore, so a reload (or another device) can pick it up. */
 export interface FocusCheckpoint extends TimerState {
-  /** Which tab (or the bot) wrote it, so a tab can tell its own echo from a change made elsewhere. */
+  /** Which tab wrote it, so a tab can tell its own echo from a change made elsewhere. */
   writtenBy?: string;
-  /** The session's package (domain/focus/packages.ts) and task, so another device or the bot finishes it the same way. */
+  /** The session's package (domain/focus/packages.ts) and task, so another device finishes it the same way. */
   packageId?: string;
   taskId?: string;
   /** Set when the session was started in the focus night (Isha to Fajr): the day that closed, as a `toDateString()`. */
@@ -116,7 +118,7 @@ export const newSessionTimer = (focusMinutes: number): TimerState => ({ ...idleT
 
 /** A break of `breakMinutes`, already counting down. */
 export const breakTimer = (breakMinutes: number): TimerState => ({
-  timeLeft: breakMinutes * 60, overtime: 0, isOvertime: false, running: true, mode: 'break',
+  timeLeft: breakMinutes * 60, overtime: 0, isOvertime: false, running: true, mode: 'break', breakMinutes,
 });
 
 /** Minutes of focus in a session whose timer ran out and then ran on for `overtimeSeconds`. */
@@ -146,7 +148,7 @@ export function closeOutFocusDay(
   };
 }
 
-/** A session that has just finished: which day of the week it counts on, its log line, and what the bot is told. */
+/** A session that has just finished: which day of the week it counts on, its log line, and what is announced. */
 export interface FinishedSession {
   dayIndex: number;
   entry: FocusLogEntry;

@@ -1,62 +1,53 @@
 import React from 'react';
-import { Button } from '@/ui/Button';
-import { Wordmark } from '@/ui/Wordmark';
-import { tr } from '@/lib/i18n';
-
-interface Props {
-  children: React.ReactNode;
-}
+import { CustomCursor } from '@/ui/CustomCursor';
+import { CrashScreen } from '@/app/CrashScreen';
 
 interface State {
-  hasError: boolean;
+  error: unknown;
+  /** Reloading by itself in a moment. */
+  reloading: boolean;
 }
 
 const RELOAD_GUARD_KEY = 'rakeeen_last_crash_reload';
 
-/**
- * Catches any render/runtime error in the tree so a transient failure (e.g. a wedged
- * Firestore client) shows a recoverable screen instead of a blank page. Auto-reloads
- * once if the last auto-reload was more than 20s ago — otherwise it just offers the
- * button, so a persistent crash can't become a reload loop.
- */
-export class ErrorBoundary extends React.Component<Props, State> {
-  state: State = { hasError: false };
+/** Whether the last reload this boundary made by itself was long enough ago to make another: a crash that repeats mustn't loop. */
+function mayReload(now: number = Date.now()): boolean {
+  try {
+    if (now - Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0) <= 20_000) return false;
+    sessionStorage.setItem(RELOAD_GUARD_KEY, String(now));
+  } catch {
+    /* no storage: reload once is still worth it */
+  }
+  return true;
+}
 
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+/**
+ * Catches any render/runtime error in the tree so a transient failure (e.g. a wedged Firestore client) shows a recoverable
+ * screen instead of a blank page. Reloads once by itself; after that it waits to be asked.
+ */
+export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, State> {
+  state: State = { error: null, reloading: false };
+
+  static getDerivedStateFromError(error: unknown): Partial<State> {
+    return { error };
   }
 
   componentDidCatch(error: unknown, info: unknown) {
     console.error('[ErrorBoundary]', error, info);
-
-    let lastReload = 0;
-    try {
-      lastReload = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
-    } catch {
-      /* ignore */
-    }
-
-    if (Date.now() - lastReload > 20_000) {
-      try {
-        sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
-      } catch {
-        /* ignore */
-      }
-      setTimeout(() => window.location.reload(), 400);
-    }
+    if (!mayReload()) return;
+    this.setState({ reloading: true });
+    setTimeout(() => window.location.reload(), 1200);
   }
 
   render() {
-    if (!this.state.hasError) return this.props.children;
-
+    const { error, reloading } = this.state;
+    if (error === null) return this.props.children;
     return (
-      <div className="min-h-screen bg-paper flex flex-col items-center justify-center gap-6 px-6 text-center">
-        <Wordmark className="text-sepia font-black text-2xl" />
-        <p className="font-mono-main text-xs uppercase tracking-[0.25em] text-ink-mute max-w-xs">
-          {tr('Something glitched. Reloading…')}
-        </p>
-        <Button onClick={() => window.location.reload()}>{tr('Reload now')}</Button>
-      </div>
+      <>
+        {/* Haus draws its own pointer and hides the system's: this screen stands where the app's cursor no longer is. */}
+        <CustomCursor />
+        <CrashScreen reloading={reloading} details={error instanceof Error ? error.message : String(error)} />
+      </>
     );
   }
 }

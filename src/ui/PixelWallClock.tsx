@@ -1,10 +1,7 @@
 import React from 'react';
-import { zoneOffsetMs } from '@/domain/clock';
 import { ICON_STROKE_LINECAP } from '@/ui/icons';
 import { CLOCK_FACE, ClockHandLayer, GRID } from '@/ui/pixelClockFace';
-
-/** How far the minute and hour hands move before they are drawn again. */
-const HAND_STEP_DEG = 0.25;
+import { useClockHands } from '@/ui/useClockHands';
 
 // One muted dark tone for every emblem — a step above the face, so the hands stay the focus.
 const EMBLEM_COLOR = 'color-mix(in srgb, var(--ink) 30%, var(--paper))';
@@ -30,10 +27,9 @@ ClockEmblem.displayName = 'ClockEmblem';
 
 /**
  * The same pixel clock as the Focus face, showing the real time in a time
- * zone, with hour, minute and second hands. All three are drawn every frame
- * from the wall clock, so the second hand sweeps rather than ticks and the
- * minute and hour hands creep the way a real clock's do. The zone's UTC
- * offset is re-read every half minute so a DST change is picked up live.
+ * zone, with hour, minute and second hands (`useClockHands`): the second hand
+ * sweeps at the screen's own frame rate, and the other two creep the way a
+ * real clock's do.
  */
 export const PixelWallClock = React.memo<{
   timeZone: string;
@@ -46,30 +42,7 @@ export const PixelWallClock = React.memo<{
   const minuteRef = React.useRef<HTMLDivElement>(null);
   const secondRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    let frame = 0;
-    let offset = zoneOffsetMs(timeZone, Date.now());
-    let offsetAt = Date.now();
-    let shownMinute = -1;
-    let shownHour = -1;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      const now = Date.now();
-      if (now - offsetAt > 30_000) { offset = zoneOffsetMs(timeZone, now); offsetAt = now; }
-      const t = now + offset;
-      const rotate = (el: HTMLDivElement | null, turns: number) =>
-        el?.style.setProperty('transform', `rotate(${turns * 360}deg)`);
-      rotate(secondRef.current, (t % 60_000) / 60_000);
-      // The minute hand turns a tenth of a degree a second and the hour hand far less: each is set again only once it has moved
-      // a quarter of a degree, not on every redraw (that was two thirds of everything Home changed each second, for nothing).
-      const minute = (t % 3_600_000) / 3_600_000;
-      const hour = (t % 43_200_000) / 43_200_000;
-      if (Math.abs(minute - shownMinute) * 360 >= HAND_STEP_DEG) { shownMinute = minute; rotate(minuteRef.current, minute); }
-      if (Math.abs(hour - shownHour) * 360 >= HAND_STEP_DEG) { shownHour = hour; rotate(hourRef.current, hour); }
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [timeZone]);
+  useClockHands(timeZone, hourRef, minuteRef, secondRef);
 
   // The face and its emblem are drawn once; each hand is its own layer over them (ClockHandLayer), the hub on top.
   return (

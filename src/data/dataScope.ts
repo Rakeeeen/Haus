@@ -4,7 +4,7 @@ import type { DayRole } from '@/domain/dayRules';
 
 /**
  * Where the signed-in person's dashboard values live. The owner's stay exactly where they always were
- * (dashboard/{key}, which the bot reads too); a guest's go in their own area (users/{uid}/data/{key}),
+ * (dashboard/{key}); a guest's go in their own area (users/{uid}/data/{key}),
  * and their copy in localStorage is prefixed so two people on one browser never share a value.
  * `none` is signed out or not allowed in: nothing is read from or written to Firestore.
  *

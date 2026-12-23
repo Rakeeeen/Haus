@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
-import type { DaySnapshot } from '@/domain/dailyJournal';
+import type { DaySnapshot } from '@/domain/dailyHistory';
 import { fullFocus, monthTip } from '@/domain/fingerprint';
 import { MonthFingerprint } from '@/features/home/components/visuals';
 import { byLang, tr } from '@/lib/i18n';

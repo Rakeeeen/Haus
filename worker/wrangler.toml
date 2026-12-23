@@ -1,0 +1,14 @@
+# Haus's Worker on Cloudflare's free plan. Secrets (the Slack token, the Firebase key, e-mails) are set in Cloudflare,
+# never here: see README.md.
+name = "haus-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+FIREBASE_PROJECT = "rakeeen-home"
+APP_URL = "https://haus.rakeeeen.com/"
+OWNER_UID = "bPw2qdHsBJOwSmrNKMRtlZghfiU2"
+OWNER_NAME = "حامد"

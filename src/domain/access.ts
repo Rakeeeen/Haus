@@ -41,6 +41,8 @@ export function firstNameOf(displayName: string | null | undefined, email?: stri
 export interface Viewer {
   role: Exclude<Role, 'none'>;
   firstName: string;
+  /** The name they chose in the settings, when it isn't their Google account's. */
+  chosenName?: string | null;
   /** Their Google photo, if they have one. */
   photoUrl: string | null;
   /** Their Google email (what a person-specific setting, like an extra clock, is matched on). */
@@ -106,3 +108,7 @@ export function guestStatus(guest: Pick<Invitation, 'active' | 'uid'>, approvedA
   if (approvedAtMs !== null && isApprovalValid(approvedAtMs, nowMs)) return 'in';
   return guest.uid ? 'signed-in' : 'invited';
 }
+
+/** The name someone chose for themselves: Haus's name for them when it differs from their Google account's. Null otherwise. */
+export const chosenNameOf = (displayName: string | null | undefined, googleName: string | null | undefined): string | null =>
+  displayName && googleName && displayName !== googleName ? displayName : null;

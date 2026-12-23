@@ -1,12 +1,10 @@
 /** Home, sign-in and the guest screens. */
 export const HOME = {
   // header
-  Syncing: 'بترفع…', Avatar: 'صورتك', 'Change the picture': 'غيّر صورتك', Menu: 'القايمة', Guests: 'الضيوف',
   'Log out': 'سجّل خروج',
-  'Pause for guests': 'وقّف هاوس للضيوف', 'Resume for guests': 'شغّل هاوس للضيوف',
+  'Pause for guests': 'وقّف هاوس للضيوف', 
   // dialogs
-  'Upload failed': 'الصورة مترفعتش', 'Something went wrong while uploading your avatar. Please try again.': 'حصلت مشكلة وإحنا بنرفع صورتك. جرّب تاني.',
-  'Got it': 'تمام', Dismiss: 'اقفل', 'Timer is running': 'التايمر شغال',
+  Dismiss: 'اقفل', 'Timer is running': 'التايمر شغال',
   'You have an active Pomodoro session. Logging out will stop your timer and unsaved progress will be lost.': 'عندك جلسة تركيز شغالة. لو خرجت التايمر هيقف واللي متسجلش هيروح.',
   Stay: 'خليك',
   // dock and cards
@@ -29,12 +27,11 @@ export const HOME = {
   'Not focusing': 'مش بيركّز', 'On a break': 'في راحة', 'Focusing now': 'بيركّز دلوقتي',
   EGYPT: 'مصر',
   // the Mac menu and small errors
-  'Water closed until Fajr': 'المية مقفولة لحد الفجر', 'Water done · {n}/{goal}': 'كمّلت المية · {n}/{goal}', 'Add a glass · {n}/{goal}': 'ضيف كوباية · {n}/{goal}', 'Pause focus': 'وقّف التركيز', 'Skip break': 'عدّي الراحة', 'Resume focus': 'كمّل التركيز', 'Resume break': 'كمّل الراحة', 'Focus closed until Fajr': 'التركيز مقفول لحد الفجر', 'No focus on Friday': 'الجمعة أجازة من التركيز', 'That is not an email address': 'الإيميل ده مش مظبوط', 'Google sent no sign-in.': 'جوجل مردّش. جرّب تاني.', 'e.g. {n}': 'مثلا {n}',
-  'Clock + time': 'الساعة والوقت', 'CHECKING…': 'بنتأكد…', AUTHENTICATE: 'أكّد هويتك',
+  'Water closed until Fajr': 'المية مقفولة لحد الفجر', 'That is not an email address': 'الإيميل ده مش مظبوط', 'Google sent no sign-in.': 'جوجل مردّش. جرّب تاني.', 'e.g. {n}': 'مثلا {n}',
+  'CHECKING…': 'بنتأكد…', AUTHENTICATE: 'أكّد هويتك',
   // guests
   'Remove {email}': 'شيل {email}', Remove: 'شيل', 'No guests yet.': 'لسه مفيش ضيوف.',
-  'A guest signs in with the Google account of the email you invite. They get their own water, focus and time — never your finance.': 'الضيف بيدخل بحساب جوجل بتاع الإيميل اللي تعزمه. بيبقى ليه المية والتركيز والوقت بتوعه، لكن فلوسك لأ.',
-  'Google email': 'إيميل جوجل', "Guest's Google email": 'إيميل جوجل بتاع الضيف', Invite: 'اعزم',
+  'Google email': 'إيميل جوجل', 'Copy the link to send them': 'انسخ اللينك وابعتهولهم', "Guest's Google email": 'إيميل جوجل بتاع الضيف', Invite: 'اعزم',
   // Mac app
   'Download Haus.dmg, open it, and drag Haus into Applications.': 'نزّل Haus.dmg، افتحه، واسحب Haus على Applications.',
   'Open Haus. macOS says it can’t check it — press Done.': 'افتح Haus. الماك هيقولك مش قادر يتأكد منه — دوس Done.',

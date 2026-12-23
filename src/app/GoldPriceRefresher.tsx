@@ -11,7 +11,7 @@ const CHECK_EVERY_MS = 5 * 60 * 1000;
  * Keeps the gold prices fresh: twice a day, once Fajr has passed and once Maghrib has. It looks at
  * what was last fetched and whether a Fajr or Maghrib has gone by since — so a refresh missed
  * because the app was closed (or the API was down) happens as soon as the app is next open, and
- * the prices stay put in between. The prices go to Firestore, where every screen and the Discord
+ * the prices stay put in between. The prices go to Firestore, where every screen
  * bot read the same copy; nothing else calls the gold API. Renders nothing.
  */
 export const GoldPriceRefresher: React.FC = () => {

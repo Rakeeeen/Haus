@@ -105,6 +105,7 @@
     --silver-high: #7C7C7C;
     /* The illustrations' paper shape: the page's silver, set on a card. */
     --icon-paper: #D6D6D6;
+    --icon-lit: #B4B2AC;
     --silver-low: #3C3C3C;
     /* One flat silver for things that must stay readable, like the clock's digits (no gradient). */
     --silver-flat: #8A8A8A;
@@ -136,6 +137,7 @@
     --grain-title: url('./textures/grain-title-on-dark.png');
     --silver-high: #F6F6F6;
     --icon-paper: #2C2C2C;
+    --icon-lit: #55524D;
     --silver-low: #8E8E8E;
     --silver-flat: #B8B8B8;
     --sepia-mark: #9461F0;
@@ -473,10 +475,13 @@
 @keyframes numeralWipe { from { transform: translateY(var(--wipe-from)); } to { transform: translateY(var(--wipe-to)); } }
 @media (prefers-reduced-motion: reduce) { .pixel-slide { transition: none; } .pixel-digit, .numeral-wipe { animation: none; } .numeral-wipe { transform: translateY(var(--wipe-to)); } }
 
-/* FocusVector's clock hand — one slow turn, like a real second hand */
+/* FocusVector's clock hand — one slow turn, like a real second hand. It turns a layer of its own (an HTML box), which the
+   browser moves without redrawing anything. */
 @keyframes focusHandSpin {
   to { transform: rotate(360deg); }
 }
+
+/* A hidden amount's asterisks (ui/MaskedValue), turned the same way. */
 
 /* Dark mode — softer borders on all boxes; the selected dock card is a step stronger. */
 body.dark-theme [class*="border-ink"]:not([data-active]) {
@@ -515,6 +520,11 @@ html[data-page-swipe] { overscroll-behavior-x: none; }
 /* Hide the native cursor globally (ui/CustomCursor draws it) — must be outside @layer to beat Tailwind utilities */
 *, *::before, *::after {
   cursor: none !important;
+}
+/* In a Mac app that holds the system's arrow hidden itself (`set_own_pointer`), the page must not hide it as well: WebKit
+   would keep it hidden over the window's own buttons, where the app has just given it back. */
+html[data-app-pointer] *, html[data-app-pointer] *::before, html[data-app-pointer] *::after, html[data-app-pointer] body {
+  cursor: default !important;
 }
 
 /* The custom pointer's arrow: one shape over everything, leaning a little to the right so it doesn't lean hard to the
@@ -571,7 +581,7 @@ html[data-boil-c="1"] .sketch-boil[data-t="c"][data-f="1"],
 html[data-boil-c="2"] .sketch-boil[data-t="c"][data-f="2"] { visibility: visible; }
 
 .sketch-float { animation: sketchFloat 3.2s ease-in-out infinite; }
-@keyframes sketchFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(40px); } }
+@keyframes sketchFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4%); } }
 @media (prefers-reduced-motion: reduce) {
   .sketch-float { animation: none; }
 }
@@ -777,3 +787,17 @@ html[lang='ar'] body { --fade: var(--paper); }
 @media (min-width: 1024px) { .page-frame { --wide-page: calc(100vw - 10rem); } }
 .page-frame { transition: --container-page 0.5s cubic-bezier(0.23, 1, 0.32, 1), color 0.3s ease, background-color 0.3s ease; }
 @media (prefers-reduced-motion: reduce) { .page-frame { transition: color 0.3s ease, background-color 0.3s ease; } }
+
+/* === Snow (ui/snow) === Pixel flakes over the grain, behind everything. Winter's decoration, turned off by the ❄ in Home's
+   header (lib/snowChoice.ts). */
+.snow { pointer-events: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; color: rgb(84 104 138 / 0.55); }
+body.dark-theme .snow { color: rgb(255 255 255 / 0.42); }
+html.plain-paper .snow { display: none; }
+
+/* === Tabs (app/TabBar) === The strip takes the room the page had above itself. */
+@media (min-width: 768px) { :root:has(.tab-bar) .page-frame { padding-top: 2rem; } }
+
+
+/* The bell that opens where it stands (shared/notices/NoticeButton): its width rides the same spring as the buttons' push. */
+.notice-bell { --size: 3.25rem; transition: width var(--spring-duration) var(--spring), border-radius var(--spring-duration) var(--spring), translate var(--spring-duration) var(--spring), color 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .notice-bell { transition: color 0.2s ease; } }

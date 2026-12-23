@@ -21,6 +21,7 @@ const loaders = {
   activity: () => import('@/features/work/Activity'),
   sharedPageView: () => import('@/features/work/SharedPageView'),
   projectPage: () => import('@/features/work/ProjectPage'),
+  settings: () => import('@/features/settings/SettingsDialog'),
 };
 
 export const Water = lazy(() => loaders.water().then((m) => ({ default: m.Water })));
@@ -37,6 +38,9 @@ export const PageView = lazy(() => loaders.pageView().then((m) => ({ default: m.
 export const SharedPageView = lazy(() => loaders.sharedPageView().then((m) => ({ default: m.SharedPageView })));
 export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
 export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ default: m.ProjectPage })));
+// Winter's alone: outside it this is never fetched.
+export const Snow = lazy(() => import('@/ui/snow/Snow').then((m) => ({ default: m.Snow })));
+export const SettingsDialog = lazy(() => loaders.settings().then((m) => ({ default: m.SettingsDialog })));
 
 /** Quietly fetches the pages this person can open (Finance and Activity are Hamed's), the small ones first and the notes editor last. */
 export function preloadPages(isOwner: boolean): void {

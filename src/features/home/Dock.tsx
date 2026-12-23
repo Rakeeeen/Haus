@@ -6,7 +6,8 @@ import type { ClockParts } from '@/domain/clock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { dockPose, SPRING } from '@/ui/springPose';
 import { dirSign, endMargin } from '@/lib/lang';
-import { MaskedValue, SidebarActiveVector } from '@/features/home/components/visuals';
+import { MaskedValue } from '@/ui/MaskedValue';
+import { SidebarActiveVector } from '@/features/home/components/visuals';
 import type { CardId } from '@/features/home/useCardSelection';
 import type { DockTouch } from '@/features/home/useDockTouch';
 import type { TaskProgress } from '@/domain/work/progress';
@@ -139,9 +140,14 @@ export const Dock: React.FC<{
                       </span>
                     ) : card.dots ? (
                       <TaskDots progress={card.dots} />
+                    ) : card.id === 'finance' && totalPhysical > 0 ? (
+                      // The same row as the counts above it, so the screen stands clear of the words under it.
+                      <span className="flex items-end h-6 lg:h-[27px] pb-[5px] font-mono-main text-[18px] lg:text-[20px] font-black">
+                        <MaskedValue align="start-center-phone" className="leading-none">{card.metric}</MaskedValue>
+                      </span>
                     ) : (
                       <span className="font-mono-main text-[16px] lg:text-[18px] font-black block truncate">
-                        {card.id === 'finance' && totalPhysical > 0 ? <MaskedValue>{card.metric}</MaskedValue> : card.metric}
+                        {card.metric}
                       </span>
                     )}
                     <span className={`font-mono-main text-[10px] lg:text-[10px] tracking-wider font-bold uppercase block truncate ${isActive ? 'text-ink-mute' : 'text-ink-mute'}`}>

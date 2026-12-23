@@ -1,7 +1,7 @@
 //! ⌘Q quits only when it is held, as Chrome's "Warn before quitting" does: a press shows "Hold ⌘Q to quit" in the page
 //! (`app/QuitHold.tsx`), and Haus ends once ⌘Q has stayed down for `HOLD`. Let go earlier and nothing happens, so a ⌘Q
 //! meant for another app (or a slip from ⌘W) never closes the focus timer. "Quit Haus" clicked in a menu (the app menu's
-//! or the menu bar mark's) quits at once.
+//! quits at once.
 //!
 //! The keys are watched in Haus's own stream of events (an `NSEvent` local monitor), which sees ⌘Q before the menu does
 //! and needs no permission. Asking the keyboard itself (CoreGraphics' key state) needs "Input Monitoring", which an app

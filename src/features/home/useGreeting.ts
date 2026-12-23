@@ -1,111 +1,74 @@
-import { useEffect, useRef, useState } from 'react';
-import { weekPatternOf, type DaySnapshot } from '@/domain/dailyJournal';
-import { getOccasionLine, type HijriDate } from '@/domain/devotion/occasion';
-import { getDayPhase, type NextPrayer, type PrayerTimes } from '@/domain/devotion/prayer';
-import {
-  daysSinceActive, getAbsenceLine, getAchievement, getLiveFocusLine, getProgressLine, getWeatherLine, pickHeader, type Achievement,
-  type Weather,
-} from '@/domain/greeting';
+import { GREETINGS, type Line } from '@/constants/greetings';
+import type { PrayerTimes } from '@/domain/devotion/prayer';
+import { countdownWords, periodOf, poolFor, prayerCountdown, type Period } from '@/domain/greeting';
+import { dayLine, type DayFacts } from '@/domain/dayLine';
+import { drawFrom, validBag, type Bag } from '@/domain/shuffleBag';
 import { byLang } from '@/lib/i18n';
 
-/** The names Hamed is greeted by, in turn. */
-const OWNER_NAMES = byLang(['Hamed', 'Ghorab', 'Shahyn', 'Rakeeen'], ['غوراب', 'بومي', 'حامد', 'ركين', 'شاهين']);
-// Remembered across visits to Home, so the name doesn't change on every remount.
-let persistedOwnerName = OWNER_NAMES[Math.floor(Math.random() * OWNER_NAMES.length)];
+/** The names Hamed is greeted by. */
+const OWNER_NAMES = byLang(['Hamed', 'Ghorab', 'Shahyn', 'Rakeeen'], ['غُراب', 'بومي', 'حامد', 'ركين', 'شاهين']);
 
-export interface GreetingParts { before: string; name: string; after: string; achievement: Achievement | null }
+const BAGS_KEY = 'haus.greetingBags';
 
-/** What the greeting is built from: the day so far, the focus session, the prayer times and the weather. */
-export interface GreetingInput {
-  isOwner: boolean;
-  guestFirstName: string;
-  now: Date;
-  glasses: number;
-  focusMinutes: number;
-  session: { mode: string; running: boolean; overtime: boolean; timeLeft: number; overtimeSeconds: number; totalSecs: number };
-  times: PrayerTimes | undefined;
-  hijriDate: HijriDate | null;
-  nextPrayer: NextPrayer | null;
-  weather: Weather | null;
-  dailyHistory: Record<string, DaySnapshot>;
-  todayKey: string;
-  /** The evening journal line, when there is one: it replaces the greeting for those minutes. */
-  journalEntry: string | null;
+export interface GreetingParts {
+  /** Which line this is: a new one fades in, while a countdown keeps its own and only its number moves. */
+  id: string;
+  before: string;
+  /** The countdown's number and its word ("10", "دقايق"); null for a greeting. */
+  count: { value: number; unit: string } | null;
+  middle: string;
+  name: string;
+  after: string;
+}
+
+interface Drawn { period: Period; id: string; line: Line; name: string }
+
+// Held for as long as the page is open, so a visit to another screen and back shows the same line.
+let drawn: Drawn | null = null;
+
+const readBags = (): Record<string, Bag> => {
+  try { return JSON.parse(localStorage.getItem(BAGS_KEY) ?? '{}') as Record<string, Bag>; } catch { return {}; }
+};
+
+/** The next line of this pile, remembered on the device so none repeats until all of them have been seen. */
+function drawLine(period: Period, now: Date): { id: string; line: Line } {
+  const { key, pool } = poolFor(GREETINGS, period, now);
+  const bags = readBags();
+  const bag = drawFrom(validBag(bags[key], pool.length), pool.length);
+  try { localStorage.setItem(BAGS_KEY, JSON.stringify({ ...bags, [key]: bag })); } catch { /* storage can be off: the line just isn't remembered */ }
+  return { id: `${key}:${bag.current}`, line: pool[bag.current] };
+}
+
+/** Keeps the name on the same line as the word before it ("يا" never ends a line on a phone). */
+const glued = (text: string) => text.replace(/ $/, '\u00a0');
+
+/** The line for this part of the day: a new one when the page opens or the part changes, and the same one until then. */
+function greetingFor(period: Period, names: readonly string[], now: Date): Drawn {
+  if (drawn?.period === period && names.includes(drawn.name)) return drawn;
+  const others = names.filter((n) => n !== drawn?.name);
+  const from = others.length ? others : names;
+  drawn = { period, ...drawLine(period, now), name: from[Math.floor(Math.random() * from.length)] };
+  return drawn;
 }
 
 /**
- * The header line. The phrase follows the real prayer times (not fixed clock hours), the day's numbers and the weather; when
- * it changes it fades out, swaps, and fades back in — and Hamed is greeted by another of his names each time (a guest only by
- * their own). The journal line, when shown, goes through the same single fade, so two changes close together can't leave it hidden.
+ * The header line: what the day has to say (`domain/dayLine`), or else a greeting that follows the prayer times; and in
+ * the quarter hour before a prayer, a countdown. A name
+ * chosen in the settings is the one used; otherwise Hamed is greeted by one of his names, a guest by their first name.
  */
-export function useGreeting(input: GreetingInput) {
-  const { isOwner, guestFirstName, now, glasses, focusMinutes, session, times, hijriDate, nextPrayer, weather, dailyHistory, todayKey, journalEntry } = input;
-  const names = isOwner ? OWNER_NAMES : [guestFirstName];
-  const [greetingName, setGreetingName] = useState(() => (isOwner ? persistedOwnerName : guestFirstName));
+export function useGreeting({ isOwner, guestFirstName, chosenName, now, times, facts = null }: {
+  isOwner: boolean; guestFirstName: string; chosenName?: string | null; now: Date; times: PrayerTimes | undefined; facts?: DayFacts | null;
+}): GreetingParts {
+  const names = chosenName ? [chosenName] : isOwner ? OWNER_NAMES : [guestFirstName];
+  const period = periodOf(times, now);
+  const greeting = greetingFor(period, names, now);
+  const countdown = prayerCountdown(times, now);
 
-  const build = (): GreetingParts => {
-    // A focus session only reaches `focusMinutes` on Done, so the running one is counted on top.
-    const sessionActive = session.mode === 'focus' && (session.running || session.overtime);
-    const sessionElapsedMin = sessionActive
-      ? Math.floor((session.overtime ? session.totalSecs + session.overtimeSeconds : session.totalSecs - session.timeLeft) / 60)
-      : 0;
-    const phase = getDayPhase(times, now);
-    const { text: before, achievement } = pickHeader({
-      achievement: getAchievement(glasses || 0, focusMinutes + sessionElapsedMin),
-      phase,
-      liveFocus: sessionActive
-        ? getLiveFocusLine({ elapsedMin: sessionElapsedMin, remainingMin: session.overtime ? 0 : session.timeLeft / 60, savedTodayMin: focusMinutes })
-        : null,
-      prayerImminent: !!nextPrayer && nextPrayer.name !== 'Fajr' && nextPrayer.remainingMinutes < 10,
-      occasion: getOccasionLine(times, hijriDate, now),
-      absence: getAbsenceLine(daysSinceActive(dailyHistory, todayKey), !glasses && focusMinutes === 0 && !session.running),
-      weekPattern: weekPatternOf(dailyHistory, now),
-      weather: getWeatherLine(weather, phase),
-      progress: getProgressLine(glasses || 0, focusMinutes + sessionElapsedMin, phase),
-      glasses: glasses || 0,
-      focusMinutes,
-      focusRunning: session.running,
-      isFriday: now.getDay() === 5,
-      now,
-    });
-    // Arabic calls by name: "… يا حامد".
-    return { before: byLang(before, `${before}يا `), name: greetingName.toUpperCase(), after: '', achievement };
-  };
-
-  const parts = build();
-  const [displayed, setDisplayed] = useState(parts);
-  const displayedRef = useRef(displayed);
-  displayedRef.current = displayed;
-  const [visible, setVisible] = useState(true);
-
-  const fadeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const key = `${parts.achievement?.kind ?? ''}|${parts.before}`;
-  const shownKeyRef = useRef<string>(journalEntry ?? key);
-  useEffect(() => {
-    const nextKey = journalEntry ?? key;
-    if (shownKeyRef.current === nextKey) return;
-    shownKeyRef.current = nextKey;
-
-    if (fadeTimeoutRef.current) clearTimeout(fadeTimeoutRef.current);
-    setVisible(false);
-    fadeTimeoutRef.current = setTimeout(() => {
-      const prev = displayedRef.current;
-      const changed = !journalEntry && !(prev.before === parts.before && prev.achievement?.kind === parts.achievement?.kind);
-      if (changed) {
-        const others = names.filter((n) => n.toUpperCase() !== prev.name);
-        const nextName = others.length ? others[Math.floor(Math.random() * others.length)] : prev.name;
-        if (isOwner) persistedOwnerName = nextName;
-        setGreetingName(nextName);
-        setDisplayed({ before: parts.before, name: nextName.toUpperCase(), after: '', achievement: parts.achievement });
-      }
-      setVisible(true);
-      fadeTimeoutRef.current = null;
-    }, 550);
-
-    return () => {
-      if (fadeTimeoutRef.current) clearTimeout(fadeTimeoutRef.current);
-    };
-  }, [journalEntry, key]);
-
-  return { displayed, visible };
+  if (countdown) {
+    const { before, unit, after } = countdownWords(countdown, byLang('en', 'ar'), now);
+    return { id: `prayer:${countdown.prayer}`, before, count: { value: countdown.minutes, unit }, middle: glued(after), name: greeting.name, after: '' };
+  }
+  const told = dayLine(facts, period);
+  const [before, after] = byLang(...(told?.line ?? greeting.line)).split('{name}');
+  return { id: told?.key ?? greeting.id, before: glued(before), count: null, middle: '', name: greeting.name, after };
 }

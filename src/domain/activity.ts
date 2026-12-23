@@ -1,7 +1,7 @@
 import type { TaskStatus } from '@/domain/work/types';
 
 /**
- * What a guest does in Haus, kept as a log Hamed can read (and the bot reports to Discord). Only a guest's own actions
+ * What a guest does in Haus, kept as a log Hamed can read . Only a guest's own actions
  * are written; firestore.rules lets an approved guest add an entry about themself and nobody else's, and only Hamed read it.
  */
 export type ActivityType = 'entered' | 'task_created' | 'task_status' | 'task_deleted' | 'comment' | 'step';
@@ -22,7 +22,7 @@ export interface ActivityEntry {
 /** The longest sentence an entry keeps (firestore.rules refuses a longer one). */
 export const MAX_ACTIVITY_TEXT = 240;
 const clip = (text: string, max = 80) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
-// Kept in English (they are stored, and the bot reads them); `activityShown` words them for the screen.
+// Kept in English (they are stored); `activityShown` words them for the screen.
 const STATUS_WORDS: Record<TaskStatus, string> = { todo: 'To do', doing: 'Doing', hold: 'On hold', done: 'Done', dropped: 'Dropped' };
 const titled = (title: string) => `“${clip(title.trim() || 'Untitled')}”`;
 

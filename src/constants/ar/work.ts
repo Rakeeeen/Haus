@@ -22,7 +22,7 @@ export const WORK = {
   'Open or close': 'افتح أو اقفل', Callout: 'مربع مهم', 'A box with an icon': 'مربع بأيقونة للكلام المهم', Highlight: 'هايلايت', 'Text color': 'لون الكلام', 'No color': 'من غير لون',
   Purple: 'بنفسجي', Gray: 'رمادي', Brown: 'بني', Orange: 'برتقالي', Green: 'أخضر', Blue: 'أزرق', Pink: 'وردي', Red: 'أحمر',
   Share: 'مشاركة', 'Can read': 'يقرا', 'Can comment': 'يعلّق', 'Can edit': 'يعدّل', 'Read only': 'قراية بس', 'Google email': 'إيميل جوجل', Invite: 'اعزم',
-  'They sign in with that Google e-mail and see this page and what is inside it, nothing else.': 'هيدخل بإيميل جوجل ده ويشوف الصفحة دي واللي جواها بس، ومش هيشوف أي حاجة تانية.',
+  'They sign in with that Google e-mail and see this page and what is inside it, nothing else. Send them the link.': 'هيدخل بإيميل جوجل ده ويشوف الصفحة دي واللي جواها بس، ومش هيشوف أي حاجة تانية. ابعتله اللينك.',
   Comment: 'علّق', 'Add a comment': 'ضيف تعليق', 'Open the comment': 'افتح التعليق', 'Comments on words that have changed': 'تعليقات على كلام اتغيّر', 'What they may do': 'يقدر يعمل إيه', 'Link copied': 'اللينك اتنسخ', 'Copy the page link': 'انسخ لينك الصفحة', "Couldn't post the comment.": 'التعليق ما اتبعتش.',
   Divider: 'فاصل', 'A line across the page': 'خط بعرض الصفحة', 'Rows and columns': 'صفوف وعواميد', People: 'الأشخاص', Nature: 'الطبيعة', Food: 'الأكل', Activity: 'الرياضة واللعب', Travel: 'السفر والأماكن', Objects: 'الحاجات', Work: 'الشغل', Symbols: 'الرموز', Brands: 'البراندات',
   'Search icons': 'دوّر على أيقونة', 'Full width': 'بعرض الشاشة', 'Delete {title}': 'امسح {title}',
@@ -37,7 +37,7 @@ export const WORK = {
   // tasks
   'Heading {n}': 'عنوان {n}', 'Block — {day}': 'البلوك — {day}',
   "Block — today's": 'البلوك — النهاردة', 'The calendar has no blocks that day yet.': 'الكالندر لسه مفيهوش بلوكات اليوم ده.', 'Blocks appear here once the bot has read your calendar.': 'البلوكات بتظهر هنا لما البوت يقرا الكالندر.', Block: 'البلوك', 'No block': 'من غير بلوك',
-  '{n} tasks': '{n} تاسكات', 'Calendar last read': 'آخر قراية للكالندر', '. Check that the Mac and the bot are on.': '. اتأكد إن الماك والبوت شغالين.', 'Mark as not done': 'رجّعها مفتوحة',
+  '{n} tasks': '{n} تاسكات', 'Calendar last read': 'آخر قراية للكالندر', '. The calendar isn’t being read right now.': '. الكالندر مش بيتقري دلوقتي.', 'Mark as not done': 'رجّعها مفتوحة',
   'On the timer': 'على التايمر', 'Start focus': 'ابدأ تركيز', 'Use for the next session': 'خليها للجلسة الجاية', 'Move the timer here': 'انقل التايمر هنا',
   'Give the task a title': 'اكتب عنوان للتاسك', 'Task #{n}': 'تاسك #{n}', 'What needs doing?': 'إيه المطلوب؟', For: 'لمين', Description: 'التفاصيل', 'Details, links, notes…': 'تفاصيل، لينكات، ملاحظات…',
   Comments: 'التعليقات', 'No comments yet.': 'لسه مفيش تعليقات.', 'Add a comment…': 'اكتب تعليق…', Post: 'ابعت', 'Add task': 'ضيف تاسك', 'Nothing here.': 'مفيش حاجة هنا.', Task: 'التاسك',

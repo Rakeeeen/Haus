@@ -1,3 +1,4 @@
+import { drawFrom, validBag as validPile, type Bag } from '@/domain/shuffleBag';
 import { isFor } from '@/domain/work/sharing';
 import { dayKey } from '@/domain/work/tasks';
 import type { Task } from '@/domain/work/types';
@@ -56,44 +57,18 @@ export const CHEERS: readonly string[] = [
   "Everything's finished. The universe nods quietly.",
 ];
 
-/**
- * A shuffled pile of the sentences: each one shows once before any shows again, and after the last the pile is shuffled
- * afresh (never starting with the one just shown). `remaining` is what is left in the pile, `current` what is shown now.
- */
-export interface CheerBag {
-  remaining: number[];
-  current: number;
+/** The pile the sentences are drawn from (`domain/shuffleBag`), so each shows once before any shows again. */
+export interface CheerBag extends Bag {
   /** The finish the current sentence was drawn for (see `cheerMoment`); missing on a pile saved before it was kept. */
   moment?: string;
 }
 
-const shuffled = (n: number, random: () => number): number[] => {
-  const order = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
-};
-
 /** The next sentence: pulls from the pile, reshuffling it first when it has run out. */
-export function drawCheer(bag: CheerBag | null, random: () => number = Math.random, count: number = CHEERS.length): CheerBag {
-  let remaining = bag?.remaining ?? [];
-  if (remaining.length === 0) {
-    remaining = shuffled(count, random);
-    // The same sentence twice in a row, across a reshuffle, would look like nothing changed.
-    if (bag && remaining.length > 1 && remaining[0] === bag.current) [remaining[0], remaining[remaining.length - 1]] = [remaining[remaining.length - 1], remaining[0]];
-  }
-  const [current, ...rest] = remaining;
-  return { remaining: rest, current };
-}
+export const drawCheer = (bag: CheerBag | null, random: () => number = Math.random, count: number = CHEERS.length): CheerBag =>
+  drawFrom(bag, count, random);
 
-/** A pile read back from storage, or null if it isn't one this list can use (a shorter list, a damaged value). */
-export function validBag(value: unknown, count: number = CHEERS.length): CheerBag | null {
-  const bag = value as Partial<CheerBag> | null;
-  const ok = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < count;
-  return bag && ok(bag.current) && Array.isArray(bag.remaining) && bag.remaining.every(ok) ? (bag as CheerBag) : null;
-}
+/** A pile read back from storage, or null if it isn't one this list can use. */
+export const validBag = (value: unknown, count: number = CHEERS.length): CheerBag | null => validPile(value, count);
 
 /**
  * Names one "all done": the day, and the last thing finished (of this person's tasks, or of everyone's without `forMe`).

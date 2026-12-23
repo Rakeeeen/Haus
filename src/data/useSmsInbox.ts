@@ -13,9 +13,10 @@ const failed = (error: unknown) => console.error('Bank message sync error:', err
 /** The bank messages waiting to be confirmed, live. The same message sent twice shows, and goes, as one. */
 export function useSmsInbox() {
   const [all, setAll] = useState<PendingSms[]>([]);
+  const [ready, setReady] = useState(false);
   useEffect(() => watchQuery(
     COL, collection(db, COL),
-    (snap) => setAll(snap.docs.map((d) => ({ id: d.id, text: String(d.data().text ?? '') }))),
+    (snap) => { setAll(snap.docs.map((d) => ({ id: d.id, text: String(d.data().text ?? '') }))); setReady(true); },
     failed,
   ), []);
   const latest = useRef(all);
@@ -28,5 +29,5 @@ export function useSmsInbox() {
   }, []);
   const put = useCallback((item: PendingSms) => void setDoc(doc(db, COL, item.id), { text: item.text }).catch(failed), []);
 
-  return { items: all.filter((x, i) => all.findIndex((y) => smsKey(y.text) === smsKey(x.text)) === i), drop, put };
+  return { items: all.filter((x, i) => all.findIndex((y) => smsKey(y.text) === smsKey(x.text)) === i), drop, put, ready };
 }

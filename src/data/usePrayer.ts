@@ -1,20 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import type { PrayerTimes } from '@/domain/devotion/prayer';
-import type { HijriDate } from '@/domain/devotion/occasion';
 
-/** Today's prayer times and hijri date, from the Aladhan API (Cairo coordinates, method 5), kept in localStorage between visits. */
+/** Today's prayer times, from the Aladhan API (Cairo coordinates, method 5), kept in localStorage between visits. */
 export interface PrayerData {
   times: PrayerTimes;
-  /** "9 جمادى الأولى 1448 هـ" */
-  hijri: string;
-  hijriDate: HijriDate | null;
   /** The first answer for today has not arrived yet (what is shown is yesterday's, or nothing). */
   loading: boolean;
 }
 
 const TIMES_KEY = 'prayer_times';
-const HIJRI_KEY = 'prayer_hijri';
-const HIJRI_PARTS_KEY = 'prayer_hijri_parts';
 const FETCHED_ON_KEY = 'prayer_fetched_on';
 const API = 'https://api.aladhan.com/v1/timings';
 const LATITUDE = 31.0379;
@@ -36,11 +30,9 @@ function readJson<T>(key: string, fallback: T): T {
 
 function readStored(): PrayerData {
   // No browser (a build step, a test in plain node): nothing saved, nothing yet.
-  if (typeof localStorage === 'undefined') return { times: {}, hijri: '', hijriDate: null, loading: true };
+  if (typeof localStorage === 'undefined') return { times: {}, loading: true };
   return {
     times: readJson<PrayerTimes>(TIMES_KEY, {}),
-    hijri: localStorage.getItem(HIJRI_KEY) || '',
-    hijriDate: readJson<HijriDate | null>(HIJRI_PARTS_KEY, null),
     loading: localStorage.getItem(FETCHED_ON_KEY) !== today(),
   };
 }
@@ -71,15 +63,10 @@ async function load(): Promise<void> {
     const response = await fetch(`${API}/${date}?latitude=${LATITUDE}&longitude=${LONGITUDE}&method=${CALCULATION_METHOD}`);
     const body = await response.json();
     if (body.code !== 200) return;
-    const { timings, date: day } = body.data;
-    const hijri = `${day.hijri.day} ${day.hijri.month.ar} ${day.hijri.year} هـ`;
-    const parts = { day: Number(day.hijri.day), month: Number(day.hijri.month.number) };
-    const hijriDate = Number.isFinite(parts.day) && Number.isFinite(parts.month) ? parts : store.snapshot.hijriDate;
+    const { timings } = body.data;
     localStorage.setItem(TIMES_KEY, JSON.stringify(timings));
-    localStorage.setItem(HIJRI_KEY, hijri);
-    if (hijriDate) localStorage.setItem(HIJRI_PARTS_KEY, JSON.stringify(hijriDate));
     localStorage.setItem(FETCHED_ON_KEY, today());
-    publish({ times: timings, hijri, hijriDate, loading: false });
+    publish({ times: timings, loading: false });
   } catch (error) {
     console.error('Failed to fetch prayer times', error);
   } finally {
@@ -103,7 +90,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Today's prayer times and hijri date (the same value everywhere; see above). */
+/** Today's prayer times (the same value everywhere; see above). */
 export function usePrayer(): PrayerData {
   return useSyncExternalStore(subscribe, () => store.snapshot);
 }

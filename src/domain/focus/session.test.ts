@@ -47,7 +47,7 @@ describe('timer states', () => {
     expect(newSessionTimer(25)).toEqual({ ...idleTimer(25), running: true });
   });
   it('a break is its own length, running', () => {
-    expect(breakTimer(5)).toEqual({ timeLeft: 300, overtime: 0, isOvertime: false, running: true, mode: 'break' });
+    expect(breakTimer(5)).toEqual({ timeLeft: 300, overtime: 0, isOvertime: false, running: true, mode: 'break', breakMinutes: 5 });
   });
 });
 

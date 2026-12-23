@@ -1,5 +1,5 @@
 /**
- * The Mac app (`desktop/`, Tauri) shows this same site in its own window and adds what only an app can do: the menu bar
+ * The Mac app (`desktop/`, Tauri) shows this same site in its own window and adds what only an app can do:
  * mark, signing in through the browser, Touch ID. Inside the app, Tauri puts `window.__TAURI__` on the page; anywhere else
  * (a browser, the phone) it isn't there, `isDesktopApp()` is false and nothing here is called.
  *
@@ -11,6 +11,19 @@ interface TauriGlobal {
 }
 
 const tauri = (): TauriGlobal | undefined => (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
+
+/** Whether the Mac app's window has no title bar of its own (its buttons lie over the page's top left); older ones do. */
+export const hasOverlayTitleBar = (): boolean => (window as unknown as { __hausOverlay?: boolean }).__hausOverlay === true;
+
+/**
+ * Tells the app whether the page draws a pointer of its own, so the app keeps the Mac's out of sight. Once it has taken that
+ * on, the page stops hiding the arrow itself (global.css); an older app doesn't answer, and the page goes on doing it.
+ */
+export const setOwnPointer = (own: boolean): void => {
+  desktopCall('set_own_pointer', { own })
+    .then(() => { document.documentElement.toggleAttribute('data-app-pointer', own); })
+    .catch(() => {});
+};
 
 /** Whether this page is running inside the Mac app. */
 export const isDesktopApp = (): boolean => typeof window !== 'undefined' && typeof tauri()?.core?.invoke === 'function';
@@ -38,4 +51,10 @@ export function onDesktopEvent<T>(name: string, listener: (detail: T) => void): 
 }
 
 /** Where the Mac app is downloaded from: the newest release of the repository on GitHub (`desktop/`, built by hand). */
+/** Closes the Mac app's window (it waits in the Dock); nothing in a browser, whose own ⌘W does that. */
+export function closeWindow(): void {
+  const shell = tauri() as unknown as { window?: { getCurrentWindow?: () => { close: () => Promise<void> } } } | undefined;
+  void shell?.window?.getCurrentWindow?.().close().catch(() => {});
+}
+
 export const MAC_APP_DOWNLOAD_URL = 'https://github.com/Rakeeeen/Haus/releases/latest/download/Haus.dmg';

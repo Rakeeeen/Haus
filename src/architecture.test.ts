@@ -21,7 +21,6 @@ const MAX_LINES = 400;
 const KNOWN_EXCEPTIONS = new Set<string>([
   'ui-imports-props-only: ui/DatePicker.tsx → @/domain/work/tasks',
   'ui-imports-props-only: ui/PageHeader.tsx → @/domain/work/text',
-  'ui-imports-props-only: ui/PixelWallClock.tsx → @/domain/clock',
   'ui-imports-props-only: ui/TimePicker.tsx → @/domain/clock',
 ]);
 
@@ -97,7 +96,6 @@ function importBreaks(): string[] {
 
       if (spec.startsWith('../')) broke('use-the-@-alias');
       if (/^@?firebase(\/|$)/.test(spec) && layer !== 'data') broke('only-data-talks-to-firebase');
-      if (spec.startsWith('@hugeicons/') && file.path !== 'ui/icons.tsx') broke('only-ui-icons-imports-hugeicons');
       if (target === 'app' && layer !== 'app') broke('nothing-imports-the-app-shell');
 
       if (layer === 'domain' && (['features', 'ui', 'data', 'shared', 'app'].includes(target ?? '') || spec === 'react')) {

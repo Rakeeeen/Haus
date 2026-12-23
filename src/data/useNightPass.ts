@@ -11,7 +11,7 @@ const MINUTE_MS = 30_000;
  * The focus night, between Isha and Fajr. Focus is closed then, but it can be opened on purpose (`openNight`, remembered on this
  * device until that night ends); a session run in it counts on the slot of the day that closed (`dayIndex`), shows in the day's
  * figures all night, and is moved to that day's history at Fajr (`closeFocusNight`). `nightOf` holds that day for as long as such a
- * session is on the timer: the Isha save leaves it alone and the checkpoint carries it to other devices and the bot.
+ * session is on the timer: the Isha save leaves it alone and the checkpoint carries it to other devices.
  */
 export function useNightPass() {
   const { times } = usePrayer();

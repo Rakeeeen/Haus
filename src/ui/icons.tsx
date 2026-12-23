@@ -1,108 +1,85 @@
 /**
- * The single source for every plain UI icon in the app (play, pause, plus, log out…) — one
- * library (Hugeicons), given a light touch of the hand-drawn style: round, blunt ends and joins. The
- * touch is kept light on purpose: these are controls, read at a glance. They carry no SVG filter: a
- * filter has to be computed whenever the icon is drawn again, and in some browsers that shows as a
- * dark flash. The bigger, characterful icons (the sections, the dock's
- * arrow, sign-in, banks and buckets) are fully hand-drawn instead, in ui/Sketch.tsx.
- * Features import icons from here, never from '@hugeicons/*' directly — that's what makes the
- * library, the stroke width and the line ends each a one-line edit (ICON_STROKE_WIDTH /
- * ICON_STROKE_LINECAP / ICON_STROKE_LINEJOIN below) instead of a find-and-replace across every
- * screen.
+ * The single source for every plain UI icon in the app (play, plus, bold…): drawn in the same hand as the big ones
+ * (scripts/illustrations/plain.py → plainIcons.data.ts), one ink line with no paper and no boil, because these are controls,
+ * read at a glance. They take the text colour. The bigger, characterful icons (the sections, the dock's arrow, sign-in,
+ * banks and buckets) are in ui/Sketch.tsx. Features import icons from here; a new one is drawn in plain.py first.
  *
- * Exceptions (not built through createIcon, but still import these same constants rather than
- * hardcoding their own): the Pomodoro focus ring (scales with its own
- * size), the growth chart's lines, and the wordmark.
+ * The three stroke constants below are for the drawings that are still strokes (the focus ring, the growth chart's lines,
+ * the month's fingerprint, the cursor): they take them from here rather than hardcoding their own.
  */
 import React from 'react';
-import {
-  Refresh01Icon, Undo02Icon, PlusSignIcon, ArrowLeft01Icon, ArrowRight01Icon, Sun01Icon, Moon01Icon, Camera01Icon, MoreVerticalIcon, Logout04Icon, Money01Icon, Delete02Icon, PencilEdit01Icon, PlayIcon, PauseIcon, Login03Icon, ArrowDown01Icon, UserGroupIcon, Search01Icon, Cancel01Icon, ComputerArrowDownIcon, ComputerIcon, TextIcon, TextBoldIcon, TextItalicIcon, TextStrikethroughIcon, Heading01Icon, Heading02Icon, Heading03Icon, LeftToRightListBulletIcon, LeftToRightListNumberIcon, RightToLeftListBulletIcon, RightToLeftListNumberIcon, CheckListIcon, QuoteDownIcon, SourceCodeIcon, MinusSignIcon, Table01Icon, File01Icon, MoreHorizontalIcon, SmileIcon, InformationCircleIcon, HighlighterIcon, ColorsIcon, Comment01Icon, ArrowUp02Icon, Link01Icon, DragDropVerticalIcon, Exchange01Icon,
-} from '@hugeicons/core-free-icons';
+import * as drawn from '@/ui/plainIcons.data';
 
-/** Every plain icon is built from these three constants. Change one here and it changes
- *  everywhere, including the exceptions listed above, which import these same constants
- *  instead of hardcoding their own numbers/keywords. */
 export const ICON_STROKE_WIDTH = 2;
 export const ICON_STROKE_LINECAP = 'round' as const;
 export const ICON_STROKE_LINEJOIN = 'round' as const;
-
-type HugeIconData = [string, Record<string, unknown>][];
 
 interface IconProps {
   size?: number;
   className?: string;
 }
 
-/** Renders a Hugeicons path set with the system's line ends. */
-function createIcon(data: HugeIconData, displayName: string) {
+function createIcon(paths: readonly string[], displayName: string) {
   const Icon: React.FC<IconProps> = ({ size = 24, className }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-      {data.map(([tag, attrs], i) =>
-        React.createElement(tag, {
-          ...attrs,
-          key: i,
-          stroke: attrs.stroke ? 'currentColor' : undefined,
-          strokeWidth: ICON_STROKE_WIDTH,
-          strokeLinecap: ICON_STROKE_LINECAP,
-          strokeLinejoin: ICON_STROKE_LINEJOIN,
-        })
-      )}
+    <svg width={size} height={size} viewBox="0 0 1000 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={className}>
+      {paths.map((d, i) => <path key={i} d={d} />) /* audit-disable-line index-key -- a drawing's strokes never move */}
     </svg>
   );
   Icon.displayName = `Icon(${displayName})`;
   return Icon;
 }
 
-export const IconRotateCcw = createIcon(Refresh01Icon as HugeIconData, 'RotateCcw');
-export const IconUndo2 = createIcon(Undo02Icon as HugeIconData, 'Undo2');
-export const IconPlus = createIcon(PlusSignIcon as HugeIconData, 'Plus');
-export const IconArrowLeft = createIcon(ArrowLeft01Icon as HugeIconData, 'ArrowLeft');
-export const IconChevronRight = createIcon(ArrowRight01Icon as HugeIconData, 'ChevronRight');
-export const IconSun = createIcon(Sun01Icon as HugeIconData, 'Sun');
-export const IconMoon = createIcon(Moon01Icon as HugeIconData, 'Moon');
-export const IconSystem = createIcon(ComputerIcon as HugeIconData, 'System');
-export const IconCamera = createIcon(Camera01Icon as HugeIconData, 'Camera');
-export const IconMoreVertical = createIcon(MoreVerticalIcon as HugeIconData, 'MoreVertical');
-export const IconLogOut = createIcon(Logout04Icon as HugeIconData, 'LogOut');
-export const IconInstallMac = createIcon(ComputerArrowDownIcon as HugeIconData, 'InstallMac');
-export const IconBanknote = createIcon(Money01Icon as HugeIconData, 'Banknote');
-export const IconTrash2 = createIcon(Delete02Icon as HugeIconData, 'Trash2');
-export const IconPencil = createIcon(PencilEdit01Icon as HugeIconData, 'Pencil');
-export const IconPlay = createIcon(PlayIcon as HugeIconData, 'Play');
-export const IconPause = createIcon(PauseIcon as HugeIconData, 'Pause');
-export const IconLogin = createIcon(Login03Icon as HugeIconData, 'Login');
-export const IconUsers = createIcon(UserGroupIcon as HugeIconData, 'Users');
-export const IconChevronDown = createIcon(ArrowDown01Icon as HugeIconData, 'ChevronDown');
-export const IconSearch = createIcon(Search01Icon as HugeIconData, 'Search');
-export const IconClose = createIcon(Cancel01Icon as HugeIconData, 'Close');
+export const IconRotateCcw = createIcon(drawn.RotateCcw, 'RotateCcw');
+export const IconUndo2 = createIcon(drawn.Undo2, 'Undo2');
+export const IconPlus = createIcon(drawn.Plus, 'Plus');
+export const IconArrowLeft = createIcon(drawn.ArrowLeft, 'ArrowLeft');
+export const IconChevronRight = createIcon(drawn.ChevronRight, 'ChevronRight');
+export const IconSun = createIcon(drawn.Sun, 'Sun');
+export const IconMoon = createIcon(drawn.Moon, 'Moon');
+export const IconSystem = createIcon(drawn.System, 'System');
+export const IconBell = createIcon(drawn.Bell, 'Bell');
+export const IconBellFilled = createIcon(drawn.BellFilled, 'BellFilled');
+export const IconWaterDrop = createIcon(drawn.WaterDrop, 'WaterDrop');
+export const IconPerson = createIcon(drawn.Person, 'Person');
+export const IconPeople = createIcon(drawn.People, 'People');
+export const IconKeyboard = createIcon(drawn.Keyboard, 'Keyboard');
+export const IconSnow = createIcon(drawn.Snow, 'Snow');
+export const IconBanknote = createIcon(drawn.Banknote, 'Banknote');
+export const IconTrash2 = createIcon(drawn.Trash2, 'Trash2');
+export const IconPencil = createIcon(drawn.Pencil, 'Pencil');
+export const IconPlay = createIcon(drawn.Play, 'Play');
+export const IconLogin = createIcon(drawn.Login, 'Login');
+export const IconChevronDown = createIcon(drawn.ChevronDown, 'ChevronDown');
+export const IconSearch = createIcon(drawn.Search, 'Search');
+export const IconClose = createIcon(drawn.Close, 'Close');
 
 // A note's page: what the toolbar and the "/" menu offer. The lists come in both directions; the page picks the one it reads in.
-export const IconText = createIcon(TextIcon as HugeIconData, 'Text');
-export const IconBold = createIcon(TextBoldIcon as HugeIconData, 'Bold');
-export const IconItalic = createIcon(TextItalicIcon as HugeIconData, 'Italic');
-export const IconStrike = createIcon(TextStrikethroughIcon as HugeIconData, 'Strike');
-export const IconHeading1 = createIcon(Heading01Icon as HugeIconData, 'Heading1');
-export const IconHeading2 = createIcon(Heading02Icon as HugeIconData, 'Heading2');
-export const IconHeading3 = createIcon(Heading03Icon as HugeIconData, 'Heading3');
-export const IconListBullet = createIcon(LeftToRightListBulletIcon as HugeIconData, 'ListBullet');
-export const IconListNumber = createIcon(LeftToRightListNumberIcon as HugeIconData, 'ListNumber');
-export const IconListBulletRtl = createIcon(RightToLeftListBulletIcon as HugeIconData, 'ListBulletRtl');
-export const IconListNumberRtl = createIcon(RightToLeftListNumberIcon as HugeIconData, 'ListNumberRtl');
-export const IconChecklist = createIcon(CheckListIcon as HugeIconData, 'Checklist');
-export const IconQuote = createIcon(QuoteDownIcon as HugeIconData, 'Quote');
-export const IconCode = createIcon(SourceCodeIcon as HugeIconData, 'Code');
-export const IconDivider = createIcon(MinusSignIcon as HugeIconData, 'Divider');
-export const IconComment = createIcon(Comment01Icon as HugeIconData, 'Comment');
-export const IconArrowUp = createIcon(ArrowUp02Icon as HugeIconData, 'ArrowUp');
-export const IconLink = createIcon(Link01Icon as HugeIconData, 'Link');
-export const IconDrag = createIcon(DragDropVerticalIcon as HugeIconData, 'Drag');
-export const IconTurnInto = createIcon(Exchange01Icon as HugeIconData, 'TurnInto');
-export const IconToggle = createIcon(ArrowRight01Icon as HugeIconData, 'Toggle');
-export const IconToggleRtl = createIcon(ArrowLeft01Icon as HugeIconData, 'ToggleRtl');
-export const IconCallout = createIcon(InformationCircleIcon as HugeIconData, 'Callout');
-export const IconHighlight = createIcon(HighlighterIcon as HugeIconData, 'Highlight');
-export const IconColors = createIcon(ColorsIcon as HugeIconData, 'Colors');
-export const IconTable = createIcon(Table01Icon as HugeIconData, 'Table');
-export const IconPage = createIcon(File01Icon as HugeIconData, 'Page');
-export const IconMoreHorizontal = createIcon(MoreHorizontalIcon as HugeIconData, 'MoreHorizontal');
-export const IconSmile = createIcon(SmileIcon as HugeIconData, 'Smile');
+export const IconText = createIcon(drawn.Text, 'Text');
+export const IconBold = createIcon(drawn.Bold, 'Bold');
+export const IconItalic = createIcon(drawn.Italic, 'Italic');
+export const IconStrike = createIcon(drawn.Strike, 'Strike');
+export const IconHeading1 = createIcon(drawn.Heading1, 'Heading1');
+export const IconHeading2 = createIcon(drawn.Heading2, 'Heading2');
+export const IconHeading3 = createIcon(drawn.Heading3, 'Heading3');
+export const IconListBullet = createIcon(drawn.ListBullet, 'ListBullet');
+export const IconListNumber = createIcon(drawn.ListNumber, 'ListNumber');
+export const IconListBulletRtl = createIcon(drawn.ListBulletRtl, 'ListBulletRtl');
+export const IconListNumberRtl = createIcon(drawn.ListNumberRtl, 'ListNumberRtl');
+export const IconChecklist = createIcon(drawn.Checklist, 'Checklist');
+export const IconQuote = createIcon(drawn.Quote, 'Quote');
+export const IconCode = createIcon(drawn.Code, 'Code');
+export const IconDivider = createIcon(drawn.Divider, 'Divider');
+export const IconComment = createIcon(drawn.Comment, 'Comment');
+export const IconArrowUp = createIcon(drawn.ArrowUp, 'ArrowUp');
+export const IconLink = createIcon(drawn.Link, 'Link');
+export const IconDrag = createIcon(drawn.Drag, 'Drag');
+export const IconTurnInto = createIcon(drawn.TurnInto, 'TurnInto');
+export const IconToggle = createIcon(drawn.Toggle, 'Toggle');
+export const IconToggleRtl = createIcon(drawn.ToggleRtl, 'ToggleRtl');
+export const IconCallout = createIcon(drawn.Callout, 'Callout');
+export const IconHighlight = createIcon(drawn.Highlight, 'Highlight');
+export const IconColors = createIcon(drawn.Colors, 'Colors');
+export const IconTable = createIcon(drawn.Table, 'Table');
+export const IconPage = createIcon(drawn.Page, 'Page');
+export const IconMoreHorizontal = createIcon(drawn.MoreHorizontal, 'MoreHorizontal');
+export const IconSmile = createIcon(drawn.Smile, 'Smile');

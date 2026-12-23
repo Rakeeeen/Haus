@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { FinanceBanks } from '@/domain/finance/types';
 import type { BucketIcon } from '@/domain/finance/buckets';
 import { formatEGP } from '@/domain/finance/money';
-import { ICON_STROKE_LINECAP, ICON_STROKE_WIDTH } from '@/ui/icons';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import {
   AHLY_MAIN_ICON, AHLY_MEEZA_ICON, BANQUE_MISR_ICON, BASMALA_ICON, BUCKET_BOOK_ICON, BUCKET_CAR_ICON, BUCKET_GIFT_ICON,
@@ -13,7 +12,7 @@ import { tr } from '@/lib/i18n';
 
 /**
  * Purely presentational pieces for the Finance screen: the hand-drawn bank/bucket
- * icons, the privacy-blur value mask, and the flash-on-change animated
+ * icons, and the flash-on-change animated
  * number. No app state — just props in, SVG/markup out.
  */
 
@@ -39,49 +38,6 @@ const AhlyMeezaVector = sketchVector(AHLY_MEEZA_ICON.frames);    // the card
 const BanqueMisrVector = sketchVector(BANQUE_MISR_ICON.frames);  // pyramid
 
 // Animated price number — flashes green/red on change
-// Spinning vector that hides the value until hover
-/** `align="end"` draws the mask against the right edge, for amounts that sit flush right. */
-export const MaskedValue: React.FC<{ children: React.ReactNode; className?: string; disabled?: boolean; align?: 'start' | 'end' }> = ({ children, className = '', disabled = false, align = 'start' }) => {
-  const [revealed, setRevealed] = useState(false);
-  if (disabled) return <span className={className}>{children}</span>;
-  return (
-    <span
-      className={`relative inline-block cursor-pointer select-none ${className}`}
-      onMouseEnter={() => setRevealed(true)}
-      onMouseLeave={() => setRevealed(false)}
-    >
-      {/* Spinning asterisk mask — positioned absolute so container = value width */}
-      <span
-        className={`absolute inset-0 flex items-center transition-opacity duration-200 ${align === 'end' ? 'justify-end' : 'justify-start'}`}
-        style={{ opacity: revealed ? 0 : 1, pointerEvents: 'none' }}
-        aria-hidden
-      >
-        <svg width="2.2em" height="0.8em" viewBox="0 0 44 14" fill="none">
-          <style>{`@keyframes mvr{to{transform:rotate(360deg)}}@keyframes mvrr{to{transform:rotate(-360deg)}}`}</style>
-          {[0,1,2].map(i => {
-            const cx = 7 + i * 15;
-            const cy = 7;
-            const r = 4;
-            const anim = i === 1 ? 'mvrr' : 'mvr';
-            const dur = 2 + i * 0.5;
-            return (
-              <g key={i} style={{ animation: `${anim} ${dur}s linear infinite`, animationPlayState: revealed ? 'paused' : 'running', transformOrigin: `${cx}px ${cy}px`, opacity: 0.25 + i * 0.2 }}>
-                <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-                <line x1={cx - r * 0.5} y1={cy - r * 0.866} x2={cx + r * 0.5} y2={cy + r * 0.866} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-                <line x1={cx + r * 0.5} y1={cy - r * 0.866} x2={cx - r * 0.5} y2={cy + r * 0.866} stroke="currentColor" strokeWidth={ICON_STROKE_WIDTH} strokeLinecap={ICON_STROKE_LINECAP} />
-              </g>
-            );
-          })}
-        </svg>
-      </span>
-      {/* Value — invisible but holds layout width */}
-      <span className="transition-opacity duration-200" style={{ opacity: revealed ? 1 : 0 }}>
-        {children}
-      </span>
-    </span>
-  );
-};
-
 export const AnimatedValue: React.FC<{ value: number; className?: string }> = ({ value, className = '' }) => {
   const prevRef = useRef(value);
   const [flash, setFlash] = useState<'up' | 'down' | null>(null);
