@@ -11,6 +11,10 @@ Messages go the way the team writes: a chat gets the day's date once ("Wed 23 De
 thread. That is the updates channel, and the Haus app's chat with each person (their new and late tasks, naming them so that
 Slack notifies them).
 
+With Hamed's own token (`SLACK_USER_TOKEN`), the private messages that are his (a task he gave, and the late-task ones) go from
+his account into his chat with the person, under the same date thread. A task a project's admin gave still comes from the app,
+as does everything when the token is missing or refused.
+
 ## Setting it up, once
 
 ### 1. The Slack app (Hamed, about ten clicks)
@@ -26,6 +30,11 @@ Slack notifies them).
    refused (`messages_tab_disabled` in the Worker's log), while the channel lines still go.
 8. In Slack: make a channel `haus-updates`. In it type `/invite @Haus` and send.
 9. Click the channel's name at the top → at the very bottom of the window is **Channel ID** (starts `C`). Copy it.
+
+To have private messages come from Hamed's account: same page, **OAuth & Permissions** → **Scopes** → **User Token Scopes**
+→ add `chat:write` and `im:write` → scroll up → **Reinstall to Workspace** → **Allow**. The **User OAuth Token** that now
+shows, starting `xoxp-`, writes as him: copy it and give it to Cloudflare only, never to anyone, Claude included
+(`npx wrangler secret put SLACK_USER_TOKEN`, step 3).
 
 ### 2. Signing in to Cloudflare (Hamed, one click)
 

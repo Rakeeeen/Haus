@@ -18,7 +18,7 @@ function pretend(docs = {}) {
         list: async (collection) => Object.entries(docs).filter(([p]) => p.startsWith(`${collection}/`)).map(([p, d]) => ({ id: p.split('/')[1], ...d })),
         set: vi.fn(async (path, value) => { docs[path] = value; }),
       },
-      slack: { dm: async (email, textFor) => (sent.push({ to: email, text: textFor('<@U1>') }), true), post: async (channel, text) => sent.push({ to: channel, text }) },
+      slack: { dm: async (email, textFor, how) => (sent.push({ to: email, text: textFor('<@U1>'), how }), true), post: async (channel, text) => sent.push({ to: channel, text }) },
       calendar: async () => [{ id: 'e1', summary: 'Meet', start: { dateTime: '2026-12-23T10:00:00Z' }, end: { dateTime: '2026-12-23T11:00:00Z' } }],
     },
   };
@@ -33,6 +33,13 @@ describe('a task event', () => {
     expect(sent.map((m) => m.to)).toEqual(['sara@x.test', 'C1']);
     expect(sent[0].text).toContain('المشروع: Brand · الميعاد: 2026-12-25');
     expect(sent[1].text).toContain('*Hamed* ضاف تاسك');
+    expect(sent[0].how).toEqual({ fromOwner: true });
+  });
+
+  it('writes in the owner’s name only what he gave himself', async () => {
+    const { deps, sent } = pretend({ ...docs(), 'members/omar@x.test': { active: true }, 'guest_profiles/omar': { email: 'omar@x.test', name: 'Omar' } });
+    await taskEvent(deps, { uid: 'omar', email: 'omar@x.test' }, { taskId: 't' });
+    expect(sent.every((m) => !m.how?.fromOwner)).toBe(true);
   });
 
   it('says only what changed, and nothing for a title edit or an outsider', async () => {
@@ -76,29 +83,50 @@ describe('on the minute', () => {
   });
 });
 
+/** A pretend Slack on the wire: who wrote what, where, and under which message. The token 'me' is the owner's. */
+function wire(refuse = []) {
+  const posted = [];
+  const saved = {};
+  const answer = (body) => ({ json: async () => body });
+  const fetchImpl = async (url, { headers, body }) => {
+    const method = url.split('/').pop();
+    const by = headers.Authorization.slice('Bearer '.length);
+    if (refuse.includes(`${by}:${method}`)) return answer({ ok: false, error: 'token_revoked' });
+    if (method === 'users.lookupByEmail') return answer({ ok: true, user: { id: 'U7' } });
+    if (method === 'auth.test') return answer({ ok: true, user_id: 'U1' });
+    if (method === 'conversations.open') return answer({ ok: true, channel: { id: 'D9' } });
+    const sent = JSON.parse(body);
+    posted.push([by, sent.channel, sent.text, sent.thread_ts]);
+    return answer({ ok: true, channel: sent.channel === 'U7' ? 'D7' : sent.channel, ts: `${posted.length}` });
+  };
+  const store = { get: async (path) => saved[path] ?? null, set: async (path, value) => { saved[path] = value; } };
+  return { posted, client: (userToken) => slack({ token: 'app', userToken, store, fetchImpl }) };
+}
+const say = (words) => (mention) => `${words} ${mention}`;
+const at = (time) => ({ now: new Date(time) });
+
 describe('the date thread', () => {
   it('writes the date once a day in each chat, puts messages in its thread, and names the person of a private one', async () => {
-    const posted = [];
-    const saved = {};
-    const fetchImpl = async (url, { body }) => {
-      if (url.endsWith('lookupByEmail')) return { json: async () => ({ ok: true, user: { id: 'U7' } }) };
-      posted.push(JSON.parse(body));
-      return { json: async () => ({ ok: true, channel: 'D7', ts: `${posted.length}` }) };
-    };
-    const store = { get: async (path) => saved[path] ?? null, set: async (path, value) => { saved[path] = value; } };
-    const client = slack('token', {}, store, fetchImpl);
-    const say = (words) => (mention) => `${words} ${mention}`;
-    await client.dm('a@x.test', say('one'), new Date('2026-12-23T08:00:00Z'));
-    await client.dm('a@x.test', say('two'), new Date('2026-12-23T12:00:00Z'));
-    await client.dm('a@x.test', say('three'), new Date('2026-12-24T08:00:00Z'));
-    expect(posted.map((m) => [m.channel, m.text, m.thread_ts])).toEqual([
-      ['U7', 'Wed 23 Dec', undefined], ['D7', 'one <@U7>', '1'], ['D7', 'two <@U7>', '1'],
-      ['U7', 'Thu 24 Dec', undefined], ['D7', 'three <@U7>', '4'],
+    const { posted, client } = wire();
+    const app = client();
+    await app.dm('a@x.test', say('one'), at('2026-12-23T08:00:00Z'));
+    await app.dm('a@x.test', say('two'), at('2026-12-23T12:00:00Z'));
+    await app.dm('a@x.test', say('three'), at('2026-12-24T08:00:00Z'));
+    await app.post('C1', 'line', new Date('2026-12-24T09:00:00Z'));
+    expect(posted).toEqual([
+      ['app', 'U7', 'Wed 23 Dec', undefined], ['app', 'D7', 'one <@U7>', '1'], ['app', 'D7', 'two <@U7>', '1'],
+      ['app', 'U7', 'Thu 24 Dec', undefined], ['app', 'D7', 'three <@U7>', '4'],
+      ['app', 'C1', 'Thu 24 Dec', undefined], ['app', 'C1', 'line', '6'],
     ]);
-    posted.length = 0;
-    await client.post('C1', 'first', new Date('2026-12-24T09:00:00Z'));
-    await client.post('C1', 'second', new Date('2026-12-24T10:00:00Z'));
-    expect(posted.map((m) => [m.text, m.thread_ts])).toEqual([['Thu 24 Dec', undefined], ['first', '1'], ['second', '1']]);
+  });
+
+  it('sends the owner’s own messages in his chat with the person, and from the app should his account refuse', async () => {
+    const good = wire();
+    await good.client('me').dm('a@x.test', say('hi'), { ...at('2026-12-23T08:00:00Z'), fromOwner: true });
+    expect(good.posted).toEqual([['me', 'D9', 'Wed 23 Dec', undefined], ['me', 'D9', 'hi <@U7>', '1']]);
+    const refused = wire(['me:conversations.open']);
+    expect(await refused.client('me').dm('a@x.test', say('hi'), { ...at('2026-12-23T08:00:00Z'), fromOwner: true })).toBe(true);
+    expect(refused.posted.map((m) => m[0])).toEqual(['app', 'app']);
   });
 });
 

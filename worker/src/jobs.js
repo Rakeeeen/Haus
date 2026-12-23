@@ -39,7 +39,7 @@ export async function taskEvent(deps, who, { taskId, before = null }) {
     for (const key of given) {
       const to = await person(deps, key);
       if (!to) console.warn(`No Slack message: no e-mail on file for ${key}`);
-      if (to && await deps.slack.dm(to.email, (mention) => assignedText(task, mention, projects, deps.appUrl))) sent += 1;
+      if (to && await deps.slack.dm(to.email, (mention) => assignedText(task, mention, projects, deps.appUrl), { fromOwner: actorKey === OWNER_KEY })) sent += 1;
       sent += await notify(key, { key: `task-new:${taskId}`, title: 'عندك تاسك جديدة' });
     }
   }
@@ -82,7 +82,7 @@ export async function tellOverdue(deps, now = new Date()) {
       if (told.has(id)) continue;
       const to = await person(deps, key);
       if (!to) continue;
-      const slacked = await deps.slack.dm(to.email, (mention) => overdueText(task, mention, late, deps.appUrl), now);
+      const slacked = await deps.slack.dm(to.email, (mention) => overdueText(task, mention, late, deps.appUrl), { now, fromOwner: true });
       const pushed = await pushTo(deps, uidOf(deps, key), { kind: 'tasks', key: `task-late:${id}`, to: 'work/tasks', title: 'تاسك متأخرة', body: task.title }, devices);
       if (!slacked && !pushed) continue;
       told.add(id);

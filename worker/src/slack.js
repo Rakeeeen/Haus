@@ -1,62 +1,78 @@
-// The few Slack calls the Worker makes, as the app Hamed installs in his workspace.
+// The few Slack calls the Worker makes: as the app Hamed installs in his workspace and, for the private messages that are
+// his, as Hamed himself.
 import { dayLabel } from './messages.js';
 import { cairoDay } from './taskRules.js';
 
+const caller = (fetchImpl) => async (token, method, params, json = true) => {
+  const response = await fetchImpl(`https://slack.com/api/${method}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': json ? 'application/json; charset=utf-8' : 'application/x-www-form-urlencoded' },
+    body: json ? JSON.stringify(params) : new URLSearchParams(params),
+  });
+  const body = await response.json();
+  if (!body.ok) throw new Error(`Slack ${method}: ${body.error}`);
+  return body;
+};
+
+/** Notes why something didn't go, and answers false in its place. */
+const noted = (error) => (console.warn(error.message), false);
+
 /**
  * `emails` maps a person's Haus e-mail to the one they use on Slack, for those whose two differ. A person Slack doesn't know
- * is skipped with a note in the log, never an error for the rest. The log says of every private message whether it went: a
- * message that never arrives is otherwise a silence with nothing to read. `store` remembers each chat's date message.
+ * is skipped with a note in the log, never an error for the rest. The log says of every private message whether it went, and
+ * from whom: a message that never arrives is otherwise a silence with nothing to read. `store` remembers each chat's date
+ * message. Without `userToken` everything comes from the app.
  */
-export function slack(token, emails, store, fetchImpl = fetch) {
+export function slack({ token, userToken, emails = {}, store, fetchImpl = fetch }) {
+  const call = caller(fetchImpl);
   const ids = new Map();
-  const call = async (method, params, json = true) => {
-    const response = await fetchImpl(`https://slack.com/api/${method}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': json ? 'application/json; charset=utf-8' : 'application/x-www-form-urlencoded' },
-      body: json ? JSON.stringify(params) : new URLSearchParams(params),
-    });
-    const body = await response.json();
-    if (!body.ok) throw new Error(`Slack ${method}: ${body.error}`);
-    return body;
-  };
   const userId = async (email) => {
     const known = emails[email] ?? email;
-    if (!ids.has(known)) ids.set(known, call('users.lookupByEmail', { email: known }, false).then((b) => b.user.id).catch((error) => { console.warn(`${error.message} (${known})`); return null; }));
+    if (!ids.has(known)) ids.set(known, call(token, 'users.lookupByEmail', { email: known }, false).then((b) => b.user.id).catch((error) => { console.warn(`${error.message} (${known})`); return null; }));
     return ids.get(known);
   };
-  const post = (channel, text, thread) => call('chat.postMessage', { channel, text, unfurl_links: false, ...(thread ? { thread_ts: thread } : {}) });
-  /** The team's way of writing: the day's date once, and what happens that day in its thread. */
-  const threadOfDay = async (id, now) => {
+  const post = (as, channel, text, thread) => call(as, 'chat.postMessage', { channel, text, unfurl_links: false, ...(thread ? { thread_ts: thread } : {}) });
+  /** The team's way of writing: the day's date once, and what happens that day in its thread. Answers where to reply. */
+  const threadOfDay = async (as, chat, memo, now) => {
     const day = cairoDay(now);
-    const saved = await store.get(`slack_state/day_${id}`);
+    const saved = await store.get(`slack_state/${memo}`);
     if (saved?.day === day) return saved;
-    const dated = await post(id, dayLabel(now));
+    const dated = await post(as, chat, dayLabel(now));
     const thread = { day, channel: dated.channel, ts: dated.ts };
-    await store.set(`slack_state/day_${id}`, thread);
+    await store.set(`slack_state/${memo}`, thread);
     return thread;
+  };
+  const inThread = async (as, chat, memo, text, now) => {
+    const thread = await threadOfDay(as, chat, memo, now);
+    await post(as, thread.channel, text, thread.ts);
+    return true;
+  };
+  /** In Hamed's own chat with them, written as him. False for a message to himself, which only the app can make him hear. */
+  const asOwner = async (id, text, now) => {
+    const { user_id: owner } = await call(userToken, 'auth.test', {});
+    if (owner === id) return false;
+    const { channel } = await call(userToken, 'conversations.open', { users: id });
+    return inThread(userToken, channel.id, `mine_${id}`, text, now);
   };
   return {
     /**
      * A private message to the person with this e-mail, under today's date; false (and a note in the log) when it can't be
      * sent. `textFor` is handed their mention: being named is what makes Slack tell them of a reply in a thread.
+     * `fromOwner` sends it from Hamed's account, and from the app should that fail.
      */
-    async dm(email, textFor, now = new Date()) {
+    async dm(email, textFor, { now = new Date(), fromOwner = false } = {}) {
       const id = await userId(email);
       if (!id) return false;
-      try {
-        const { channel, ts } = await threadOfDay(id, now);
-        await post(channel, textFor(`<@${id}>`), ts);
-      } catch (error) {
-        console.warn(error.message);
-        return false;
-      }
-      console.info(`Slack DM sent to ${id}`);
+      const text = textFor(`<@${id}>`);
+      const mine = Boolean(fromOwner && userToken) && await asOwner(id, text, now).catch(noted);
+      if (!mine && !await inThread(token, id, `day_${id}`, text, now).catch(noted)) return false;
+      console.info(`Slack DM sent to ${id} from ${mine ? 'the owner' : 'the app'}`);
       return true;
     },
-    /** A line in a channel, under today's date as well. */
+    /** A line in a channel, under today's date as well, always from the app. */
     async post(channel, text, now = new Date()) {
-      const thread = await threadOfDay(channel, now);
-      return post(thread.channel, text, thread.ts);
+      const thread = await threadOfDay(token, channel, `day_${channel}`, now);
+      return post(token, thread.channel, text, thread.ts);
     },
   };
 }
