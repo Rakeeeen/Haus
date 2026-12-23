@@ -16,15 +16,15 @@ export const FocusToday: React.FC = () => {
   const said = (n: number) => byLang(n === 1 ? '1 session' : `${n} sessions`, arabicCount(n, SESSION));
 
   return (
-    <aside className="card !p-0 min-w-0">
-      <header className="flex flex-wrap items-baseline justify-between gap-2 p-4 sm:px-6">
-        <h2 className="font-sans-main text-[16px] font-black text-ink">{tr('Today')}</h2>
-        {today.length > 0 && <p className="font-mono-main text-[12px] text-ink-mute">{said(today.length)} · {durationLabel(minutes)}</p>}
+    <aside className="card !p-0 min-w-0 flex flex-col">
+      <header className="p-6 text-start">
+        <h2 className="font-sans-main text-[20px] leading-8 font-black text-ink">{tr('Today')}</h2>
+        <p className="text-[14px] leading-6 text-ink-mute">{today.length > 0 ? `${durationLabel(minutes)} · ${said(today.length)}` : tr('No focus yet')}</p>
       </header>
       {today.length === 0 ? (
-        <p className="border-t border-ink/10 px-4 sm:px-6 py-6 font-mono-main text-[14px] text-ink-mute">{tr('No focus yet')}</p>
+        <p className="flex-1 grid place-items-center border-t border-ink/10 px-6 py-8 text-center text-[14px] leading-6 text-ink-faint max-w-full">{tr('Your sessions show here as you finish them.')}</p>
       ) : (
-        <ul className="border-t border-ink/10 divide-y divide-ink/10 lg:max-h-[360px] overflow-y-auto">
+        <ul className="flex-1 min-h-0 border-t border-ink/10 divide-y divide-ink/10 lg:max-h-[440px] overflow-y-auto">
           {byTask(today).map((row) => (
             <li key={row.taskId ?? ''} className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
               <span className="min-w-0 flex flex-col">

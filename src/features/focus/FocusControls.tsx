@@ -1,76 +1,71 @@
 import React from 'react';
-import { useFocusLock } from '@/data/useFocusLock';
 import { usePomodoro } from '@/data/usePomodoro';
-import { FOCUS_PACKAGES } from '@/domain/focus/packages';
+import type { FocusStageState } from '@/domain/focus/stage';
 import { NightOpen } from '@/shared/focus/NightOpen';
 import { Button } from '@/ui/Button';
-import { FilterSelect } from '@/ui/FilterSelect';
 import { tr } from '@/lib/i18n';
 
-const PACKAGE_OPTIONS = FOCUS_PACKAGES.map((p) => ({ value: p.id, label: p.label }));
+/** One thing to do leads: wide and purple. What else can be done stands beside it, quieter; on a phone, under it. */
+const ROW = 'spring-group flex flex-wrap justify-center gap-2';
+const MAIN = '!min-h-[56px] w-full sm:w-64 !text-[16px]';
+const ASIDE = '!min-h-[56px] flex-1 sm:flex-none sm:w-32';
 
-/** Every control in the row is the same button: one height, an equal share of the width. The first is the purple one. */
-const ROW = 'spring-group w-full grid grid-flow-col auto-cols-fr gap-2';
-const SAME = '!min-h-[52px] w-full max-sm:[--pad:0.5rem]';
-
-const Action: React.FC<React.ComponentProps<typeof Button>> = ({ tone = 'outline', ...props }) => (
-  <Button {...props} tone={tone} className={SAME} />
-);
+const Main: React.FC<React.ComponentProps<typeof Button>> = (props) => <Button {...props} className={MAIN} />;
+const Aside: React.FC<React.ComponentProps<typeof Button>> = (props) => <Button {...props} tone="outline" className={ASIDE} />;
 
 /**
- * Start, pause or resume. A new session can't start on an uncounted Friday. Between Isha and Fajr the button looks closed but can
- * be pressed: it asks, and a yes opens focus for the night — then it is the ordinary Start.
+ * Start, or resume. Between Isha and Fajr the button looks closed but can be pressed: it asks, and a yes opens focus for the
+ * night — then it is the ordinary Start. An uncounted Friday is closed.
  */
-const PlayAction: React.FC<{ started: boolean }> = ({ started }) => {
-  const { running, start, pause } = usePomodoro();
-  const { fridayLocked, nightLocked } = useFocusLock();
-  const closed = !running && nightLocked;
+const Begin: React.FC<{ state: FocusStageState }> = ({ state }) => {
+  const { start } = usePomodoro();
   return (
     <NightOpen>
       {(ask) => (
-        <Action
-          tone="primary"
-          onClick={running ? pause : closed ? ask : start}
-          disabled={!running && fridayLocked}
-          aria-disabled={closed && !fridayLocked ? true : undefined}
-        >
-          {running ? tr('Pause') : started ? tr('Resume') : tr('Start')}
-        </Action>
+        <Main onClick={state === 'night' ? ask : start} disabled={state === 'friday'} aria-disabled={state === 'night' ? true : undefined}>
+          {state === 'paused' ? tr('Resume') : tr('Start')}
+        </Main>
       )}
     </NightOpen>
   );
 };
 
-/** Once the session has run out: take the break, carry on or stop, or start over. */
-const OvertimeRow: React.FC = () => {
-  const { running, start, pause, startBreak, startNewSession } = usePomodoro();
-  return (
-    <div className={ROW}>
-      <Action tone="primary" onClick={startBreak}>{tr('Take a break')}</Action>
-      <Action onClick={running ? pause : start}>{running ? tr('Stop') : tr('Resume')}</Action>
-      <Action onClick={startNewSession}>{tr('Restart')}</Action>
-    </div>
-  );
-};
-
-/** The row under the clock: the one thing to do now, then what else can be done with it. */
-export const FocusControls: React.FC = () => {
-  const { timeLeft, running, mode, isOvertime, focusDuration, breakDuration, packageId, choosePackage, saveProgress, skipBreak, reset, startNewSession } = usePomodoro();
-
-  if (isOvertime) return <OvertimeRow />;
-  if (mode === 'break' && timeLeft === 0) {
-    return <div className={ROW}><Action tone="primary" onClick={startNewSession}>{tr('Start new session')}</Action></div>;
+/** The card's foot, for each state of the timer. */
+export const FocusControls: React.FC<{ state: FocusStageState }> = ({ state }) => {
+  const { running, start, pause, reset, mode, startBreak, startNewSession, saveProgress, skipBreak } = usePomodoro();
+  switch (state) {
+    case 'overtime':
+      return (
+        <div className={ROW}>
+          <Main onClick={startBreak}>{tr('Take a break')}</Main>
+          <Aside onClick={running ? pause : start}>{running ? tr('Stop') : tr('Resume')}</Aside>
+          <Aside onClick={startNewSession}>{tr('Restart')}</Aside>
+        </div>
+      );
+    case 'break-over':
+      return <div className={ROW}><Main onClick={startNewSession}>{tr('Start new session')}</Main></div>;
+    case 'break':
+      return (
+        <div className={ROW}>
+          <Main onClick={running ? pause : start}>{running ? tr('Pause') : tr('Resume')}</Main>
+          <Aside onClick={skipBreak}>{tr('Skip Break')}</Aside>
+          <Aside onClick={reset}>{tr('Reset')}</Aside>
+        </div>
+      );
+    case 'running':
+      return (
+        <div className={ROW}>
+          <Main onClick={pause}>{tr('Pause')}</Main>
+          {mode === 'focus' && <Aside onClick={saveProgress}>{tr('Done')}</Aside>}
+          <Aside onClick={reset}>{tr('Reset')}</Aside>
+        </div>
+      );
+    default:
+      return (
+        <div className={ROW}>
+          <Begin state={state} />
+          {state === 'paused' && <Aside onClick={reset}>{tr('Reset')}</Aside>}
+        </div>
+      );
   }
-
-  const started = running || timeLeft < (mode === 'focus' ? focusDuration : breakDuration) * 60;
-  return (
-    <div className={ROW}>
-      <PlayAction started={started} />
-      {mode === 'focus' && running && <Action onClick={saveProgress}>{tr('Done')}</Action>}
-      {mode === 'break' && <Action onClick={skipBreak}>{tr('Skip Break')}</Action>}
-      {started
-        ? <Action onClick={reset}>{tr('Reset')}</Action>
-        : mode === 'focus' && <FilterSelect label={tr('Length')} options={PACKAGE_OPTIONS} value={packageId} onChange={choosePackage} triggerClassName={SAME} />}
-    </div>
-  );
 };

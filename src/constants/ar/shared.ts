@@ -19,6 +19,7 @@ export const SHARED = {
   '{title} (copy)': '{title} (نسخة)',
   // the Mac app
   On: 'شغال', Off: 'مقفول', Settings: 'الإعدادات',
+  'Ready to focus': 'جاهز للتركيز', 'Focusing': 'بتركّز دلوقتي', 'Paused': 'متوقفة', 'Break is over': 'الراحة خلصت', 'Closed for tonight': 'مقفول لحد الفجر', 'Press Start to open it for the night': 'دوس «ابدأ» لو عايز تفتحه الليلة', 'Friday is off': 'الجمعة إجازة', 'Start the next one when you like': 'ابدأ الجاية وقت ما تحب', 'Your sessions show here as you finish them.': 'جلساتك بتظهر هنا أول ما تخلصها.',
   'Open the window at login': 'افتح الشباك مع التشغيل', 'Open at login': 'يفتح مع تشغيل الجهاز', 
   'Something came unplugged': 'حاجة فصلت', 'Reloading the page now. Your data is safe.': 'بنحمّل الصفحة تاني. بياناتك زي ما هي.',
   'This screen stopped working. Your data is safe.': 'الشاشة دي وقفت. بياناتك زي ما هي.', 

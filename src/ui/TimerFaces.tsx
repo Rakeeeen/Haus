@@ -25,9 +25,9 @@ const SIZES = {
   page: {
     // Close: the Arabic digits keep room for their widest (PixelDigits), so part of the space beside the dial is theirs already.
     face: 'w-full min-h-[120px] flex items-center justify-center gap-2 sm:gap-4',
-    digits: 'shrink-0 w-[176px] sm:w-[232px]',
-    dial: { wide: '96px', phone: '76px' },
-    glass: { wide: '104px', phone: '84px' },
+    digits: 'shrink-0 w-[184px] sm:w-[304px]',
+    dial: { wide: '128px', phone: '76px' },
+    glass: { wide: '136px', phone: '84px' },
   },
   card: {
     face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-3',

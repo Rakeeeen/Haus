@@ -6,7 +6,10 @@ import { tr } from '@/lib/i18n';
 
 const CLOSED = 52;
 const WIDEST = 380;
-/** Open, it is a card with soft corners, not a pill. */
+/**
+ * Open, it is a card with soft corners, not a pill. Closed, its radius is said as half its height rather than left as
+ * `rounded-full` (9999px): a transition from 9999 stays round almost to the end and then snaps.
+ */
 const OPEN_RADIUS = 16;
 /** Room left for the window's edges and the buttons beside the bell. */
 const AROUND = 170;
@@ -38,7 +41,7 @@ export const NoticeButton: React.FC<{
     <IconButton
       aria-label={shown ? `${shown.title} — ${shown.body}` : tr('Notifications')} data-tip={shown ? undefined : tr('Notifications')} aria-expanded={expanded}
       onClick={onPress} onPointerEnter={onHold} onPointerLeave={onRelease} onFocus={onHold} onBlur={onRelease}
-      className="notice-bell normal-case tracking-normal" style={{ width: width ?? undefined, borderRadius: width ? OPEN_RADIUS : undefined }}
+      className="notice-bell normal-case tracking-normal" style={{ width: width ?? undefined, borderRadius: width ? OPEN_RADIUS : CLOSED / 2 }}
     >
       <span className="flex w-full h-full items-center overflow-hidden rounded-[inherit]">
         <span className="shrink-0 grid place-items-center w-[50px] h-full text-ink"><Bell size={20} /></span>
