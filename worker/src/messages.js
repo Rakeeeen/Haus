@@ -17,9 +17,12 @@ export const overdueText = (task, name, daysLate, appUrl) =>
 
 const same = (a, b) => (a ?? null) === (b ?? null);
 
+/** What stands between the sentences of a channel line (Hamed's choice). */
+const GAP = ' ... ';
+
 /** One line for the updates channel, or null when nothing worth saying changed. `before` is null for a new task. */
 export function updateText(task, before, actor) {
-  if (!before) return `*${actor}* ضاف تاسك: *${task.title}*`;
+  if (!before) return `*${actor}* ضاف تاسك${GAP}*${task.title}*`;
   const changed = WATCHED.filter((field) => !same(before[field], task[field]));
   const moved = [...assigneesOf(before)].sort().join() !== [...assigneesOf(task)].sort().join();
   if (!changed.length && !moved) return null;
@@ -29,7 +32,7 @@ export function updateText(task, before, actor) {
     changed.includes('priority') ? 'الأولوية اتغيرت' : '',
     moved ? 'اتغير مين شغال عليها' : '',
   ].filter(Boolean);
-  return `تحديث من *${actor}* على *${task.title}*: ${parts.join('، ')}`;
+  return `تحديث من *${actor}* على *${task.title}*${GAP}${parts.join(GAP)}`;
 }
 
 /** Who newly has this task, apart from whoever gave it (they know). */

@@ -18,8 +18,10 @@ the task itself with the service account, so a caller can only announce a task t
    `chat:write`, `users:read`, `users:read.email`, `im:write`.
 5. Scroll up → **Install to Workspace** → **Allow**.
 6. You now see **Bot User OAuth Token**, starting `xoxb-`. **Copy** it. Do not send it to anyone, Claude included.
-7. In Slack: make a channel `haus-updates`. In it type `/invite @Haus` and send.
-8. Click the channel's name at the top → at the very bottom of the window is **Channel ID** (starts `C`). Copy it.
+7. In the left list: **App Home** → **Show Tabs** → switch **Messages Tab** on. Without it every private message is
+   refused (`messages_tab_disabled` in the Worker's log), while the channel lines still go.
+8. In Slack: make a channel `haus-updates`. In it type `/invite @Haus` and send.
+9. Click the channel's name at the top → at the very bottom of the window is **Channel ID** (starts `C`). Copy it.
 
 ### 2. Signing in to Cloudflare (Hamed, one click)
 
@@ -51,7 +53,7 @@ The same value as `CALENDAR_ID` in `mcp/.bot-backup/.env` (open that file yourse
 ```bash
 npx wrangler secret put UPDATES_CHANNEL
 ```
-The channel ID from step 1.8.
+The channel ID from step 1.9.
 
 ```bash
 npx wrangler secret put OWNER_EMAIL

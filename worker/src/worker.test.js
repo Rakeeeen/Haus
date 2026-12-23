@@ -36,7 +36,7 @@ describe('a task event', () => {
 
   it('says only what changed, and nothing for a title edit or an outsider', async () => {
     const before = { status: 'todo', date: '2026-12-25', assigneeUids: ['sara'] };
-    expect(updateText({ ...task, status: 'done' }, before, 'Sara')).toBe('تحديث من *Sara* على *Logo*: الحالة بقت خلصت');
+    expect(updateText({ ...task, status: 'done' }, before, 'Sara')).toBe('تحديث من *Sara* على *Logo* ... الحالة بقت خلصت');
     expect(updateText({ ...task, title: 'Logo v2' }, before, 'Sara')).toBeNull();
     const { deps, sent } = pretend(docs());
     await taskEvent(deps, { uid: 'stranger' }, { taskId: 't' });
