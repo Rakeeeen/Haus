@@ -5,6 +5,7 @@ import { useMediaQuery } from '@/ui/useElementHeight';
 import { useWheelToSide } from '@/ui/useWheelToSide';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
 import { tr } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
 
 const PX_PER_DAY = 3;
 const ROW_HEIGHT = 40;
@@ -32,7 +33,7 @@ export const ProjectTimeline: React.FC<ProjectViewProps> = ({ projects, tasksOf,
     .sort((a, b) => (a.span.from < b.span.from ? -1 : a.span.from > b.span.from ? 1 : 0)),
   [projects, tasksOf, today]);
 
-  if (rows.length === 0) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('No projects here.')}</p>;
+  if (rows.length === 0) return <EmptyLine>{tr('No projects here.')}</EmptyLine>;
 
   const from = addDays(rows[0].span.from, -14);
   const to = addDays(rows.reduce((max, r) => (r.span.to > max ? r.span.to : max), today), 60);

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "public/sw.js",
+    "scripts/**/*.mjs",
+    "worker/src/index.js",
+    "worker/scripts/*.mjs",
+    "mcp/src/server.js",
+    "mcp/src/http.js",
+    "mcp/scripts/*.js"
+  ],
+  "ignoreDependencies": [
+    "firebase-admin"
+  ],
+  "ignoreBinaries": [
+    "pbcopy"
+  ]
+}

@@ -11,6 +11,7 @@ import { useWheelToSide } from '@/ui/useWheelToSide';
 import { PriorityChip, ProjectStatusChip } from '@/features/work/components/chips';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
 import { tr } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
 
 const ProjectCard: React.FC<{ project: Project; tasks: readonly Task[]; client?: string | null; draggable: boolean; onOpen: () => void; overlay?: boolean }> = ({ project, tasks, client = null, draggable, onOpen, overlay = false }) => {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: project.id, disabled: !draggable || overlay });
@@ -121,7 +122,7 @@ export const ProjectCards: React.FC<ProjectViewProps & {
     onMoveClient(id, to || null);
   };
 
-  if (projects.length === 0 && !withClients) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('No projects here.')}</p>;
+  if (projects.length === 0 && !withClients) return <EmptyLine>{tr('No projects here.')}</EmptyLine>;
   return (
     <DndContext sensors={sensors} onDragStart={(e) => setDragging(projects.find((p) => p.id === e.active.id) ?? null)} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="flex flex-col gap-8">

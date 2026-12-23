@@ -28,6 +28,7 @@ import { CalendarNotice } from '@/features/work/components/CalendarNotice';
 import { BlockMark } from '@/shared/work/BlockMark';
 import { useHubTasks } from '@/shared/work/useHubTasks';
 import { tr } from '@/lib/i18n';
+import { SectionRule } from '@/ui/SectionRule';
 
 const DAYS = [
   { value: 'all', label: tr('All') }, { value: 'today', label: tr('Today') }, { value: 'tomorrow', label: tr('Tomorrow') },
@@ -67,7 +68,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
         <Button tone="outline" size="sm" onClick={() => navigate('work/notes')}>{tr('Notes')}</Button>
         {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/activity')}>{tr('Logs')}</Button>}
       </div>
-      <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <SectionRule />
       <CalendarNotice isOwner={role === 'owner'} />
 
       {!ready ? (

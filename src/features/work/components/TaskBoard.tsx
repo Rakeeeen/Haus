@@ -17,7 +17,7 @@ import type { DayBlocks } from '@/shared/work/useDayBlocks';
 import type { BlockPlace } from '@/domain/work/blocks';
 import { tr, shownName } from '@/lib/i18n';
 
-export interface Person { name: string; photoUrl: string | null }
+interface Person { name: string; photoUrl: string | null }
 /** Everyone a task is for. */
 export type PersonOf = (task: Task) => Person[];
 

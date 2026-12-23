@@ -11,7 +11,7 @@ export const MAX_STEPS_A_DAY = 400;
 /** The most of a step's sentence that is kept. */
 export const MAX_STEP_TEXT = 120;
 /** How many days of steps the Logs page reads: one document per guest per day. */
-export const DAYS_SHOWN = 7;
+const DAYS_SHOWN = 7;
 
 export interface Step { at: string; text: string }
 export interface StepDay { uid: string; name: string; day: string; lines: Step[] }

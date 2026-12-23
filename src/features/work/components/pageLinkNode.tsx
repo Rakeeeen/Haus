@@ -23,8 +23,8 @@ type PageLinkOptions = { now: () => PageLinkHost | null };
  * `[Title](haus-page:<id>)`. Any Markdown reader shows it as a link; the title is the page's at the last save, and the
  * block on screen always shows the page's current one.
  */
-export const PAGE_LINK = /^\[([^\]\n]*)\]\(haus-page:([\w-]+)\)[ \t]*(?:\n|$)/;
-export const pageLinkMarkdown = (id: string, title: string): string => `[${title.replace(/[[\]\n]/g, ' ').trim()}](haus-page:${id})`;
+const PAGE_LINK = /^\[([^\]\n]*)\]\(haus-page:([\w-]+)\)[ \t]*(?:\n|$)/;
+const pageLinkMarkdown = (id: string, title: string): string => `[${title.replace(/[[\]\n]/g, ' ').trim()}](haus-page:${id})`;
 /** A page's text without the block of page `id` (a page deleted from inside it). */
 export const dropPageLink = (markdown: string, id: string): string =>
   markdown.replace(new RegExp(`^\\[[^\\]\\n]*\\]\\(haus-page:${id}\\)[ \\t]*(?:\\n|$)`, 'gm'), '').replace(/\n{3,}/g, '\n\n').trim();

@@ -32,8 +32,8 @@ export interface Subscription {
 /** One reading of the Thndr portfolio's value, typed in by hand (Thndr has no API to read it from). */
 /** What the money inside Thndr is split across. */
 /** `wallet` is the cash sitting in Thndr that hasn't been invested yet. */
-export type ThndrPart = 'clouds' | 'gold' | 'funds' | 'wallet';
-export type ThndrParts = Record<ThndrPart, number>;
+type ThndrPart = 'clouds' | 'gold' | 'funds' | 'wallet';
+type ThndrParts = Record<ThndrPart, number>;
 
 /** Money the user moved into (deposit) or out of (withdraw) Thndr, or between its parts — as opposed to the portfolio growing or shrinking on its own. */
 export interface ThndrFlow {

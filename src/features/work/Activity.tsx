@@ -17,6 +17,8 @@ import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { clock12 } from '@/domain/clock';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { tr, shownName } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
+import { SectionRule } from '@/ui/SectionRule';
 
 const dayTitle = (key: string): string =>
   parseDayKey(key).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -48,10 +50,10 @@ export const Activity: React.FC<{ navigate: (to: string) => void }> = ({ navigat
       <div className="spring-group flex flex-wrap items-center gap-3">
         <FilterSelect label={tr('Person')} options={options} value={options.some((o) => o.value === who) ? who : 'all'} onChange={setWho} />
       </div>
-      <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <SectionRule />
       <PeopleNow people={people} />
       {!ready ? <WorkLoading /> : days.length === 0 ? (
-        <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('Nothing yet — a guest\'s actions will show up here.')}</p>
+        <EmptyLine>{tr('Nothing yet — a guest\'s actions will show up here.')}</EmptyLine>
       ) : days.map(({ day, entries: list }) => (
         <section key={day} className="card !p-0 overflow-hidden">
           <ListHeading>{dayTitle(day)}</ListHeading>

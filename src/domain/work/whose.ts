@@ -3,8 +3,8 @@ import { tr } from '@/lib/i18n';
  * Whose tasks a screen shows: the viewer's own ("mine"), everything they can see ("all"), or one particular person's
  * (that person's key — a guest's uid, or `OWNER_KEY` for Hamed).
  */
-export const WHOSE_MINE = 'mine';
-export const WHOSE_ALL = 'all';
+const WHOSE_MINE = 'mine';
+const WHOSE_ALL = 'all';
 
 /** The person to filter tasks by (`filterTasks({ forMe })`), or undefined for no filter. `me` is the viewer's own key. */
 export function forMeOf(whose: string, me: string): string | undefined {

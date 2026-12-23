@@ -10,8 +10,6 @@ import { freeMoneyOf } from '@/domain/finance/split';
 import { pendingDraft, previewSms } from '@/domain/finance/smsInbox';
 import { currentThndrValue } from '@/domain/finance/thndr';
 import { MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
-import type { Debt } from '@/domain/finance/types';
-import type { BucketInfo } from '@/domain/finance/buckets';
 import { BucketModal } from '@/features/finance/components/BucketModal';
 import { OverviewTab, type FinanceTab } from '@/features/finance/components/OverviewTab';
 import { GoldTab } from '@/features/finance/components/GoldTab';
@@ -21,10 +19,10 @@ import { DebtModal, DebtsTab } from '@/features/finance/components/DebtsTab';
 import { LogsTab } from '@/features/finance/components/LogsTab';
 import { SmsTab } from '@/features/finance/components/SmsTab';
 import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
-import type { MoveDraft } from '@/features/finance/components/useMoveForm';
 import { SplitModal } from '@/features/finance/components/SplitModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
 import { tr } from '@/lib/i18n';
+import { useFinanceSheets } from '@/features/finance/useFinanceSheets';
 
 interface FinanceProps {
   navigate: (to: string) => void;
@@ -43,17 +41,11 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
 
   const [tab, setTab] = useState<FinanceTab>('overview');
   const [privacyMode, setPrivacyMode] = useState(true);
-  const [moveModal, setMoveModal] = useState<{ open: boolean; draft: MoveDraft }>({ open: false, draft: { type: 'deposit', bank: null } });
-  const [splitModal, setSplitModal] = useState<{ open: boolean; mode: 'income' | 'assign' }>({ open: false, mode: 'income' });
-  const [thndrOpen, setThndrOpen] = useState(false);
-  const [bucketModal, setBucketModal] = useState<{ open: boolean; bucket: BucketInfo | null }>({ open: false, bucket: null });
-  const [debtModal, setDebtModal] = useState<{ open: boolean; debt: Debt | null; type: Debt['type'] }>({ open: false, debt: null, type: 'owed_to_me' });
+  const sheets = useFinanceSheets();
   // Refreshed at Fajr and Maghrib by `GoldPriceRefresher`; this only reads them.
   const goldPrices = useGoldPrices();
 
   useEffect(() => { document.title = `${NAME} — ${tr('Finance')}`; }, []);
-
-  const openMove = (draft: MoveDraft) => setMoveModal({ open: true, draft });
 
   const free = freeMoneyOf(banks, buckets);
 
@@ -80,7 +72,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             banks={banks}
             buckets={buckets}
             bucketList={bucketList}
-            onEditBucket={(bucket) => setBucketModal({ open: true, bucket })}
+            onEditBucket={sheets.openBucket}
             gold={gold ?? []}
             goldPrices={goldPrices}
             thndrValue={currentThndrValue(thndrEntries, thndrMoves)}
@@ -88,10 +80,10 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             debts={debts ?? []}
             privacyMode={privacyMode}
             free={free}
-            onMove={openMove}
-            onSplit={(mode) => setSplitModal({ open: true, mode })}
+            onMove={sheets.openMove}
+            onSplit={sheets.openSplit}
             onOpenTab={setTab}
-            onEditThndr={() => setThndrOpen(true)}
+            onEditThndr={sheets.openThndr}
           />
         )}
         {tab === 'sms' && (
@@ -102,7 +94,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             bucketList={bucketList}
             privacyMode={privacyMode}
             onConfirm={(item, move) => handleMoveU(move, item)}
-            onEdit={(item, sms, bucket) => openMove({ ...pendingDraft(item, sms), ...(bucket ? { bucket } : {}) })}
+            onEdit={(item, sms, bucket) => sheets.openMove({ ...pendingDraft(item, sms), ...(bucket ? { bucket } : {}) })}
             onDismiss={dismissSms}
           />
         )}
@@ -120,25 +112,25 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             debts={debts ?? []}
             setDebts={setDebtsU}
             privacyMode={privacyMode}
-            onEdit={(debt) => setDebtModal({ open: true, debt, type: debt.type })}
-            onAdd={(type) => setDebtModal({ open: true, debt: null, type })}
+            onEdit={sheets.editDebt}
+            onAdd={sheets.addDebt}
           />
         )}
         {tab === 'logs' && <LogsTab logs={logs ?? []} removeLog={removeLogU} />}
       </div>
 
       <DebtModal
-        isOpen={debtModal.open}
-        onClose={() => setDebtModal((m) => ({ ...m, open: false }))}
-        initial={debtModal.debt}
-        defaultType={debtModal.type}
+        isOpen={sheets.debt.open}
+        onClose={sheets.closeDebt}
+        initial={sheets.debt.debt}
+        defaultType={sheets.debt.type}
         onSave={saveDebtU}
       />
 
       <SplitModal
-        isOpen={splitModal.open}
-        onClose={() => setSplitModal((m) => ({ ...m, open: false }))}
-        mode={splitModal.mode}
+        isOpen={sheets.split.open}
+        onClose={sheets.closeSplit}
+        mode={sheets.split.mode}
         buckets={buckets}
         bucketList={bucketList}
         free={free}
@@ -148,30 +140,30 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
       />
 
       <BucketModal
-        isOpen={bucketModal.open}
-        onClose={() => setBucketModal((m) => ({ ...m, open: false }))}
-        bucket={bucketModal.bucket}
+        isOpen={sheets.bucket.open}
+        onClose={sheets.closeBucket}
+        bucket={sheets.bucket.bucket}
         list={bucketList}
-        balance={bucketModal.bucket ? buckets[bucketModal.bucket.id] || 0 : 0}
+        balance={sheets.bucket.bucket ? buckets[sheets.bucket.bucket.id] || 0 : 0}
         onSave={saveBucketU}
         onRemove={dropBucketU}
       />
 
       <ThndrHeldModal
-        isOpen={thndrOpen}
-        onClose={() => setThndrOpen(false)}
+        isOpen={sheets.thndrOpen}
+        onClose={sheets.closeThndr}
         current={currentThndrValue(thndrEntries, thndrMoves)}
         onConfirm={saveThndrU}
       />
 
       <MoneyMoveModal
-        isOpen={moveModal.open}
-        onClose={() => setMoveModal((m) => ({ ...m, open: false }))}
-        initial={moveModal.draft}
+        isOpen={sheets.move.open}
+        onClose={sheets.closeMove}
+        initial={sheets.move.draft}
         banks={banks}
         buckets={buckets}
         bucketList={bucketList}
-        onConfirm={(move, bucketMatch) => handleMoveU(move, move ? inbox.items.find((item) => item.id === moveModal.draft.smsId) : undefined, bucketMatch)}
+        onConfirm={(move, bucketMatch) => handleMoveU(move, move ? inbox.items.find((item) => item.id === sheets.move.draft.smsId) : undefined, bucketMatch)}
       />
     </div>
   );

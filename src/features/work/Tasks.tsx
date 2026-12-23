@@ -27,6 +27,7 @@ import { WorkShell } from '@/features/work/components/WorkShell';
 import { useDayBlocks } from '@/shared/work/useDayBlocks';
 import { singleDayOf } from '@/domain/work/blocks';
 import { tr } from '@/lib/i18n';
+import { SectionRule } from '@/ui/SectionRule';
 
 type View = 'board' | 'table' | 'calendar';
 type DayChoice = 'today' | 'tomorrow' | 'overdue' | 'all' | 'undated' | 'pick';
@@ -119,7 +120,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
         )}
         <SearchField value={query} onChange={setQuery} label={tr('Search tasks')} />
       </div>
-      <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <SectionRule />
 
       {!ready ? (
         <WorkLoading />

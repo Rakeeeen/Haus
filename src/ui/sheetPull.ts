@@ -9,7 +9,7 @@
 
 /** A pull this far (px), or this fast (px per ms), closes the sheet. */
 export const PULL_PX = 90;
-export const FLICK_PX_MS = 0.5;
+const FLICK_PX_MS = 0.5;
 const PHONE = '(max-width: 639px)';
 const LEAVE_MS = 200;
 

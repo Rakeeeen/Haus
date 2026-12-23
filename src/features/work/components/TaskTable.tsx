@@ -11,6 +11,7 @@ import { PriorityChip, shortDate } from '@/features/work/components/chips';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
 import { tr } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
 
 /** The tasks as rows: the tick, the title, and what each is about. Opens a task on click. */
 export const TaskTable: React.FC<{
@@ -29,7 +30,7 @@ export const TaskTable: React.FC<{
   const today = dayKey(new Date());
   const sorted = sortTasks(tasks);
   const rows = blocks?.order(sorted) ?? sorted;
-  if (rows.length === 0) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('Nothing here.')}</p>;
+  if (rows.length === 0) return <EmptyLine>{tr('Nothing here.')}</EmptyLine>;
   return (
     <AutoHeight>
     <div className="card !p-0 overflow-hidden">

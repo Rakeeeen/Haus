@@ -17,6 +17,7 @@ import { ProjectTimeline } from '@/features/work/components/ProjectTimeline';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { tr } from '@/lib/i18n';
+import { SectionRule } from '@/ui/SectionRule';
 
 type View = 'cards' | 'table' | 'timeline';
 
@@ -80,7 +81,7 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
       <div className="spring-group flex flex-wrap items-center gap-3">
         <FilterMulti label={tr('Show')} options={PROJECT_STATUSES} values={statuses} onChange={setStatuses} />
       </div>
-      <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <SectionRule />
 
       {!ready ? (
         <WorkLoading />

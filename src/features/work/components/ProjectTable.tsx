@@ -5,11 +5,12 @@ import { ProgressBar } from '@/ui/ProgressBar';
 import { PriorityChip, ProjectStatusChip, shortDate } from '@/features/work/components/chips';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
 import { tr, shownName } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
 
 /** The projects as rows, grouped by status, each with its progress. */
 export const ProjectTable: React.FC<ProjectViewProps> = ({ projects, tasksOf, clientOf, onOpen }) => {
   const groups = groupProjects(projects, 'status', clientOf);
-  if (groups.length === 0) return <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{tr('No projects here.')}</p>;
+  if (groups.length === 0) return <EmptyLine>{tr('No projects here.')}</EmptyLine>;
   return (
     <div className="flex flex-col gap-6">
       {groups.map((group) => (

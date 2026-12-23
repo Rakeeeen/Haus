@@ -1,7 +1,7 @@
 import React from 'react';
 
 /** The silver name at the top of the big card. */
-export const BigCardTitle: React.FC<{ children: string }> = ({ children }) => (
+const BigCardTitle: React.FC<{ children: string }> = ({ children }) => (
   <h2 className="big-card-title text-silver text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">{children}</h2>
 );
 

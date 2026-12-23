@@ -17,6 +17,7 @@ import { useProjectUse } from '@/features/work/useProjectUse';
 import { TaskBlockField } from '@/features/work/components/TaskBlockField';
 import { TaskFocusField } from '@/features/work/components/TaskFocusField';
 import { tr, shownName } from '@/lib/i18n';
+import { ModalActions } from '@/ui/ModalActions';
 
 export type { TaskEditing };
 
@@ -175,7 +176,7 @@ export const TaskModal: React.FC<{
 
           {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}
 
-          <div className="spring-group flex gap-3 justify-end pt-2">
+          <ModalActions>
             {editing.kind === 'edit' && canDelete && (
               <Button tone="danger" disabled={busy}
                 onClick={() => (sure ? run(async () => { await onDelete(editing.task.id); onClose(); }) : setSure(true))}>
@@ -183,7 +184,7 @@ export const TaskModal: React.FC<{
               </Button>
             )}
             {canEdit && <Button tone="primary" disabled={busy} onClick={save}>{editing.kind === 'edit' ? tr('Save') : tr('Add task')}</Button>}
-          </div>
+          </ModalActions>
         </div>
       )}
     </AppModal>

@@ -81,7 +81,7 @@ export interface ProjectPrivate {
   client: string | null;
 }
 
-export type SprintStatus = 'planned' | 'active' | 'done';
+type SprintStatus = 'planned' | 'active' | 'done';
 
 /** What a sprint managed, kept when it is closed (what was left over has moved on by then). */
 export interface SprintResult { done: number; total: number; minutes: number }

@@ -13,6 +13,7 @@ import type { Priority, Project, ProjectStatus } from '@/domain/work/types';
 import { finishedProjectDraft, projectDraftProblem, signedInGuests, type ProjectDraft, type ProjectEditing } from '@/domain/work/projectDraft';
 import { useProjectDraft } from '@/features/work/components/useProjectDraft';
 import { tr, shownName } from '@/lib/i18n';
+import { ModalActions } from '@/ui/ModalActions';
 
 export type { ProjectDraft, ProjectEditing };
 
@@ -117,7 +118,7 @@ export const ProjectModal: React.FC<{
             )}
           </Field>}
           {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}
-          <div className="spring-group flex gap-3 justify-end pt-2">
+          <ModalActions>
             {editing.kind === 'edit' && !limited && (
               <Button tone="danger" disabled={busy}
                 onClick={() => (sure ? run(async () => { await onDelete(editing.project); onClose(); }) : setSure(true))}>
@@ -125,7 +126,7 @@ export const ProjectModal: React.FC<{
               </Button>
             )}
             <Button disabled={busy} onClick={save}>{editing.kind === 'edit' ? tr('Save') : tr('Add project')}</Button>
-          </div>
+          </ModalActions>
         </div>
       )}
     </AppModal>

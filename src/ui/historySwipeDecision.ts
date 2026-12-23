@@ -13,7 +13,7 @@ export function historySwipe(travelled: number): 'back' | 'forward' | null {
 }
 
 /** How much movement (|x| + |y|, wheel px) a gesture needs before its direction is judged. */
-export const AXIS_LOCK_PX = 8;
+const AXIS_LOCK_PX = 8;
 
 /**
  * Which way a gesture is going, judged once and then kept for the whole gesture: sideways ('x') only when it is clearly more

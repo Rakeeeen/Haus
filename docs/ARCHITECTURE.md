@@ -130,7 +130,8 @@ all work and follow dark mode on their own. Add a new palette colour in both pla
 (the `:root` / `.dark-theme` variables, then the `@theme inline` line).
 
 **Switchers.** `ui/Segmented.tsx` is a choice inside a form (a pill that slides, and pushes like a button row; a dialog
-whose height it changes passes `tallest` to `AppModal` so the switch stays put). `ui/SearchField.tsx` is a list's search box.
+whose height it changes passes `tallest` to `AppModal` so the switch stays put). `ui/SearchField.tsx` is a list's search box. A list with nothing in it says so with `ui/EmptyLine`, a work screen's
+buttons end at a `ui/SectionRule`, and a dialog's buttons sit in `ui/ModalActions`.
 `ui/Tabs.tsx` is page-level navigation (plain labels, a sliding line
 under the current one); `ui/FilterSelect.tsx` narrows a list or chart (a button
 that opens a short list that scrolls inside itself; `FilterMulti` in the same file keeps several

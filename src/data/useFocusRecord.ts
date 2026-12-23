@@ -10,7 +10,7 @@ import {
 } from '@/domain/focus/session';
 
 /** The time of day as a focus log line shows it. */
-export const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { hour: 'numeric', minute: '2-digit', hour12: true });
+const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /** A finished session of `minutes`, as it is logged and announced. */
 export function finishedSession(

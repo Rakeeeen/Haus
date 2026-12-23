@@ -13,7 +13,7 @@
 
 const FRAMES = 3;
 /** One tick: four a second, as the boil always was. The slower speeds (b: half, c: a quarter) change on every 2nd / 4th tick. */
-export const BOIL_TICK_MS = 250;
+const BOIL_TICK_MS = 250;
 const SPEEDS = [['a', 1], ['b', 2], ['c', 4]] as const;
 
 /** Which of the three speeds an icon whose three redraws take `cycleSeconds` to go round belongs to. */

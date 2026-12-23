@@ -24,7 +24,7 @@ export const WATER_GOAL = 12;
 /** An open tab says it is there this often… */
 export const PRESENCE_EVERY_MS = 5 * 60_000;
 /** …and never rewrites it twice within this, however much changes… */
-export const PRESENCE_GAP_MS = 2 * 60_000;
+const PRESENCE_GAP_MS = 2 * 60_000;
 /** …so one not heard from for this long has gone. */
 const ONLINE_WITHIN_MS = 6 * 60_000;
 

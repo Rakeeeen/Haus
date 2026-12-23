@@ -15,6 +15,8 @@ import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { NoteRequests } from '@/features/work/components/NoteRequests';
 import { byLang, tr } from '@/lib/i18n';
+import { EmptyLine } from '@/ui/EmptyLine';
+import { SectionRule } from '@/ui/SectionRule';
 
 type View = 'recent' | 'projects';
 
@@ -62,13 +64,13 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
     >
       <Tabs options={[{ value: 'recent', label: tr('Recent') }, { value: 'projects', label: tr('By project') }]} value={view} onChange={setView} layoutId="work-notes-view" ruled />
       <div><SearchField value={query} onChange={setQuery} label={tr('Search notes')} placeholder={tr('Search notes')} /></div>
-      <hr className="border-0 border-t border-ink/10 w-full my-2" />
+      <SectionRule />
       <NoteRequests />
 
       {!(ready && notesReady) ? (
         <WorkLoading />
       ) : found.length === 0 ? (
-        <p className="font-mono-main text-[14px] text-ink-mute py-10 text-center">{notes.length === 0 ? tr('No notes yet.') : tr('Nothing found.')}</p>
+        <EmptyLine>{notes.length === 0 ? tr('No notes yet.') : tr('Nothing found.')}</EmptyLine>
       ) : view === 'recent' ? (
         <AutoHeight>
           <div className="card !p-0 overflow-hidden">

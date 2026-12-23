@@ -8,6 +8,7 @@ import { DatePicker } from '@/ui/DatePicker';
 import { Field, TextArea, TextInput } from '@/ui/Form';
 import { SelectMenu, type MenuOption } from '@/ui/SelectMenu';
 import { tr } from '@/lib/i18n';
+import { ModalActions } from '@/ui/ModalActions';
 
 /** A sprint being changed, or a new one (of `projectId` when the screen already knows which). */
 export type SprintEditing = { kind: 'edit'; sprint: Sprint } | { kind: 'new'; projectId: string };
@@ -49,14 +50,14 @@ const SprintForm: React.FC<{
         <Field label={tr('End')}><DatePicker flow ariaLabel={tr('End')} allowClear={false} value={fields.end} onChange={(d) => d && set('end', d)} /></Field>
       </div>
       {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}
-      <div className="spring-group flex gap-3 justify-end pt-2">
+      <ModalActions>
         {editing.kind === 'edit' && onDelete && (
           <Button tone="danger" onClick={() => (sure ? onDelete(editing.sprint).catch((e: Error) => setError(e.message)) : setSure(true))}>
             {sure ? tr('Sure? Delete sprint') : tr('Delete sprint')}
           </Button>
         )}
         <Button disabled={!projectId} onClick={save}>{tr('Save')}</Button>
-      </div>
+      </ModalActions>
     </div>
   );
 };

@@ -10,9 +10,9 @@ import { byLang, tr } from '@/lib/i18n';
 
 export type GrowthView = 'week' | 'month' | 'year';
 /** Where a point stands against today: done, today, tomorrow (the aim), or still to come after it. */
-export type GrowthWhen = 'past' | 'today' | 'tomorrow' | 'later';
+type GrowthWhen = 'past' | 'today' | 'tomorrow' | 'later';
 
-export interface GrowthPoint {
+interface GrowthPoint {
   label: string;
   /** A day's one-letter name, where a phone has no room for the names (Arabic only). */
   letter?: string;

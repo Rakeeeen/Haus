@@ -95,7 +95,7 @@ export function groupProjects(
 export interface DaySpan { from: string; to: string }
 
 /** A project shown for at least this long on the timeline, so a single-day project is still a bar. */
-export const MIN_SPAN_DAYS = 7;
+const MIN_SPAN_DAYS = 7;
 
 /**
  * The days a project covers on the timeline: from its own date (or its first task's) to its last task, and up to

@@ -13,7 +13,7 @@ const OPTIONS = [
 ] as const;
 
 /** What Thndr holds after the change; null when the amount can't be used. */
-export const thndrAfter = (mode: Mode, current: number, typed: number): number | null => {
+const thndrAfter = (mode: Mode, current: number, typed: number): number | null => {
   if (!Number.isFinite(typed) || typed < 0) return null;
   if (typed === 0) return null;
   const next = mode === 'add' ? current + typed : current - typed;

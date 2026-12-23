@@ -17,7 +17,7 @@ export const reach = (amount: number, full: number): number =>
 export const fullFocus = (days: Iterable<FingerprintDay>): number => Math.max(0, ...Array.from(days, (d) => d.focus));
 
 /** A smooth closed path through one point per day, clockwise from twelve o'clock. */
-export function ringPath(shares: number[], centre: number, radius: number): string {
+function ringPath(shares: number[], centre: number, radius: number): string {
   const points = shares.map((share, i) => {
     const angle = (i / shares.length) * Math.PI * 2 - Math.PI / 2;
     return [centre + Math.cos(angle) * radius * share, centre + Math.sin(angle) * radius * share] as const;

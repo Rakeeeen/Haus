@@ -16,7 +16,7 @@ import { withoutUndefined } from '@/domain/withoutUndefined';
 
 /** A change: the new value from the one it is applied to. */
 type Op = (current: unknown) => unknown;
-export interface SyncedState { value: unknown; ready: boolean }
+interface SyncedState { value: unknown; ready: boolean }
 
 export interface SyncedValue {
   subscribe: (listener: () => void) => () => void;

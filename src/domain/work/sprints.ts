@@ -6,7 +6,7 @@ import { arabicCount, DAY, TASK } from '@/domain/arabicCount';
 import { byLang, tr } from '@/lib/i18n';
 
 /** A sprint is a week unless chosen otherwise. */
-export const SPRINT_DAYS = 7;
+const SPRINT_DAYS = 7;
 /** How many finished sprints the planning average looks back over. */
 const AVERAGE_OVER = 3;
 

@@ -17,7 +17,7 @@ import { usePageShare } from '@/data/work/usePageShare';
 import { useDeleteWithUndo } from '@/data/work/useDeleteWithUndo';
 
 export { UNDO_MS } from '@/data/work/contract';
-export type { CloseSprint, NewProject, NewTask, WorkScope } from '@/data/work/contract';
+export type { CloseSprint, WorkScope } from '@/data/work/contract';
 
 /**
  * Projects, tasks and comments, kept live from Firestore. Each kind is its own collection (a task or a project is a

@@ -1,5 +1,5 @@
 /** How far a finger must travel sideways to count as a swipe, in px. */
-export const SWIPE_MIN_PX = 40;
+const SWIPE_MIN_PX = 40;
 
 /**
  * Where a swipe across a row of cards lands: dragging to the left brings the next one, to the right the one before, as if
