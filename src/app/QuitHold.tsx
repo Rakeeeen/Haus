@@ -5,7 +5,7 @@ import { onDesktopEvent } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
 
 /** As `HOLD` in `desktop/src-tauri/src/quit.rs`: how long ⌘Q must be held. */
-const HOLD_MS = 600;
+const HOLD_MS = 1000;
 /** How long the hint stays after ⌘Q is let go too early. */
 const LINGER_MS = 1600;
 

@@ -216,6 +216,7 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(false) = event {
                 pointer::give_back(window.app_handle());
+                quit::cancel(window.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();

@@ -713,7 +713,8 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
   name and skipped if WebKit renames it). There is no zoom: WebKit's magnifying zoom was heavy, and the page's drawn
   cursor can't follow it.
 - **⌘Q must be held** (`quit.rs`, `app/QuitHold.tsx`), as Chrome's "Warn before quitting": a press shows "Hold ⌘Q to
-  quit" (a toast at the bottom that fills), and Haus ends after 0.6 s held; "Quit Haus" clicked in a menu quits at once. ⌘Q is taken by an `NSEvent` local
+  quit" (a toast at the bottom that fills), and Haus ends after 1 s held; "Quit Haus" clicked in a menu quits at once. The proof that it is still held is the key's own
+  repeat (a timer only where key repeat is switched off), so a tap read late, or a press begun in another app, can't quit. ⌘Q is taken by an `NSEvent` local
   monitor before the menu sees it (so the menu item is reached only by a click), and letting go of ⌘ or Q cancels. Not
   CoreGraphics' key state: that needs Input Monitoring, and without it the installed app quit at once.
 - **The page fills the whole window** (`with_overlay_title_bar`): the tab strip is the title bar (see Tabs), and the pointer is
