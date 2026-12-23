@@ -50,6 +50,7 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       } while (pageToken);
       return found;
     },
+    remove: (path) => call(`/${path}`, { method: 'DELETE' }),
     /** Writes a whole document. */
     set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
   };

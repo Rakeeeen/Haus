@@ -12,3 +12,5 @@ FIREBASE_PROJECT = "rakeeen-home"
 APP_URL = "https://haus.rakeeeen.com/"
 OWNER_UID = "bPw2qdHsBJOwSmrNKMRtlZghfiU2"
 OWNER_NAME = "حامد"
+# The public half of the push keys (worker/scripts/vapid.mjs); the private half is a secret. Empty: nothing is pushed.
+VAPID_PUBLIC_KEY = ""

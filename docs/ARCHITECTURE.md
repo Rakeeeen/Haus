@@ -491,8 +491,9 @@ where no bell is on screen one comes to the top of the window (`NoticeFloat`). T
 With it: two quiet notes of a real classical guitar (`assets/sounds/notice.m4a`, mixed by `scripts/sound/build_guitar.py`
 from CC0 recordings in `scripts/sound/samples/`) and, when Haus isn't
 in front, the computer's banner (`lib/systemNotify.ts`; the Mac app's is `desktop/src-tauri/src/notify.rs`, which needs a
-release). What is told, and the sound, are chosen in the settings. Nothing reaches a closed app yet: that needs a sender
-(the Worker).
+release). What is told, and the sound, are chosen in the settings. A closed Haus is reached by Web Push: a device asks in the settings (`data/pushDevice.ts`, `public/sw.js`,
+`push_subscriptions`) and the Worker sends (`worker/src/push.js`, `reminders.js`, encrypted in `webpush.js`). The Mac app's
+window can't be pushed to.
 
 ## The header's line
 

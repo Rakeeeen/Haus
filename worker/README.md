@@ -1,7 +1,8 @@
 # Haus Worker
 
 The one part of Haus that runs without Hamed's computer: Slack messages about tasks, the calendar blocks (every minute) and
-the 9 a.m. late-task messages. Cloudflare's free plan; nothing here costs money.
+the 9 a.m. late-task messages, and the notifications sent to a closed Haus (tasks, a focus session or break ending, a bank
+message, water on the hour, a subscription due). Cloudflare's free plan; nothing here costs money.
 
 The app calls `POST /task` with the signed-in person's Firebase ID token after making or changing a task. The Worker reads
 the task itself with the service account, so a caller can only announce a task they are on.
@@ -72,7 +73,26 @@ It prints the Worker's address (`https://haus-worker.<name>.workers.dev`). In Gi
 **Secrets and variables** → **Actions** → **Variables** → **New repository variable**: name `VITE_WORKER_URL`, value the
 address. The next push builds the site with it.
 
-### 5. When it works
+### 5. Notifications while Haus is closed (Hamed, once)
+
+In a terminal, in this folder:
+
+```bash
+node scripts/vapid.mjs
+```
+
+It prints two keys. Put the **public** one in `wrangler.toml` as `VAPID_PUBLIC_KEY`, and in GitHub → **Settings** →
+**Secrets and variables** → **Actions** → **Variables** as `VITE_VAPID_PUBLIC_KEY`. Then:
+
+```bash
+npx wrangler secret put VAPID_PRIVATE_KEY
+```
+
+Paste the **private** one (nowhere else, not in chat). Then `npx wrangler deploy`, publish the site and the rules
+(`node ../mcp/scripts/deploy-rules.js`), and on each device: Haus → Settings → Notifications → "While Haus is closed". On
+an iPhone, add Haus to the Home Screen first. The Mac app can't receive these; a Mac gets them through Chrome or Safari.
+
+### 6. When it works
 
 The old Mac bot is already gone. Once the calendar and a test task have gone through, `mcp/.bot-backup/` (the bot's old
 settings and records) can be deleted.

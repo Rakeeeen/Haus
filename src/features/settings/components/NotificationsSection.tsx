@@ -6,6 +6,7 @@ import { allowSystemBanners, systemBanners } from '@/lib/systemNotify';
 import { Button } from '@/ui/Button';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { Switch } from '@/ui/Switch';
+import { ClosedNoticesRow } from '@/features/settings/components/ClosedNoticesRow';
 import { NOTICE_ICON } from '@/shared/notices/noticeIcons';
 import { tr } from '@/lib/i18n';
 
@@ -52,6 +53,7 @@ export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }
               : <span className="text-[14px] text-ink-mute">{tr('On')}</span>}
           </SettingRow>
         )}
+        <ClosedNoticesRow />
       </SettingGroup>
     </div>
   );
