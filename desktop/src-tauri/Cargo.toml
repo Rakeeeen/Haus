@@ -1,6 +1,6 @@
 [package]
 name = "haus"
-version = "1.2.0"
+version = "1.2.1"
 description = "Haus on the Mac: the site in its own window"
 edition = "2021"
 
