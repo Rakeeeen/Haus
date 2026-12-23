@@ -523,23 +523,6 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
-    // ── Devices that asked to be told while Haus is closed (worker/src/push.js sends to them) ──
-    // Each person writes only their own, and only the address and keys a browser gives.
-    match /push_subscriptions/{id} {
-      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid);
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow create, update: if (isOwner() || isGuest())
-        && (resource == null || resource.data.uid == request.auth.uid)
-        && onlyKeys(['uid', 'endpoint', 'p256dh', 'auth', 'off', 'updatedAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.endpoint is string
-        && request.resource.data.endpoint.size() < 1000
-        && request.resource.data.endpoint.matches('https://.*')
-        && request.resource.data.p256dh is string
-        && request.resource.data.auth is string
-        && request.resource.data.off is list;
-    }
-
     // Anything not named above is closed — including collections that don't exist yet.
     match /{document=**} {
       allow read, write: if false;

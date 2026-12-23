@@ -4,9 +4,6 @@
 import { firestore } from './firestore.js';
 import { serviceToken, verifyIdToken } from './google.js';
 import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
-import { prayers } from './prayers.js';
-import { remind } from './reminders.js';
-import { sendPush } from './webpush.js';
 import { slack } from './slack.js';
 
 const SCOPES = ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/calendar.readonly'];
@@ -22,12 +19,8 @@ async function dependencies(env) {
     return (await response.json()).items ?? [];
   };
   const store = firestore(env.FIREBASE_PROJECT, token);
-  const vapid = env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY ? { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.APP_URL } : null;
   return {
     store,
-    // Without the two keys nothing is pushed, and the rest goes on as before.
-    push: vapid && ((device, payload) => sendPush(device, payload, vapid)),
-    prayers: prayers(store),
     slack: slack({ token: env.SLACK_BOT_TOKEN, userToken: env.SLACK_USER_TOKEN, emails: JSON.parse(env.SLACK_EMAILS || '{}'), store }),
     calendar: events,
     ownerUid: env.OWNER_UID,
@@ -58,7 +51,7 @@ export default {
 
   async scheduled(_event, env) {
     const deps = await dependencies(env);
-    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps), remind(deps)]);
+    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps)]);
     results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));
   },
 };

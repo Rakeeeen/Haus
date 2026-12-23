@@ -3,9 +3,9 @@
 // against pretend ones.
 import { sameBlocks, syncWindow, toBlocks } from './calendarBlocks.js';
 import { assignedText, newlyGiven, overdueText, updateText } from './messages.js';
-import { OWNER_KEY, pushTo, subscriptions, uidOf } from './push.js';
 import { assigneesOf, cairoDay, cairoHour, overdueBy, overdueKey } from './taskRules.js';
 
+const OWNER_KEY = 'owner';
 const HEARTBEAT_MS = 60 * 60_000;
 
 /** A person's name and e-mail, by their key in a task (Hamed's key, or a guest's uid). */
@@ -31,8 +31,6 @@ export async function taskEvent(deps, who, { taskId, before = null }) {
   if (actorKey !== OWNER_KEY && task.createdByUid !== who.uid && !(task.viewerUids ?? []).includes(who.uid)) return { sent: 0 };
   const actor = (await person(deps, actorKey))?.name ?? 'حد من الفريق';
   let sent = 0;
-  const devices = await subscriptions(deps);
-  const notify = (key, notice) => pushTo(deps, uidOf(deps, key), { kind: 'tasks', to: 'work/tasks', body: task.title, ...notice }, devices);
   const given = newlyGiven(task, before, actorKey);
   if (given.length) {
     const projects = (await Promise.all((task.projectIds ?? []).map((id) => deps.store.get(`work_projects/${id}`)))).map((p) => p?.name).filter(Boolean);
@@ -40,18 +38,12 @@ export async function taskEvent(deps, who, { taskId, before = null }) {
       const to = await person(deps, key);
       if (!to) console.warn(`No Slack message: no e-mail on file for ${key}`);
       if (to && await deps.slack.dm(to.email, (mention) => assignedText(task, mention, projects, deps.appUrl), { fromOwner: actorKey === OWNER_KEY })) sent += 1;
-      sent += await notify(key, { key: `task-new:${taskId}`, title: 'عندك تاسك جديدة' });
     }
   }
   // The channel is the team's: a task that is Hamed's alone is never named there.
   const teams = (task.viewerUids ?? []).length > 0 || assigneesOf(task).some((key) => key !== OWNER_KEY);
   const line = teams ? updateText(task, before, actor) : null;
   if (line && deps.updatesChannel) { await deps.slack.post(deps.updatesChannel, line); sent += 1; }
-  // As inside the app: the others on the task hear of the change, and Hamed of anything a member does.
-  if (updateText(task, before, actor)) {
-    const others = new Set([...assigneesOf(task), OWNER_KEY].filter((key) => key !== actorKey && !given.includes(key)));
-    for (const key of others) sent += await notify(key, { key: `task-change:${taskId}:${task.status}`, title: 'في تعديل على تاسك ليك' });
-  }
   return { sent };
 }
 
@@ -72,7 +64,6 @@ export async function tellOverdue(deps, now = new Date()) {
   if (state?.day === today) return 0;
   const since = state?.since ?? today;
   const told = new Set(state?.told ?? []);
-  const devices = await subscriptions(deps);
   let sent = 0;
   for (const task of await deps.store.list('work_tasks')) {
     const late = overdueBy(task, today, since);
@@ -81,10 +72,7 @@ export async function tellOverdue(deps, now = new Date()) {
       const id = overdueKey(task, key);
       if (told.has(id)) continue;
       const to = await person(deps, key);
-      if (!to) continue;
-      const slacked = await deps.slack.dm(to.email, (mention) => overdueText(task, mention, late, deps.appUrl), { now, fromOwner: true });
-      const pushed = await pushTo(deps, uidOf(deps, key), { kind: 'tasks', key: `task-late:${id}`, to: 'work/tasks', title: 'تاسك متأخرة', body: task.title }, devices);
-      if (!slacked && !pushed) continue;
+      if (!to || !(await deps.slack.dm(to.email, (mention) => overdueText(task, mention, late, deps.appUrl), { now, fromOwner: true }))) continue;
       told.add(id);
       sent += 1;
     }
