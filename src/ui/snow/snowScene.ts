@@ -1,5 +1,5 @@
 import { birthRate, gustAt, newFlake, nextGust, stepFlake, wrapCol, type Field, type Flake, type Gust, type Random } from '@/ui/snow/snowField';
-import { emptyPile, heap, melt, settle, sweep, type Pile } from '@/ui/snow/snowPile';
+import { emptyPile, heap, melt, pileLimit, settle, sweep, type Pile } from '@/ui/snow/snowPile';
 
 /** A bit of snow knocked into the air, in cells and cells a second. */
 interface Bit { x: number; y: number; vx: number; vy: number; life: number }
@@ -14,6 +14,14 @@ const GRAVITY = 70;
 
 export const newScene = (field: Field, now: number, random: Random = Math.random): Scene =>
   ({ field, flakes: [], pile: emptyPile(field), bits: [], gust: nextGust(now, random), ticked: now });
+
+/** The window changed size: the same snow on the new field. The pile is stretched to the new width, nothing starts over. */
+export function refit(scene: Scene, field: Field): void {
+  const { pile } = scene;
+  scene.pile = emptyPile(field).map((_, col) => Math.min(pile[Math.floor((col * pile.length) / field.cols)] ?? 0, pileLimit(col, field.cols)));
+  scene.flakes = scene.flakes.filter((flake) => flake.col < field.cols && flake.row < field.rows);
+  scene.field = field;
+}
 
 /** Nothing left to draw or to do. */
 export const isStill = (scene: Scene): boolean => !scene.flakes.length && !scene.bits.length && scene.pile.every((h) => h === 0);

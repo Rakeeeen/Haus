@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isStill, newScene, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
 import { pileLimit } from '@/ui/snow/snowPile';
 
 const field = { cols: 100, rows: 60 };
@@ -31,6 +31,16 @@ describe('the snow scene', () => {
     thicken(scene, 600_000);
     expect(scene.pile.some((h) => h > 0)).toBe(true);
     expect(scene.pile.every((h, col) => h <= pileLimit(col, field.cols))).toBe(true);
+  });
+
+  it('keeps its snow when the window changes size', () => {
+    const scene = newScene(field, 0);
+    scene.pile.fill(3);
+    scene.flakes = [flake(10, 10), flake(90, 10)];
+    refit(scene, { cols: 50, rows: 40 });
+    expect(scene.pile).toHaveLength(50);
+    expect(scene.pile.every((h) => h === 3)).toBe(true);
+    expect(scene.flakes.map((f) => f.col)).toEqual([10]);
   });
 
   it('scatters the pile where it is brushed', () => {

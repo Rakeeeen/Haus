@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { isStill, newScene, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
 import { CELL, paint } from '@/ui/snow/snowPaint';
 
 /** How often the sky is looked at: flakes jump a few times a second each, so this is all the drawing there is. */
@@ -14,7 +14,7 @@ const FADE_MS = 1200;
  * time it was off the screen. Returns how to tell it whether it is `snowing` now, and how to take it all down.
  */
 function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-  let scene: Scene;
+  let scene: Scene | undefined;
   let snowing = false;
   let ground = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -25,18 +25,21 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     el.width = window.innerWidth * scale;
     el.height = window.innerHeight * scale;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    scene = newScene({ cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) }, Date.now());
+    const field = { cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) };
+    if (scene) refit(scene, field);
+    else scene = newScene(field, Date.now());
   };
   let colour = '';
   let readAt = 0;
   const draw = () => {
+    if (!scene) return;
     if (!colour || Date.now() - readAt > COLOUR_MS) { colour = getComputedStyle(el).color; readAt = Date.now(); }
     paint(ctx, scene, colour, window.innerHeight, ground);
   };
   // Where the pointer is and where the snow last felt it: the air moves once a tick, however often the mouse reports.
   let pointer: { x: number; y: number } | null = null;
   const step = () => {
-    if (document.hidden) return;
+    if (document.hidden || !scene) return;
     if (pointer && last && snowing) stir(scene, { ...pointer, dx: pointer.x - last.x, dy: pointer.y - last.y });
     last = pointer;
     tick(scene, Date.now(), snowing);
@@ -47,7 +50,7 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   const onPointer = (e: PointerEvent) => { pointer = { x: e.clientX / CELL, y: e.clientY / CELL }; };
   const onVisibility = () => {
     if (document.hidden) hiddenAt = Date.now();
-    else if (hiddenAt !== null && snowing) thicken(scene, Date.now() - hiddenAt);
+    else if (scene && hiddenAt !== null && snowing) thicken(scene, Date.now() - hiddenAt);
   };
   fit();
   window.addEventListener('resize', fit);
@@ -56,6 +59,7 @@ function runSnow(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   return {
     set(on: boolean) {
       snowing = on;
+      if (!scene) return;
       if (on) scene.ticked = Date.now();
       if (timer === undefined && (on || !isStill(scene))) timer = setInterval(step, TICK_MS);
     },
