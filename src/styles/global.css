@@ -525,13 +525,15 @@ html[data-own-pointer], html[data-own-pointer] *, html[data-own-pointer] *::befo
 .custom-cursor-wrapper { opacity: 0; }
 html[data-own-pointer] .custom-cursor-wrapper { opacity: 1; }
 
-/* The arrow: one shape over everything, leaning a little to the right so it doesn't lean hard to the left; pressed, it
-   squeezes towards its tip, which never moves. */
+/* The arrow leans a little to the right, so it doesn't lean hard to the left; over something clickable it tilts further
+   and grows a touch, as a hand turns a pen towards a button (ui/cursorTilt); pressed, it squeezes towards its tip, which
+   never moves. The tilt only eases into place (on the spring it bounced, which read as a shiver); the press springs. */
 .custom-cursor-svg {
   transform: rotate(10deg) translate(-2px, -2px);
   transform-origin: 19% 12%;
   transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 }
+.custom-cursor-wrapper[data-hover] .custom-cursor-svg { transform: rotate(15deg) translate(-2px, -2px) scale(1.06); }
 .custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); transition: transform var(--spring-duration) var(--spring); }
 @media (prefers-reduced-motion: reduce) { .custom-cursor-svg { transition: none; } }
 

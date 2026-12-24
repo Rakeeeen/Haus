@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import { MIN_PRESS_MS } from '@/ui/springPose';
 import { isDesktopApp } from '@/lib/desktopShell';
+import { watchClickables } from '@/ui/cursorTilt';
 
 /**
  * Moves Haus's arrow with the mouse, and decides which arrow is on screen: ours while a mouse moves over the page, the
@@ -38,7 +39,9 @@ export const useCustomCursor = (cursorRef: RefObject<HTMLDivElement>): void => {
     const events = [['pointermove', follow], ['pointerdown', down], ['pointerup', up], ['pointercancel', up], ['pointerout', out]] as const;
     events.forEach(([type, on]) => window.addEventListener(type, on, { passive: true }));
     window.addEventListener('blur', leave);
+    const stopTilting = watchClickables(el);
     return () => {
+      stopTilting();
       events.forEach(([type, on]) => window.removeEventListener(type, on));
       window.removeEventListener('blur', leave);
       window.cancelAnimationFrame(frame);

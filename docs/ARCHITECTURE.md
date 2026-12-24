@@ -516,7 +516,8 @@ details on request).
 ## The pointer
 
 Haus draws its own arrow (`ui/CustomCursor`, moved by `ui/useCustomCursor`), mounted once in `app/main` beside the error
-boundary, so every screen wears it. One attribute, `html[data-own-pointer]`, says which arrow is on screen (`global.css`, "The
+boundary, so every screen wears it. It tilts over anything clickable (`ui/cursorTilt`, which waits a moment before standing it
+up again, or it flickered between two tabs) and squeezes when pressed. One attribute, `html[data-own-pointer]`, says which arrow is on screen (`global.css`, "The
 pointer"): set while a mouse moves over the page (ours shows, the system's wears a blank picture), taken off when the pointer
 leaves the page or the window loses focus (the system's arrow comes back, ours goes). So there is never none and never two.
 The system's is blanked with a picture, not `cursor: none`: WebKit hides it for `none` only until the mouse moves, so a busy
