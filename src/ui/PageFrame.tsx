@@ -18,6 +18,7 @@ export const PageFrame: React.FC<{ className?: string; wide?: boolean; children:
   return (
     <div
       style={{ '--container-page': shown ? 'var(--wide-page)' : '87.5rem' } as React.CSSProperties}
+      data-wide={shown || undefined}
       className={`page-frame min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main flex flex-col max-sm:pb-20 ${className}`}
     >
       {children}

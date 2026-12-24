@@ -132,7 +132,8 @@ blocks. Edit the drawings, then run `python3 scripts/illustrations/build.py`; ne
   components; features import `Icon<Name>` from there. New plain icon → draw it in `plain.py` first.
 
 `icons.tsx` also holds `ICON_STROKE_WIDTH` / `ICON_STROKE_LINECAP` / `ICON_STROKE_LINEJOIN` for the drawings that are still
-SVG strokes (the focus ring, the growth chart, the month fingerprint, the cursor): import them, don't hardcode.
+SVG strokes (the focus ring, the growth chart, the month fingerprint): import them, don't hardcode.
+The pointer is the system's own cursor with Haus's picture (`scripts/cursor/build.mjs`): never draw one from the page again.
 
 ## Don't
 

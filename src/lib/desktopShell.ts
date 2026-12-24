@@ -15,16 +15,6 @@ const tauri = (): TauriGlobal | undefined => (window as unknown as { __TAURI__?:
 /** Whether the Mac app's window has no title bar of its own (its buttons lie over the page's top left); older ones do. */
 export const hasOverlayTitleBar = (): boolean => (window as unknown as { __hausOverlay?: boolean }).__hausOverlay === true;
 
-/**
- * Tells the app whether the page draws a pointer of its own, so the app keeps the Mac's out of sight. Once it has taken that
- * on, the page stops hiding the arrow itself (global.css); an older app doesn't answer, and the page goes on doing it.
- */
-export const setOwnPointer = (own: boolean): void => {
-  desktopCall('set_own_pointer', { own })
-    .then(() => { document.documentElement.toggleAttribute('data-app-pointer', own); })
-    .catch(() => {});
-};
-
 /** Whether this page is running inside the Mac app. */
 export const isDesktopApp = (): boolean => typeof window !== 'undefined' && typeof tauri()?.core?.invoke === 'function';
 

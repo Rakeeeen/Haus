@@ -9,6 +9,27 @@ import { IconDrag } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 
 /**
+ * The top-level block at height `y` on screen, found by halving: they stand one under another, and a long page has hundreds,
+ * too many to measure at every move of the mouse.
+ */
+function blockAtHeight(editor: Editor, y: number): { pos: number; index: number; top: number } | null {
+  const starts: number[] = [];
+  editor.state.doc.forEach((_node, pos) => starts.push(pos));
+  let low = 0;
+  let high = starts.length - 1;
+  while (low <= high) {
+    const index = (low + high) >> 1;
+    const dom = editor.view.nodeDOM(starts[index]);
+    if (!(dom instanceof HTMLElement)) return null;
+    const { top, bottom } = dom.getBoundingClientRect();
+    if (y < top) high = index - 1;
+    else if (y > bottom) low = index + 1;
+    else return { pos: starts[index], index, top };
+  }
+  return null;
+}
+
+/**
  * Notion's handle: beside the block under the pointer, a small grip. Dragged, it carries the block (or all the picked ones,
  * useBlockGestures); pressed, its menu turns the block into something else or deletes it.
  * (A touch screen has no pointer to follow: there the selection menu's "Turn into" does the first.)
@@ -25,13 +46,9 @@ export const BlockHandle: React.FC<{ editor: Editor; children: React.ReactNode }
       if (!box || menu || e.buttons || !editor.isEditable || editor.isDestroyed) return;
       // Above or below the page's words there is no block to speak of.
       if (e.clientY < box.top || e.clientY > box.bottom) return setAt(null);
-      editor.state.doc.forEach((_node, pos, index) => {
-        const dom = editor.view.nodeDOM(pos);
-        if (!(dom instanceof HTMLElement)) return;
-        const { top, bottom } = dom.getBoundingClientRect();
-        // Between two blocks the grip stays where it was.
-        if (e.clientY >= top && e.clientY <= bottom) setAt((now) => (now?.pos === pos && now.top === top - box.top ? now : { pos, index, top: top - box.top }));
-      });
+      // Between two blocks the grip stays where it was.
+      const found = blockAtHeight(editor, e.clientY);
+      if (found) setAt((now) => (now?.pos === found.pos && now.top === found.top - box.top ? now : { ...found, top: found.top - box.top }));
     };
     window.addEventListener('pointermove', follow);
     return () => window.removeEventListener('pointermove', follow);

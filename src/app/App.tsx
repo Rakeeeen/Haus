@@ -9,7 +9,6 @@ import { GuestEntered } from '@/features/auth/GuestEntered';
 import { PausedScreen } from '@/features/auth/PausedScreen';
 import { useSystemStatus } from '@/data/useSystemStatus';
 import { googleOf, signOutUser } from '@/data/auth';
-import { CustomCursor } from '@/ui/CustomCursor';
 import { TooltipLayer } from '@/ui/TooltipLayer';
 import { FloatingTimer } from '@/features/focus/FloatingTimer';
 import { AuthProvider, useAuth } from '@/features/auth/useAuth';
@@ -34,7 +33,7 @@ import { snowSeason, useSnow } from '@/lib/snowChoice';
 import { usePressHold } from '@/ui/usePressHold';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
-import { useEdgeSwipeBack } from '@/ui/useEdgeSwipeBack';
+import { EdgeBack } from '@/ui/EdgeBack';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { SharedArea } from '@/app/SharedArea';
 import { preloadPages, SettingsDialog, Snow } from '@/app/pages';
@@ -59,7 +58,6 @@ const AppRoutes: React.FC = () => {
 
   // Derive current page from location
   const currentPage = location.pathname.replace('/', '') || 'home';
-  useEdgeSwipeBack(currentPage !== 'home');
 
   // Once someone is in and the first screen is up, the other pages' code is fetched in the background.
   const signedInAs = user ? role : 'none';
@@ -68,7 +66,6 @@ const AppRoutes: React.FC = () => {
   if (!user) {
     return (
       <div className="min-h-screen">
-        <CustomCursor />
         {isDesktopApp() && <DesktopSettings />}
         <Login />
       </div>
@@ -79,7 +76,6 @@ const AppRoutes: React.FC = () => {
   if (role === 'none') {
     return (
       <div className="min-h-screen">
-        <CustomCursor />
         <SharedArea user={user} firstName={firstName} nothing={<NoAccess user={user} error={accessError} />} />
       </div>
     );
@@ -89,7 +85,6 @@ const AppRoutes: React.FC = () => {
   if (role === 'guest' && system.paused) {
     return (
       <div className="min-h-screen">
-        <CustomCursor />
         <PausedScreen message={system.message} onSignOut={() => signOutUser()} />
       </div>
     );
@@ -99,7 +94,6 @@ const AppRoutes: React.FC = () => {
   if (role === 'guest' && !approved) {
     return (
       <div className="min-h-screen">
-        <CustomCursor />
         <GuestCodeGate user={user} />
       </div>
     );
@@ -109,7 +103,6 @@ const AppRoutes: React.FC = () => {
   if (role === 'owner' && !biometricCleared) {
     return (
       <div className="min-h-screen">
-        <CustomCursor />
         <TouchIDGate user={user} onCleared={() => setBiometricCleared(true)} />
       </div>
     );
@@ -120,11 +113,11 @@ const AppRoutes: React.FC = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <CustomCursor />
       {/* Snow is Home's: leaving it, or turning it off, lets what is in the air run out (ui/snow). */}
       {snowSeason() && <Suspense fallback={null}><Snow on={snowing && currentPage === 'home'} /></Suspense>}
       {isDesktopApp() && <TabBar name={person.name} photoUrl={person.photoUrl} navigate={nav} />}
       <UndoShortcut />
+      {currentPage !== 'home' && <EdgeBack />}
       <DailyResetManager />
       {role === 'owner' && <GoldPriceRefresher />}
 

@@ -3,7 +3,7 @@ import { Extension } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
-import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { TaskItem } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import { TableKit } from '@tiptap/extension-table';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
@@ -13,6 +13,7 @@ import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/componen
 import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
 import { BlockCanvas } from '@/features/work/components/blocks/BlockCanvas';
 import { BlockPick } from '@/features/work/components/editor/blockPick';
+import { CheckList } from '@/features/work/components/editor/taskList';
 import { LineDirection } from '@/features/work/components/lineDirection';
 import { PageLink, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { Callout } from '@/features/work/components/editor/calloutNode';
@@ -104,7 +105,7 @@ export const NoteEditor: React.FC<{
       Markdown,
       MarkdownPaste,
       BlockPick,
-      TaskList,
+      CheckList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: { resizable: false } }),
       // Also inside a toggle or a callout: an empty toggle's line says what it is.

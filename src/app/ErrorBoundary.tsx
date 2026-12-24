@@ -1,5 +1,4 @@
 import React from 'react';
-import { CustomCursor } from '@/ui/CustomCursor';
 import { CrashScreen } from '@/app/CrashScreen';
 
 interface State {
@@ -42,12 +41,6 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     const { error, reloading } = this.state;
     if (error === null) return this.props.children;
-    return (
-      <>
-        {/* Haus draws its own pointer and hides the system's: this screen stands where the app's cursor no longer is. */}
-        <CustomCursor />
-        <CrashScreen reloading={reloading} details={error instanceof Error ? error.message : String(error)} />
-      </>
-    );
+    return <CrashScreen reloading={reloading} details={error instanceof Error ? error.message : String(error)} />;
   }
 }

@@ -9,7 +9,7 @@ export const AuthScreen: React.FC<{
   mark?: React.ReactNode;
   /** The room under the title: more where a button follows it straight away, less where a sentence does. */
   gap?: 'mb-3' | 'mb-4' | 'mb-6' | 'mb-10';
-  /** What sits outside the card (a theme switch, the cursor). */
+  /** What sits outside the card (a theme switch). */
   corner?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ title, mark, gap = 'mb-4', corner, children }) => (

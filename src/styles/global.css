@@ -154,7 +154,6 @@
     font-family: var(--font-sans);
     min-height: 100vh;
     transition: background-color 0.3s ease, color 0.3s ease;
-    cursor: none !important;
   }
 
   /* The page's grain, on a layer of its own that stays put behind everything: painted once, and the page moves over it
@@ -517,26 +516,19 @@ html[dir='rtl'] { --dir: -1; }
 /* In the Mac app the page handles back / forward itself (`ui/useHistorySwipe`): a sideways pull must not bounce the page. */
 html[data-page-swipe] { overscroll-behavior-x: none; }
 
-/* Hide the native cursor globally (ui/CustomCursor draws it) — must be outside @layer to beat Tailwind utilities */
-*, *::before, *::after {
-  cursor: none !important;
+/* === The pointer === Haus's own arrow, handed to the system to draw (the pictures: scripts/cursor/build.mjs), so it can't
+   lag, vanish or stand beside the Mac's. One shape over everything, its hot spot at its tip; a press squeezes it. Outside
+   @layer, to beat Tailwind's cursor utilities. */
+:root {
+  --cursor: -webkit-image-set(url('../assets/cursor/arrow-light.png') 1x, url('../assets/cursor/arrow-light@2x.png') 2x) 4 3;
+  --cursor-pressed: -webkit-image-set(url('../assets/cursor/arrow-pressed-light.png') 1x, url('../assets/cursor/arrow-pressed-light@2x.png') 2x) 4 3;
 }
-/* In a Mac app that holds the system's arrow hidden itself (`set_own_pointer`), the page must not hide it as well: WebKit
-   would keep it hidden over the window's own buttons, where the app has just given it back. */
-html[data-app-pointer] *, html[data-app-pointer] *::before, html[data-app-pointer] *::after, html[data-app-pointer] body {
-  cursor: default !important;
+:root:has(> body.dark-theme) {
+  --cursor: -webkit-image-set(url('../assets/cursor/arrow-dark.png') 1x, url('../assets/cursor/arrow-dark@2x.png') 2x) 4 3;
+  --cursor-pressed: -webkit-image-set(url('../assets/cursor/arrow-pressed-dark.png') 1x, url('../assets/cursor/arrow-pressed-dark@2x.png') 2x) 4 3;
 }
-
-/* The custom pointer's arrow: one shape over everything, leaning a little to the right so it doesn't lean hard to the
-   left; pressed, it squeezes towards its tip, which is the point it clicks at and never moves. It used to tilt and grow
-   over anything clickable: crossing from a tab to the space beside it, that flicked back and forth and read as a shiver. */
-.custom-cursor-svg {
-  transform: rotate(10deg) translate(-2px, -2px);
-  transform-origin: 19% 12%;
-  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
-}
-.custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); transition: transform var(--spring-duration) var(--spring); }
-@media (prefers-reduced-motion: reduce) { .custom-cursor-svg { transition: none; } }
+html, *, *::before, *::after { cursor: var(--cursor), default !important; }
+html:active, html:active * { cursor: var(--cursor-pressed), default !important; }
 
 /* A row of the pages list (features/work/components/PageLinks): the whole width is the link, lit under the pointer; what it says
    on the side stands evenly apart and hides on a phone. Here, not with the editor's styles: the list opens without the editor. */
@@ -780,12 +772,14 @@ html[lang='ar'] body { --fade: var(--paper); }
 
 /* === A screen's width (ui/PageFrame) === Registered, so the column's width can ease when it changes. */
 @property --container-page { syntax: '<length>'; inherits: true; initial-value: 1400px; }
-/* The whole window less PageFrame's side margins: easing to exactly what is shown, not past it. */
-.page-frame { --wide-page: calc(100vw - 3rem); }
-@media (min-width: 768px) { .page-frame { --wide-page: calc(100vw - 6rem); } }
-@media (min-width: 1024px) { .page-frame { --wide-page: calc(100vw - 10rem); } }
-.page-frame { transition: --container-page 0.5s cubic-bezier(0.23, 1, 0.32, 1), color 0.3s ease, background-color 0.3s ease; }
-@media (prefers-reduced-motion: reduce) { .page-frame { transition: color 0.3s ease, background-color 0.3s ease; } }
+/* The whole window less PageFrame's side margins: easing to exactly what is shown, not past it. The Mac app's tabs
+   (app/TabBar) take the width of the page under them, on the same curve. */
+.page-frame, .tab-bar { --wide-page: calc(100vw - 3rem); }
+@media (min-width: 768px) { .page-frame, .tab-bar { --wide-page: calc(100vw - 6rem); } }
+@media (min-width: 1024px) { .page-frame, .tab-bar { --wide-page: calc(100vw - 10rem); } }
+.page-frame, .tab-bar { transition: --container-page 0.5s cubic-bezier(0.23, 1, 0.32, 1), color 0.3s ease, background-color 0.3s ease; }
+:root:has(.page-frame[data-wide]) .tab-bar { --container-page: var(--wide-page); }
+@media (prefers-reduced-motion: reduce) { .page-frame, .tab-bar { transition: color 0.3s ease, background-color 0.3s ease; } }
 
 /* === Snow (ui/snow) === Pixel flakes over the grain, behind everything. Winter's decoration, turned off by the ❄ in Home's
    header (lib/snowChoice.ts). */

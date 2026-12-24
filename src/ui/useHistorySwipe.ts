@@ -45,6 +45,18 @@ export function useHistorySwipe(): void {
     let axis: 'x' | 'y' | null = null;
     let momentumUntil = 0;
 
+    // While a swipe goes sideways the page is held from scrolling up or down. By its own overflow, not by refusing the
+    // wheel: a listener that may refuse it makes every scroll wait for the page's code, which a long page felt.
+    let release = 0;
+    const hold = (on: boolean) => {
+      window.clearTimeout(release);
+      document.documentElement.style.overflowY = on ? 'hidden' : '';
+    };
+    const releaseSoon = (after: number) => {
+      window.clearTimeout(release);
+      release = window.setTimeout(() => hold(false), after);
+    };
+
     const finish = () => {
       const way = spoiled ? null : historySwipe(travelled);
       travelled = 0;
@@ -59,10 +71,11 @@ export function useHistorySwipe(): void {
       phased = true;
       if (phase === 'began') {
         fingers = true; sumX = 0; sumY = 0; axis = null; travelled = 0; spoiled = false;
+        hold(false);
         clearSwipe();
       } else if (fingers) {
         fingers = false;
-        if (axis === 'x') { momentumUntil = performance.now() + 600; finish(); }
+        if (axis === 'x') { momentumUntil = performance.now() + 600; releaseSoon(600); finish(); }
         else clearSwipe();
       }
     });
@@ -73,7 +86,7 @@ export function useHistorySwipe(): void {
       const dy = px(e, e.deltaY);
       if (!fingers) {
         // The coasting after the fingers left: a sideways swipe's must not scroll the page either.
-        if (axis === 'x' && performance.now() < momentumUntil) { e.preventDefault(); momentumUntil = performance.now() + 150; }
+        if (axis === 'x' && performance.now() < momentumUntil) { momentumUntil = performance.now() + 150; releaseSoon(150); }
         return;
       }
       if (axis === null) {
@@ -83,8 +96,8 @@ export function useHistorySwipe(): void {
         else return;
       } else if (axis === 'x') travelled += dx;
       else return;
-      if (spoiled || isSwipeTaken(e.target, dx)) { spoiled = true; clearSwipe(); return; }
-      e.preventDefault();
+      if (spoiled || isSwipeTaken(e.target, dx)) { spoiled = true; hold(false); clearSwipe(); return; }
+      hold(true);
       if (travelled !== 0 && canGo(travelled < 0 ? 'back' : 'forward')) pullSwipe(travelled, HISTORY_SWIPE_PX);
     };
 
@@ -104,8 +117,7 @@ export function useHistorySwipe(): void {
       if (step.released) { finish(); return; }
       idle = window.setTimeout(() => { if (swipes.stop()) finish(); }, WHEEL_IDLE_MS);
     };
-    // Not passive: a sideways gesture must be able to stop the page's own scrolling.
-    window.addEventListener('wheel', onWheel, { passive: false });
-    return () => { window.removeEventListener('wheel', onWheel); offBegan(); window.clearTimeout(idle); };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => { window.removeEventListener('wheel', onWheel); offBegan(); window.clearTimeout(idle); hold(false); };
   }, []);
 }

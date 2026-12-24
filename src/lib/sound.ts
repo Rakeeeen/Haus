@@ -49,15 +49,17 @@ function play(url: string): void {
   } catch { /* no audio */ }
 }
 
-/** The first press or key opens the audio and readies both sounds, before either is needed. */
+/** The first press or key opens the audio and readies both sounds, before either is needed; once is enough. */
+const WARMING = ['pointerdown', 'click', 'keydown'] as const;
 function warm(): void {
+  for (const type of WARMING) window.removeEventListener(type, warm, { capture: true });
   try {
     const context = open();
     for (const url of [taskDoneUrl, noticeUrl]) void load(context, url).catch(() => { /* tried again when played */ });
   } catch { /* no audio */ }
 }
 // `click` as well as `pointerdown`: a phone lets sound start from the finger lifting, not from it landing.
-for (const type of ['pointerdown', 'click', 'keydown']) window.addEventListener(type, warm, { capture: true, passive: true });
+for (const type of WARMING) window.addEventListener(type, warm, { capture: true, passive: true });
 
 export const playTaskDone = (): void => play(taskDoneUrl);
 export const playNotice = (): void => { if (!noticeState().muted) play(noticeUrl); };
