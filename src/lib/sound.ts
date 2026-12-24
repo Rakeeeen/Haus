@@ -5,24 +5,59 @@ import { noticeState } from '@/lib/noticeStore';
 /**
  * Haus's two sounds: the small, warm rising chime a finished task makes (scripts/sound/build_task_done.py) and the soft guitar
  * of a notification (scripts/sound/build_guitar.py, `guitar-1`, as .m4a). Both play at a modest volume, so they confirm and never
- * startle. A browser allows sound only after a click or a key; failing to play (no audio, a page not yet touched) is silent.
+ * startle. Each is fetched and decoded once, at the first press on the page, and played from memory after that, so it is
+ * heard with the press that made it (an <audio> copy per play went back for the file, and was late). A browser allows sound
+ * only after a click or a key; failing to play (no audio, a page not yet touched) is silent.
  */
 const VOLUME = 0.5;
-const loaded = new Map<string, HTMLAudioElement>();
+let audio: AudioContext | null = null;
+const decoded = new Map<string, Promise<AudioBuffer>>();
+
+function open(): AudioContext {
+  audio ??= new AudioContext({ latencyHint: 'interactive' });
+  if (audio.state !== 'running') void audio.resume().catch(() => { /* not allowed yet */ });
+  return audio;
+}
+
+function load(context: AudioContext, url: string): Promise<AudioBuffer> {
+  let sound = decoded.get(url);
+  if (!sound) {
+    sound = fetch(url).then((file) => file.arrayBuffer()).then((bytes) => context.decodeAudioData(bytes));
+    decoded.set(url, sound);
+    sound.catch(() => decoded.delete(url)); // asked for again next time
+  }
+  return sound;
+}
 
 function play(url: string): void {
   try {
     if (window.localStorage.getItem('haus_sound') === 'off') return;
   } catch { /* no storage: sound stays on */ }
+  // A page not touched yet may not sound: a sound held back would come out at the next press, long after its news.
+  if (navigator.userActivation?.hasBeenActive === false) return;
   try {
-    let source = loaded.get(url);
-    if (!source) loaded.set(url, (source = Object.assign(new Audio(url), { preload: 'auto' })));
-    // A copy, so two in a row ring over each other instead of the second cutting the first off.
-    const voice = source.cloneNode(true) as HTMLAudioElement;
-    voice.volume = VOLUME;
-    void voice.play().catch(() => { /* blocked or unavailable */ });
+    const context = open();
+    void load(context, url).then((sound) => {
+      // A voice of its own, so two in a row ring over each other.
+      const voice = context.createBufferSource();
+      const level = context.createGain();
+      voice.buffer = sound;
+      level.gain.value = VOLUME;
+      voice.connect(level).connect(context.destination);
+      voice.start();
+    }).catch(() => { /* unavailable */ });
   } catch { /* no audio */ }
 }
+
+/** The first press or key opens the audio and readies both sounds, before either is needed. */
+function warm(): void {
+  try {
+    const context = open();
+    for (const url of [taskDoneUrl, noticeUrl]) void load(context, url).catch(() => { /* tried again when played */ });
+  } catch { /* no audio */ }
+}
+// `click` as well as `pointerdown`: a phone lets sound start from the finger lifting, not from it landing.
+for (const type of ['pointerdown', 'click', 'keydown']) window.addEventListener(type, warm, { capture: true, passive: true });
 
 export const playTaskDone = (): void => play(taskDoneUrl);
 export const playNotice = (): void => { if (!noticeState().muted) play(noticeUrl); };

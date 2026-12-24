@@ -2,7 +2,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearDraft, DRAFT_TTL_MS, loadDraft, saveDraft } from '@/lib/draftMemory';
-import { playTaskDone } from '@/lib/sound';
 import { applyStoredTheme, setThemeChoice } from '@/lib/theme';
 import { isDay, manyOf, oneOf, useStoredState } from '@/lib/useStoredState';
 
@@ -86,35 +85,43 @@ describe('theme', () => {
 });
 
 describe('the task-done sound', () => {
-  function stubAudio() {
-    const play = vi.fn().mockResolvedValue(undefined);
-    const voices: Array<{ volume: number }> = [];
-    class FakeAudio {
-      preload = '';
-      volume = 1;
-      constructor(public src: string) {}
-      cloneNode() { const copy = Object.assign(new FakeAudio(this.src), { play }); voices.push(copy); return copy; }
-    }
-    vi.stubGlobal('Audio', FakeAudio);
-    return { play, voices };
+  /** A fresh copy of the sounds (they keep what they decoded) over a pretend audio. */
+  async function stubAudio() {
+    vi.resetModules();
+    const start = vi.fn();
+    const levels: Array<{ value: number }> = [];
+    const fetched = vi.fn().mockResolvedValue({ arrayBuffer: async () => new ArrayBuffer(0) });
+    vi.stubGlobal('fetch', fetched);
+    vi.stubGlobal('AudioContext', class {
+      state = 'running';
+      decodeAudioData = async () => ({});
+      createBufferSource() { return { start, connect: (to: unknown) => to }; }
+      createGain() { const gain = { value: 1 }; levels.push(gain); return { gain, connect: () => {} }; }
+    });
+    const { playTaskDone } = await import('@/lib/sound');
+    const heard = () => new Promise((resolve) => setTimeout(resolve, 0));
+    return { playTaskDone, heard, start, levels, fetched };
   }
-  it('plays a modest-volume copy of the chime (so two in a row ring over each other)', () => {
-    const { play, voices } = stubAudio();
+  it('plays from memory at a modest volume: the file is fetched once, and two in a row ring over each other', async () => {
+    const { playTaskDone, heard, start, levels, fetched } = await stubAudio();
     playTaskDone();
     playTaskDone();
-    expect(play).toHaveBeenCalledTimes(2);
-    expect(voices).toHaveLength(2);
-    expect(voices[0].volume).toBeGreaterThan(0);
-    expect(voices[0].volume).toBeLessThan(0.7);
+    await heard();
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    expect(levels[0].value).toBeGreaterThan(0);
+    expect(levels[0].value).toBeLessThan(0.7);
   });
-  it('stays silent when switched off', () => {
-    const { play } = stubAudio();
+  it('stays silent when switched off', async () => {
+    const { playTaskDone, heard, start } = await stubAudio();
     localStorage.setItem('haus_sound', 'off');
     playTaskDone();
-    expect(play).not.toHaveBeenCalled();
+    await heard();
+    expect(start).not.toHaveBeenCalled();
   });
-  it('never throws when the browser will not play it', () => {
-    vi.stubGlobal('Audio', class { constructor() { throw new Error('no audio'); } });
+  it('never throws when the browser will not play it', async () => {
+    const { playTaskDone } = await stubAudio();
+    vi.stubGlobal('AudioContext', class { constructor() { throw new Error('no audio'); } });
     expect(() => playTaskDone()).not.toThrow();
   });
 });
