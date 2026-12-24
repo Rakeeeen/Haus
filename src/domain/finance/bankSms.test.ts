@@ -15,6 +15,9 @@ describe('readBankSms', () => {
       .toMatchObject({ bank: 'ahly_meeza', type: 'withdraw', amount: 40 });
     expect(readBankSms('تم خصم EGP 1473 من بطاقة المدفوعة مقدما رقم 1111 عند Some Top Up APP Cai يوم 09/12/26 الساعه 01:15 المتاح 345.21EGP للمزيد إتصل ب ١٩٦٢٣'))
       .toEqual({ bank: 'ahly_meeza', type: 'withdraw', amount: 1473, instant: false, party: 'Some Top Up APP Cai', balance: 345.21 });
+    // The same payment with the currency after the amount, as it also arrives.
+    expect(readBankSms('تم خصم 1615 EGP من بطاقة المدفوعة مقدما رقم 1111 عند Some Top Up APP   Cai يوم 24/12/26 الساعه 16:10 المتاح 393.71EGP للمزيد إتصل ب ١٩٦٢٣'))
+      .toEqual({ bank: 'ahly_meeza', type: 'withdraw', amount: 1615, instant: false, party: 'Some Top Up APP Cai', balance: 393.71 });
   });
 
   it('Banque Misr: transfers, and card payments in both languages', () => {

@@ -28,7 +28,8 @@ const WORDINGS: ReadonlyArray<{ type: BankSms['type']; instant: boolean; match: 
   { type: 'deposit', instant: true, match: /إضافة تحويل لحظي/, amount: new RegExp(`بمبلغ ${NUMBER} ?جم`), party: /جم من (.+?) رقم مرجعي/ },
   { type: 'withdraw', instant: true, match: /تنفيذ تحويل لحظي/, amount: new RegExp(`بمبلغ ${NUMBER} ?جم`), party: /جم إلى (.+?) رقم مرجعي/ },
   // Card payments: National Bank's prepaid card, Banque Misr's in English and in Arabic.
-  { type: 'withdraw', instant: false, match: /تم خصم EGP/i, amount: new RegExp(`تم خصم EGP ?${NUMBER}`, 'i'), party: /عند (.+?) يوم/ },
+  // National Bank writes the currency on either side of the amount: "EGP 40" and "40 EGP".
+  { type: 'withdraw', instant: false, match: /تم خصم (?:EGP|[\d,.]+ ?EGP)/i, amount: new RegExp(`تم خصم (?:EGP ?)?${NUMBER}`, 'i'), party: /عند (.+?) يوم/ },
   { type: 'withdraw', instant: false, match: /Debited by EGP/i, amount: new RegExp(`Debited by EGP ?${NUMBER}`, 'i'), party: / at (.+?) on \d/i },
   { type: 'withdraw', instant: false, match: /تم خصم مبلغ/, amount: new RegExp(`تم خصم مبلغ ${NUMBER} ?جم`), party: /لدى (.+?) في تاريخ/ },
   // CIB's salary notice.
