@@ -26,6 +26,8 @@ export function useHomeStage({ focusRunning, focusActive, now }: { focusRunning:
   const heightSettledRef = useRef(false);
   useEffect(() => { if (dockHeight !== null) heightSettledRef.current = true; }, [dockHeight]);
 
-  const cardHeight = (zen.zenActive ? (mainHeight ?? dockHeight) : dockHeight) ?? 740;
+  // Grown, the card is as tall as the column; until that is measured (a Home found grown) it only stretches, as a number
+  // guessed here would be what the column then measured.
+  const cardHeight = zen.zenActive ? mainHeight : (dockHeight ?? 740);
   return { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight: heightSettledRef.current };
 }

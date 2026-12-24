@@ -33,17 +33,17 @@ export interface GroundInk { colour: string; paper: string; dots: CanvasPattern 
 
 /**
  * The pile and what is knocked off it, over the page's content: each column is the page's own paper (so it covers what it
- * buries), a breath of the snow's colour, its dots, and a bright surface. `ground` (0 to 1) is how much of it shows.
+ * buries), a breath of the snow's colour, its dots, and a bright surface.
  */
-export function paintGround(ctx: CanvasRenderingContext2D, { pile, bits }: Scene, ink: GroundInk, height: number, ground: number): void {
+export function paintGround(ctx: CanvasRenderingContext2D, { pile, bits }: Scene, ink: GroundInk, height: number): void {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   const layer = (alpha: number, style: string | CanvasPattern, x: number, y: number, w: number, h: number) => {
-    ctx.globalAlpha = alpha * ground;
+    ctx.globalAlpha = alpha;
     ctx.fillStyle = style;
     ctx.fillRect(x, y, w, h);
   };
   pile.forEach((high, col) => {
-    if (!high || ground <= 0) return;
+    if (!high) return;
     const x = col * CELL, y = height - high * CELL;
     layer(1, ink.paper, x, y, CELL, high * CELL);
     layer(0.12, ink.colour, x, y, CELL, high * CELL);

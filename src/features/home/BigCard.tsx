@@ -14,8 +14,8 @@ import type { useSwipeCards } from '@/features/home/useSwipeCards';
 export const BigCard: React.FC<{
   stage: ReturnType<typeof stagePose>;
   isLgUp: boolean;
-  /** The height to take at the lg breakpoint (below it the card uses its own min-height). */
-  height: number;
+  /** The height to take at the lg breakpoint (below it the card uses its own min-height); null: the column's. */
+  height: number | null;
   /** False until the dock's first real measurement has settled: that first correction snaps instead of animating. */
   animateHeight: boolean;
   touch: DockTouch;
@@ -35,7 +35,7 @@ export const BigCard: React.FC<{
   <div
     className={`flex-1 flex flex-col items-stretch min-h-[280px] max-sm:flex-none max-sm:min-h-[31.5rem] lg:min-h-0 ${swipe ? 'touch-pan-y' : ''}`}
     {...swipe}
-    style={isLgUp ? { height, transition: animateHeight ? 'height var(--spring-duration) var(--spring)' : 'none' } : undefined}
+    style={isLgUp ? { height: height ?? undefined, alignSelf: height === null ? 'stretch' : undefined, transition: animateHeight ? 'height var(--spring-duration) var(--spring)' : 'none' } : undefined}
   >
     <motion.div
       initial={false}

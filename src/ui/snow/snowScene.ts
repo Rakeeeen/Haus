@@ -1,5 +1,5 @@
 import { birthRate, gustAt, newFlake, nextGust, stepFlake, wrapCol, type Field, type Flake, type Gust, type Random } from '@/ui/snow/snowField';
-import { depthAt, emptyPile, FILL_MS, heap, settle, sweep, type Highest, type Pile } from '@/ui/snow/snowPile';
+import { depthAt, emptyPile, FILL_MS, heap, melt, MELT_MS, settle, sweep, type Highest, type Pile } from '@/ui/snow/snowPile';
 
 /** A bit of snow knocked into the air, in cells and cells a second. */
 interface Bit { x: number; y: number; vx: number; vy: number; life: number }
@@ -40,12 +40,21 @@ export function refit(scene: Scene, field: Field): void {
 /** Nothing is moving any more. */
 export const isStill = (scene: Scene): boolean => !scene.flakes.length && !scene.bits.length;
 
+/** Nothing is left lying either. */
+export const isBare = (scene: Scene): boolean => scene.pile.every((high) => high <= 0);
+
+/** `ms` without snow: the pile melts, cell by cell, as fast as takes the deepest one MELT_MS. */
+export function thaw({ pile, limit }: Scene, ms: number, random: Random = Math.random): void {
+  const due = (pile.length * Math.max(1, limit) * ms) / MELT_MS;
+  melt(pile, Math.floor(due) + (random() < due % 1 ? 1 : 0), random);
+}
+
 function fly(bits: Bit[], dt: number) {
   for (const bit of bits) { bit.vy += GRAVITY * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.life -= dt; }
   return bits.filter((bit) => bit.life > 0);
 }
 
-/** The scene a moment later. While it isn't `snowing` nothing new falls and what is in the air comes down; the pile stays. */
+/** The scene a moment later. While it isn't `snowing` nothing new falls, what is in the air comes down, and the pile melts. */
 export function tick(scene: Scene, now: number, snowing: boolean, random: Random = Math.random): void {
   const { field, pile } = scene;
   const elapsed = Math.min(200, now - scene.ticked);
@@ -64,6 +73,7 @@ export function tick(scene: Scene, now: number, snowing: boolean, random: Random
     const births = birthRate(field) * elapsed;
     for (let i = 0; i < Math.floor(births) + (random() < births % 1 ? 1 : 0); i++) scene.flakes.push(newFlake(field, now, random));
   }
+  if (!snowing) thaw(scene, elapsed, random);
   scene.bits = fly(scene.bits, elapsed / 1000);
 }
 

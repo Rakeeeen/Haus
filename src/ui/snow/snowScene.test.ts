@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cover, isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
-import { FILL_MS } from '@/ui/snow/snowPile';
+import { cover, isBare, isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { FILL_MS, MELT_MS } from '@/ui/snow/snowPile';
 
 const field = { cols: 100, rows: 60 };
 const flake = (col: number, row: number) => ({ col, row, big: false, every: 1e9, due: 1e9 });
@@ -45,11 +45,20 @@ describe('the snow scene', () => {
     expect(scene.pile.every((h) => h === 0)).toBe(true);
   });
 
-  it('keeps its pile while it is not snowing', () => {
+  it('melts bit by bit while it is not snowing, until nothing is left', () => {
     const scene = newScene(field, 0);
-    scene.pile.fill(5);
-    run(scene, 10_000, false);
-    expect(scene.pile.every((h) => h === 5)).toBe(true);
+    cover(scene, 10);
+    scene.pile.fill(10);
+    const lying = () => scene.pile.reduce((sum, h) => sum + h, 0);
+    run(scene, 1_000, false);
+    expect(lying()).toBeLessThan(1000);
+    expect(lying()).toBeGreaterThan(980);
+    run(scene, MELT_MS / 2, false);
+    expect(lying()).toBeGreaterThan(400);
+    expect(lying()).toBeLessThan(600);
+    run(scene, MELT_MS, false);
+    expect(isBare(scene)).toBe(true);
+    expect(scene.pile.every((h) => h === 0)).toBe(true);
   });
 
   it('keeps its snow when the window changes size', () => {

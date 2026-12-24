@@ -8,6 +8,9 @@ const ZEN_RESUME_MS = 3 * 60_000;
 /** The edge strip that brings the dock back only starts listening this long after zen engages (see `zenEdgeArmed`). */
 const EDGE_ARM_DELAY_MS = 600;
 
+// Remembered across visits: a Home left grown (for another page or tab) is found grown, not shrunk for having been left.
+let leftGrown = false;
+
 /**
  * ZEN MODE — once a focus session has run undisturbed past the threshold, or the Time card has sat there as the idle view that
  * long, the big card takes over the column: the dock collapses to nothing, the date fades, and the stage grows into the freed
@@ -17,7 +20,8 @@ const EDGE_ARM_DELAY_MS = 600;
  */
 export function useZenMode(opts: { displayedCardId: CardId; focusActive: boolean; now: Date }) {
   const { displayedCardId, focusActive, now } = opts;
-  const [zenMode, setZenMode] = useState(false);
+  const [zenMode, setZenMode] = useState(() => leftGrown);
+  useEffect(() => { leftGrown = zenMode; }, [zenMode]);
   const zenEligible = displayedCardId === 'pomodoro' ? focusActive : displayedCardId === 'time';
   const zenSinceRef = useRef<number | null>(null);
   const zenIsFirstRef = useRef(true);

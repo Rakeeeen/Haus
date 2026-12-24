@@ -116,7 +116,8 @@ are in `docs/DESIGN-SPEC.md`.
   "like code"). It starts from the top and runs out; it is never switched on or off all at once. Gusts push all of it; the
   pointer pushes only what is around it (`snowScene.stir`). A pile of the same dots builds up from the bottom **over the
   content, never taller than half of today's date** (`data-snow-limit`; Hamed wants it low), reaching that after **3 hours**
-  (`snowPile.FILL_MS`); it stays while another page is open and scatters where it is brushed. The reference is claude.ai's winter theme. None on
+  (`snowPile.FILL_MS`); while another page is open it stays and melts cell by cell (the deepest in 3 minutes, `MELT_MS`), so Home
+  is found with what is left, and it scatters where it is brushed. The reference is claude.ai's winter theme. None on
   writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
 - Every screen is laid out in one column, `max-w-page` (global.css). Don't give a screen a width of its own.
 

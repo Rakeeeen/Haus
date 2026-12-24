@@ -28,6 +28,21 @@ export function settle(pile: Pile, col: number, random: Random, highest: Highest
   if (pile[lowest] < highest(lowest)) pile[lowest] += 1;
 }
 
+/** How long the deepest pile takes to melt away once it stops snowing (ms). */
+export const MELT_MS = 3 * 60 * 1000;
+
+/** `cells` of the pile melt, one at a time wherever it lies, each off the top of its own drift: it sinks evenly, no teeth. */
+export function melt(pile: Pile, cells: number, random: Random): void {
+  const lying = pile.flatMap((high, col) => (high > 0 ? [col] : []));
+  for (let i = 0; i < cells && lying.length; i++) {
+    let col = lying[Math.floor(random() * lying.length)];
+    while (pile[col + 1] > pile[col]) col += 1;
+    while (pile[col - 1] > pile[col]) col -= 1;
+    pile[col] -= 1;
+    if (pile[col] <= 0) lying.splice(lying.indexOf(col), 1);
+  }
+}
+
 /** `flakes` more snow, fallen anywhere. */
 export function heap(pile: Pile, flakes: number, random: Random, highest: Highest): void {
   for (let i = 0; i < flakes; i++) settle(pile, Math.floor(random() * pile.length), random, highest);

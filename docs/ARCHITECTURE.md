@@ -562,7 +562,7 @@ front tab was left.
 
 `features/home/Home.tsx` only connects the pieces; each has its own file beside it. **Logic**: `useGreeting` (the header
 line), `useDailySnapshot` (the daily history), `useCardSelection` (which card the big card shows, and the 30 s manual hold),
-`useZenMode`, `useDockTouch` (hover/press shared by the dock and the big card). The profile picture is the Google account's
+`useZenMode` (a Home left grown is found grown), `useDockTouch` (hover/press shared by the dock and the big card). The profile picture is the Google account's
 photo (`domain/googlePhoto.ts` asks for a sharp size). The screen's clock is `ui/useNow`, shared with Focus.
 **The header line** has two states (`domain/greeting.ts`, tested): a short greeting for the part of the day, which follows the
 prayer times (`constants/greetings.ts`, pairs of English and Egyptian, none a question, the Arabic fitting any gender), drawn

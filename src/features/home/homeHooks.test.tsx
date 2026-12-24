@@ -65,6 +65,20 @@ describe('useCardSelection', () => {
 });
 
 describe('useZenMode', () => {
+  it('is found grown again after Home was left and come back to', () => {
+    const open = () => renderHook((p: { now: Date }) => useZenMode({ displayedCardId: 'time', focusActive: false, now: p.now }), { initialProps: { now: at(0) } });
+    const first = open();
+    act(() => { vi.setSystemTime(at(5)); });
+    first.rerender({ now: at(5) });
+    first.unmount();
+    const back = open();
+    expect(back.result.current.zenActive).toBe(true);
+    // Waved off, it is left small.
+    act(() => back.result.current.exitZen());
+    back.unmount();
+    expect(open().result.current.zenActive).toBe(false);
+  });
+
   it('takes over after five undisturbed minutes on the Time card', () => {
     const { result, rerender } = renderHook((p: { now: Date }) => useZenMode({ displayedCardId: 'time', focusActive: false, now: p.now }), { initialProps: { now: at(0) } });
     expect(result.current.zenActive).toBe(false);
