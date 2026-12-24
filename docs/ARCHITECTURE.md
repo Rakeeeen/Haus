@@ -515,8 +515,9 @@ details on request). It draws the custom cursor itself, since the app's is gone 
 
 ## Hidden amounts
 
-`ui/MaskedValue` puts a shut mashrabiya (`ui/Mashrabiya`) over an amount; it swings open under the pointer. Nothing moves
-while it is shut.
+`ui/MaskedValue` puts a shut mashrabiya (`ui/Mashrabiya`) over an amount; it swings open under the pointer. A finger's first
+press only opens it (the bank's row or card under it is not pressed), except on the dock, where the press also picks the card.
+Nothing moves while it is shut.
 
 ## Settings
 
@@ -582,6 +583,10 @@ once (`lockAxis`): a sideways gesture is `preventDefault`ed (wheel listener not 
 down, and so is the coasting after it; an up-and-down one never swipes. The page changes only when the fingers lift, if they
 travelled `HISTORY_SWIPE_PX`. The page also sets `overscroll-behavior-x: none` (`html[data-page-swipe]`). Without phases
 (Chrome app, an older Mac app) the lift is guessed from the wheel steps dying away (`ui/wheelPager`).
+
+Under a finger, sideways follows the page's reading direction too: in Arabic a swipe to the right brings the next card or timer
+face (`dirSign`), and a finger drawn in from the right edge goes back from an inner page (`ui/useEdgeSwipeBack`). The phone
+browser's own back gesture stays on the left edge; a page can't move it.
 
 ## Tests
 

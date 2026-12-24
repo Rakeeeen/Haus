@@ -16,11 +16,6 @@ export const locale = (english = 'en-GB'): string => (currentLang() === 'ar' ? '
 export const isRtl = (): boolean => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 /** 1 left to right, -1 right to left: multiply a sideways distance by it. */
 export const dirSign = (): 1 | -1 => (isRtl() ? -1 : 1);
-/**
- * `dirSign` for a sideways swipe. Under a finger a swipe keeps the phone's own way in both languages (right: back, left: on,
- * or delete), as the iPhone Haus is used on does; a computer's trackpad follows the page. Ask at the moment of the gesture.
- */
-export const swipeSign = (): 1 | -1 => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1 : dirSign());
 
 /**
  * The margin on the side a line starts from, by its physical name: framer-motion adds no unit to `marginInlineStart` and

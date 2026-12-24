@@ -145,7 +145,7 @@ export const Dock: React.FC<{
                     ) : card.id === 'finance' && totalPhysical > 0 ? (
                       // The same row as the counts above it, so the screen stands clear of the words under it.
                       <span className="flex items-end h-6 lg:h-[27px] pb-[5px] font-mono-main text-[18px] lg:text-[20px] font-black">
-                        <MaskedValue align="start-center-phone" className="leading-none">{card.metric}</MaskedValue>
+                        <MaskedValue pressThrough align="start-center-phone" className="leading-none">{card.metric}</MaskedValue>
                       </span>
                     ) : (
                       <span className="font-mono-main text-[16px] lg:text-[18px] font-black block truncate">

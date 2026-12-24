@@ -34,6 +34,7 @@ import { snowSeason, useSnow } from '@/lib/snowChoice';
 import { usePressHold } from '@/ui/usePressHold';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useHistorySwipe } from '@/ui/useHistorySwipe';
+import { useEdgeSwipeBack } from '@/ui/useEdgeSwipeBack';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { SharedArea } from '@/app/SharedArea';
 import { preloadPages, SettingsDialog, Snow } from '@/app/pages';
@@ -58,6 +59,7 @@ const AppRoutes: React.FC = () => {
 
   // Derive current page from location
   const currentPage = location.pathname.replace('/', '') || 'home';
+  useEdgeSwipeBack(currentPage !== 'home');
 
   // Once someone is in and the first screen is up, the other pages' code is fetched in the background.
   const signedInAs = user ? role : 'none';

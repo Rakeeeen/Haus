@@ -107,7 +107,7 @@ are in `docs/DESIGN-SPEC.md`.
   browser moves it without redrawing; a moving shape *inside* an SVG redraws the page on every frame. A wall clock's second hand
   and the focus dial's hand are handed to the compositor as one endless turn (`ui/useClockHands.ts`, `ui/useDialSweep.ts`): no
   frame loop in the page, and **the second hand moves at the screen's frame rate (Hamed wants that; never step it)**. Hidden amounts sit still behind a
-  mashrabiya (`ui/Mashrabiya`) that swings open under the pointer. Measure performance without a frame-counting loop in the page: it wakes the browser each frame and charges every animation.
+  mashrabiya (`ui/Mashrabiya`) that swings open under the pointer (a finger's first press only opens it). Measure performance without a frame-counting loop in the page: it wakes the browser each frame and charges every animation.
 - The page's background is a fine grain with **no light patches** (Hamed wants the grain, not the white blotches); a page you
   write on is plain (`ui/usePlainPaper.ts`). `.text-silver` has its own layer (`will-change: transform`),
   so the icons' redraws don't repaint the titles.

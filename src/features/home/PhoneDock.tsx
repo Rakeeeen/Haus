@@ -15,7 +15,7 @@ const FIGURE = 'font-mono-main text-[14px] font-black leading-none truncate max-
 const CellValue: React.FC<{ card: DockCard; clock: ClockParts; totalPhysical: number }> = ({ card, clock, totalPhysical }) => {
   if (card.id === 'time') return <PixelDigits mm={clock.hour} ss={clock.minute} color="var(--ink)" height="11px" flush />;
   if (card.count) return <PixelCount value={card.count.value} of={card.count.of} height={12} />;
-  if (card.id === 'finance' && totalPhysical > 0) return <MaskedValue align="start-center-phone" className="font-mono-main text-[12px] font-black leading-none whitespace-nowrap max-w-full overflow-hidden">{card.metric}</MaskedValue>;
+  if (card.id === 'finance' && totalPhysical > 0) return <MaskedValue pressThrough align="start-center-phone" className="font-mono-main text-[12px] font-black leading-none whitespace-nowrap max-w-full overflow-hidden">{card.metric}</MaskedValue>;
   return <span className={FIGURE}>{card.short ?? card.metric}</span>;
 };
 

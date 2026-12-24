@@ -12,6 +12,12 @@ export function historySwipe(travelled: number): 'back' | 'forward' | null {
   return travelled < 0 ? 'back' : 'forward';
 }
 
+/** How far a finger must be drawn in from the edge to go back. */
+export const EDGE_PULL_PX = 70;
+
+/** Whether a finger that started at the right edge and moved by (`dx`, `dy`) asked to go back: far enough, clearly sideways. */
+export const isBackPull = (dx: number, dy: number): boolean => dx <= -EDGE_PULL_PX && lockAxis(dx, dy) === 'x';
+
 /** How much movement (|x| + |y|, wheel px) a gesture needs before its direction is judged. */
 const AXIS_LOCK_PX = 8;
 

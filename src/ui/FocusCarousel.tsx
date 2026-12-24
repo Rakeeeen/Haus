@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 
 import { SPRING } from '@/ui/springPose';
-import { isRtl, swipeSign } from '@/lib/lang';
+import { dirSign, isRtl } from '@/lib/lang';
 import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPager';
 // Fraction of a page the content has to travel for a release to commit to
 // the next page instead of springing back.
@@ -46,8 +46,8 @@ export const FocusCarousel: React.FC<{
   const [index, setIndex] = useState(() => readStoredIndex(persistKey, count));
   const indexRef = useRef(index);
   const x = useMotionValue(0);
-  // Where page `i` sits: the track runs the way a swipe goes (lib/lang `swipeSign`), and each page keeps the page's direction.
-  const sign = swipeSign();
+  // Where page `i` sits: the track runs the way the page reads (right to left in Arabic, under a finger too).
+  const sign = dirSign();
   const at = useCallback((i: number, w: number) => -i * w * sign, [sign]);
 
   // The active dot follows wherever the content actually is — the nearest
