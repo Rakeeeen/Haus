@@ -40,6 +40,11 @@ def ChevronRight(h):
     h.line((390, 190), (700, 500), (392, 810))
 
 
+def Branch(h):
+    h.line((280, 140), (282, 470), (330, 590), (450, 640), (790, 640))
+    h.line((640, 490), (800, 640), (642, 790))
+
+
 def ChevronDown(h):
     h.line((190, 390), (500, 700), (810, 392))
 
@@ -325,4 +330,6 @@ def Smile(h):
     _dots(h, [(372, 390), (628, 390)], 54)
 
 
-NAMES = [n for n in dir() if n[:1].isupper()]
+# A drawing's place here seeds its wobble: the ones drawn later go last, so the others keep theirs.
+LATER = ['Branch']
+NAMES = [n for n in dir() if n[:1].isupper() and n != 'LATER' and n not in LATER] + LATER

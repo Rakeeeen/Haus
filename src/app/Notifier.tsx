@@ -4,6 +4,8 @@ import { BANK_LABELS } from '@/features/finance/components/visuals';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { usePomodoro } from '@/data/usePomodoro';
 import { usePrayer } from '@/data/usePrayer';
+import { currentDayRole } from '@/data/dataScope';
+import { useWaterTally } from '@/data/useWaterTally';
 import { useSmsInbox } from '@/data/useSmsInbox';
 import { useWork } from '@/data/useWork';
 import { getDayMoments } from '@/domain/devotion/prayer';
@@ -31,7 +33,7 @@ const CommonNotices: React.FC = () => {
   const work = useWork();
   const { times } = usePrayer();
   const [focus] = useFirebaseSync<FocusNotification | null>('focus_notification', null);
-  const [glasses, , glassesReady] = useFirebaseSync<number>('hydration_glasses', 0);
+  const water = useWaterTally(currentDayRole(), times, now);
 
   useEffect(() => {
     if (!work.ready) return;
@@ -50,19 +52,19 @@ const CommonNotices: React.FC = () => {
   // A glass drunk answers the reminder, wherever it was counted.
   const drunk = useRef<number | null>(null);
   useEffect(() => {
-    if (!glassesReady) return;
-    if (drunk.current !== null && glasses > drunk.current) markRead((n) => n.kind === 'water');
-    drunk.current = glasses;
-  }, [glasses, glassesReady]);
+    if (!water.ready) return;
+    if (drunk.current !== null && water.shown > drunk.current) markRead((n) => n.kind === 'water');
+    drunk.current = water.shown;
+  }, [water.shown, water.ready]);
 
   useEffect(() => {
-    if (!glassesReady || !times?.Fajr) return;
+    if (!water.ready || !times?.Fajr) return;
     const { fajr, maghrib } = getDayMoments(times, now);
-    const notice = waterNotice({ now, fajr, maghrib, glasses, goal: WATER_GOAL, lastAt: readMemory<number>('waterAt') ?? 0 });
+    const notice = waterNotice({ now, phase: water.phase, fajr, maghrib, glasses: water.shown, goal: WATER_GOAL, lastAt: readMemory<number>('waterAt') ?? 0 });
     if (!notice) return;
     writeMemory('waterAt', now.getTime());
     deliver([notice]);
-  }, [now, times, glasses, glassesReady]);
+  }, [now, times, water.shown, water.ready, water.phase.open]);
   return null;
 };
 

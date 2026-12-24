@@ -62,7 +62,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const role = isOwner ? 'owner' : 'guest';
   const water = useHomeWater(role, times, now);
   const { glasses } = water;
-  const { dailyHistory } = useDailySnapshot(glasses, focus.minutes);
+  const { dailyHistory } = useDailySnapshot(water, focus.minutes);
   const focusCard = useHomeFocusCard(focus, role, times, now);
   const clock = getClockParts(HOME_TIME_ZONE, now);
 
@@ -141,7 +141,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         >
           <BigCardBody
             card={displayedCardId}
-            water={{ glasses: water.dayGlasses, fillLevel: water.fillLevel, locked: water.locked, onAddGlass: water.addCup }}
+            water={{ glasses: water.glasses, fillLevel: water.fillLevel, closedText: water.closedText, onAddGlass: water.addCup }}
             focus={focusCard}
             tasks={{ today: dueToday, blockOf, oldTask, ready: !!work?.ready, cheer, projectName, peopleOf: peopleOfTask, onFinish: (task) => work?.setTaskStatus(task, 'done'), onContextMenu: onTaskMenu }}
             totalPhysical={totalPhysical}

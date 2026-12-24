@@ -25,13 +25,19 @@ describe('task notices', () => {
 
 describe('water', () => {
   const day = (hour: number, minute = 0) => new Date(2026, 11, 23, hour, minute);
-  const base = { fajr: day(5).getTime(), maghrib: day(17).getTime(), goal: 12, glasses: 3, lastAt: 0 };
+  const base = { phase: { open: true, late: false }, fajr: day(5).getTime(), maghrib: day(17).getTime(), goal: 12, glasses: 3, lastAt: 0 };
   it('is asked for hourly, from two hours after Fajr to Maghrib, until the goal', () => {
     expect(waterNotice({ ...base, now: day(6, 59) })).toBeNull();
     expect(waterNotice({ ...base, now: day(7) })?.body).toBe('3 of 12 glasses today');
     expect(waterNotice({ ...base, now: day(10), lastAt: day(9, 30).getTime() })).toBeNull();
     expect(waterNotice({ ...base, now: day(17) })).toBeNull();
     expect(waterNotice({ ...base, now: day(10), glasses: 12 })).toBeNull();
+  });
+
+  it('follows a fast: silent while water is shut, asked for through the open night', () => {
+    expect(waterNotice({ ...base, phase: { open: false, late: false }, now: day(10) })).toBeNull();
+    expect(waterNotice({ ...base, phase: { open: true, late: true }, now: day(17) })).not.toBeNull();
+    expect(waterNotice({ ...base, phase: { open: true, late: true }, now: day(3) })).not.toBeNull();
   });
 });
 

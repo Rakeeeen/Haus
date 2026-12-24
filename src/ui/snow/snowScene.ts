@@ -1,21 +1,33 @@
 import { birthRate, gustAt, newFlake, nextGust, stepFlake, wrapCol, type Field, type Flake, type Gust, type Random } from '@/ui/snow/snowField';
-import { emptyPile, heap, melt, settle, sweep, type Pile } from '@/ui/snow/snowPile';
+import { depthAt, emptyPile, FILL_MS, heap, settle, sweep, type Highest, type Pile } from '@/ui/snow/snowPile';
 
 /** A bit of snow knocked into the air, in cells and cells a second. */
 interface Bit { x: number; y: number; vx: number; vy: number; life: number }
 
-export interface Scene { field: Field; flakes: Flake[]; pile: Pile; bits: Bit[]; gust: Gust; ticked: number }
+export interface Scene {
+  field: Field; flakes: Flake[]; pile: Pile; bits: Bit[]; gust: Gust; ticked: number;
+  /** When it began, and how many cells high it may get in the end (0: not known yet). */
+  since: number; limit: number;
+}
 
 /** How far around the pointer the air moves, in cells. */
 const REACH = 8;
 /** The most bits one stroke throws up, however deep it cuts. */
 const THROWN = 60;
-/** The share of landing flakes that stay. */
-const STICKS = 0.9;
 const GRAVITY = 70;
 
 export const newScene = (field: Field, now: number, random: Random = Math.random): Scene =>
-  ({ field, flakes: [], pile: emptyPile(field), bits: [], gust: nextGust(now, random), ticked: now });
+  ({ field, flakes: [], pile: emptyPile(field), bits: [], gust: nextGust(now, random), ticked: now, since: now, limit: 0 });
+
+const highestAt = ({ field, limit, since }: Scene, now: number): Highest => (col) => Math.min(field.rows, depthAt(col, limit, now - since));
+
+/** The snow may stand `limit` cells high and no higher: what already stands higher is cut down. */
+export function cover(scene: Scene, limit: number): void {
+  if (limit === scene.limit) return;
+  scene.limit = limit;
+  const highest = highestAt(scene, scene.since + FILL_MS);
+  scene.pile = scene.pile.map((high, col) => Math.min(high, highest(col)));
+}
 
 /** The window changed size: the same snow on the new field. The pile is stretched to the new width, nothing starts over. */
 export function refit(scene: Scene, field: Field): void {
@@ -25,32 +37,33 @@ export function refit(scene: Scene, field: Field): void {
   scene.field = field;
 }
 
-/** Nothing left to draw or to do. */
-export const isStill = (scene: Scene): boolean => !scene.flakes.length && !scene.bits.length && scene.pile.every((h) => h === 0);
+/** Nothing is moving any more. */
+export const isStill = (scene: Scene): boolean => !scene.flakes.length && !scene.bits.length;
 
 function fly(bits: Bit[], dt: number) {
   for (const bit of bits) { bit.vy += GRAVITY * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.life -= dt; }
   return bits.filter((bit) => bit.life > 0);
 }
 
-/** The scene a moment later. While it isn't `snowing` nothing new falls, what is in the air comes down and the pile melts. */
+/** The scene a moment later. While it isn't `snowing` nothing new falls and what is in the air comes down; the pile stays. */
 export function tick(scene: Scene, now: number, snowing: boolean, random: Random = Math.random): void {
   const { field, pile } = scene;
   const elapsed = Math.min(200, now - scene.ticked);
   scene.ticked = now;
   if (now > scene.gust.from + scene.gust.length) scene.gust = nextGust(now, random);
   const wind = gustAt(scene.gust, now);
+  const highest = highestAt(scene, now);
   scene.flakes = scene.flakes.flatMap((flake) => {
     // With the snow turned off what is left hurries down.
     const moved = stepFlake(snowing ? flake : { ...flake, due: flake.due - elapsed / 2 }, field, now, random, wind);
     if (moved.row < field.rows - pile[moved.col] - 1) return [moved];
-    if (snowing && random() < STICKS) settle(pile, moved.col, random, field.rows);
+    if (snowing) settle(pile, moved.col, random, highest);
     return [];
   });
   if (snowing) {
     const births = birthRate(field) * elapsed;
     for (let i = 0; i < Math.floor(births) + (random() < births % 1 ? 1 : 0); i++) scene.flakes.push(newFlake(field, now, random));
-  } else if (random() < 0.3) melt(pile, random);
+  }
   scene.bits = fly(scene.bits, elapsed / 1000);
 }
 
@@ -75,6 +88,6 @@ export function stir(scene: Scene, { x, y, dx, dy }: { x: number; y: number; dx:
 }
 
 /** Time went by with nobody looking: the snow lies thicker. */
-export function thicken(scene: Scene, awayMs: number, random: Random = Math.random): void {
-  heap(scene.pile, Math.round(Math.min(awayMs / 1000, 300) * (scene.field.cols / 40)), random, scene.field.rows);
+export function thicken(scene: Scene, awayMs: number, now: number, random: Random = Math.random): void {
+  heap(scene.pile, Math.round(Math.min(awayMs / 1000, 300) * (scene.field.cols / 40)), random, highestAt(scene, now));
 }

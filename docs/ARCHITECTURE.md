@@ -286,12 +286,19 @@ that order — for him only; the calendar itself is never shown.
 ## Water's bowl and squared drawings
 
 The day's water stands in an old drinking bowl (`shared/water/WaterBowl`): it fills with each glass up to the brim at the goal,
-a pour sends a wave across it, the cursor stirs it, and after Maghrib it rests under the new moon (`BowlNight`). The bowl, its
-zigzag band, its small icon and the moon are hand-drawn (`bowlart`, `bowl`, `moon` in `scripts/illustrations/shapes.py`, which
+a pour sends a wave across it and the cursor stirs it. After Maghrib it looks the same, with a line saying water is closed
+until Fajr. The bowl, its zigzag band and its small icon are hand-drawn (`bowlart`, `bowl` in `scripts/illustrations/shapes.py`, which
 also gives where the water may stand and how wide the bowl is at each height). The physics is pure and tested
 (`domain/waterSurface.ts`: a row of columns on springs, and the level by volume, so the narrow foot rises faster than the
 belly); `useWaterWave` runs it and writes the outlines straight into the SVG. The icon (`BowlIcon`) is the same bowl small; the
 Water page's week is seven of them.
+
+**Fasting** (two switches under Water in the notification settings) turns the water day around: shut from Fajr to Maghrib, open
+from Maghrib to Fajr, reminders following. "Fasting today" is a day's own answer; Ramadan applies by itself (the browser's Umm
+al-Qura calendar) until switched off. `domain/waterDay.ts` is the one place that says whether water is open and which day a
+glass counts for, and `data/useWaterTally.ts` is how every screen reads it. Nothing saved changes shape and the close-outs
+are the same: a night's glasses go onto the fasted day in `hydration_history`, as a late glass does. The night before a fast
+is open too.
 
 Every square-grid drawing (clocks, digits, the date tile, `ui/PixelCount` for "n of 12") shares one look,
 `ui/pixelStyle.ts`: sharp squares a tenth of a side apart. In Arabic the count is drawn in Thmanyah's digits instead
@@ -483,7 +490,7 @@ deployed, nothing messages anyone and the calendar blocks are not refreshed (the
 
 While Haus is open (the Mac app counts, even with its window closed), `app/Notifier.tsx` watches the live data and the rules in
 `domain/notices.ts` (tested) decide what is news: a task given to you or changed by someone else, the focus timer, the hourly
-water (from two hours after Fajr to Maghrib, until the goal), and for Hamed a bank message from the phone's Shortcut and a
+water (from two hours after Fajr to Maghrib, or through the night when fasting, until the goal), and for Hamed a bank message from the phone's Shortcut and a
 subscription due today. Each thing is told once per device (`lib/noticeStore.ts`): the list forgets what is older than 30 days.
 What has been dealt with is read by itself: its page was visited, the bank message was confirmed or dismissed, a glass was
 added, a session or break started, the task was changed by you (`app/Notifier.tsx`). The bell in Home's header opens where it

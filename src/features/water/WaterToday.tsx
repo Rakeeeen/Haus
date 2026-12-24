@@ -19,7 +19,7 @@ const MainButton: React.FC<{ day: Day }> = ({ day }) => {
   if (day.fridayLocked) {
     return <Button onClick={day.includeToday} className={`${MAIN} text-center leading-snug`}>{tr("It's Jumu'ah — count today anyway?")}</Button>;
   }
-  if (day.isLocked) {
+  if (day.takesLate) {
     return (
       <Button tone="outline" onClick={day.addLateGlass} data-tip={tr('Water is closed — this counts toward the day that just ended')} className={MAIN}>
         <Plus size={16} />
@@ -27,6 +27,7 @@ const MainButton: React.FC<{ day: Day }> = ({ day }) => {
       </Button>
     );
   }
+  if (day.isLocked) return null; // fasting: nothing to add until Maghrib
   return (
     <Button onClick={day.addGlass} className={MAIN}>
       <Plus size={16} />
@@ -38,19 +39,18 @@ const MainButton: React.FC<{ day: Day }> = ({ day }) => {
 /** Today: the bowl filling with water across the card, the count under it and what to do about it. */
 export const WaterToday: React.FC<{ day: Day }> = ({ day }) => {
   const phone = useMediaQuery('(max-width: 639px)');
-  const canTakeBack = day.glasses > 0 && !day.isLocked;
+  const canTakeBack = day.shownGlasses > 0 && !day.isLocked;
   return (
     <div className="card !p-6 sm:!p-10 flex flex-col gap-8">
       <WaterBowl
         glasses={day.shownGlasses}
         goal={WATER_GOAL}
-        night={day.isLocked}
-        label={day.isLocked ? tr('Water closed until Fajr') : byLang(`${day.shownGlasses} of ${WATER_GOAL} glasses`, `${day.shownGlasses} من ${arabicCount(WATER_GOAL, GLASS)}`)}
+        label={day.isLocked ? day.closedText : byLang(`${day.shownGlasses} of ${WATER_GOAL} glasses`, `${day.shownGlasses} من ${arabicCount(WATER_GOAL, GLASS)}`)}
         className="w-full"
       />
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
         {day.isLocked ? (
-          <p className="font-sans-main text-base font-bold text-ink-mute">{tr('Water closed until Fajr')}</p>
+          <p className="font-sans-main text-base font-bold text-ink-mute">{day.closedText}</p>
         ) : (
           <PixelCount value={day.shownGlasses} of={WATER_GOAL} align="center" height={phone ? 'min(18vw, 64px)' : '56px'} />
         )}
@@ -62,10 +62,12 @@ export const WaterToday: React.FC<{ day: Day }> = ({ day }) => {
                 <Undo2 size={14} />
                 {tr('Undo')}
               </Button>
-              <Button tone="ghost" size="sm" onClick={day.reset}>
-                <RotateCcw size={14} />
-                {tr('Reset')}
-              </Button>
+              {day.canReset && (
+                <Button tone="ghost" size="sm" onClick={day.reset}>
+                  <RotateCcw size={14} />
+                  {tr('Reset')}
+                </Button>
+              )}
             </>
           )}
         </div>

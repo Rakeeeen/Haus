@@ -25,6 +25,10 @@ export interface WaterTally {
   history: Record<string, number>;
 }
 
+/** The history with `glasses` more (or fewer) on the day `dayKey`. */
+export const addToDay = (history: Readonly<Record<string, number>>, dayKey: string, glasses: number): Record<string, number> =>
+  ({ ...history, [dayKey]: Math.max(0, (history[dayKey] || 0) + glasses) });
+
 /**
  * Adds one glass to the closed day `dayKey`. If the Maghrib reset hasn't run for that day yet
  * (`lastResetDate` is behind), the glass goes on the live counter instead — the reset archives
@@ -32,7 +36,7 @@ export interface WaterTally {
  */
 export function applyLateGlass(tally: WaterTally, lastResetDate: string, dayKey: string): WaterTally {
   if (lastResetDate !== dayKey) return { ...tally, glasses: tally.glasses + 1 };
-  return { ...tally, history: { ...tally.history, [dayKey]: (tally.history[dayKey] || 0) + 1 } };
+  return { ...tally, history: addToDay(tally.history, dayKey, 1) };
 }
 
 export interface WaterDay {

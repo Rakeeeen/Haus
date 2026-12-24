@@ -15,6 +15,9 @@ const yesterdayOf = (now: Date) => new Date(now.getFullYear(), now.getMonth(), n
 /** Mon = 0 … Sun = 6, as the focus week is laid out. */
 const mondayFirst = (day: Date) => (day.getDay() + 6) % 7;
 
+/** Where the last water close-out is noted. A guest's is a key of its own: the old one said «closed at Maghrib». */
+export const waterMarkerKey = (role: DayRole): string => (role === 'guest' ? 'system_guest_water_closed' : 'system_last_reset_date');
+
 /** Whether water is closed: Maghrib→Fajr for Hamed, midnight→Fajr for a guest. */
 export function isWaterClosedFor(role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): boolean {
   if (role === 'owner') return isWaterClosed(times, now);

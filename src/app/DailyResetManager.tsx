@@ -6,7 +6,7 @@ import { updateValuesTogether } from '@/data/valuesTransaction';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
 import { closeFocusDay, closeFocusNight, closeWaterDay, isDayClosed } from '@/domain/dayCloseOut';
 import type { FocusDayStats, FocusWeekDay } from '@/domain/focus/session';
-import { closedWaterDayKey, focusCloseOut, focusNightCloseOut, type DayRole } from '@/domain/dayRules';
+import { closedWaterDayKey, focusCloseOut, focusNightCloseOut, waterMarkerKey, type DayRole } from '@/domain/dayRules';
 
 /** How often it checks whether a close-out is due. */
 const CHECK_EVERY_MS = 2 * 60 * 1000;
@@ -35,9 +35,9 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
   // A guest's markers are their own keys: the old ones said "closed at Maghrib/Isha", this one says "closed at midnight", and
   // reading one as the other closed a day that was still being lived (a guest's four hours of focus went to zero at noon).
   const guest = role === 'guest';
-  const waterMarkerKey = guest ? 'system_guest_water_closed' : 'system_last_reset_date';
+  const waterMarker = waterMarkerKey(role);
   const focusMarkerKey = guest ? 'system_guest_focus_closed' : 'system_last_pomo_reset_date';
-  const [lastResetDate, , lastResetDateReady] = useFirebaseSync<string>(waterMarkerKey, '');
+  const [lastResetDate, , lastResetDateReady] = useFirebaseSync<string>(waterMarker, '');
   const [lastPomoIshaResetDate, , lastPomoIshaResetDateReady] = useFirebaseSync<string>(focusMarkerKey, '');
   // The focus night's own marker: at Fajr what was focused after Isha goes to the day that closed (see `closeFocusNight`).
   const nightMarkerKey = guest ? 'system_guest_focus_night_closed' : 'system_focus_night_closed';
@@ -52,8 +52,8 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
       const day = closedWaterDayKey(role, prayerTimes, new Date());
       if (isDayClosed(lastResetDate, day) || closingWater.current === day) return;
       closingWater.current = day;
-      updateValuesTogether([waterMarkerKey, 'hydration_glasses', 'hydration_history'], (saved) => {
-        const closed = (saved[waterMarkerKey] as string) || '';
+      updateValuesTogether([waterMarker, 'hydration_glasses', 'hydration_history'], (saved) => {
+        const closed = (saved[waterMarker] as string) || '';
         // A guest's first time here: nothing says which day the counters hold, so only note the day — zeroing now could erase today.
         const next = closeWaterDay({
           closed,
@@ -62,7 +62,7 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
         }, day, guest && !closed);
         if (!next) return null;
         return {
-          [waterMarkerKey]: next.closed,
+          [waterMarker]: next.closed,
           ...(next.glasses !== undefined ? { hydration_glasses: next.glasses } : {}),
           ...(next.history ? { hydration_history: next.history } : {}),
         };
@@ -129,7 +129,7 @@ export const DailyResetManager: React.FC<{ role?: DayRole }> = ({ role = current
     return () => clearInterval(interval);
   }, [
     lastResetDate, lastPomoIshaResetDate, lastResetDateReady, lastPomoIshaResetDateReady, lastNightClosed, lastNightClosedReady, nightMarkerKey,
-    prayerTimes, prayerLoading, role, guest, waterMarkerKey, focusMarkerKey
+    prayerTimes, prayerLoading, role, guest, waterMarker, focusMarkerKey
   ]);
 
   return null;

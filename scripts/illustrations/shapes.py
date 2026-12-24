@@ -61,7 +61,7 @@ ICONS.update({f'bucket_{n}': icon(getattr(money, f'bucket_{n}'), 52) for n in mo
 
 # Water's vessel: an old drinking bowl, the kind milk and water were drunk from: a wide mouth, a round belly on a small
 # foot, two lug handles and a band of zigzag. `bowlwide` and `bowlart` are the big one (a computer's, a phone's); `bowl` is
-# the same bowl as an icon. The water inside is drawn by the app (shared/water/WaterBowl), cut to *_INSIDE; `moon` is for the night.
+# the same bowl as an icon. The water inside is drawn by the app (shared/water/WaterBowl), cut to *_INSIDE.
 def _arc(cx, cy, rx, ry, a0, a1, n=16):
     return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
@@ -134,15 +134,8 @@ def bowl_icon(h):
     h.stroke([(370, 756), (344, 868), (500, 882), (656, 868), (630, 756)])
 
 
-def moon_icon(h):
-    crescent = _arc(500, 500, 330, 330, 40, 320, 18) + _arc(668, 500, 250, 236, 296, 64, 14)[1:-1]
-    h.block([(x * .9 + 40, v * .9 + 50) for x, v in crescent], lit=True, bow=1)
-    h.stroke(crescent, closed=True)
-
-
 ICONS.update({
     'bowlart': _big(_TALL),
     'bowlwide': _big(_WIDE),
     'bowl': icon(bowl_icon, 50),
-    'moon': icon(moon_icon, 44),
 })

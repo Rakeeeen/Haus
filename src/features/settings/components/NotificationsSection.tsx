@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { Switch } from '@/ui/Switch';
 import { NOTICE_ICON } from '@/shared/notices/noticeIcons';
+import { FastingRows } from '@/features/settings/components/FastingRows';
 import { tr } from '@/lib/i18n';
 
 const KINDS: Record<NoticeKind, { name: () => string; hint: () => string }> = {
@@ -32,9 +33,12 @@ export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }
         {(isOwner ? OWNER_KINDS : GUEST_KINDS).map((kind) => {
           const Mark = NOTICE_ICON[kind];
           return (
-            <SettingRow key={kind} icon={<Mark size={16} />} label={KINDS[kind].name()} hint={KINDS[kind].hint()}>
-              <Switch on={!off.includes(kind)} onChange={(on) => setKind(kind, on)} label={KINDS[kind].name()} />
-            </SettingRow>
+            <React.Fragment key={kind}>
+              <SettingRow icon={<Mark size={16} />} label={KINDS[kind].name()} hint={KINDS[kind].hint()}>
+                <Switch on={!off.includes(kind)} onChange={(on) => setKind(kind, on)} label={KINDS[kind].name()} />
+              </SettingRow>
+              {kind === 'water' && <FastingRows />}
+            </React.Fragment>
           );
         })}
       </SettingGroup>

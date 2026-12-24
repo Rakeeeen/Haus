@@ -24,6 +24,9 @@ export const HomeFooter: React.FC<{
     animate={{ opacity: hidden ? 0 : 1, scale: hidden ? 0.92 : 1, y: shift }}
     transition={{ ...SPRING, opacity: { duration: 0.2 } }}
   >
-    <PixelDateTile date={getDateParts(now)} width="clamp(56px, 5.5vw, 76px)" />
+    {/* The snow at the bottom of the screen never gets taller than half of today's date (ui/snow). */}
+    <div data-snow-limit>
+      <PixelDateTile date={getDateParts(now)} width="clamp(56px, 5.5vw, 76px)" />
+    </div>
   </motion.footer>
 );

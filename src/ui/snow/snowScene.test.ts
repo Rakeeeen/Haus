@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { cover, isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { FILL_MS } from '@/ui/snow/snowPile';
 
 const field = { cols: 100, rows: 60 };
 const flake = (col: number, row: number) => ({ col, row, big: false, every: 1e9, due: 1e9 });
@@ -25,14 +26,30 @@ describe('the snow scene', () => {
     expect(scene.flakes.map((f) => f.col)).toEqual([52, 90]);
   });
 
-  it('lies thicker each time you were away, up to the whole screen and no further', () => {
+  it('takes three hours to reach its limit, and goes no higher', () => {
     const scene = newScene(field, 0);
-    thicken(scene, 600_000);
-    const once = scene.pile.reduce((sum, h) => sum + h, 0);
-    thicken(scene, 600_000);
-    expect(scene.pile.reduce((sum, h) => sum + h, 0)).toBe(once * 2);
-    for (let i = 0; i < 20; i++) thicken(scene, 600_000);
-    expect(scene.pile.every((h) => h === field.rows)).toBe(true);
+    cover(scene, 20);
+    const away = (now: number) => { for (let i = 0; i < 30; i++) thicken(scene, 600_000, now); };
+    away(FILL_MS / 6);
+    expect(Math.max(...scene.pile)).toBeLessThanOrEqual(4);
+    away(FILL_MS);
+    away(FILL_MS * 3);
+    expect(scene.pile.every((h) => h >= 18 && h <= 20)).toBe(true);
+    cover(scene, 10);
+    expect(scene.pile.every((h) => h <= 10)).toBe(true);
+  });
+
+  it('lies nowhere until it knows its limit', () => {
+    const scene = newScene(field, 0);
+    thicken(scene, 600_000, FILL_MS);
+    expect(scene.pile.every((h) => h === 0)).toBe(true);
+  });
+
+  it('keeps its pile while it is not snowing', () => {
+    const scene = newScene(field, 0);
+    scene.pile.fill(5);
+    run(scene, 10_000, false);
+    expect(scene.pile.every((h) => h === 5)).toBe(true);
   });
 
   it('keeps its snow when the window changes size', () => {

@@ -5,24 +5,32 @@ export type Pile = number[];
 
 export const emptyPile = ({ cols }: Field): Pile => new Array(cols).fill(0);
 
-/** A flake comes to rest at `col`, rolling to a lower neighbour first. Nothing stops it growing short of `highest`, the screen. */
-export function settle(pile: Pile, col: number, random: Random, highest: number): void {
+/** How long it takes the snow to lie as deep as it ever will (ms). */
+export const FILL_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * How high column `col` may stand after `snowed` ms of it, where `limit` cells is as high as the snow ever gets: it gets
+ * there in FILL_MS, in gentle drifts up to two cells under the limit.
+ */
+export function depthAt(col: number, limit: number, snowed: number): number {
+  if (!limit) return 0;
+  const drift = 1 - Math.round((Math.sin(col / 5) + Math.sin(col / 13)) / 2);
+  return Math.max(0, Math.ceil(Math.min(1, snowed / FILL_MS) * (limit - drift)));
+}
+
+/** The highest each column may stand just now. */
+export type Highest = (col: number) => number;
+
+/** A flake comes to rest at `col`, rolling to a lower neighbour first; where the snow is as high as it may be, it is gone. */
+export function settle(pile: Pile, col: number, random: Random, highest: Highest): void {
   const near = [col, col - 1, col + 1].filter((c) => c >= 0 && c < pile.length);
   const lowest = near.reduce((best, c) => (pile[c] < pile[best] || (pile[c] === pile[best] && random() < 0.3) ? c : best), col);
-  if (pile[lowest] < highest) pile[lowest] += 1;
+  if (pile[lowest] < highest(lowest)) pile[lowest] += 1;
 }
 
 /** `flakes` more snow, fallen anywhere. */
-export function heap(pile: Pile, flakes: number, random: Random, highest: number): void {
+export function heap(pile: Pile, flakes: number, random: Random, highest: Highest): void {
   for (let i = 0; i < flakes; i++) settle(pile, Math.floor(random() * pile.length), random, highest);
-}
-
-/** A little of it goes: a few columns lose a cell. */
-export function melt(pile: Pile, random: Random): void {
-  for (let i = 0; i < Math.ceil(pile.length / 12); i++) {
-    const col = Math.floor(random() * pile.length);
-    if (pile[col] > 0) pile[col] -= 1;
-  }
 }
 
 /**

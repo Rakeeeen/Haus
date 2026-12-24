@@ -34,6 +34,7 @@ export const IconUndo2 = createIcon(drawn.Undo2, 'Undo2');
 export const IconPlus = createIcon(drawn.Plus, 'Plus');
 export const IconArrowLeft = createIcon(drawn.ArrowLeft, 'ArrowLeft');
 export const IconChevronRight = createIcon(drawn.ChevronRight, 'ChevronRight');
+export const IconBranch = createIcon(drawn.Branch, 'Branch');
 export const IconSun = createIcon(drawn.Sun, 'Sun');
 export const IconMoon = createIcon(drawn.Moon, 'Moon');
 export const IconSystem = createIcon(drawn.System, 'System');

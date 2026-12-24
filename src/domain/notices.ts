@@ -9,6 +9,7 @@ import type { FinanceBanks, PendingSms, Subscription } from '@/domain/finance/ty
 import type { FocusNotification } from '@/domain/focus/session';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import type { Task } from '@/domain/work/types';
+import type { WaterPhase } from '@/domain/waterDay';
 
 export type NoticeKind = 'focus' | 'water' | 'tasks' | 'money' | 'subscriptions';
 /** What a guest can be told; Hamed also hears about his money and his subscriptions. */
@@ -77,10 +78,16 @@ const HOUR = 3_600_000;
 /** The first two hours after Fajr are left alone, as waking hours. */
 const WAKING_MS = 2 * HOUR;
 
-/** The hourly water reminder: between two hours after Fajr and Maghrib, until the day's glasses are drunk. */
-export function waterNotice({ now, fajr, maghrib, glasses, goal, lastAt }: { now: Date; fajr: number; maghrib: number; glasses: number; goal: number; lastAt: number }): Notice | null {
+/**
+ * The hourly water reminder, until the day's glasses are drunk: between two hours after Fajr and Maghrib, or, when a fast has
+ * turned the day around, through the open night. Never while water is shut.
+ */
+export function waterNotice({ now, phase, fajr, maghrib, glasses, goal, lastAt }: {
+  now: Date; phase: Pick<WaterPhase, 'open' | 'late'>; fajr: number; maghrib: number; glasses: number; goal: number; lastAt: number;
+}): Notice | null {
   const t = now.getTime();
-  if (t < fajr + WAKING_MS || t >= maghrib || glasses >= goal || t - lastAt < HOUR) return null;
+  const drinking = phase.open && (phase.late || (t >= fajr + WAKING_MS && t < maghrib));
+  if (!drinking || glasses >= goal || t - lastAt < HOUR) return null;
   return { key: `water:${now.toDateString()}:${now.getHours()}`, kind: 'water', title: byLang('Time for a glass of water', 'وقت كوباية مية'), body: glasses ? byLang(`${glasses} of ${goal} glasses today`, `شربت ${glasses} من ${goal} كوبايات النهاردة`) : byLang('No water yet today', 'لسه مفيش ولا كوباية النهاردة'), to: 'water' };
 }
 

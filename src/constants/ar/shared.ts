@@ -36,6 +36,11 @@ export const SHARED = {
   'Computer notifications': 'إشعارات الجهاز', 'While Haus is behind other windows.': 'وهاوس ورا شبابيك تانية.', Allow: 'اسمح', 'Try it': 'جرّب', 
   'A test notification': 'إشعار تجربة', 'This is how it arrives.': 'كده الإشعارات هتوصلك.',
   'When a session or a break ends.': 'لما جلسة أو راحة تخلص.', 'Every hour, until the day’s glasses are done.': 'كل ساعة، لحد ما كوبايات اليوم تكمل.',
+  // fasting, under Water
+  'Fasting today': 'صيام النهاردة', Ramadan: 'صيام رمضان',
+  'No water or reminders from Fajr to Maghrib; both run from Maghrib to Fajr.': 'من الفجر للمغرب لا مية ولا تذكير، ومن المغرب للفجر الاتنين شغالين.',
+  'Off: Ramadan passes like any other month.': 'مقفول: رمضان هيعدّي زي أي شهر.', 'It is Ramadan: water opens from Maghrib to Fajr.': 'رمضان شغال: المية مفتوحة من المغرب للفجر.',
+  'Fasting. Water opens at Maghrib': 'صيام، والمية تفتح مع المغرب',
   'A new task for you, or one that is late.': 'تاسك جديدة ليك، أو واحدة اتأخرت.', 'Money in or out, from the bank’s messages.': 'فلوس دخلت أو خرجت، من رسايل البنك.',
   'A payment that is coming up.': 'اشتراك ميعاده قرّب.',
   // settings

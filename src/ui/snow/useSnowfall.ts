@@ -1,13 +1,22 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
+import { cover, isStill, newScene, refit, stir, thicken, tick, type Scene } from '@/ui/snow/snowScene';
 import { CELL, dotTile, paintAir, paintGround, type GroundInk } from '@/ui/snow/snowPaint';
 
 /** How often the sky is looked at: flakes jump a few times a second each, so this is all the drawing there is. */
 const TICK_MS = 50;
-/** How often its colour is read again (the theme may have changed): asking costs a style pass. */
-const COLOUR_MS = 1000;
+/** How often the page is read again (the theme's colours, where the limit is): asking costs a style or layout pass. */
+const READ_MS = 1000;
 /** How long the ground takes to fade out or back (ms) when the page it belongs to is left. */
 const FADE_MS = 1200;
+
+/** When it first snowed since the app opened: the pile's hours are counted from there, even if the screen is rebuilt (the fingerprint). */
+let began: number | null = null;
+
+/** How many cells high the snow may get: half the height of what is marked as its limit. Null where nothing is. */
+function readLimit(): number | null {
+  const mark = document.querySelector('[data-snow-limit]');
+  return mark && Math.round(mark.getBoundingClientRect().height / CELL / 2);
+}
 
 /**
  * The scene on its two canvases, the air behind the page and the ground over it: it ticks only while there is something to do, follows the pointer and the window, and counts the
@@ -30,7 +39,7 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
     }
     const field = { cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) };
     if (scene) refit(scene, field);
-    else scene = newScene(field, Date.now());
+    else scene = { ...newScene(field, Date.now()), since: (began ??= Date.now()) };
   };
   let ink: GroundInk | null = null;
   let readAt = 0;
@@ -41,7 +50,12 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
   };
   const draw = () => {
     if (!scene) return;
-    if (!ink || Date.now() - readAt > COLOUR_MS) { ink = readInk(); readAt = Date.now(); }
+    if (!ink || Date.now() - readAt > READ_MS) {
+      ink = readInk();
+      const limit = readLimit();
+      if (limit !== null) cover(scene, limit);
+      readAt = Date.now();
+    }
     paintAir(air, scene, ink.colour);
     paintGround(floor, scene, ink, window.innerHeight, ground);
   };
@@ -54,12 +68,12 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
     tick(scene, Date.now(), snowing);
     ground = Math.max(0, Math.min(1, ground + (snowing ? TICK_MS : -TICK_MS) / FADE_MS));
     draw();
-    if (!snowing && isStill(scene)) { clearInterval(timer); timer = undefined; }
+    if (!snowing && !ground && isStill(scene)) { clearInterval(timer); timer = undefined; }
   };
   const onPointer = (e: PointerEvent) => { pointer = { x: e.clientX / CELL, y: e.clientY / CELL }; };
   const onVisibility = () => {
     if (document.hidden) hiddenAt = Date.now();
-    else if (scene && hiddenAt !== null && snowing) thicken(scene, Date.now() - hiddenAt);
+    else if (scene && hiddenAt !== null && snowing) thicken(scene, Date.now() - hiddenAt, Date.now());
   };
   fit();
   window.addEventListener('resize', fit);
@@ -70,7 +84,7 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
       snowing = on;
       if (!scene) return;
       if (on) scene.ticked = Date.now();
-      if (timer === undefined && (on || !isStill(scene))) timer = setInterval(step, TICK_MS);
+      if (timer === undefined && on) timer = setInterval(step, TICK_MS);
     },
     stop() {
       clearInterval(timer);

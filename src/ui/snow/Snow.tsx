@@ -3,7 +3,8 @@ import { useSnowfall } from '@/ui/snow/useSnowfall';
 
 /**
  * Winter's pixel snow: the flakes over the page's grain, behind everything on it, and the pile they make over everything,
- * growing without limit until it is brushed away. Neither takes a click. Hidden on pages you write on (global.css).
+ * no higher than half of the element marked `data-snow-limit` (today's date on Home). Neither takes a click. Hidden on
+ * pages you write on (global.css).
  */
 export const Snow: React.FC<{ on: boolean }> = ({ on }) => {
   const air = useRef<HTMLCanvasElement>(null);
