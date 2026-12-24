@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { MIN_PRESS_MS } from '@/ui/springPose';
-import { isDesktopApp } from '@/lib/desktopShell';
+import { isDesktopApp, setOwnPointer } from '@/lib/desktopShell';
 import { watchClickables } from '@/ui/cursorTilt';
 
 /**
@@ -18,7 +18,12 @@ export const useCustomCursor = (cursorRef: RefObject<HTMLDivElement>): void => {
     let release = 0;
     let pressedAt = 0;
 
-    const own = (on: boolean) => root.toggleAttribute('data-own-pointer', on);
+    // The one switch: the page's attribute, and in the Mac app the Mac's arrow held hidden with it (or given back).
+    const own = (on: boolean) => {
+      if (root.hasAttribute('data-own-pointer') === on) return;
+      root.toggleAttribute('data-own-pointer', on);
+      if (isDesktopApp()) setOwnPointer(on);
+    };
     const draw = () => { frame = 0; el.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
     const follow = (e: PointerEvent) => {
       // A finger has no arrow; and the Mac app behind another window can't dress the system's, which stays alone.

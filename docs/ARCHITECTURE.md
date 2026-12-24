@@ -521,8 +521,9 @@ up again, or it flickered between two tabs) and squeezes when pressed. One attri
 pointer"): set while a mouse moves over the page (ours shows, the system's wears a blank picture), taken off when the pointer
 leaves the page or the window loses focus (the system's arrow comes back, ours goes). So there is never none and never two.
 The system's is blanked with a picture, not `cursor: none`: WebKit hides it for `none` only until the mouse moves, so a busy
-page showed the Mac's arrow again. Nothing native takes part (the Mac app's title bar may still show the Mac's arrow for an
-instant after a click there, until the mouse moves).
+page showed the Mac's arrow again. In the Mac app the page also tells the app (`set_own_pointer`, `lib/desktopShell`), and
+`desktop/src-tauri/src/pointer.rs` holds the Mac's arrow hidden natively: the title bar, where the tabs are, would otherwise
+bring it back over ours. It is told at every change of the switch, so it lets go whenever ours goes.
 
 ## Hidden amounts
 

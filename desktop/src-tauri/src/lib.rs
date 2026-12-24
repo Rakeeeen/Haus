@@ -9,6 +9,7 @@
 
 mod login_item;
 mod notify;
+mod pointer;
 mod quit;
 mod scroll_phase;
 mod settings;
@@ -172,6 +173,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(settings::SettingsStore::default())
         .invoke_handler(tauri::generate_handler![
+            pointer::set_own_pointer,
             sign_in::start_google_sign_in,
             touch_id::touch_id,
             settings::get_settings,
@@ -189,6 +191,9 @@ pub fn run() {
             }
         })
         .on_page_load(|webview, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                pointer::reset(webview.app_handle());
+            }
             // Tells the page the swipe is its to handle (`lib/desktopShell.ts`, `appLeavesSwipeToPage`).
             if payload.event() == PageLoadEvent::Finished {
                 let _ = webview.eval("window.__hausPageSwipe = true; document.documentElement.setAttribute('data-page-swipe', '')");
@@ -205,10 +210,12 @@ pub fn run() {
             create_main_window(handle, !at_login || settings.login_shows_window)?;
             quit::watch(handle);
             scroll_phase::watch(handle);
+            pointer::watch(handle);
             Ok(())
         })
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(false) = event {
+                pointer::give_back(window.app_handle());
                 quit::cancel(window.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {

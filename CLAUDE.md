@@ -134,7 +134,8 @@ blocks. Edit the drawings, then run `python3 scripts/illustrations/build.py`; ne
 `icons.tsx` also holds `ICON_STROKE_WIDTH` / `ICON_STROKE_LINECAP` / `ICON_STROKE_LINEJOIN` for the drawings that are still
 SVG strokes (the focus ring, the growth chart, the month fingerprint): import them, don't hardcode.
 The pointer is drawn by the page (`ui/CustomCursor`, mounted once in `app/main`); `html[data-own-pointer]` is the only switch between
-it and the system's, which wears a blank picture meanwhile. Never hide the system's with `cursor: none` or from the Mac app.
+it and the system's, which wears a blank picture meanwhile; the Mac app (`desktop/src-tauri/src/pointer.rs`) also holds the Mac's arrow
+hidden while the switch is on. Don't swap the drawn arrow or that native part for something else (Hamed's own pointer).
 
 ## Don't
 
