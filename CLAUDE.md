@@ -133,7 +133,8 @@ blocks. Edit the drawings, then run `python3 scripts/illustrations/build.py`; ne
 
 `icons.tsx` also holds `ICON_STROKE_WIDTH` / `ICON_STROKE_LINECAP` / `ICON_STROKE_LINEJOIN` for the drawings that are still
 SVG strokes (the focus ring, the growth chart, the month fingerprint): import them, don't hardcode.
-The pointer is the system's own cursor with Haus's picture (`scripts/cursor/build.mjs`): never draw one from the page again.
+The pointer is drawn by the page (`ui/CustomCursor`, mounted once in `app/main`); `html[data-own-pointer]` is the only switch between
+it and the system's, which wears a blank picture meanwhile. Never hide the system's with `cursor: none` or from the Mac app.
 
 ## Don't
 

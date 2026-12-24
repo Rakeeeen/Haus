@@ -516,19 +516,24 @@ html[dir='rtl'] { --dir: -1; }
 /* In the Mac app the page handles back / forward itself (`ui/useHistorySwipe`): a sideways pull must not bounce the page. */
 html[data-page-swipe] { overscroll-behavior-x: none; }
 
-/* === The pointer === Haus's own arrow, handed to the system to draw (the pictures: scripts/cursor/build.mjs), so it can't
-   lag, vanish or stand beside the Mac's. One shape over everything, its hot spot at its tip; a press squeezes it. Outside
-   @layer, to beat Tailwind's cursor utilities. */
-:root {
-  --cursor: -webkit-image-set(url('../assets/cursor/arrow-light.png') 1x, url('../assets/cursor/arrow-light@2x.png') 2x) 4 3;
-  --cursor-pressed: -webkit-image-set(url('../assets/cursor/arrow-pressed-light.png') 1x, url('../assets/cursor/arrow-pressed-light@2x.png') 2x) 4 3;
+/* === The pointer === Haus draws its own arrow (ui/CustomCursor). `html[data-own-pointer]` is the one switch for both
+   arrows: ours shows, and the system's wears a blank picture. A blank picture, not `cursor: none`: WebKit hides the arrow
+   for `none` only until the mouse moves, so a busy page showed the Mac's again. Outside @layer, to beat Tailwind. */
+html[data-own-pointer], html[data-own-pointer] *, html[data-own-pointer] *::before, html[data-own-pointer] *::after {
+  cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR42mNgGAWjYBSMAggAAAQQAAGvRYgsAAAAAElFTkSuQmCC'), none !important;
 }
-:root:has(> body.dark-theme) {
-  --cursor: -webkit-image-set(url('../assets/cursor/arrow-dark.png') 1x, url('../assets/cursor/arrow-dark@2x.png') 2x) 4 3;
-  --cursor-pressed: -webkit-image-set(url('../assets/cursor/arrow-pressed-dark.png') 1x, url('../assets/cursor/arrow-pressed-dark@2x.png') 2x) 4 3;
+.custom-cursor-wrapper { opacity: 0; }
+html[data-own-pointer] .custom-cursor-wrapper { opacity: 1; }
+
+/* The arrow: one shape over everything, leaning a little to the right so it doesn't lean hard to the left; pressed, it
+   squeezes towards its tip, which never moves. */
+.custom-cursor-svg {
+  transform: rotate(10deg) translate(-2px, -2px);
+  transform-origin: 19% 12%;
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 }
-html, *, *::before, *::after { cursor: var(--cursor), default !important; }
-html:active, html:active * { cursor: var(--cursor-pressed), default !important; }
+.custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); transition: transform var(--spring-duration) var(--spring); }
+@media (prefers-reduced-motion: reduce) { .custom-cursor-svg { transition: none; } }
 
 /* A row of the pages list (features/work/components/PageLinks): the whole width is the link, lit under the pointer; what it says
    on the side stands evenly apart and hides on a phone. Here, not with the editor's styles: the list opens without the editor. */

@@ -515,10 +515,13 @@ details on request).
 
 ## The pointer
 
-Haus's arrow is the system's own cursor, wearing our picture (`global.css`, "The pointer"): `scripts/cursor/build.mjs` draws
-it at 1x and 2x for both themes, resting and pressed. Nothing moves it from the page and nothing hides the system's, so it
-cannot lag, disappear or show beside the Mac's arrow, in a browser or in the Mac app. (It was once a drawing that followed
-the mouse, with the Mac app holding the system's arrow hidden; both kinds of trouble came of that.)
+Haus draws its own arrow (`ui/CustomCursor`, moved by `ui/useCustomCursor`), mounted once in `app/main` beside the error
+boundary, so every screen wears it. One attribute, `html[data-own-pointer]`, says which arrow is on screen (`global.css`, "The
+pointer"): set while a mouse moves over the page (ours shows, the system's wears a blank picture), taken off when the pointer
+leaves the page or the window loses focus (the system's arrow comes back, ours goes). So there is never none and never two.
+The system's is blanked with a picture, not `cursor: none`: WebKit hides it for `none` only until the mouse moves, so a busy
+page showed the Mac's arrow again. Nothing native takes part (the Mac app's title bar may still show the Mac's arrow for an
+instant after a click there, until the mouse moves).
 
 ## Hidden amounts
 

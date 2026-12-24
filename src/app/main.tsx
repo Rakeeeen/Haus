@@ -5,6 +5,7 @@ import { UpdateNotice } from '@/app/UpdateNotice'
 import { DesktopSignIn } from '@/features/auth/DesktopSignIn'
 import { desktopSignInRequest } from '@/domain/desktopSignIn'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
+import { CustomCursor } from '@/ui/CustomCursor'
 import { applyStoredTheme } from '@/lib/theme'
 import { applyStoredLang } from '@/lib/lang'
 import { holdForFonts } from '@/lib/holdForFonts'
@@ -23,5 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>
       {desktopSignIn ? <DesktopSignIn request={desktopSignIn} /> : <><App /><UpdateNotice /></>}
     </ErrorBoundary>
+    {/* Once, beside everything: the crash screen and the sign-in page wear it too. */}
+    <CustomCursor />
   </React.StrictMode>,
 )
