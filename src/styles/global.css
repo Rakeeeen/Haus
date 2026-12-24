@@ -522,23 +522,18 @@ html[data-page-swipe] { overscroll-behavior-x: none; }
 html[data-own-pointer], html[data-own-pointer] *, html[data-own-pointer] *::before, html[data-own-pointer] *::after {
   cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR42mNgGAWjYBSMAggAAAQQAAGvRYgsAAAAAElFTkSuQmCC'), none !important;
 }
-/* A Mac app that holds its arrow hidden itself (`set_own_pointer`): the page must not blank it as well, or WebKit keeps it
-   blank over the window's own buttons, where the app has just given it back. */
-html[data-own-pointer][data-app-pointer] *, html[data-own-pointer][data-app-pointer] *::before,
-html[data-own-pointer][data-app-pointer] *::after, html[data-own-pointer][data-app-pointer] body { cursor: default !important; }
 .custom-cursor-wrapper { opacity: 0; }
 html[data-own-pointer] .custom-cursor-wrapper { opacity: 1; }
 
-/* The arrow leans a little to the right, so it doesn't lean hard to the left; over something clickable it tilts further
-   and grows a touch, as a hand turns a pen towards a button (ui/cursorTilt); pressed, it squeezes towards its tip, which
-   never moves. The tilt only eases into place (on the spring it bounced, which read as a shiver); the press springs. */
+/* The arrow, as on rakeeeen.com: it leans a little to the right; over something clickable it tilts and grows, as a hand
+   turns a pen towards a button (ui/cursorTilt); pressed, it squeezes towards its tip, which never moves. All on the spring. */
 .custom-cursor-svg {
   transform: rotate(10deg) translate(-2px, -2px);
   transform-origin: 19% 12%;
-  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform var(--spring-duration) var(--spring);
 }
-.custom-cursor-wrapper[data-hover] .custom-cursor-svg { transform: rotate(15deg) translate(-2px, -2px) scale(1.06); }
-.custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); transition: transform var(--spring-duration) var(--spring); }
+.custom-cursor-wrapper[data-hover] .custom-cursor-svg { transform: rotate(17deg) translate(-2px, -2px) scale(1.1); }
+.custom-cursor-wrapper[data-pressed] .custom-cursor-svg { transform: rotate(10deg) translate(-2px, -2px) scale(0.84); }
 @media (prefers-reduced-motion: reduce) { .custom-cursor-svg { transition: none; } }
 
 /* A row of the pages list (features/work/components/PageLinks): the whole width is the link, lit under the pointer; what it says
