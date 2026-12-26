@@ -78,17 +78,40 @@ const HOUR = 3_600_000;
 /** The first two hours after Fajr are left alone, as waking hours. */
 const WAKING_MS = 2 * HOUR;
 
-/**
- * The hourly water reminder, until the day's glasses are drunk: between two hours after Fajr and Maghrib, or, when a fast has
- * turned the day around, through the open night. Never while water is shut.
- */
-export function waterNotice({ now, phase, fajr, maghrib, glasses, goal, lastAt }: {
-  now: Date; phase: Pick<WaterPhase, 'open' | 'late'>; fajr: number; maghrib: number; glasses: number; goal: number; lastAt: number;
-}): Notice | null {
-  const t = now.getTime();
-  const drinking = phase.open && (phase.late || (t >= fajr + WAKING_MS && t < maghrib));
-  if (!drinking || glasses >= goal || t - lastAt < HOUR) return null;
+/** What a water reminder is judged on. */
+interface WaterNow {
+  now: Date; phase: Pick<WaterPhase, 'open' | 'late'>; fajr: number; maghrib: number; glasses: number; goal: number;
+}
+
+/** Water is asked for between two hours after Fajr and Maghrib, or through the open night of a fast, until the goal. */
+const askable = ({ now, phase, fajr, maghrib, glasses, goal }: WaterNow): boolean =>
+  phase.open && (phase.late || (now.getTime() >= fajr + WAKING_MS && now.getTime() < maghrib)) && glasses < goal;
+
+/** The hourly water reminder, until the day's glasses are drunk. Never while water is shut. */
+export function waterNotice({ lastAt, ...water }: WaterNow & { lastAt: number }): Notice | null {
+  const { now, glasses, goal } = water;
+  if (!askable(water) || now.getTime() - lastAt < HOUR) return null;
   return { key: `water:${now.toDateString()}:${now.getHours()}`, kind: 'water', title: byLang('Time for a glass of water', 'وقت كوباية مية'), body: glasses ? byLang(`${glasses} of ${goal} glasses today`, `شربت ${glasses} من ${goal} كوبايات النهاردة`) : byLang('No water yet today', 'لسه مفيش ولا كوباية النهاردة'), to: 'water' };
+}
+
+/** How long a reminder is given before it is followed up. */
+const NAG_MS = 10 * 60_000;
+const NAGS: (() => [string, string])[] = [
+  () => [byLang('Really?', 'إيه يا جدع؟'), byLang('Ten minutes, and the glass hasn’t moved.', 'فاتت 10 دقايق والكوباية لسه مكانها.')],
+  () => [byLang('Still waiting', 'لسه مستني إيه؟'), byLang('That water won’t drink itself.', 'المية مش هتشرب نفسها يا باشا.')],
+  () => [byLang('Talking to myself?', 'هو أنا بكلم نفسي؟'), byLang('One glass. I believe in you.', 'كوباية واحدة بس، وأنا واثق فيك.')],
+  () => [byLang('Are you a cactus?', 'انت صبّارة ولا إيه؟'), byLang('Even a cactus drinks now and then.', 'حتى الصبار بيشرب كل فين وفين.')],
+];
+
+/**
+ * The teasing follow-up: a reminder asked at `askedAt`, with `had` glasses drunk by then, and not one more ten minutes
+ * later. Its key names the reminder, so each is followed up once.
+ */
+export function waterNag({ askedAt, had, ...water }: WaterNow & { askedAt: number; had: number | null }): Notice | null {
+  const since = water.now.getTime() - askedAt;
+  if (!askable(water) || had === null || water.glasses > had || since < NAG_MS || since >= HOUR) return null;
+  const [title, body] = NAGS[Math.floor(askedAt / HOUR) % NAGS.length]();
+  return { key: `water-nag:${askedAt}`, kind: 'water', title, body, to: 'water' };
 }
 
 // ── Focus ────────────────────────────────────────────────────────────────────────

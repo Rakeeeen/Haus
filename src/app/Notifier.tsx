@@ -11,7 +11,7 @@ import { useWork } from '@/data/useWork';
 import { getDayMoments } from '@/domain/devotion/prayer';
 import type { Subscription } from '@/domain/finance/types';
 import type { FocusNotification } from '@/domain/focus/session';
-import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited, waterNotice, type Notice } from '@/domain/notices';
+import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited, waterNag, waterNotice, type Notice } from '@/domain/notices';
 import { WATER_GOAL } from '@/domain/water';
 import { markRead, readMemory, tell, useNotices, writeMemory } from '@/lib/noticeStore';
 import { playNotice } from '@/lib/sound';
@@ -27,8 +27,8 @@ function deliver(notices: readonly Notice[]) {
   fresh.slice(0, 3).forEach((n) => showSystemBanner(n.title, n.body));
 }
 
-/** Tasks, the focus timer and the water: what everyone in Haus hears about. */
-const CommonNotices: React.FC = () => {
+/** Tasks, the focus timer and the water: what everyone in Haus hears about. Only Hamed is teased about his water. */
+const CommonNotices: React.FC<{ teased: boolean }> = ({ teased }) => {
   const now = useNow();
   const work = useWork();
   const { times } = usePrayer();
@@ -60,11 +60,18 @@ const CommonNotices: React.FC = () => {
   useEffect(() => {
     if (!water.ready || !times?.Fajr) return;
     const { fajr, maghrib } = getDayMoments(times, now);
-    const notice = waterNotice({ now, phase: water.phase, fajr, maghrib, glasses: water.shown, goal: WATER_GOAL, lastAt: readMemory<number>('waterAt') ?? 0 });
-    if (!notice) return;
-    writeMemory('waterAt', now.getTime());
-    deliver([notice]);
-  }, [now, times, water.shown, water.ready, water.phase.open]);
+    const state = { now, phase: water.phase, fajr, maghrib, glasses: water.shown, goal: WATER_GOAL };
+    const askedAt = readMemory<number>('waterAt') ?? 0;
+    const notice = waterNotice({ ...state, lastAt: askedAt });
+    if (notice) {
+      writeMemory('waterAt', now.getTime());
+      writeMemory('waterHad', water.shown);
+      deliver([notice]);
+      return;
+    }
+    const nag = teased ? waterNag({ ...state, askedAt, had: readMemory<number>('waterHad') }) : null;
+    if (nag) deliver([nag]);
+  }, [now, times, water.shown, water.ready, water.phase.open, teased]);
   return null;
 };
 
@@ -112,7 +119,7 @@ const FocusAnswered: React.FC = () => {
 /** Watches for what is worth telling while Haus is open, and for what has been seen to (domain/notices.ts holds the rules). */
 export const Notifier: React.FC<{ isOwner: boolean }> = ({ isOwner }) => (
   <>
-    <CommonNotices />
+    <CommonNotices teased={isOwner} />
     {isOwner && <OwnerNotices />}
     <VisitedNotices />
     <FocusAnswered />
