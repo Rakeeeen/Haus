@@ -7,8 +7,8 @@ const answers = {
   steps: { rollupDataPoints: [{ civilStartTime: { date: { year: 2026, month: 3, day: 2 } }, steps: { countSum: '4100' } }] },
   'total-calories': { rollupDataPoints: [{ civilStartTime: { date: { year: 2026, month: 3, day: 2 } }, totalCalories: { kcalSum: 1500.6 } }] },
   sleep: { dataPoints: [{ sleep: { interval: { startTime: '2026-03-01T22:00:00Z', endTime: '2026-03-02T04:00:00Z' }, summary: { minutesAsleep: '340', stagesSummary: [{ type: 'DEEP', minutes: '60' }] } } }] },
-  'daily-resting-heart-rate': { dataPoints: [{ dailyRestingHeartRate: { beatsPerMinute: '61' } }] },
-  'daily-heart-rate-variability': { dataPoints: [{ dailyHeartRateVariability: { averageHeartRateVariabilityMilliseconds: 55.4 } }] },
+  'daily-resting-heart-rate': { dataPoints: [{ dailyRestingHeartRate: { date: { year: 2026, month: 3, day: 9 }, beatsPerMinute: '61' } }, { dailyRestingHeartRate: { date: { year: 2026, month: 3, day: 8 }, beatsPerMinute: '63' } }] },
+  'daily-heart-rate-variability': { dataPoints: [{ dailyHeartRateVariability: { date: { year: 2026, month: 3, day: 9 }, averageHeartRateVariabilityMilliseconds: 55.4 } }] },
 };
 const minute = (at, rate) => ({ startTime: at, heartRate: { beatsPerMinuteAvg: rate } });
 answers['heart-rate/dataPoints:rollUp'] = { rollupDataPoints: [minute('2026-03-02T09:59:00Z', 90.4), minute('2026-03-02T09:58:00Z', 70)] };
@@ -34,7 +34,7 @@ describe('the watch sync', () => {
       resting: 61,
       hrv: 55,
       nights: [{ start: '2026-03-01T22:00:00Z', end: '2026-03-02T04:00:00Z', asleep: 340, stages: [{ type: 'DEEP', minutes: 60 }] }],
-      days: { '2026-03-02': { steps: 4100, burn: 1501 } },
+      days: { '2026-03-02': { steps: 4100, burn: 1501 }, '2026-03-08': { resting: 63 }, '2026-03-09': { resting: 61, hrv: 55 } },
     });
   });
 

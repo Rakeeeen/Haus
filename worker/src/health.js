@@ -43,8 +43,16 @@ async function daily(api, type, field, read, from, now) {
   return (got.rollupDataPoints ?? []).map((point) => [keyOf(point.civilStartTime.date), Math.round(Number(read(point[field])))]);
 }
 
-/** The newest point of a type, or nothing. Google lists newest first. */
-const newest = async (api, type, field) => (await api(`${type}/dataPoints?pageSize=1`)).dataPoints?.[0]?.[field];
+/** A figure a day that Google dates itself (resting rate, variability), the last month of them, oldest first. */
+async function dated(api, type, field, read) {
+  const got = await api(`${type}/dataPoints?pageSize=${KEPT_DAYS}`);
+  return (got.dataPoints ?? []).map((point) => point[field]).filter((v) => v?.date && Number(read(v)) > 0)
+    .map((v) => [keyOf(v.date), Math.round(Number(read(v)))])
+    .sort(([a], [b]) => a.localeCompare(b));
+}
+
+/** Such a figure kept by its day, and the newest of them on its own. */
+const byItsDay = (name, rows) => rows.length > 0 && ((w) => ({ ...w, [name]: rows[rows.length - 1][1], days: put(w.days, rows, name) }));
 
 const nightOf = ({ sleep }) => ({
   start: sleep.interval.startTime,
@@ -120,8 +128,8 @@ const parts = (api, now, from, have) => [
   { run: async () => { const rows = await daily(api, 'total-calories', 'totalCalories', (c) => c.kcalSum, from, now); return (w) => ({ ...w, days: put(w.days, rows, 'burn') }); } },
   // While few are stored, a longer read once fills in the weeks before.
   { slow: true, run: async () => { const nights = await sleeps(api, have < 30 ? 60 : 14); return nights.length > 0 && ((w) => ({ ...w, nights: withNights(w.nights, nights) })); } },
-  { slow: true, run: async () => { const r = await newest(api, 'daily-resting-heart-rate', 'dailyRestingHeartRate'); return r && ((w) => ({ ...w, resting: Number(r.beatsPerMinute) })); } },
-  { slow: true, run: async () => { const v = await newest(api, 'daily-heart-rate-variability', 'dailyHeartRateVariability'); return v && ((w) => ({ ...w, hrv: Math.round(v.averageHeartRateVariabilityMilliseconds) })); } },
+  { slow: true, run: async () => byItsDay('resting', await dated(api, 'daily-resting-heart-rate', 'dailyRestingHeartRate', (r) => r.beatsPerMinute)) },
+  { slow: true, run: async () => byItsDay('hrv', await dated(api, 'daily-heart-rate-variability', 'dailyHeartRateVariability', (v) => v.averageHeartRateVariabilityMilliseconds)) },
 ];
 
 function put(days, rows, name) {
