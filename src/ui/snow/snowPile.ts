@@ -8,14 +8,22 @@ export const emptyPile = ({ cols }: Field): Pile => new Array(cols).fill(0);
 /** How long it takes the snow to lie as deep as it ever will (ms). */
 export const FILL_MS = 3 * 60 * 60 * 1000;
 
+/** The pile's shape across the screen, as a share of the limit: long drifts with smaller humps on them, never a level line. */
+const driftAt = (col: number): number =>
+  Math.min(1, 0.74 + 0.22 * Math.sin(col / 11) + 0.14 * Math.sin(col / 4.3 + 2) + 0.12 * Math.sin(col / 31 + 1));
+
+/** Where the drift is at least this much of its height, the first snow to fall already lies. */
+const CREST = 0.85;
+
 /**
- * How high column `col` may stand after `snowed` ms of it, where `limit` cells is as high as the snow ever gets: it gets
- * there in FILL_MS, in gentle drifts up to two cells under the limit.
+ * How high column `col` may stand after `snowed` ms of it, where `limit` cells is as high as the snow ever gets: the crests
+ * of the drifts get there in FILL_MS, the hollows between them stay low. It shows first on the crests, in patches.
  */
 export function depthAt(col: number, limit: number, snowed: number): number {
   if (!limit) return 0;
-  const drift = 1 - Math.round((Math.sin(col / 5) + Math.sin(col / 13)) / 2);
-  return Math.max(0, Math.ceil(Math.min(1, snowed / FILL_MS) * (limit - drift)));
+  const drift = driftAt(col);
+  const first = snowed > 0 && drift >= CREST ? 1 : 0;
+  return Math.max(first, Math.round(Math.min(1, snowed / FILL_MS) * limit * drift));
 }
 
 /** The highest each column may stand just now. */

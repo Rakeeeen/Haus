@@ -1,5 +1,6 @@
 import React from 'react';
 import { DM } from '@/ui/TimerComponents';
+import { squaresPath } from '@/ui/pixelStyle';
 import { BASE_TILE_COLUMNS, layoutDayTile } from '@/ui/dayTileLayout';
 import { drawsNumerals, numeralStarts, numeralsWidth, numeralWidth } from '@/ui/arabicNumerals';
 import { ArabicNumeral } from '@/ui/ArabicNumeral';
@@ -33,13 +34,18 @@ export const PixelDateTile: React.FC<{ date: { day: number; monthName: string };
   const drawn = drawsNumerals();
   const { columns, starts } = drawn ? { columns: BASE_TILE_COLUMNS, starts: [] } : layoutDayTile(glyphs.map((g) => g.width));
 
-  const cells: React.ReactNode[] = [];
+  const inside: [number, number][] = [];
+  const rim: [number, number][] = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < columns; c++) {
       const isRim = r === 0 || c === 0 || r === ROWS - 1 || c === columns - 1;
-      cells.push(<rect key={`${r},${c}`} x={c * STEP} y={r * STEP} width={CELL} height={CELL} fill={isRim ? RIM : FACE} />);
+      (isRim ? rim : inside).push([c * STEP, r * STEP]);
     }
   }
+  const cells: React.ReactNode[] = [
+    <path key="face" d={squaresPath(inside, CELL)} fill={FACE} />,
+    <path key="rim" d={squaresPath(rim, CELL)} fill={RIM} />,
+  ];
   if (drawn) {
     // Arabic sets its number in Thmanyah, a little taller than Latin's five rows (its strokes are finer), centred on the tile.
     const height = 6.5 * STEP;
@@ -48,20 +54,11 @@ export const PixelDateTile: React.FC<{ date: { day: number; monthName: string };
     digits.forEach((digit, i) => cells.push(
       <ArabicNumeral key={`d${i}`} digit={digit} x={starts[i]} y={(ROWS * STEP - GAP - height) / 2} width={numeralWidth(digit, height)} height={height} fill="var(--sepia-mark)" />,
     ));
-  } else glyphs.forEach(({ rows, first }, i) => {
-    rows.forEach((row, r) =>
-      row.forEach((on, c) => {
-        if (!on) return;
-        cells.push(
-          <rect
-            key={`d${i}-${r}-${c}`}
-            x={(starts[i] + c - first) * STEP} y={(DAY_ROW + r) * STEP}
-            width={CELL} height={CELL} fill="var(--sepia-mark)"
-          />
-        );
-      })
-    );
-  });
+  } else {
+    const lit = glyphs.flatMap(({ rows, first }, i) => rows.flatMap((row, r) =>
+      row.flatMap((on, c) => (on ? [[(starts[i] + c - first) * STEP, (DAY_ROW + r) * STEP] as const] : []))));
+    cells.push(<path key="day" d={squaresPath(lit, CELL)} fill="var(--sepia-mark)" />);
+  }
 
   // The tile keeps the same pixel size whatever its width: a wider tile just grows past
   // `width` (centred), and the month name stays centred under it.

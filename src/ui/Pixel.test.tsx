@@ -5,16 +5,21 @@ import { CLOCK_EMBLEMS } from '@/ui/clockEmblems';
 import { PixelClock } from '@/ui/PixelClock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { PixelWallClock } from '@/ui/PixelWallClock';
-import { CLOCK_FACE, GRID } from '@/ui/pixelClockFace';
+import { CLOCK_FACE, FACE_SQUARES, GRID } from '@/ui/pixelClockFace';
+import { squaresPath } from '@/ui/pixelStyle';
 
 describe('the pixel clock face', () => {
   it('is round: the corners of the grid are empty and the middle is full', () => {
-    const cells = CLOCK_FACE.cells as Array<{ key: string }>;
-    const keys = new Set(cells.map((c) => c.key));
+    const keys = new Set(Object.values(FACE_SQUARES).flat().map(([r, c]) => `${r},${c}`));
     expect(keys.has('0,0')).toBe(false);
     expect(keys.has(`${GRID - 1},${GRID - 1}`)).toBe(false);
     expect(keys.has('7,7')).toBe(true);
     expect(keys.has('6,6')).toBe(true);
+  });
+  it('is three shapes, one a tone, not an element per square', () => {
+    const { container } = render(<svg>{CLOCK_FACE.cells}</svg>);
+    expect(container.querySelectorAll('svg > *')).toHaveLength(3);
+    expect(squaresPath([[0, 0], [11, 0]], 10)).toBe('M0 0h10v10h-10zM11 0h10v10h-10z');
   });
   it('has its hub at the exact middle', () => {
     expect(CLOCK_FACE.center).toBe(CLOCK_FACE.size / 2);
@@ -48,8 +53,8 @@ describe('PixelWallClock', () => {
     expect(container.querySelectorAll('circle')).toHaveLength(1);
   });
   it('draws an emblem when given one', () => {
-    const plain = render(<PixelWallClock timeZone="UTC" />).container.querySelectorAll('rect').length;
-    const withEmblem = render(<PixelWallClock timeZone="UTC" emblem={CLOCK_EMBLEMS.egypt} />).container.querySelectorAll('rect').length;
+    const plain = render(<PixelWallClock timeZone="UTC" />).container.querySelectorAll('path').length;
+    const withEmblem = render(<PixelWallClock timeZone="UTC" emblem={CLOCK_EMBLEMS.egypt} />).container.querySelectorAll('path').length;
     expect(withEmblem).toBeGreaterThan(plain);
   });
 });

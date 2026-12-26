@@ -1,6 +1,7 @@
 import React from 'react';
 import { ICON_STROKE_LINECAP } from '@/ui/icons';
 import { CLOCK_FACE, ClockHandLayer, GRID } from '@/ui/pixelClockFace';
+import { squaresPath } from '@/ui/pixelStyle';
 import { useClockHands } from '@/ui/useClockHands';
 
 // One muted dark tone for every emblem — a step above the face, so the hands stay the focus.
@@ -13,15 +14,9 @@ const ClockEmblem = React.memo<{ rows: readonly string[] }>(({ rows }) => {
   const x0 = (size - width * emblemStep) / 2;
   // The bottom row ends a few pixels above the 6 o'clock mark (row N - 2 is the last row inside the rim).
   const y0 = (GRID - 2) * step - 4 - rows.length * emblemStep;
-  return (
-    <g fill={EMBLEM_COLOR}>
-      {rows.flatMap((row, r) =>
-        [...row].map((ch, c) => (ch === '#'
-          ? <rect key={`${r},${c}`} x={x0 + c * emblemStep} y={y0 + r * emblemStep} width={cell / 2} height={cell / 2} />
-          : null)),
-      )}
-    </g>
-  );
+  const squares = rows.flatMap((row, r) =>
+    [...row].flatMap((ch, c) => (ch === '#' ? [[x0 + c * emblemStep, y0 + r * emblemStep] as const] : [])));
+  return <path fill={EMBLEM_COLOR} d={squaresPath(squares, cell / 2)} />;
 });
 ClockEmblem.displayName = 'ClockEmblem';
 

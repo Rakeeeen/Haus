@@ -91,6 +91,12 @@ are in `docs/DESIGN-SPEC.md`.
   counts live on the slot of the day that closed (`domain/dayRules` `focusDayIndex` is `todayIdx` then), so it shows in Home and Today all night;
   at Fajr `DailyResetManager` moves it to that day's history and zeroes the slot (`closeFocusNight`, own marker). The session carries `night`
   in its checkpoint so the Isha auto-save leaves it alone. A running focus session takes Home's big card at any hour.
+- **WebKit (the Mac app) restyles everything inside a box on every frame in which an element and its direct child both change
+  style** (a height on one, a margin or transform on the other). That made Home's big card shrink in jerks (13 ms a frame,
+  40 moves a second on a 120 Hz screen; Chrome doesn't do it). So `BigCard` keeps a box that never changes between its
+  height and the card's moving edges, and a drawing that never changes square by square is one `<path>`
+  (`ui/pixelStyle.squaresPath`), never an element per square. Judge motion by where the thing is on the screen, frame by
+  frame: `requestAnimationFrame` read 110 a second while the screen showed 40.
 - A day is closed once and only forward, in a transaction (`data/valuesTransaction.ts`, `domain/dayCloseOut.ts`); so is the
   focus session saved at Isha. Never close or auto-save from a device's own copy.
 - A write of what a `useFirebaseSync` value already holds is skipped (once Firestore has shown the document): each write is a billed
@@ -117,7 +123,8 @@ are in `docs/DESIGN-SPEC.md`.
   "like code"). It starts from the top and runs out; it is never switched on or off all at once. Gusts push all of it; the
   pointer pushes only what is around it (`snowScene.stir`). A pile of the same dots builds up from the bottom **over the
   content, never taller than half of today's date** (`data-snow-limit`; Hamed wants it low), reaching that after **3 hours**
-  (`snowPile.FILL_MS`); while another page is open it stays and melts cell by cell (the deepest in 3 minutes, `MELT_MS`), so Home
+  (`snowPile.FILL_MS`). It lies in drifts, never a level line (Hamed wants waves): `snowPile.depthAt` shapes it, crests at
+  the limit, showing first in patches on them; while another page is open it stays and melts cell by cell (the deepest in 3 minutes, `MELT_MS`), so Home
   is found with what is left, and it scatters where it is brushed. The reference is claude.ai's winter theme. None on
   writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
 - **Full or light** (`lib/performanceMode.ts`, rule in `domain/performance.ts`): a weak device runs light by itself, or by

@@ -37,28 +37,32 @@ export const BigCard: React.FC<{
     {...swipe}
     style={isLgUp ? { height: height ?? undefined, alignSelf: height === null ? 'stretch' : undefined, transition: animateHeight ? 'height var(--spring-duration) var(--spring)' : 'none' } : undefined}
   >
-    <motion.div
-      initial={false}
-      animate={{ marginTop: -stage.edges.top, marginBottom: -stage.edges.bottom, [startMargin()]: -stage.edges.left }}
-      transition={SPRING}
-      onMouseEnter={() => touch.setStageTouch('hover')}
-      onMouseLeave={() => touch.setStageTouch(null)}
-      onPointerDown={(e) => { if (!(e.target as Element).closest('button')) touch.setStageTouch('press'); }}
-      onPointerUp={() => window.setTimeout(() => touch.setStageTouch((t) => (t === 'press' ? 'hover' : t)), MIN_PRESS_MS)}
-      onClick={onOpen}
-      className="flex-1 flex flex-col justify-between card p-5 sm:p-8 lg:p-10 relative group cursor-pointer"
-    >
-      {zenActive && (
-        <div
-          className="absolute inset-y-0 start-0 w-10 z-10"
-          onMouseEnter={zenEdgeArmed ? onExitZen : undefined}
-          onClick={(e) => e.stopPropagation()}
-        />
-      )}
-      <div className="flex-1 flex flex-col" style={{ opacity: visible ? 1 : 0, transition: 'opacity 0.2s ease' }}>
-        {children}
-      </div>
-    </motion.div>
+    {/* A box that never changes, between the one whose height moves and the card whose edges move. Without it WebKit (the
+        Mac app) restyles everything inside the card on every frame they move together, and Home's card shrank in jerks. */}
+    <div className="flex-1 flex flex-col items-stretch">
+      <motion.div
+        initial={false}
+        animate={{ marginTop: -stage.edges.top, marginBottom: -stage.edges.bottom, [startMargin()]: -stage.edges.left }}
+        transition={SPRING}
+        onMouseEnter={() => touch.setStageTouch('hover')}
+        onMouseLeave={() => touch.setStageTouch(null)}
+        onPointerDown={(e) => { if (!(e.target as Element).closest('button')) touch.setStageTouch('press'); }}
+        onPointerUp={() => window.setTimeout(() => touch.setStageTouch((t) => (t === 'press' ? 'hover' : t)), MIN_PRESS_MS)}
+        onClick={onOpen}
+        className="flex-1 flex flex-col justify-between card p-5 sm:p-8 lg:p-10 relative group cursor-pointer"
+      >
+        {zenActive && (
+          <div
+            className="absolute inset-y-0 start-0 w-10 z-10"
+            onMouseEnter={zenEdgeArmed ? onExitZen : undefined}
+            onClick={(e) => e.stopPropagation()}
+          />
+        )}
+        <div className="flex-1 flex flex-col" style={{ opacity: visible ? 1 : 0, transition: 'opacity 0.2s ease' }}>
+          {children}
+        </div>
+      </motion.div>
+    </div>
   </div>
   );
 };

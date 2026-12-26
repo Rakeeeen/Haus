@@ -4,15 +4,15 @@ import { FILL_MS, MELT_MS } from '@/ui/snow/snowPile';
 
 const field = { cols: 100, rows: 60 };
 const flake = (col: number, row: number) => ({ col, row, big: false, every: 1e9, due: 1e9 });
-const run = (scene: Scene, ms: number, snowing: boolean) => {
+const run = (scene: Scene, ms: number, snowing: boolean, random?: () => number) => {
   const from = scene.ticked;
-  for (let at = from + 50; at <= from + ms; at += 50) tick(scene, at, snowing);
+  for (let at = from + 50; at <= from + ms; at += 50) tick(scene, at, snowing, random);
 };
 
 describe('the snow scene', () => {
   it('starts from the top, and runs out once it stops', () => {
     const scene = newScene(field, 0);
-    run(scene, 500, true);
+    run(scene, 500, true, () => 0); // chance left out: half a second may otherwise bring no flake at all
     expect(scene.flakes.length).toBeGreaterThan(0);
     expect(scene.flakes.every((f) => f.row < 10)).toBe(true);
     run(scene, 60_000, false);
@@ -34,7 +34,8 @@ describe('the snow scene', () => {
     expect(Math.max(...scene.pile)).toBeLessThanOrEqual(4);
     away(FILL_MS);
     away(FILL_MS * 3);
-    expect(scene.pile.every((h) => h >= 18 && h <= 20)).toBe(true);
+    expect(Math.max(...scene.pile)).toBeGreaterThanOrEqual(19);
+    expect(scene.pile.every((h) => h <= 20)).toBe(true);
     cover(scene, 10);
     expect(scene.pile.every((h) => h <= 10)).toBe(true);
   });
