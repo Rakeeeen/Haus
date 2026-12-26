@@ -2,11 +2,13 @@
 
 The one part of Haus that runs without Hamed's computer: Slack messages about tasks, the calendar blocks (every minute) and
 the 9 a.m. late-task messages, and the watch's figures from Google Health (`src/health.js`: heart rate, steps and burn
-every minute; sleep, resting rate and HRV every quarter hour; written only when something changed). Cloudflare's free plan;
+every minute; sleep, resting rate, HRV, skin temperature and workouts every quarter hour; written only when something changed). Cloudflare's free plan;
 nothing here costs money.
 
 The app calls `POST /task` with the signed-in person's Firebase ID token after making or changing a task. The Worker reads
-the task itself with the service account, so a caller can only announce a task they are on.
+the task itself with the service account, so a caller can only announce a task they are on. `POST /health/sync`, from the
+owner only, pulls everything from Google Health at once (the Health page's "pull now"); it cannot make the band sync to
+his phone.
 
 Messages go the way the team writes: a chat gets the day's date once ("Wed 23 Dec") and everything that day is a reply in its
 thread. That is the updates channel, and the Haus app's chat with each person (their new and late tasks, naming them so that

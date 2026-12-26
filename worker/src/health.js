@@ -43,16 +43,45 @@ async function daily(api, type, field, read, from, now) {
   return (got.rollupDataPoints ?? []).map((point) => [keyOf(point.civilStartTime.date), Math.round(Number(read(point[field])))]);
 }
 
-/** A figure a day that Google dates itself (resting rate, variability), the last month of them, oldest first. */
+/** A figure a day that Google dates itself (resting rate, variability, temperature), the last month of them, oldest first. */
 async function dated(api, type, field, read) {
   const got = await api(`${type}/dataPoints?pageSize=${KEPT_DAYS}`);
-  return (got.dataPoints ?? []).map((point) => point[field]).filter((v) => v?.date && Number(read(v)) > 0)
-    .map((v) => [keyOf(v.date), Math.round(Number(read(v)))])
+  return (got.dataPoints ?? []).map((point) => point[field]).filter((v) => v?.date)
+    .map((v) => [keyOf(v.date), read(v)]).filter(([, value]) => Number.isFinite(value))
     .sort(([a], [b]) => a.localeCompare(b));
 }
+/** A rate or a time is above nothing, and whole. */
+const whole = (value) => (Number(value) > 0 ? Math.round(Number(value)) : NaN);
+/** How far the night's skin temperature stood from what is usual for him, to a tenth of a degree. */
+const offBaseline = (v) => (v.nightlyTemperatureCelsius && v.baselineTemperatureCelsius
+  ? Math.round((v.nightlyTemperatureCelsius - v.baselineTemperatureCelsius) * 10) / 10 : NaN);
 
-/** Such a figure kept by its day, and the newest of them on its own. */
-const byItsDay = (name, rows) => rows.length > 0 && ((w) => ({ ...w, [name]: rows[rows.length - 1][1], days: put(w.days, rows, name) }));
+/** How many workouts are kept. */
+const KEPT_WORKOUTS = 10;
+const workoutOf = ({ exercise }) => {
+  const { caloriesKcal, steps, distanceMillimeters } = exercise.metricsSummary ?? {};
+  return {
+    start: exercise.interval.startTime,
+    type: exercise.exerciseType ?? 'OTHER',
+    name: exercise.displayName ?? '',
+    minutes: Math.round((parseFloat(exercise.activeDuration ?? '0') || (Date.parse(exercise.interval.endTime) - Date.parse(exercise.interval.startTime)) / 1000) / 60),
+    ...(caloriesKcal ? { kcal: Math.round(Number(caloriesKcal)) } : {}),
+    ...(steps ? { steps: Number(steps) } : {}),
+    ...(distanceMillimeters ? { metres: Math.round(Number(distanceMillimeters) / 1000) } : {}),
+  };
+};
+
+/** His latest walks and other workouts, newest first. */
+async function workouts(api) {
+  const got = await api(`exercise/dataPoints?pageSize=${KEPT_WORKOUTS}`);
+  return (got.dataPoints ?? []).filter((point) => point.exercise?.interval?.startTime).map(workoutOf)
+    .sort((a, b) => b.start.localeCompare(a.start)).slice(0, KEPT_WORKOUTS);
+}
+
+/** Such a figure kept by its day. */
+const byItsDay = (name, rows) => rows.length > 0 && ((w) => ({ ...w, days: put(w.days, rows, name) }));
+/** And the newest of them on its own as well, for what shows only the latest. */
+const byItsDayAndNewest = (name, rows) => rows.length > 0 && ((w) => ({ ...byItsDay(name, rows)(w), [name]: rows[rows.length - 1][1] }));
 
 const nightOf = ({ sleep }) => ({
   start: sleep.interval.startTime,
@@ -128,8 +157,10 @@ const parts = (api, now, from, have) => [
   { run: async () => { const rows = await daily(api, 'total-calories', 'totalCalories', (c) => c.kcalSum, from, now); return (w) => ({ ...w, days: put(w.days, rows, 'burn') }); } },
   // While few are stored, a longer read once fills in the weeks before.
   { slow: true, run: async () => { const nights = await sleeps(api, have < 30 ? 60 : 14); return nights.length > 0 && ((w) => ({ ...w, nights: withNights(w.nights, nights) })); } },
-  { slow: true, run: async () => byItsDay('resting', await dated(api, 'daily-resting-heart-rate', 'dailyRestingHeartRate', (r) => r.beatsPerMinute)) },
-  { slow: true, run: async () => byItsDay('hrv', await dated(api, 'daily-heart-rate-variability', 'dailyHeartRateVariability', (v) => v.averageHeartRateVariabilityMilliseconds)) },
+  { slow: true, run: async () => byItsDayAndNewest('resting', await dated(api, 'daily-resting-heart-rate', 'dailyRestingHeartRate', (r) => whole(r.beatsPerMinute))) },
+  { slow: true, run: async () => byItsDayAndNewest('hrv', await dated(api, 'daily-heart-rate-variability', 'dailyHeartRateVariability', (v) => whole(v.averageHeartRateVariabilityMilliseconds))) },
+  { slow: true, run: async () => byItsDay('temp', await dated(api, 'daily-sleep-temperature-derivations', 'dailySleepTemperatureDerivations', offBaseline)) },
+  { slow: true, run: async () => { const list = await workouts(api); return list.length > 0 && ((w) => ({ ...w, workouts: list })); } },
 ];
 
 function put(days, rows, name) {
@@ -143,12 +174,13 @@ const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 
 /**
- * Brings the watch's figures up to date. Every quarter hour (and the first time) it asks for everything over two weeks; the
- * other minutes, only what moves through the day. A part Google refuses is left as it was and named in the log.
+ * Brings the watch's figures up to date. Every quarter hour (and the first time, and when he asks) it asks for everything
+ * over two weeks; the other minutes, only what moves through the day. A part Google refuses is left as it was and named in
+ * the log.
  */
-export async function syncHealth({ store, api }, now = Date.now()) {
+export async function syncHealth({ store, api }, now = Date.now(), { everything = false } = {}) {
   const stored = (await store.get(DOC))?.value;
-  const full = !stored || new Date(now).getUTCMinutes() % 15 === 0;
+  const full = everything || !stored || new Date(now).getUTCMinutes() % 15 === 0;
   const from = cairoDay(full ? now - (BACK_DAYS - 1) * DAY : now);
   const asked = await Promise.allSettled(parts(api, now, from, stored?.nights?.length ?? 0).filter((part) => full || !part.slow).map((part) => part.run()));
   asked.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));

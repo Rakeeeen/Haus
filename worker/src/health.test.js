@@ -10,6 +10,8 @@ const answers = {
   'daily-resting-heart-rate': { dataPoints: [{ dailyRestingHeartRate: { date: { year: 2026, month: 3, day: 9 }, beatsPerMinute: '61' } }, { dailyRestingHeartRate: { date: { year: 2026, month: 3, day: 8 }, beatsPerMinute: '63' } }] },
   'daily-heart-rate-variability': { dataPoints: [{ dailyHeartRateVariability: { date: { year: 2026, month: 3, day: 9 }, averageHeartRateVariabilityMilliseconds: 55.4 } }] },
 };
+answers['daily-sleep-temperature-derivations'] = { dataPoints: [{ dailySleepTemperatureDerivations: { date: { year: 2026, month: 3, day: 9 }, nightlyTemperatureCelsius: 34.07, baselineTemperatureCelsius: 34.5 } }] };
+answers.exercise = { dataPoints: [{ exercise: { interval: { startTime: '2026-03-02T07:00:00Z', endTime: '2026-03-02T07:40:00Z' }, exerciseType: 'WALKING', displayName: 'Walking', activeDuration: '1800s', metricsSummary: { caloriesKcal: 120.4, steps: '3100', distanceMillimeters: 2_100_000 } } }] };
 const minute = (at, rate) => ({ startTime: at, heartRate: { beatsPerMinuteAvg: rate } });
 answers['heart-rate/dataPoints:rollUp'] = { rollupDataPoints: [minute('2026-03-02T09:59:00Z', 90.4), minute('2026-03-02T09:58:00Z', 70)] };
 const google = (refused = []) => vi.fn(async (path) => {
@@ -34,7 +36,8 @@ describe('the watch sync', () => {
       resting: 61,
       hrv: 55,
       nights: [{ start: '2026-03-01T22:00:00Z', end: '2026-03-02T04:00:00Z', asleep: 340, stages: [{ type: 'DEEP', minutes: 60 }] }],
-      days: { '2026-03-02': { steps: 4100, burn: 1501 }, '2026-03-08': { resting: 63 }, '2026-03-09': { resting: 61, hrv: 55 } },
+      days: { '2026-03-02': { steps: 4100, burn: 1501 }, '2026-03-08': { resting: 63 }, '2026-03-09': { resting: 61, hrv: 55, temp: -0.4 } },
+      workouts: [{ start: '2026-03-02T07:00:00Z', type: 'WALKING', name: 'Walking', minutes: 30, kcal: 120, steps: 3100, metres: 2100 }],
     });
   });
 
@@ -45,6 +48,13 @@ describe('the watch sync', () => {
     expect(await syncHealth({ store, api }, at('08'))).toBe(false);
     expect(api.mock.calls.map(([path]) => path.split('/')[0]).sort()).toEqual(['heart-rate', 'heart-rate', 'steps', 'total-calories']);
     expect(store.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for everything when he asks, whatever the minute', async () => {
+    const store = database({ nights: [], days: {} });
+    const api = google();
+    await syncHealth({ store, api }, at('08'), { everything: true });
+    expect(api.mock.calls.map(([path]) => path.split('/')[0])).toContain('exercise');
   });
 
   it('keeps what it had for a part Google refuses', async () => {
