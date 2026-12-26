@@ -1,7 +1,9 @@
 # Haus Worker
 
 The one part of Haus that runs without Hamed's computer: Slack messages about tasks, the calendar blocks (every minute) and
-the 9 a.m. late-task messages. Cloudflare's free plan; nothing here costs money.
+the 9 a.m. late-task messages, and the watch's figures from Google Health (`src/health.js`: heart rate, steps and burn
+every minute; sleep, resting rate and HRV every quarter hour; written only when something changed). Cloudflare's free plan;
+nothing here costs money.
 
 The app calls `POST /task` with the signed-in person's Firebase ID token after making or changing a task. The Worker reads
 the task itself with the service account, so a caller can only announce a task they are on.
@@ -91,3 +93,12 @@ address. The next push builds the site with it.
 
 The old Mac bot is already gone. Once the calendar and a test task have gone through, `mcp/.bot-backup/` (the bot's old
 settings and records) can be deleted.
+
+## The watch (Google Health)
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/audience), project `haus-health` → **Audience** → **Publish app**.
+   While it says "Testing", Google ends the sign-in after seven days.
+2. In this folder run `node health-signin.mjs` and sign in (the "unverified app" warning is his own app: **Advanced** →
+   continue). It hands three secrets to Cloudflare and keeps nothing.
+3. `npx wrangler deploy`, once, so the running Worker has the code.
+

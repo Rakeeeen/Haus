@@ -1,8 +1,9 @@
 // Haus's Worker (Cloudflare, free plan): the one thing that runs when no computer of Hamed's is on. The app asks it to tell
 // Slack about a task (POST /task, with the person's Firebase ID token); every minute it keeps the calendar blocks fresh,
-// and at nine it tells of late tasks. Secrets are set in Cloudflare, never in this repository (see worker/README.md).
+// brings in the watch's figures, and at nine it tells of late tasks. Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
 import { serviceToken, verifyIdToken } from './google.js';
+import { healthApi, healthToken, syncHealth } from './health.js';
 import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
 import { slack } from './slack.js';
 
@@ -51,7 +52,9 @@ export default {
 
   async scheduled(_event, env) {
     const deps = await dependencies(env);
-    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps)]);
+    // The watch joins once Hamed has signed in to Google Health (health-signin.mjs).
+    const watch = env.GOOGLE_HEALTH_REFRESH_TOKEN ? [healthToken(env).then((token) => syncHealth({ store: deps.store, api: healthApi(token) }))] : [];
+    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps), ...watch]);
     results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));
   },
 };
