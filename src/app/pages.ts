@@ -10,6 +10,7 @@ const loaders = {
   water: () => import('@/features/water/Water'),
   pomodoro: () => import('@/features/focus/Pomodoro'),
   finance: () => import('@/features/finance/Finance'),
+  health: () => import('@/features/health/Health'),
   workHub: () => import('@/features/work/WorkHub'),
   tasks: () => import('@/features/work/Tasks'),
   projects: () => import('@/features/work/Projects'),
@@ -27,6 +28,7 @@ const loaders = {
 export const Water = lazy(() => loaders.water().then((m) => ({ default: m.Water })));
 export const Pomodoro = lazy(() => loaders.pomodoro().then((m) => ({ default: m.Pomodoro })));
 export const Finance = lazy(() => loaders.finance().then((m) => ({ default: m.Finance })));
+export const Health = lazy(() => loaders.health().then((m) => ({ default: m.Health })));
 export const WorkHub = lazy(() => loaders.workHub().then((m) => ({ default: m.WorkHub })));
 export const Tasks = lazy(() => loaders.tasks().then((m) => ({ default: m.Tasks })));
 export const Projects = lazy(() => loaders.projects().then((m) => ({ default: m.Projects })));

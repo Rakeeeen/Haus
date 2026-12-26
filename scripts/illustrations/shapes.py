@@ -2,6 +2,7 @@
 which have insides the app fills. Run build.py after changing anything here."""
 import math
 
+import heart
 import money
 import sections
 from hand import Hand
@@ -43,6 +44,10 @@ ICONS = {
     'finance': icon(sections.finance, 54, note=sections.finance_note),
     'time': icon(sections.time, 54, hour=sections.time_hour, minute=sections.time_minute),
     'tasks': icon(sections.tasks, 50),
+    'sleep': icon(sections.sleep, 54),
+    'walk': icon(sections.walk, 46),
+    'health': icon(sections.health, 52),
+    'anatomy': icon(heart.under, 15, over=heart.over),
     'cheer': icon(sections.cheer, 54),
     'arrow': icon(sections.arrow, 80),
     'lock': icon(sections.lock, 46),

@@ -1,6 +1,6 @@
 import React from 'react';
 import { signOutUser, type AuthUser } from '@/data/auth';
-import { toLatinDigits } from '@/domain/digits';
+import { toLatinDigits } from '@/lib/digits';
 import { AuthError } from '@/features/auth/components/AuthError';
 import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { useTouchIDGate, type GateStage } from '@/features/auth/useTouchIDGate';

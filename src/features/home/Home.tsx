@@ -1,6 +1,7 @@
 import { BigCardBody } from '@/features/home/BigCardBody';
 import { useHomeFocus } from '@/features/home/useHomeFocus';
 import { useHomeWater } from '@/features/home/useHomeWater';
+import { useHomeHealth } from '@/features/home/useHomeHealth';
 import { PageFrame } from '@/ui/PageFrame';
 import React, { useEffect, useState } from 'react';
 import { NAME } from '@/constants/brand';
@@ -62,6 +63,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   const role = isOwner ? 'owner' : 'guest';
   const water = useHomeWater(role, times, now);
   const { glasses } = water;
+  const health = useHomeHealth(isOwner, now, glasses);
   const { dailyHistory } = useDailySnapshot(water, focus.minutes);
   const focusCard = useHomeFocusCard(focus, role, times, now);
   const clock = getClockParts(HOME_TIME_ZONE, now);
@@ -86,6 +88,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
     dueToday,
     taskProgress: progress,
     totalPhysical,
+    caloriesLeft: health.left,
     focus: { running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode, timeLeft: pomodoro.timeLeft, overtimeSeconds: pomodoro.overtime, minutes: focus.minutes, hours: focus.hours },
   });
 
@@ -96,7 +99,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
   // A running session's card swipes between its own faces, so there a swipe never changes cards.
   const hasFaces = displayedCardId === 'pomodoro' && (focus.running || pomodoro.isOvertime || focus.paused);
   return (
-    <PageFrame className="relative max-sm:pb-[calc(7rem+env(safe-area-inset-bottom))]">
+    <PageFrame className="relative max-sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       <HomeHeader
         greeting={greeting}
         onNameClick={() => setFingerprint(true)}
@@ -145,6 +148,7 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
             focus={focusCard}
             tasks={{ today: dueToday, blockOf, oldTask, ready: !!work?.ready, cheer, projectName, peopleOf: peopleOfTask, onFinish: (task) => work?.setTaskStatus(task, 'done'), onContextMenu: onTaskMenu }}
             totalPhysical={totalPhysical}
+            health={health}
             time={{ clock, extraClocks }}
           />
         </BigCard>

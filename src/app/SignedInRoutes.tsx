@@ -1,10 +1,10 @@
-import React, { Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, useLayoutEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Home } from '@/features/home/Home';
 import { SharedArea } from '@/app/SharedArea';
 import { SharedToOwn, ShortToOwn } from '@/app/SharedLinks';
-import { Water, Pomodoro, Finance, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage } from '@/app/pages';
+import { Water, Pomodoro, Finance, Health, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage } from '@/app/pages';
 import type { AuthUser } from '@/data/auth';
 import { chosenNameOf } from '@/domain/access';
 import { SPRING } from '@/ui/springPose';
@@ -36,10 +36,12 @@ export const SignedInRoutes: React.FC<{
   const work = { navigate, author: firstName, authorPhoto: user.photoURL };
   const shared = isOwner ? null : <SharedArea user={user} firstName={firstName} nothing={<Navigate to="/" replace />} />;
   const page = (screen: React.ReactNode) => <AnimatedPage>{screen}</AnimatedPage>;
+  // A page is entered from its top, however far down the last one was.
+  const { pathname } = useLocation();
+  useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
 
   return (
-    // The page goes back to the top once the old one has gone — not in a long smooth scroll beside the swap.
-    <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })}>
+    <AnimatePresence mode="wait">
       <Routes>
         <Route path="/" element={page(<Home navigate={navigate} viewer={viewer} />)} />
         <Route path="/water" element={page(<Water navigate={navigate} />)} />
@@ -58,6 +60,7 @@ export const SignedInRoutes: React.FC<{
         <Route path="/shared/:id" element={shared ?? <SharedToOwn />} />
         <Route path="/s/:code" element={shared ?? <ShortToOwn />} />
         {isOwner && <Route path="/finance" element={page(<Finance navigate={navigate} />)} />}
+        {isOwner && <Route path="/health" element={page(<Health navigate={navigate} />)} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>

@@ -10,7 +10,7 @@ const FLAT = Array<number>(29).fill(0);
  * WATER's icon: the old drinking bowl, filled as far as the day has got (`fillLevel`, 0 to 1). Each change sets its water
  * swinging once before it settles (global.css, "Water's bowl"). `still` holds the line boil, for a row of many.
  */
-export const BowlIcon: React.FC<{ size?: number; fillLevel?: number; still?: boolean }> = ({ size = 24, fillLevel = 0.5, still = false }) => {
+export const BowlIcon: React.FC<{ size?: number | string; fillLevel?: number; still?: boolean }> = ({ size = 24, fillLevel = 0.5, still = false }) => {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const share = Math.min(1, Math.max(0, fillLevel));
   return (

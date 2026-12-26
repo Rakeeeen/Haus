@@ -8,11 +8,12 @@ from draw import path_from
 
 # Fine enough that curves keep their shape at the largest size an icon is drawn (96 px: a unit is 0.2 px).
 draw.EPS = 2
+from heart import VENTRICLES
 from shapes import ICONS, BOIL_SEEDS, BOWL_INSIDE, BOWL_ART_INSIDE, BOWL_WIDE_INSIDE, HOURGLASS_TOP, HOURGLASS_BOTTOM
 
 def layers(pen):
-    lit = getattr(pen, 'lit', [])
-    return [[pen.paper, pen.ink, lit] if lit else [pen.paper, pen.ink]]
+    stack = getattr(pen, 'below', []) + [(pen.paper, pen.ink, getattr(pen, 'lit', []))]
+    return [[paper, ink, lit] if lit else [paper, ink] for paper, ink, lit in stack]
 
 data = {}
 for name, spec in ICONS.items():
@@ -39,6 +40,7 @@ for name in ('bowlart', 'bowlwide'):
 # Where the water stands in each bowl: from its floor up to just under the lip.
 for name, poly, top, bottom in (('bowl', BOWL_INSIDE, 478, 724), ('bowlart', BOWL_ART_INSIDE, 228, 640), ('bowlwide', BOWL_WIDE_INSIDE, 154, 342)):
     data[name].update(inside=path_from(poly), water={'top': top, 'bottom': bottom, 'widths': widths(poly, top, bottom)})
+data['anatomy']['inside'] = path_from(VENTRICLES)
 data['hourglass']['inside'] = path_from(HOURGLASS_TOP)
 data['hourglass']['lower'] = path_from(HOURGLASS_BOTTOM)
 

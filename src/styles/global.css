@@ -67,6 +67,7 @@
   --color-ink-mute: var(--ink-mute);
   --color-ink-faint: var(--ink-faint);
   --color-sepia: var(--sepia);
+  --color-sepia-mark: var(--sepia-mark);
   --color-rust: var(--rust);
   --color-forest: var(--forest);
 }
@@ -805,6 +806,6 @@ html.plain-paper .snow { display: none; }
 
 /* === Light (lib/performanceMode) === The same Haus with less to draw: no blur behind a window or a bar, nothing that loops
    by itself, and the page's width changes at once. */
-html[data-light] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html[data-light] :is(.sketch-float, .hourglass-tremble, .bowl-slosh) { animation: none !important; }
 html[data-light] :is(.page-frame, .tab-bar) { transition: color 0.3s ease, background-color 0.3s ease; }
+

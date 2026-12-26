@@ -36,7 +36,7 @@ interface AppModalProps {
 }
 
 /**
- * The system's one dialog: a card over a dimmed, blurred page. It closes on Escape (its "ESC" button says so), on a click
+ * The system's one dialog: a card over a dimmed page. It closes on Escape (its "ESC" button says so), on a click
  * outside the card, or on its button; the page behind it doesn't scroll; focus moves into it when it opens and goes back to
  * where it was when it closes. Popovers inside it (dropdowns, the calendar) take Escape first and close alone.
  */
@@ -98,7 +98,9 @@ export const AppModal: React.FC<AppModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           className={`fixed inset-0 z-[9999] flex justify-center ${phone ? 'sheet-overlay items-end pt-10 px-2 pb-2' : `p-5 ${tallest ? 'items-start' : 'items-center'}`}`}
-          style={{ background: 'rgba(0,0,0,0.78)', backdropFilter: 'blur(18px)' }}
+          // A dim and no blur: blurring the whole page cost frames on every move of it, and in WebKit it kept the dim from
+          // fading, so the dialog closed with a cut.
+          style={{ background: 'rgba(0,0,0,0.82)' }}
           onClick={onClose}
         >
           <motion.div

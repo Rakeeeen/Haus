@@ -1,5 +1,5 @@
 import React from 'react';
-import { toLatinDigits } from '@/domain/digits';
+import { toLatinDigits } from '@/lib/digits';
 import type { Subscription } from '@/domain/finance/types';
 import { CYCLES, MONTHS, cycleChoice } from '@/features/finance/components/cycles';
 import { ChoiceGrid, Field, ModalForm, SumInput, TextInput } from '@/features/finance/components/forms';

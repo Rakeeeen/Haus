@@ -1,3 +1,4 @@
+import { FOCUS_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Button, IconButton } from '@/ui/Button';
@@ -73,7 +74,7 @@ export const FocusCardBody: React.FC<{
   const spoken = spokenFocus(focusMinutes);
   return (
     <div className="flex-1 flex flex-col justify-between">
-      <BigCardHeader title={tr('YOUR FOCUS')} icon={<FocusVector size={36} paused={false} />} />
+      <BigCardHeader title={tr('YOUR FOCUS')} drawing={FOCUS_ICON} icon={(size) => <FocusVector size={size} paused={false} />} />
 
       <div className="flex flex-wrap items-center justify-between gap-4 max-sm:my-auto max-sm:flex-col max-sm:items-center max-sm:gap-8">
         <div className="flex flex-wrap items-baseline gap-2">

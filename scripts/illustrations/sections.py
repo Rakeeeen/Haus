@@ -56,6 +56,46 @@ def time_minute(h):
     h.stroke([(500, 545), (498, 430), (500, 320)])
 
 
+def health(h):
+    """A heart with its beat running across it."""
+    heart = [(500, 330), (600, 228), (725, 214), (838, 282), (874, 405), (840, 535), (744, 655), (625, 768), (502, 868),
+             (378, 770), (258, 658), (160, 535), (126, 405), (162, 282), (275, 214), (400, 228)]
+    h.block([(230, 310), (380, 270), (500, 390), (625, 268), (775, 315), (800, 450), (700, 620), (500, 790), (300, 622), (200, 450)], bow=22)
+    h.stroke(heart, closed=True)
+    h.line((200, 520), (350, 520), (420, 400), (525, 665), (605, 455), (655, 520), (800, 520))
+    h.stroke([(226, 390), (240, 332), (292, 290)], width=h.width * .8)
+
+
+def sleep(h):
+    """A crescent moon with two small stars."""
+    # The two arcs share their ends: where the circles of the moon and of its shadow cross.
+    outer = h.arc(470, 540, 340, 20, 274, 24)
+    inner = h.arc(640, 430, 270, 238, 56, 18)
+    h.block(h.arc(476, 536, 312, 30, 262, 18) + h.arc(628, 440, 298, 230, 70, 12), bow=4)
+    h.stroke(outer)
+    h.stroke(inner)
+    h.stroke([(214, 520), (232, 640), (306, 736)], width=h.width * .8)
+    for x, y, r in ((780, 256, 56), (872, 452, 32)):
+        h.stroke([(x, y - r), (x, y + r)])
+        h.stroke([(x - r, y), (x + r, y)])
+
+
+def walk(h):
+    """A running shoe seen from the side, toe to the left, with the lines of its going."""
+    upper = [(236, 590), (330, 548), (430, 452), (520, 372), (560, 420), (622, 452), (650, 392), (740, 396), (812, 430),
+             (826, 540), (830, 668), (240, 672), (190, 650), (186, 612)]
+    h.block([(250, 604), (420, 506), (520, 420), (640, 480), (690, 420), (790, 446), (806, 650), (240, 652)], bow=10)
+    h.stroke(upper, closed=True)
+    h.block([(186, 672), (834, 668), (826, 738), (240, 752), (190, 724)], lit=True, bow=6)
+    h.stroke([(180, 668), (182, 718), (230, 754), (500, 758), (790, 752), (836, 722), (840, 668)])
+    for x in (330, 450, 570, 690):
+        h.line((x, 712), (x - 18, 752), width=h.width * .7)
+    h.line((442, 468), (500, 520), width=h.width * .8)
+    h.line((486, 424), (548, 478), width=h.width * .8)
+    for y, x0, x1 in ((420, 118, 250), (500, 92, 196)):
+        h.line((x0, y), (x1, y - 4), width=h.width * .8)
+
+
 def tasks(h):
     """A sheet with its corner turned, the first line ticked."""
     h.block([(215, 160), (625, 150), (785, 310), (790, 855), (220, 865)])

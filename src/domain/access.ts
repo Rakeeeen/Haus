@@ -1,4 +1,4 @@
-import { toLatinDigits } from '@/domain/digits';
+import { toLatinDigits } from '@/lib/digits';
 import { tr } from '@/lib/i18n';
 /**
  * Who is using Haus. The owner is one fixed account; a guest is a Google account the owner has invited

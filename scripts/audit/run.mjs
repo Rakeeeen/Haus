@@ -17,14 +17,14 @@ const OUT = path.join(ROOT, 'reports/screen-audit');
 const PORT = 5199;
 
 const SCREENS = [
-  ['home', '/'], ['water', '/water'], ['focus', '/pomodoro'], ['finance', '/finance'],
+  ['home', '/'], ['water', '/water'], ['focus', '/pomodoro'], ['finance', '/finance'], ['health', '/health'],
   ['work', '/work'], ['tasks', '/work/tasks'], ['projects', '/work/projects'], ['project', '/work/projects/p-hawlaha'],
   ['sprints', '/work/sprints'], ['notes', '/work/notes'], ['note', '/work/notes/n-1'], ['pages', '/work/pages'], ['page', '/work/pages/pg-1'], ['subpage', '/work/pages/pg-2'], ['page-empty', '/work/pages/pg-3'], ['activity', '/work/activity'],
 ];
 /** The dock cards whose big card is worth its own picture (Time is the one home opens on). */
-const HERO_CARDS = ['water', 'tasks', 'pomodoro', 'finance'];
+const HERO_CARDS = ['water', 'tasks', 'pomodoro', 'finance', 'health'];
 /** Screens whose header tabs hold more of the page than the address says: each other tab gets its own picture. */
-const TABBED = ['water', 'focus', 'finance'];
+const TABBED = ['water', 'focus', 'finance', 'health'];
 const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },

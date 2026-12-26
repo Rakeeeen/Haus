@@ -19,7 +19,9 @@ export function Tabs<T extends string>({ options, value, onChange, layoutId, rul
   return (
     <div
       role="tablist"
-      className={`flex items-center gap-6 sm:gap-8 overflow-x-auto ${ruled ? 'border-b border-ink/12' : ''} ${className}`}
+      // Sideways only: a box that scrolls one way scrolls the other too as soon as anything sticks out of it, so the
+      // hairline is drawn inside the row and the sliding line stands on it, not below.
+      className={`flex items-center gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden ${ruled ? 'shadow-[inset_0_-1px_0_color-mix(in_srgb,var(--ink)_12%,transparent)]' : ''} ${className}`}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -41,7 +43,7 @@ export function Tabs<T extends string>({ options, value, onChange, layoutId, rul
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute start-0 end-0 -bottom-px h-0.5 bg-ink"
+                className="absolute start-0 end-0 bottom-0 h-0.5 bg-ink"
                 transition={SPRING}
               />
             )}

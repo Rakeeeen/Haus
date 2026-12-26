@@ -64,6 +64,17 @@ are in `docs/DESIGN-SPEC.md`.
 
 ## Things that look like bugs but are load-bearing
 
+- **"The app feels heavy": measure the screen, and reopen the app before blaming the code.** A Mac app left open for hours
+  once stopped showing every CSS / WAAPI fade while anything else drew each frame (a one-second fade reached the screen as
+  one step, then cut; 90 steps after a restart; the same page in a fresh window of the same engine was fine). What puts it
+  in that state is not known (not sleep, reloads, moving between screens or minimising). Judge by frames captured from the
+  window, never by `requestAnimationFrame` in the page (it read 120 a second throughout). The health page's motion is script
+  (`ui/useBeatClock`) because it held up in that state.
+- **No `backdrop-filter` over the page**: a full-screen blur cost frames on every move under it and kept a dialog's dim from
+  fading. A dim alone.
+- A box that animates its height (`ui/Collapse`) clips with `overflow-clip`, never `hidden` (a hidden box still scrolls when a field inside
+  takes focus).
+
 - The Mac app turns WebKit's background throttling off (`lib.rs`) and `lib/sound.ts` suspends its `AudioContext` between
   sounds. Without the first, a hidden window's page froze after four minutes (no notifications); without the second, the
   audio held the Mac awake and could come back silent for good.

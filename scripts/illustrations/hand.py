@@ -11,8 +11,15 @@ class Hand:
         self.r = random.Random(seed)
         self.width = width
         self.ink, self.paper, self.lit = [], [], []
+        # Finished layers under the one being drawn: a shape drawn after `layer()` hides the lines before it.
+        self.below = []
         # How much the line strays from where it was aimed: 1 for an icon, less for a large drawing whose lines must meet.
         self.tremor = 1.0
+
+    def layer(self):
+        """What is drawn from here on lies over everything drawn so far, lines included."""
+        self.below.append((self.paper, self.ink, self.lit))
+        self.ink, self.paper, self.lit = [], [], []
 
     def stroke(self, pts, width=None, closed=False, straight=False):
         """One pen stroke through `pts`. A closed shape overshoots its start a little, as a hand does. `straight` keeps

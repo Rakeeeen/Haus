@@ -20,7 +20,7 @@ import { PixelCount } from '@/ui/PixelCount';
 export interface DockCard {
   id: CardId;
   title: string;
-  Vector: React.ComponentType<{ size?: number; fillLevel?: number; paused?: boolean }>;
+  Vector: React.ComponentType<{ size?: number | string; fillLevel?: number; paused?: boolean }>;
   /** The page a double click opens (Water logs a glass instead). */
   route: string | null;
   /** The big number; null where the card draws something instead (Time's and Water's squared digits). */
@@ -30,6 +30,8 @@ export interface DockCard {
   subText: string;
   /** Tasks only: the dots under the counter. */
   dots?: TaskProgress;
+  /** Something is running on it now: the phone's bar keeps its figure showing. */
+  live?: boolean;
   /** Water only: the day's glasses of the goal, drawn in squares in place of the number. */
   count?: { value: number; of: number };
 }

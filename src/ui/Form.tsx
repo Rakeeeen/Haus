@@ -1,3 +1,4 @@
+import { toNumberText } from '@/lib/digits';
 import React, { useLayoutEffect, useRef } from 'react';
 import { Button } from '@/ui/Button';
 import { FIELD_BOX } from '@/ui/fieldStyle';
@@ -17,9 +18,24 @@ export const Field: React.FC<{ label: string; children: React.ReactNode; classNa
  * `font="sans"` is for words someone reads as a sentence (a task's title): the mono face gives every space a full
  * character's width, which pulls the words of a title far apart.
  */
-export const TextInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { font?: 'mono' | 'sans' }> = ({ font = 'mono', className = '', ...props }) => (
-  <input {...props} className={`${FIELD_BOX} rounded-full ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-5 py-3 text-[16px] ${className}`} />
-);
+export const TextInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { font?: 'mono' | 'sans' }>(({ font = 'mono', className = '', ...props }, ref) => (
+  <input ref={ref} {...props} className={`${FIELD_BOX} rounded-full ${font === 'sans' ? 'font-sans-main' : 'font-mono-main'} px-5 py-3 text-[16px] ${className}`} />
+));
+TextInput.displayName = 'TextInput';
+
+type FieldProps = React.ComponentProps<typeof TextInput>;
+
+/**
+ * A number typed on any keyboard: Arabic and Persian digits are taken as they are typed and turned into plain ones. Not
+ * `type="number"`, which empties itself at an Arabic digit.
+ */
+export const NumberInput = React.forwardRef<HTMLInputElement, Omit<FieldProps, 'type' | 'inputMode'>>(({ onChange, ...props }, ref) => (
+  <TextInput
+    ref={ref} {...props} type="text" inputMode="decimal" autoComplete="off"
+    onChange={(e) => { const plain = toNumberText(e.target.value); if (plain !== e.target.value) e.target.value = plain; onChange?.(e); }}
+  />
+));
+NumberInput.displayName = 'NumberInput';
 
 /**
  * A title that is written on one line but shown whole: it grows downwards as far as it needs. Enter is `onEnter`,

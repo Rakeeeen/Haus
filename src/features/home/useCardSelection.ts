@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type CardId = 'time' | 'water' | 'pomodoro' | 'finance' | 'tasks';
+export type CardId = 'time' | 'water' | 'pomodoro' | 'finance' | 'tasks' | 'health';
 
 /** How long a manually-picked card stays before the dock snaps back to the system's pick. */
 const CARD_REVERT_MS = 30_000;

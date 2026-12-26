@@ -1,3 +1,4 @@
+import { FINANCE_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { formatAmount } from '@/domain/finance/money';
@@ -8,7 +9,7 @@ import { tr } from '@/lib/i18n';
 /** The big card's body for Finance: the physical total, masked like the Finance page itself. */
 export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhysical }) => (
   <div className="flex-1 flex flex-col justify-between">
-    <BigCardHeader title={tr('FINANCE')} icon={<FinanceVector size={36} />} />
+    <BigCardHeader title={tr('FINANCE')} drawing={FINANCE_ICON} icon={(size) => <FinanceVector size={size} />} />
 
     <div className="flex items-end gap-4 max-sm:justify-center">
       <div className="flex items-baseline gap-2">

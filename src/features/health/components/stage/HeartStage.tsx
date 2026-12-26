@@ -1,0 +1,49 @@
+import React from 'react';
+import { dayFill, ORGANS, type Organ } from '@/domain/health/body';
+import { BeatingHeart } from '@/shared/health/BeatingHeart';
+import { HEART, percentOf, STAGE, VESSELS } from '@/features/health/components/stage/geometry';
+import { OrganIcon } from '@/shared/health/OrganIcon';
+import { OrganNode, type OrganReading } from '@/features/health/components/stage/OrganNode';
+import { Vessels } from '@/shared/health/Vessels';
+import { usePump } from '@/shared/health/usePump';
+import { ListRow } from '@/ui/ListRow';
+import { tr } from '@/lib/i18n';
+
+const RIGHT: readonly Organ[] = ['food', 'move'];
+
+/** Where an organ's disc is centred: its vessel's end, measured from the side it is on. */
+const placeOf = (organ: Organ): React.CSSProperties => {
+  const [x, y] = VESSELS[organ][3];
+  const across = RIGHT.includes(organ) ? x : STAGE.width - x;
+  return { '--x': `${(across / STAGE.width) * 100}%`, '--y': `${(y / STAGE.height) * 100}%` } as React.CSSProperties;
+};
+
+/**
+ * His body as one picture: the heart beating in his rhythm and filled by the day, its vessels out to food, sleep,
+ * movement and water, each filled by its own. On a phone the four stand in a square under the heart.
+ */
+export const HeartStage = React.memo<{
+  rates: number[]; tip: string; shares: Record<Organ, number>; readings: Record<Organ, OrganReading>; chosen: Organ | 'body';
+  onChoose: (organ: Organ | 'body') => void;
+}>(({ rates, tip, shares, readings, chosen, onChoose }) => {
+  const box = usePump<HTMLElement>(rates);
+  const fill = dayFill(shares);
+  const heart = { '--w': `${(HEART.size / STAGE.width) * 100}%`, '--x': percentOf([HEART.x, HEART.y]).left, '--y': percentOf([HEART.x, HEART.y]).top } as React.CSSProperties;
+  return (
+    <section ref={box} className="flex flex-col items-center gap-2">
+      {/* No taller than what is left of the window, so the picture and the pulse under it are seen together. */}
+      <div className="relative w-full mx-auto md:aspect-[1100/620] md:max-w-[max(680px,calc((100vh-500px)*1100/620))] grid grid-cols-2 gap-x-2 gap-y-6 justify-items-center md:block">
+        <Vessels canvas={STAGE} vessels={ORGANS.map((organ) => ({ key: organ, curve: VESSELS[organ], share: shares[organ] }))} className="hidden md:block" />
+        <ListRow onClick={() => onChoose('body')} aria-label={tr('Your body')} data-tip={tip}
+          className="col-span-2 !p-0 !rounded-none !bg-transparent max-w-[320px] aspect-square md:!absolute md:max-w-none md:!w-[var(--w)] md:left-[var(--x)] md:top-[var(--y)]" style={heart}>
+          <BeatingHeart fill={fill} label={tr('Your heart, {n}% of the day met', { n: Math.round(fill * 100) })} />
+        </ListRow>
+        {ORGANS.map((organ) => (
+          <OrganNode key={organ} {...readings[organ]} share={shares[organ]} chosen={organ === chosen} side={RIGHT.includes(organ) ? 'right' : 'left'}
+            place={placeOf(organ)} icon={<OrganIcon organ={organ} />} onChoose={() => onChoose(organ)} />
+        ))}
+      </div>
+    </section>
+  );
+});
+HeartStage.displayName = 'HeartStage';

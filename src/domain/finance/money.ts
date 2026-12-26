@@ -1,4 +1,4 @@
-import { toLatinDigits } from '@/domain/digits';
+import { toLatinDigits } from '@/lib/digits';
 import { byLang } from '@/lib/i18n';
 /** An amount with thousands separators, piastres kept when there are any: 500.5 → "500.50", 1520 → "1,520". */
 export function formatAmount(n: number): string {

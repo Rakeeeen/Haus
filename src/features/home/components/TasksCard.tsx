@@ -1,3 +1,4 @@
+import { TASKS_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Chip } from '@/ui/Chip';
@@ -70,7 +71,7 @@ export const TasksCardBody: React.FC<{
   blockOf?: (task: Task) => BlockPlace | null;
 }> = ({ today, oldTask, ready, cheer, projectName, peopleOf, onFinish, onContextMenu, blockOf }) => (
   <div className="flex-1 flex flex-col justify-between">
-    <BigCardHeader title={tr('TASKS')} icon={<TasksVector size={36} />} />
+    <BigCardHeader title={tr('TASKS')} drawing={TASKS_ICON} icon={(size) => <TasksVector size={size} />} />
 
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mb-auto">
       <div className="flex flex-col gap-3 min-w-0 flex-1">

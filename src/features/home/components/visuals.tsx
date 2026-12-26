@@ -1,6 +1,6 @@
 import { isLight } from '@/lib/performanceMode';
 import React from 'react';
-import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
+import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, HEALTH_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import type { Layers } from '@/ui/sketchIcons.data';
 import { ICON_STROKE_LINEJOIN } from '@/ui/icons';
@@ -29,7 +29,7 @@ export const SidebarActiveVector: React.FC = () => (
 // size=20 → small card   size=36 → big card corner
 
 /** A still drawing with one part moving over it, on a layer of its own (only that layer is moved, nothing is redrawn). */
-const Layered: React.FC<{ size: number; still: readonly Layers[]; moving: readonly Layers[]; paused?: boolean; className?: string; style?: React.CSSProperties }> = ({ size, still, moving, paused, className = '', style }) => (
+const Layered: React.FC<{ size: number | string; still: readonly Layers[]; moving: readonly Layers[]; paused?: boolean; className?: string; style?: React.CSSProperties }> = ({ size, still, moving, paused, className = '', style }) => (
   <span className="relative inline-block align-middle" style={{ width: size, height: size }}>
     <SketchSvg size={size} className="block"><Boil frames={still} /></SketchSvg>
     <span className={`absolute inset-0 ${className}`} style={{ ...style, animationPlayState: paused ? 'paused' : 'running' }}>
@@ -39,20 +39,27 @@ const Layered: React.FC<{ size: number; still: readonly Layers[]; moving: readon
 );
 
 // FOCUS — a stopwatch whose hand turns; paused=true stops it where it is.
-export const FocusVector: React.FC<{ size?: number; paused?: boolean }> = ({ size = 20, paused = false }) => (
+export const FocusVector: React.FC<{ size?: number | string; paused?: boolean }> = ({ size = 20, paused = false }) => (
   <Layered size={size} still={FOCUS_ICON.frames} moving={FOCUS_ICON.parts.hand} paused={paused || isLight()}
     style={{ transformOrigin: '50% 56%', animation: 'focusHandSpin 9s linear infinite' }} />
 );
 
 // FINANCE — a wallet; the note standing out of it slips down and back, slowly.
-export const FinanceVector: React.FC<{ size?: number }> = ({ size = 20 }) => (
+export const FinanceVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => (
   <Layered size={size} still={FINANCE_ICON.frames} moving={FINANCE_ICON.parts.note} className="sketch-float" />
 );
 
 // TASKS — a sheet with its first line ticked.
-export const TasksVector: React.FC<{ size?: number }> = ({ size = 20 }) => (
+export const TasksVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => (
   <SketchSvg size={size}>
     <Boil frames={TASKS_ICON.frames} />
+  </SketchSvg>
+);
+
+// HEALTH — a heart with its beat running across it.
+export const HealthVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => (
+  <SketchSvg size={size}>
+    <Boil frames={HEALTH_ICON.frames} />
   </SketchSvg>
 );
 
@@ -64,7 +71,7 @@ export const CheerVector: React.FC<{ size?: number }> = ({ size = 20 }) => (
 );
 
 // TIME — a clock showing the real time, re-read every half minute.
-export const TimeVector: React.FC<{ size?: number }> = ({ size = 20 }) => {
+export const TimeVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => {
   const [now, setNow] = React.useState(() => new Date());
   React.useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 30_000);

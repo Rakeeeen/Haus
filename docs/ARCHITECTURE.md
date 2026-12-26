@@ -173,7 +173,7 @@ switches and saves; `ui/ThemeButton` is the one button that goes round the three
 no graphics card to draw with, on an old Intel chip, on little memory and few cores, or where two timed looks
 (`lib/frameSample.ts`) found frames late; Apple devices are never judged. A slow verdict holds for a month and only while the
 hardware it was given on is the same. Light is `html[data-light]` for the styles and `useLight()` / `isLight()` /
-`stillMotion()` for the code: no snow, no blur, no springs (`MotionConfig`, `ui/useStill.ts`), the line boil at half its
+`stillMotion()` for the code: no snow, no springs (`MotionConfig`, `ui/useStill.ts`), the line boil at half its
 rate, clock hands that beat eight times a second (`ui/handEasing.ts`) and still water. **Full must stay exactly as Haus was**,
 so anything added for light goes behind that switch. `scripts/audit/perf.mjs` measures what each costs.
 
@@ -316,6 +316,41 @@ point that stays still while the number's width changes, so nothing jumps.
 
 Home is composed from small files: `useHomeWater`, `useHomeFocus`, `BigCardBody`, and `PhoneDock` on a phone.
 Pages sit in `ui/PageFrame`.
+
+## Health
+
+Hamed's alone (`/health`, a dock card, never a guest's). `domain/health/` holds the rules (tested): a day is the logical
+one (04:00, as water), and its food is saved **a month to a value** (`dashboard/health_month_YYYY_MM`) beside
+`health_foods`, `health_settings` and `health_done` (the days closed with "done logging": only those will count when
+anything is worked out from the log). No rules change was needed, and Claude reads it all with `haus_records`.
+His Lose It history (2024–2026) was brought in once, and there is no importer in the app.
+The repository is public: no number of his belongs in the code.
+
+The page is one picture and, under it, the part of it pressed. `features/health/components/stage/` draws the heart
+(`scripts/illustrations/heart.py`, two drawings with the day's fill poured between them), its four vessels to food, sleep,
+movement and water, and the figures under it; positions live in `stage/geometry.ts`. The beat is his rhythm
+(`domain/health/pulse.ts`: the last minute of samples while they are under half an hour old, then what is usual for him at
+that hour; `domain/health/ecg.ts` draws each beat as a monitor would, which is an illustration: the band gives no ECG): the heart scales as one box, the drops in the vessels change opacity and the trace slides, so
+nothing is redrawn; all of it stops on a light device and with reduced motion. The day's fill is the plain mean of the four shares (`domain/health/body.ts`).
+The watch's readings are `dashboard/health_watch`, written by the Worker from Google Health (`worker/src/health.js`):
+what moves through the day every minute, what changes once a day every quarter hour, and only when a figure changed.
+
+Each organ is a drawn icon on its vessel's end, ringed with its share; a pulse band under the picture runs his rhythm (a
+drawing of his rate, not an ECG signal). Every part below opens with how he stands as a sentence (`PanelHead`), then one
+picture: sleep as the night picked over columns of the nights before, weeks as columns against a goal, weight with its axis. The
+words for what is unusual come from `domain/health/reading.ts`; what to do now and how he stands, a sentence each, from
+plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calendar's sleep block and exams).
+
+- **Goals** (calories, steps, sleep, weight) are written in Haus and changed where they are shown: Google's health API hands
+  out none. His night for the sleep chart is from nine to the day's Fajr.
+- **InBody** (and a pharmacy machine's body report) is read from a photo on the device (`tesseract.js`, loaded when asked):
+  the photo is enlarged and read twice (and its header once in Persian, which reads Arabic digits, for the date), then `domain/health/inbody.ts` takes each figure by its name, or, where the names
+  can't be read, by the figures agreeing with each other and his height. He checks them before saving. The picture leaves
+  the device for nobody. The "grams of fat" figure is the watch's burn less the food written, over 7.7: an estimate.
+- **The motion is one frame loop** (`ui/useBeatClock`), not CSS animations: in the Mac app a CSS animation dropped to about
+  30 frames a second (holes of 100 ms) whenever the page also drew for a scroll or a hover; the same movement made by script
+  held 100–150 with none. It runs only while on screen. Nothing inside an SVG is moved, and the drops in the vessels are six
+  drawings, not one element each.
 
 ## Claude can read Haus (MCP)
 
