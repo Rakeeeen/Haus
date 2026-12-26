@@ -1,3 +1,4 @@
+import { useLight } from '@/lib/performanceMode';
 import React, { useState } from 'react';
 import { IconButton } from '@/ui/Button';
 import { IconSnow } from '@/ui/icons';
@@ -22,6 +23,7 @@ export const HomeHeader: React.FC<{
   onGo: (to: string) => void;
 }> = ({ greeting, onNameClick, photoUrl, name, onGo }) => {
   const snowing = useSnow();
+  const light = useLight();
   // While the bell is open on a phone, the greeting steps aside for it.
   const [ringing, setRinging] = useState(false);
   return (
@@ -32,7 +34,7 @@ export const HomeHeader: React.FC<{
 
       {/* One row of buttons: pressing one pushes the others (global.css `.spring-group`). */}
       <div className="spring-group ms-auto flex items-center gap-3 sm:gap-4 relative">
-        {snowSeason() && (
+        {snowSeason() && !light && (
           <IconButton onClick={() => setSnow(!snowing)} className={`!w-13 !h-13 ${snowing ? '' : 'opacity-45'}`} aria-pressed={snowing} data-tip={tr('Snow')} aria-label={tr('Snow')}>
             <IconSnow size={20} />
           </IconButton>

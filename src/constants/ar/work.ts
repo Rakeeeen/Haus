@@ -9,7 +9,7 @@ export const WORK = {
   Mine: 'بتوعي', Everyone: 'الكل', Board: 'بورد', Table: 'جدول', Calendar: 'كالندر', Timeline: 'خط زمني', Overdue: 'فات ميعادها',
   'Pick a date': 'اختار يوم', Open: 'مفتوح', Whose: 'بتاعة مين', Day: 'اليوم', Project: 'المشروع', 'No project': 'من غير مشروع', Person: 'الشخص', Show: 'اعرض', Recent: 'الأحدث', 'By project': 'بالمشروع',
   // pages
-  'All tasks': 'كل التاسكات', Projects: 'المشاريع', Notes: 'النوتس', 'New task': 'تاسك جديد', 'Search tasks': 'دوّر في التاسكات', 'No tasks match.': 'مفيش تاسكات بالشكل ده.',
+  'All tasks': 'كل التاسكات', Projects: 'المشاريع', Notes: 'النوتس', 'New task': 'تاسك جديد', 'Search tasks': 'دوّر في التاسكات',
   'No projects with that status.': 'مفيش مشاريع بالحالة دي.', open: 'مفتوح', 'Nothing yet — a guest\'s actions will show up here.': 'لسه مفيش حاجة، اللي الضيوف يعملوه هيظهر هنا.',
   // notes
   'Not found': 'مش موجود', 'There is no such note — it may have been deleted.': 'النوت دي مش موجودة، ممكن تكون اتمسحت.', Note: 'نوت', 'Saving…': 'بنحفظ…', Saved: 'اتحفظ', Title: 'العنوان',

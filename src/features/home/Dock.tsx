@@ -1,7 +1,9 @@
+import { useLight } from '@/lib/performanceMode';
+import { useStill } from '@/ui/useStill';
 import { byLang } from '@/lib/i18n';
 import { useDoubleTap } from '@/features/home/useDoubleTap';
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { ClockParts } from '@/domain/clock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { dockPose, SPRING } from '@/ui/springPose';
@@ -60,7 +62,8 @@ export const Dock: React.FC<{
   /** Double click: Water logs a glass, the others open their page. */
   onOpen: (card: DockCard, e: React.MouseEvent) => void;
 }> = ({ cards, activeCardId, systemCardId, zenActive, isLgUp, dockShift, touch, dockRef, waterFillLevel, clock, totalPhysical, onPick, onOpen }) => {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useStill();
+  const light = useLight();
   // The poses are worked out left to right; in Arabic they are mirrored here.
   const flip = dirSign();
   const isSecondTap = useDoubleTap();
@@ -73,7 +76,8 @@ export const Dock: React.FC<{
       className="shrink-0"
       initial={false}
       animate={isLgUp ? { width: zenActive ? 0 : 230, [endMargin()]: zenActive ? -32 : 0 } : undefined}
-      transition={SPRING}
+      // Width and margin are layout, which MotionConfig leaves alone: running light, the dock comes and goes at once.
+      transition={light ? { duration: 0 } : SPRING}
       style={{ overflowX: isLgUp ? (zenActive ? 'hidden' : 'visible') : 'auto', overflowY: 'visible' }}
     >
       <motion.div

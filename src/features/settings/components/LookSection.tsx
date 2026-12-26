@@ -2,6 +2,7 @@ import React, { useSyncExternalStore } from 'react';
 import { ChoiceCard } from '@/ui/ChoiceCard';
 import { setThemeChoice, subscribeTheme, themeChoice, type ThemeChoice } from '@/lib/theme';
 import { currentLang, LANGS, setLang } from '@/lib/lang';
+import { PerformanceSection } from '@/features/settings/components/PerformanceSection';
 import { ThemePreview } from '@/features/settings/components/ThemePreview';
 import { tr } from '@/lib/i18n';
 
@@ -12,7 +13,7 @@ const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
 ];
 const SAMPLE = { ar: 'أهلًا', en: 'Hello' } as const;
 
-/** How Haus looks: theme and language, each picked from pictures of themselves. */
+/** How Haus looks: theme and language, each picked from pictures of themselves, and how hard it works on this device. */
 export const LookSection: React.FC = () => {
   const theme = useSyncExternalStore(subscribeTheme, themeChoice);
   return (
@@ -35,6 +36,7 @@ export const LookSection: React.FC = () => {
           ))}
         </div>
       </section>
+      <PerformanceSection />
     </div>
   );
 };

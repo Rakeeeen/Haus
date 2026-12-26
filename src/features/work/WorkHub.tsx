@@ -14,11 +14,11 @@ import type { ProjectStatus } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
-import { IconPlus as Plus } from '@/ui/icons';
 import { DatePicker } from '@/ui/DatePicker';
 import { FilterMulti, FilterSelect } from '@/ui/FilterSelect';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { DoneTick } from '@/features/work/components/DoneTick';
+import { NewTaskButton } from '@/features/work/components/NewTaskButton';
 import { shortDate } from '@/features/work/components/chips';
 import { StatusPicker } from '@/features/work/components/StatusPicker';
 import { useTaskEditor } from '@/features/work/components/useTaskEditor';
@@ -87,7 +87,6 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
             </div>
             <AutoHeight>
             <div className="flex flex-col max-h-[70vh] overflow-y-auto">
-              {shownTasks.length === 0 && <p className="font-mono-main text-[14px] text-ink-mute">{tr('No tasks match.')}</p>}
               {shownTasks.map((task) => {
                 const place = dayBlocks?.placeOf(task);
                 return (
@@ -104,9 +103,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                 </div>
                 );
               })}
-              <Button tone="ghost" size="sm" onClick={() => editor.open({ kind: 'new', defaults: { date: day.kind === 'day' ? day.day : dayKey(new Date()) } })} className="justify-start !px-2 mt-2">
-                <Plus size={14} /> {tr('New task')}
-              </Button>
+              <NewTaskButton empty={shownTasks.length === 0} onClick={() => editor.open({ kind: 'new', defaults: { date: day.kind === 'day' ? day.day : dayKey(new Date()) } })} />
             </div>
             </AutoHeight>
           </section>

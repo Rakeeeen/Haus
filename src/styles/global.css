@@ -802,3 +802,9 @@ html.plain-paper .snow { display: none; }
 /* The bell that opens where it stands (shared/notices/NoticeButton): its width rides the same spring as the buttons' push. */
 .notice-bell { --size: 3.25rem; transition: width var(--spring-duration) var(--spring), border-radius var(--spring-duration) var(--spring), translate var(--spring-duration) var(--spring), color 0.2s ease; }
 @media (prefers-reduced-motion: reduce) { .notice-bell { transition: color 0.2s ease; } }
+
+/* === Light (lib/performanceMode) === The same Haus with less to draw: no blur behind a window or a bar, nothing that loops
+   by itself, and the page's width changes at once. */
+html[data-light] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-light] :is(.sketch-float, .hourglass-tremble, .bowl-slosh) { animation: none !important; }
+html[data-light] :is(.page-frame, .tab-bar) { transition: color 0.3s ease, background-color 0.3s ease; }

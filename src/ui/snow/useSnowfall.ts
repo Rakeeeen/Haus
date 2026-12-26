@@ -26,6 +26,9 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
   let timer: ReturnType<typeof setInterval> | undefined;
   let hiddenAt: number | null = null;
   let last: { x: number; y: number } | null = null;
+  // What the ground canvas is showing. The pile lies still almost all the time, on a canvas the size of the window, so it
+  // is drawn again only when it differs: drawn every tick it cost the whole screen's work for the same picture.
+  let painted = '';
   const fit = () => {
     const scale = window.devicePixelRatio || 1;
     for (const ctx of [air, floor]) {
@@ -35,6 +38,7 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
       ctx.imageSmoothingEnabled = false;
     }
     const field = { cols: Math.ceil(window.innerWidth / CELL), rows: Math.ceil(window.innerHeight / CELL) };
+    painted = ''; // a resized canvas is an empty one
     if (scene) refit(scene, field);
     else scene = { ...newScene(field, Date.now()), since: (began ??= Date.now()) };
   };
@@ -48,13 +52,18 @@ function runSnow(air: CanvasRenderingContext2D, floor: CanvasRenderingContext2D)
   const draw = () => {
     if (!scene) return;
     if (!ink || Date.now() - readAt > READ_MS) {
-      ink = readInk();
+      const read = readInk();
+      if (read !== ink) painted = '';
+      ink = read;
       const limit = readLimit();
       if (limit !== null) cover(scene, limit);
       readAt = Date.now();
     }
     paintAir(air, scene, ink.colour);
-    paintGround(floor, scene, ink, window.innerHeight);
+    // What is flying off the pile moves every tick; then there is nothing to compare.
+    const lies = scene.bits.length ? '' : scene.pile.join();
+    if (!lies || lies !== painted) paintGround(floor, scene, ink, window.innerHeight);
+    painted = lies;
   };
   // Where the pointer is and where the snow last felt it: the air moves once a tick, however often the mouse reports.
   let pointer: { x: number; y: number } | null = null;

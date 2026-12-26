@@ -1,3 +1,4 @@
+import { isLight } from '@/lib/performanceMode';
 import React from 'react';
 import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
@@ -39,7 +40,7 @@ const Layered: React.FC<{ size: number; still: readonly Layers[]; moving: readon
 
 // FOCUS — a stopwatch whose hand turns; paused=true stops it where it is.
 export const FocusVector: React.FC<{ size?: number; paused?: boolean }> = ({ size = 20, paused = false }) => (
-  <Layered size={size} still={FOCUS_ICON.frames} moving={FOCUS_ICON.parts.hand} paused={paused}
+  <Layered size={size} still={FOCUS_ICON.frames} moving={FOCUS_ICON.parts.hand} paused={paused || isLight()}
     style={{ transformOrigin: '50% 56%', animation: 'focusHandSpin 9s linear infinite' }} />
 );
 

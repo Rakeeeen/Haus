@@ -168,6 +168,15 @@ count's climb (`ui/arabicNumerals.ts`, `ui/ArabicNumeral.tsx`). A counted thing 
 Mac or phone live). `main.tsx` applies it before the first render (so every route starts in it), and `setThemeChoice()`
 switches and saves; `ui/ThemeButton` is the one button that goes round the three.
 
+**Full or light.** `lib/performanceMode.ts` owns how hard Haus works on a device; the choice is Automatic, Full or Light
+(Settings → Look), kept on that device only. The rule is pure (`domain/performance.ts`): Automatic runs light where there is
+no graphics card to draw with, on an old Intel chip, on little memory and few cores, or where two timed looks
+(`lib/frameSample.ts`) found frames late; Apple devices are never judged. A slow verdict holds for a month and only while the
+hardware it was given on is the same. Light is `html[data-light]` for the styles and `useLight()` / `isLight()` /
+`stillMotion()` for the code: no snow, no blur, no springs (`MotionConfig`, `ui/useStill.ts`), the line boil at half its
+rate, clock hands that beat eight times a second (`ui/handEasing.ts`) and still water. **Full must stay exactly as Haus was**,
+so anything added for light goes behind that switch. `scripts/audit/perf.mjs` measures what each costs.
+
 **Icons** are all drawn in one hand (`scripts/illustrations`): the big ones into `src/ui/sketchIcons.data.ts` (two paper
 tones and a line boil, `ui/Sketch.tsx`), the plain controls into `src/ui/plainIcons.data.ts` (ink only; `src/ui/icons.tsx`
 turns them into components). `icons.tsx` also holds the three stroke constants for the drawings that are still SVG strokes.

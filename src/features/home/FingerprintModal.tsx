@@ -1,5 +1,6 @@
+import { useStill } from '@/ui/useStill';
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { AppModal } from '@/ui/AppModal';
 import type { DaySnapshot } from '@/domain/dailyHistory';
 import { fullFocus, monthTip } from '@/domain/fingerprint';
@@ -26,7 +27,7 @@ const MonthTile = React.memo(function MonthTile({ index, year, current, future, 
   days: Record<string, DaySnapshot>;
   focusFull: number;
 }) {
-  const still = useReducedMotion();
+  const still = useStill();
   const monthKey = `${year}-${String(index + 1).padStart(2, '0')}`;
   const count = Object.keys(days).length;
   const hasData = count > 0;

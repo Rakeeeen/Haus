@@ -1,3 +1,5 @@
+import { stillMotion } from '@/lib/performanceMode';
+
 /**
  * A toggle opens and closes by growing and shrinking, the page moving with it, instead of jumping. What is inside stays drawn
  * while it closes (`data-folding`, see styles/noteEditor.css), and a second press midway carries on from where it is.
@@ -24,7 +26,7 @@ export function foldToggle(toggle: HTMLElement, body: HTMLElement, open: boolean
   settle();
   apply();
   const [line, ...inside] = Array.from(body.children) as HTMLElement[];
-  if (!line || !inside.length || !body.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (!line || !inside.length || !body.animate || stillMotion()) return;
   if (!open) toggle.dataset.folding = '';
   const to = height(open ? body : line);
   body.style.overflow = 'hidden';

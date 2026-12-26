@@ -1,3 +1,4 @@
+import { stillMotion } from '@/lib/performanceMode';
 import type { Editor } from '@tiptap/core';
 import { moveBlocks } from '@/features/work/components/editor/blockPick';
 
@@ -12,7 +13,7 @@ export function blockElements(editor: Editor): HTMLElement[] {
 export function glideBlocks(editor: Editor, indexes: readonly number[], gap: number): void {
   const before = blockElements(editor).map((el) => el.getBoundingClientRect().top);
   const order = moveBlocks(editor, indexes, gap);
-  if (!order || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (!order || stillMotion()) return;
   blockElements(editor).forEach((el, i) => {
     const from = before[order[i]] - el.getBoundingClientRect().top;
     if (from) el.animate?.([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });

@@ -5,16 +5,17 @@ import { useEffect, useState, type RefObject } from 'react';
  * the observer's first callback: under React StrictMode's double-invoked dev effects that first callback has sometimes never
  * come, leaving the height null forever.
  */
-export function useElementHeight(ref: RefObject<HTMLElement | null>): number | null {
+export function useElementHeight(ref: RefObject<HTMLElement | null>, follow = true): number | null {
   const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     setHeight(el.getBoundingClientRect().height);
+    if (!follow) return;
     const observer = new ResizeObserver((entries) => setHeight(entries[0].contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, follow]);
   return height;
 }
 

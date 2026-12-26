@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { createSurface, push, stepSurface } from '@/domain/waterSurface';
+import { stillMotion } from '@/lib/performanceMode';
 import { bowlLevel, waterPath } from '@/shared/water/bowlWater';
 import type { SketchIcon } from '@/ui/sketchIcons.data';
 
@@ -9,12 +10,11 @@ const FRAME_MS = 1000 / 60;
 const POUR = 0.036;
 const STIR = 0.006;
 
-const stillMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Runs the water of a bowl: the level climbs as the share of the goal grows, a pour sends a wave across, and the cursor
  * stirs it. `draw` is given the two sheets' outlines. Nothing runs while the water is still or the tab hidden; with
- * reduced motion it just stands at its level.
+ * reduced motion, or on a device running light, it just stands at its level.
  */
 export function useWaterWave(water: NonNullable<SketchIcon['water']>, share: number, draw: (front: string, back: string) => void) {
   const surface = useRef(createSurface(COLUMNS, bowlLevel(water, share)));

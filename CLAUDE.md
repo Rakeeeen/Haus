@@ -21,6 +21,7 @@ npm run dev         # local dev server (http://localhost:5173/)
 npm run build         # production build — esbuild-based; this is the real smoke test
 npm run test:run       # vitest, single run
 npm run typecheck       # tsc --noEmit — strict, no unused locals/params; must stay at 0 errors
+node scripts/audit/perf.mjs   # what full and light cost (inside `firebase emulators:exec`, as the screen audit)
 npm run audit:screens   # every screen, AR/EN × light/dark × desktop/phone, on the local emulators with test data → reports/screen-audit/
 ```
 
@@ -106,7 +107,7 @@ are in `docs/DESIGN-SPEC.md`.
   its own** (a clock hand on `ClockHandLayer`, the stopwatch hand and note in `Layered`), so the
   browser moves it without redrawing; a moving shape *inside* an SVG redraws the page on every frame. A wall clock's second hand
   and the focus dial's hand are handed to the compositor as one endless turn (`ui/useClockHands.ts`, `ui/useDialSweep.ts`): no
-  frame loop in the page, and **the second hand moves at the screen's frame rate (Hamed wants that; never step it)**. Hidden amounts sit still behind a
+  frame loop in the page, and **in full the second hand moves at the screen's frame rate (Hamed wants that; never step it there)** — only a device running light beats it. Hidden amounts sit still behind a
   mashrabiya (`ui/Mashrabiya`) that swings open under the pointer (a finger's first press only opens it). Measure performance without a frame-counting loop in the page: it wakes the browser each frame and charges every animation.
 - The page's background is a fine grain with **no light patches** (Hamed wants the grain, not the white blotches); a page you
   write on is plain (`ui/usePlainPaper.ts`). `.text-silver` has its own layer (`will-change: transform`),
@@ -119,6 +120,9 @@ are in `docs/DESIGN-SPEC.md`.
   (`snowPile.FILL_MS`); while another page is open it stays and melts cell by cell (the deepest in 3 minutes, `MELT_MS`), so Home
   is found with what is left, and it scatters where it is brushed. The reference is claude.ai's winter theme. None on
   writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
+- **Full or light** (`lib/performanceMode.ts`, rule in `domain/performance.ts`): a weak device runs light by itself, or by
+  choice in Settings → Look. Full must stay exactly as it was; anything that changes for a weak device goes behind
+  `html[data-light]` / `useLight()`. See "Full or light" in docs/ARCHITECTURE.md.
 - Every screen is laid out in one column, `max-w-page` (global.css). Don't give a screen a width of its own.
 
 ## Icon system

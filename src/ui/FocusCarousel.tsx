@@ -1,7 +1,7 @@
-import { tr } from '@/lib/i18n';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 
+import { CarouselDots } from '@/ui/CarouselDots';
 import { SPRING } from '@/ui/springPose';
 import { dirSign, isRtl } from '@/lib/lang';
 import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPager';
@@ -10,6 +10,8 @@ import { createWheelSwipes, WHEEL_IDLE_MS, type WheelStep } from '@/ui/wheelPage
 const COMMIT_FRACTION = 0.18;
 // A flick this quick (px per ms) turns the page however little it has moved.
 const FLICK = 0.5;
+/** How long the width has to hold still before it counts as settled. */
+const WIDTH_SETTLED_MS = 150;
 
 function readStoredIndex(key: string | undefined, count: number): number {
   if (!key) return 0;
@@ -76,15 +78,20 @@ export const FocusCarousel: React.FC<{
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    let settled: number | undefined;
+    // The track follows the width at once. Only the drag's limits need a render, and only once the width has stopped
+    // changing: a render on every frame of Home's card growing or shrinking made that move stutter.
     const measure = () => {
       widthRef.current = el.clientWidth;
-      setWidth(el.clientWidth);
       x.set(at(indexRef.current, el.clientWidth));
+      window.clearTimeout(settled);
+      settled = window.setTimeout(() => setWidth(el.clientWidth), WIDTH_SETTLED_MS);
     };
     measure();
+    setWidth(el.clientWidth);
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); window.clearTimeout(settled); };
   }, [x, at]);
 
   // Two-finger trackpad swipe. Has to be a non-passive native listener —
@@ -172,28 +179,7 @@ export const FocusCarousel: React.FC<{
         </motion.div>
       </div>
 
-      {count > 1 && (
-        <div className="flex items-center gap-1.5">
-          {pages.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goTo(i)}
-              aria-label={tr('View {n}', { n: i + 1 })}
-              className="cursor-pointer p-1 -m-1"
-            >
-              <span
-                className="block rounded-full transition-all duration-300 ease-out"
-                style={{
-                  width: i === index ? 14 : 5,
-                  height: 5,
-                  backgroundColor: dotColor ?? 'var(--ink)',
-                  opacity: i === index ? 0.9 : 0.25,
-                }}
-              />
-            </button>
-          ))}
-        </div>
-      )}
+      {count > 1 && <CarouselDots count={count} index={index} color={dotColor} onPick={goTo} />}
     </div>
   );
 };

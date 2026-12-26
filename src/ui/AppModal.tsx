@@ -1,6 +1,7 @@
+import { useStill } from '@/ui/useStill';
 import React, { useEffect, useId, useRef } from 'react';
 import { Button } from '@/ui/Button';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { SPRING } from '@/ui/springPose';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
@@ -53,7 +54,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   const titleId = useId();
   const phone = useMediaQuery('(max-width: 639px)');
   const dialogRef = useRef<HTMLDivElement>(null);
-  const still = useReducedMotion();
+  const still = useStill();
   // What the dialog comes out of and goes back into (null: from the middle, as before). Picked once per opening.
   const trigger = useRef<Press | null>(null);
   const wasOpen = useRef(false);

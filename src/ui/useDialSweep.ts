@@ -1,5 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { useLight } from '@/lib/performanceMode';
 import { dialAngle } from '@/ui/dialAngle';
+import { handEasing } from '@/ui/handEasing';
 
 /** How often the hand is checked against the session's counter. */
 const CHECK_MS = 250;
@@ -11,6 +13,7 @@ const CHECK_MS = 250;
  * when it has really drifted: a new session, a reset, a tab that was asleep. Still while paused.
  */
 export function useDialSweep(hand: RefObject<HTMLElement | null>, elapsedSeconds: number, sessionSeconds: number, running: boolean): void {
+  const light = useLight();
   const counter = useRef(0);
   counter.current = Math.max(0, Math.floor(elapsedSeconds));
   // Seconds of elapsed time the hand was showing, and when.
@@ -41,10 +44,10 @@ export function useDialSweep(hand: RefObject<HTMLElement | null>, elapsedSeconds
       const from = dialAngle(shown, sessionSeconds);
       draw(from);
       const turnSeconds = sessionSeconds > 0 && !past ? sessionSeconds : 60;
-      sweep = el.animate?.([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${from + 360}deg)` }], { duration: turnSeconds * 1000, iterations: Infinity });
+      sweep = el.animate?.([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${from + 360}deg)` }], { duration: turnSeconds * 1000, iterations: Infinity, easing: handEasing(turnSeconds * 1000, light) });
     };
     check();
     const timer = setInterval(check, CHECK_MS);
     return () => { clearInterval(timer); sweep?.cancel(); };
-  }, [hand, running, sessionSeconds, pausedAt]);
+  }, [hand, running, sessionSeconds, pausedAt, light]);
 }

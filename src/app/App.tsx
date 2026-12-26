@@ -1,3 +1,5 @@
+import { MotionConfig } from 'framer-motion';
+import { useLight, watchPerformance } from '@/lib/performanceMode';
 import React, { Suspense, useEffect } from 'react';
 import { HashRouter, useLocation } from 'react-router-dom';
 import { Login } from '@/features/auth/Login';
@@ -44,6 +46,7 @@ import '@/styles/global.css';
 const AppRoutes: React.FC = () => {
   usePressHold();
   const snowing = useSnow();
+  const light = useLight();
   useKeyboardInset();
   useHistorySwipe();
   const location = useLocation();
@@ -58,6 +61,9 @@ const AppRoutes: React.FC = () => {
 
   // Derive current page from location
   const currentPage = location.pathname.replace('/', '') || 'home';
+
+  // A device that nothing else decides about is timed once someone is in (lib/performanceMode).
+  useEffect(() => (user ? watchPerformance() : undefined), [user]);
 
   // Once someone is in and the first screen is up, the other pages' code is fetched in the background.
   const signedInAs = user ? role : 'none';
@@ -114,7 +120,7 @@ const AppRoutes: React.FC = () => {
   return (
     <div className="min-h-screen overflow-x-hidden">
       {/* Snow is Home's: leaving it, or turning it off, lets what is in the air run out (ui/snow). */}
-      {snowSeason() && <Suspense fallback={null}><Snow on={snowing && currentPage === 'home'} /></Suspense>}
+      {snowSeason() && !light && <Suspense fallback={null}><Snow on={snowing && currentPage === 'home'} /></Suspense>}
       {isDesktopApp() && <TabBar name={person.name} photoUrl={person.photoUrl} navigate={nav} />}
       <UndoShortcut />
       {currentPage !== 'home' && <EdgeBack />}
@@ -137,19 +143,23 @@ const AppRoutes: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const light = useLight();
   return (
-    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <TooltipLayer />
-      {/* With no title bar of its own, the app's window is moved by its top edge (the tab strip lies over this once signed in). */}
-      {hasOverlayTitleBar() && <div data-tauri-drag-region className="fixed inset-x-0 top-0 h-7 z-30" />}
-      <HistorySwipeArrow />
-      {isDesktopApp() && <QuitHold />}
-      <AuthProvider>
-        <PomodoroProvider>
-          <AppRoutes />
-        </PomodoroProvider>
-      </AuthProvider>
-    </HashRouter>
+    // Running light, nothing springs or slides: things are where they go at once, and only fade.
+    <MotionConfig reducedMotion={light ? 'always' : 'never'}>
+      <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <TooltipLayer />
+        {/* With no title bar of its own, the app's window is moved by its top edge (the tab strip lies over this once signed in). */}
+        {hasOverlayTitleBar() && <div data-tauri-drag-region className="fixed inset-x-0 top-0 h-7 z-30" />}
+        <HistorySwipeArrow />
+        {isDesktopApp() && <QuitHold />}
+        <AuthProvider>
+          <PomodoroProvider>
+            <AppRoutes />
+          </PomodoroProvider>
+        </AuthProvider>
+      </HashRouter>
+    </MotionConfig>
   );
 };
 

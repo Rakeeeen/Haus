@@ -1,5 +1,6 @@
+import { useStill } from '@/ui/useStill';
 import React from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const ROLL = { type: 'spring', stiffness: 320, damping: 30, mass: 0.8 } as const;
 const AWAY = { opacity: 0, filter: 'blur(3px)' };
@@ -7,7 +8,7 @@ const HERE = { y: 0, opacity: 1, filter: 'blur(0px)' };
 
 /** One slot of text that rolls over when it changes: the new one drops in as the old one drops out. */
 export const RollingText: React.FC<{ value: string }> = ({ value }) => {
-  const still = useReducedMotion();
+  const still = useStill();
   return (
     <span className="relative inline-block">
       <AnimatePresence mode="popLayout" initial={false}>

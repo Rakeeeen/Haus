@@ -8,11 +8,13 @@ import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { CustomCursor } from '@/ui/CustomCursor'
 import { applyStoredTheme } from '@/lib/theme'
 import { applyStoredLang } from '@/lib/lang'
+import { applyPerformance } from '@/lib/performanceMode'
 import { holdForFonts } from '@/lib/holdForFonts'
 
 // Before the first paint, so a refresh on any page keeps the theme (only Home used to apply it).
 applyStoredTheme()
 applyStoredLang()
+applyPerformance()
 // Show the page once its fonts are in, so the titles are not redrawn when they arrive (see lib/holdForFonts.ts).
 holdForFonts()
 
