@@ -9,6 +9,7 @@ import { SleepPanel } from '@/features/health/components/panels/SleepPanel';
 import { WaterPanel } from '@/features/health/components/panels/WaterPanel';
 import { HeartStage } from '@/features/health/components/stage/HeartStage';
 import { PulseBand } from '@/features/health/components/stage/PulseBand';
+import { PullWatch } from '@/features/health/components/PullWatch';
 import { useBodyToday } from '@/features/health/useBodyToday';
 import { PageFrame } from '@/ui/PageFrame';
 import { PageHeader } from '@/ui/PageHeader';
@@ -45,6 +46,7 @@ export const Health: React.FC<{ navigate: (to: string) => void }> = ({ navigate 
         <div className="flex flex-col gap-2">
           <HeartStage tip={body.advice.state} rates={body.rates} shares={body.shares} readings={body.readings} chosen={part} onChoose={choose} />
           <PulseBand watch={body.watch} rhythm={body.rhythm} />
+          {body.watch && <PullWatch readAt={body.watch.readAt} />}
         </div>
         <div ref={below} className="scroll-mt-6 min-h-[70vh] flex flex-col gap-8 pt-6">
           <Tabs layoutId="healthTab" ruled className="max-[380px]:gap-4" value={part} onChange={setPart} options={PARTS} />

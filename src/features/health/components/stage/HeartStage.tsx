@@ -33,7 +33,7 @@ export const HeartStage = React.memo<{
     <section ref={box} className="flex flex-col items-center gap-2">
       {/* No taller than what is left of the window, so the picture and the pulse under it are seen together. */}
       <div className="relative w-full mx-auto md:aspect-[1100/620] md:max-w-[max(680px,calc((100vh-500px)*1100/620))] grid grid-cols-2 gap-x-2 gap-y-6 justify-items-center md:block">
-        <Vessels canvas={STAGE} vessels={ORGANS.map((organ) => ({ key: organ, curve: VESSELS[organ], share: shares[organ] }))} className="hidden md:block" />
+        <Vessels canvas={STAGE} vessels={ORGANS.map((organ) => ({ key: organ, curve: VESSELS[organ], share: shares[organ], fromHeart: true }))} className="hidden md:block" />
         <ListRow onClick={() => onChoose('body')} aria-label={tr('Your body')} data-tip={tip}
           className="col-span-2 !p-0 !rounded-none !bg-transparent max-w-[320px] aspect-square md:!absolute md:max-w-none md:!w-[var(--w)] md:left-[var(--x)] md:top-[var(--y)]" style={heart}>
           <BeatingHeart fill={fill} label={tr('Your heart, {n}% of the day met', { n: Math.round(fill * 100) })} />

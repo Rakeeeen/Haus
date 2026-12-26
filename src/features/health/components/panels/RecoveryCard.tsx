@@ -8,7 +8,7 @@ const SAID: Record<Recovery['level'], () => string> = {
   fresh: () => tr('Your body is well rested today'),
 };
 
-const Figure: React.FC<{ name: string; value?: number; usual?: number }> = ({ name, value, usual }) => (value === undefined ? null : (
+const Figure: React.FC<{ name: string; value?: number | string; usual?: number }> = ({ name, value, usual }) => (value === undefined ? null : (
   <div className="flex flex-col gap-1">
     <span className="text-[14px] text-ink-mute">{name}</span>
     <span className="font-mono-main text-3xl font-black leading-none">{value}</span>
@@ -25,6 +25,7 @@ export const RecoveryCard: React.FC<{ recovery: Recovery | null }> = ({ recovery
         <div className="flex flex-wrap gap-x-12 gap-y-4">
           <Figure name={tr('Resting heart rate')} value={recovery.resting} usual={recovery.usualResting} />
           <Figure name={tr('HRV, recovery')} value={recovery.hrv} usual={recovery.usualHrv} />
+          <Figure name={tr('Skin warmth against your usual')} value={recovery.temp === undefined ? undefined : `${recovery.temp > 0 ? '+' : ''}${recovery.temp}°`} />
         </div>
         <p className="text-[14px] text-ink-mute">{tr('A resting rate above your usual, or an HRV below it, is a body still busy. A sign to go by, not a diagnosis.')}</p>
       </>

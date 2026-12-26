@@ -7,6 +7,7 @@ import { LossCard } from '@/features/health/components/panels/LossCard';
 import { PanelHead } from '@/features/health/components/panels/PanelHead';
 import { ShareBar } from '@/features/health/components/panels/ShareBar';
 import { DayBars } from '@/features/health/components/panels/DayBars';
+import { WorkoutsCard } from '@/features/health/components/panels/WorkoutsCard';
 import { count } from '@/domain/health/words';
 import { EmptyLine } from '@/ui/EmptyLine';
 import { tr } from '@/lib/i18n';
@@ -37,6 +38,7 @@ export const MovePanel: React.FC<{ watch: Watch | null; today: string }> = ({ wa
         </div>
         <DayBars today={today} days={week.map(({ day, value }) => ({ day, value, good: value >= goals.steps }))} goal={goals.steps} goalName={tr('Goal {n}', { n: count(goals.steps) })} />
       </section>
+      {!!watch.workouts?.length && <WorkoutsCard workouts={watch.workouts} />}
     </div>
   );
 };

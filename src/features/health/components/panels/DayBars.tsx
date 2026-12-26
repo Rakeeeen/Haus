@@ -34,7 +34,8 @@ export const DayBars: React.FC<{
       <ol className="relative grid gap-1 sm:gap-3 pt-6" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
         {days.map(({ day, value, good }) => {
           const chosen = day === picked;
-          const name = crowded ? String(Number(day.slice(8))) : day === today ? todayName : weekdayShort(day);
+          // A phone's columns are too narrow for the days' names side by side: the date, and today still called today.
+          const name = !crowded && day === today ? todayName : crowded || phone ? String(Number(day.slice(8))) : weekdayShort(day);
           return (
             <li key={day}>
               <ListRow onClick={onPick && (() => onPick(day))} aria-pressed={onPick ? chosen : undefined} aria-label={`${weekdayShort(day)} ${Number(day.slice(8))}: ${value ? format(value) : '—'}`}

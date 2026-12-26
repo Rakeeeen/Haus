@@ -253,9 +253,10 @@
   }
 
   /* Arabic: the tail of a final ر (and ز) reaches past the letter's own width, so a box that hugs its words and cuts what
-     spills over (a title cut with "…", a row that scrolls sideways) shaves it. Every such box keeps room at its end. A
-     base rule, so a padding class on the box still wins. */
-  html[lang='ar'] :is(.truncate, .overflow-x-auto) { padding-inline-end: 0.15em; }
+     spills over (a title cut with "…", a row that scrolls sideways) shaves it; so does WebKit at a tab, whose colour fades
+     and is repainted within its own box. Every such box keeps room at its end. A base rule, so a padding class on the box
+     still wins. */
+  html[lang='ar'] :is(.truncate, .overflow-x-auto, [role='tab']) { padding-inline-end: 0.15em; }
 }
 
 /* The Arabic page: the Arabic digits, then Thmanyah, in every family — General Sans left in the list would still draw the

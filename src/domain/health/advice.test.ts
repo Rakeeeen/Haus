@@ -26,4 +26,17 @@ describe('what to do now', () => {
     expect(adviceFor({ ...fine, asleep: 250 }, at(15)).state).toContain('You are tired');
     expect(adviceFor({ ...fine, glasses: 0, steps: 100 }, at(19)).state).toContain('behind on water and walking');
   });
+  it('asks for no water, food or walk in the daytime of a fast, and spreads the water over its night', () => {
+    const fasting = adviceFor({ ...fine, glasses: 0, steps: 500, fast: 'day' }, at(16));
+    expect(fasting.action).toContain('You are fasting');
+    expect(fasting.state).not.toContain('behind');
+    expect(adviceFor({ ...fine, glasses: 3, fast: 'night' }, at(19)).action).toContain('over the night');
+  });
+  it('never says he is doing well while he is up in his sleep time, and knows exams and what he is on', () => {
+    const late = adviceFor({ ...fine, examDays: true, doing: 'مذاكرة' }, at(23));
+    expect(late.action).toContain('“مذاكرة”');
+    expect(late.state).toContain('You are up in your sleep time.');
+    expect(late.state).toContain('Exams have your sleep out of place');
+    expect(adviceFor({ ...fine, asleep: 250, examDays: true }, at(9)).action).toContain('sleep as soon as your studying is done');
+  });
 });

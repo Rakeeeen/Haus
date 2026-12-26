@@ -333,7 +333,9 @@ movement and water, and the figures under it; positions live in `stage/geometry.
 that hour; `domain/health/ecg.ts` draws each beat as a monitor would, which is an illustration: the band gives no ECG): the heart scales as one box, the drops in the vessels change opacity and the trace slides, so
 nothing is redrawn; all of it stops on a light device and with reduced motion. The day's fill is the plain mean of the four shares (`domain/health/body.ts`).
 The watch's readings are `dashboard/health_watch`, written by the Worker from Google Health (`worker/src/health.js`):
-what moves through the day every minute, what changes once a day every quarter hour, and only when a figure changed.
+what moves through the day every minute, what changes once a day (sleep, resting rate, HRV, skin temperature, workouts)
+every quarter hour, and only when a figure changed. "Pull now" (`data/healthSync.ts` → the Worker's `POST /health/sync`,
+owner only) asks for everything at once; the band's own sync to the phone is out of reach.
 
 Each organ is a drawn icon on its vessel's end, ringed with its share; a pulse band under the picture runs his rhythm (a
 drawing of his rate, not an ECG signal). Every part below opens with how he stands as a sentence (`PanelHead`), then one
@@ -353,7 +355,9 @@ plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calen
 - **The advisor** part is what takes days to tell, each a tested rule: recovery (resting rate and HRV against his own
   month, `recovery.ts`, which also turns the day's sentence), the burn worked out from closed days and weighings
   (`energy.ts`: ten closed days and two weighings at least three weeks apart, so one a month is enough) and the last seven days with one thing to change
-  (`week.ts`).
+  (`week.ts`). A step goal grows or comes within reach only when he presses it (`stepGoal.ts`).
+  The heart's words and the sentence above come from the same facts, the calendar's among them (`context.ts`: exams
+  near, what he is on now) and a fast as the water day sees it.
 - **The motion is one frame loop** (`ui/useBeatClock`), not CSS animations: in the Mac app a CSS animation dropped to about
   30 frames a second (holes of 100 ms) whenever the page also drew for a scroll or a hover; the same movement made by script
   held 100–150 with none. It runs only while on screen. Nothing inside an SVG is moved, and the drops in the vessels are six

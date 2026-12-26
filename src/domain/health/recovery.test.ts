@@ -19,6 +19,12 @@ describe('how the body has come through', () => {
     expect(recoveryOf(watch({ resting: 57, hrv: 58 }), TODAY)?.level).toBe('fresh');
     expect(recoveryOf(watch({ resting: 61, hrv: 49 }), TODAY)?.level).toBe('usual');
   });
+  it('counts a night much warmer than usual, and carries the figure', () => {
+    expect(recoveryOf(watch({ resting: 60, hrv: 50 }), TODAY)?.temp).toBeUndefined();
+    const warm = watch({ resting: 60, hrv: 50 });
+    warm.days[TODAY].temp = 1.2;
+    expect(recoveryOf(warm, TODAY)).toMatchObject({ level: 'tired', temp: 1.2 });
+  });
   it('says nothing before a week of his own days', () => {
     expect(recoveryOf(watch({ resting: 66, hrv: 40 }, 6), TODAY)).toBeNull();
   });

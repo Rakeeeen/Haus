@@ -11,10 +11,14 @@ const WINDOW = 30;
 const NEEDED = 7;
 const RAISED = 5;
 const FALLEN = 0.8;
+/** Degrees of skin warmer than usual at which the night is not an ordinary one. */
+const WARM = 1;
 
 export interface Recovery {
   level: 'tired' | 'usual' | 'fresh';
   resting?: number; usualResting?: number; hrv?: number; usualHrv?: number;
+  /** Skin temperature against his usual, in degrees. */
+  temp?: number;
 }
 
 const median = (values: number[]): number | undefined => {
@@ -33,9 +37,9 @@ export function recoveryOf(watch: Watch | null, today: string): Recovery | null 
   const usualResting = median(before.map((day) => day?.resting).filter((v): v is number => !!v));
   const usualHrv = median(before.map((day) => day?.hrv).filter((v): v is number => !!v));
   if (!usualResting && !usualHrv) return null;
-  const { resting, hrv } = watch.days[latest];
+  const { resting, hrv, temp } = watch.days[latest];
   const restUp = resting && usualResting ? resting - usualResting : 0;
   const variability = hrv && usualHrv ? hrv / usualHrv : 1;
-  const level = restUp >= RAISED || variability <= FALLEN ? 'tired' : restUp <= -2 && variability >= 1.1 ? 'fresh' : 'usual';
-  return { level, resting, usualResting, hrv, usualHrv };
+  const level = restUp >= RAISED || variability <= FALLEN || (temp ?? 0) >= WARM ? 'tired' : restUp <= -2 && variability >= 1.1 ? 'fresh' : 'usual';
+  return { level, resting, usualResting, hrv, usualHrv, temp };
 }

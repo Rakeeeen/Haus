@@ -8,7 +8,8 @@ const BORE = 14;
 const dropsOf = (count = 12) => Array.from({ length: count }, (_, i) => (i + 1) / (count + 1));
 const PHASES = [0, 1, 2, 3, 4, 5];
 
-export interface Vessel { key: string; curve: Curve; share: number; drops?: number }
+/** `fromHeart`: its curve begins at the heart, so its drops travel back along it. Blood always moves toward the heart here. */
+export interface Vessel { key: string; curve: Curve; share: number; drops?: number; fromHeart?: boolean }
 export interface Canvas { width: number; height: number }
 
 /**
@@ -34,7 +35,7 @@ export const Vessels: React.FC<{ canvas: Canvas; vessels: readonly Vessel[]; cla
     {PHASES.map((phase) => (
       <div key={phase} data-drops className="absolute inset-0 will-change-[opacity]" style={{ opacity: 0.15 }}>
         <svg viewBox={`0 0 ${canvas.width} ${canvas.height}`} className="w-full h-full" aria-hidden="true">
-          {vessels.map(({ key, curve, drops }) => dropsOf(drops).filter((_, i) => i % PHASES.length === phase).map((t) => {
+          {vessels.map(({ key, curve, drops, fromHeart }) => (fromHeart ? dropsOf(drops).reverse() : dropsOf(drops)).filter((_, i) => i % PHASES.length === phase).map((t) => {
             const [x, y] = pointOn(curve, t);
             return <rect key={`${key}-${t}`} x={x - 3} y={y - 3} width="6" height="6" fill="var(--paper-dark)" />;
           }))}

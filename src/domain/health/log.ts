@@ -3,7 +3,7 @@ import { MEALS, type DayLog, type DoneDays, type Entry, type Meal, type MonthLog
 
 const two = (n: number): string => String(n).padStart(2, '0');
 
-const dateKey = (date: Date): string => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+export const dateKey = (date: Date): string => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 /** The day food eaten now belongs to. */
 export const todayKey = (now: Date = new Date()): string => dateKey(getLogicalDate(now));
 

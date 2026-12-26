@@ -1,12 +1,16 @@
 import { useMemo } from 'react';
 import { useBlocks } from '@/data/useBlocks';
 import { useGoals, useHealthDay, useWatch } from '@/data/useHealth';
+import { usePrayer } from '@/data/usePrayer';
+import { useFasting } from '@/data/useWaterTally';
 import { asleepOn, dayShares } from '@/domain/health/body';
 import { adviceFor } from '@/domain/health/advice';
+import { dayContext } from '@/domain/health/context';
 import { recoveryOf } from '@/domain/health/recovery';
 import { kcalOf, shiftDay, todayKey } from '@/domain/health/log';
 import { nightOf } from '@/domain/health/reading';
 import { WATER_GOAL } from '@/domain/water';
+import { waterPhase } from '@/domain/waterDay';
 
 /**
  * How much of what today asks for is met, with the figures behind it. `glasses` is today's water, which the screen already
@@ -24,10 +28,14 @@ export function useDayShares(now: Date, glasses: number, enabled = true) {
   const figures = [eaten, health.budget, asleep, steps, glasses, goals.steps, goals.sleep] as const;
   const shares = useMemo(() => dayShares({ eaten, budget: health.budget, asleep, sleepGoal: goals.sleep, steps, stepGoal: goals.steps, glasses, glassGoal: WATER_GOAL }), figures);
   const { calendar } = useBlocks(enabled);
-  const exam = calendar.blocks.find((block) => /امتحان|\bexam\b/i.test(block.title) && Date.parse(block.start) > now.getTime() && Date.parse(block.start) - now.getTime() < 36 * 3_600_000);
+  // The water day already knows a fast: shut for it by day, open and counted on the fasted day through the night.
+  const { times } = usePrayer();
+  const [fasting] = useFasting();
+  const phase = waterPhase('owner', times, fasting, now);
+  const fast = phase.fasting ? 'day' as const : phase.open && phase.late ? 'night' as const : undefined;
   const advice = adviceFor({
     eaten, budget: health.budget, asleep, sleepGoal: goals.sleep, steps, stepGoal: goals.steps, glasses, glassGoal: WATER_GOAL,
-    night: nightOf(calendar.blocks, shiftDay(today, 1), undefined), exam: exam?.start, worn: recoveryOf(watch, today)?.level === 'tired',
+    night: nightOf(calendar.blocks, shiftDay(today, 1), undefined), ...dayContext(calendar.blocks, now), worn: recoveryOf(watch, today)?.level === 'tired', fast,
   }, now);
   return { today, health, watch, goals, eaten, asleep, steps, shares, figures, advice };
 }

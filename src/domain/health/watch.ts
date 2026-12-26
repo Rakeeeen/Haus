@@ -10,8 +10,13 @@ export interface Watch {
   resting?: number;
   hrv?: number;
   nights: Night[];
-  days: Record<string, { steps?: number; burn?: number; resting?: number; hrv?: number }>;
+  /** `temp`: how far the night's skin temperature stood from what is usual for him, in degrees. */
+  days: Record<string, { steps?: number; burn?: number; resting?: number; hrv?: number; temp?: number }>;
+  /** His latest walks and other workouts, newest first. */
+  workouts?: Workout[];
 }
+
+export interface Workout { start: string; type: string; name: string; minutes: number; kcal?: number; steps?: number; metres?: number }
 
 /** A weighing of his, from the scale or an InBody sheet. */
 export interface Weight { date: string; kg: number; source?: string }

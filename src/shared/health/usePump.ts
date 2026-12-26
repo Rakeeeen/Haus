@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { beatScale, dropGlow, phaseIn, runOf } from '@/domain/health/pulse';
 import { useBeatClock } from '@/ui/useBeatClock';
 
-/** The heart (`data-heart`) swells, and the groups of drops (`data-drops`) light one after another, outward. */
+/** The heart (`data-heart`) swells, and the groups of drops (`data-drops`) light one after another, along the way they are listed. */
 const pump = (box: HTMLElement, phase: number) => {
   const heart = box.querySelector<HTMLElement>('[data-heart]');
   if (heart) heart.style.transform = `scale(${beatScale(phase)})`;

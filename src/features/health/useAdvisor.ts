@@ -3,6 +3,7 @@ import { asleepOn } from '@/domain/health/body';
 import { realBurn } from '@/domain/health/energy';
 import { kcalOn, shiftDay } from '@/domain/health/log';
 import { recoveryOf } from '@/domain/health/recovery';
+import { nextStepGoal } from '@/domain/health/stepGoal';
 import { weekReview } from '@/domain/health/week';
 import { WATER_GOAL } from '@/domain/water';
 import { toStored } from '@/features/health/format';
@@ -27,5 +28,7 @@ export function useAdvisor(today: string) {
     ),
     budget: health.budget,
     setBudget: health.setBudget,
+    stepOffer: nextStepGoal((day) => watch?.days[day]?.steps ?? 0, goals.steps, today),
+    setSteps: goals.setSteps,
   };
 }

@@ -97,7 +97,7 @@ const values = {
     { time: '10:05 AM', duration: 25 }, { time: '9:35 AM', duration: 25, taskId: 'task-1' }, { time: '9:00 AM', duration: 35, taskId: 'task-2' }, { time: '8:10 AM', duration: 25, taskId: 'task-1' },
   ],
   focus_task_time: { 'task-1': 60, 'task-2': 35 },
-  health_settings: { budget: 1750 },
+  health_settings: { budget: 1750, steps: 10000 },
   health_done: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [day(-1 - i), true])),
   health_foods: [
     { id: 'f-1', name: 'العيش البلدي', kcal100: 270, last: 70 },
@@ -119,13 +119,17 @@ const values = {
     ] }])),
   },
   health_watch: {
+    workouts: [
+      { start: stamp(0, 7), type: 'WALKING', name: 'Walking', minutes: 32, kcal: 140, metres: 2400 },
+      { start: stamp(-2, 15), type: 'RUNNING', name: 'Running', minutes: 18, kcal: 180, metres: 2900 },
+    ],
     readAt: stamp(0, 10), heart: { bpm: 74, at: stamp(0, 10), recent: [72, 73, 75, 90, 104, 96, 80, 74], trend: [72, 70, 92, 108, 86, 71, 69, 80, 96, 76] }, resting: 66, hrv: 70,
     nights: [-8, -7, -6, -5, -4, -3, -2, -1, 0].map((d, i) => ({
       start: `${day(d - 1)}T${['23:30', '23:50', '22:40', '21:10', '23:10', '22:00', '23:40', '22:20', '23:00'][i]}:00+02:00`,
       end: `${day(d)}T0${[7, 6, 5, 4, 8, 7, 6, 7, 6][i]}:30:00+02:00`, asleep: [430, 380, 390, 400, 500, 520, 370, 470, 410][i],
       stages: [['LIGHT', 90], ['DEEP', 80], ['LIGHT', 60], ['REM', 50], ['AWAKE', 15], ['LIGHT', 70], ['DEEP', 40], ['REM', 45]].map(([type, minutes]) => ({ type, minutes })),
     })),
-    days: Object.fromEntries([-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0].map((d, i) => [day(d), { steps: [3100, 5200, 9100, 2400, 6100, 8300, 4200, 2900, 7600, 10400, 3300, 5100, 6800, 2100][i], burn: 2300 + i * 40, resting: d === 0 ? 68 : 61 + (i % 3), hrv: d === 0 ? 52 : 68 + (i % 4) }])),
+    days: Object.fromEntries([-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0].map((d, i) => [day(d), { steps: [3100, 5200, 9100, 2400, 6100, 8300, 4200, 2900, 7600, 10400, 3300, 5100, 6800, 2100][i], burn: 2300 + i * 40, resting: d === 0 ? 68 : 61 + (i % 3), hrv: d === 0 ? 52 : 68 + (i % 4), temp: d === 0 ? 0.4 : 0.1 }])),
   },
   // Made-up figures: the repository is public.
   health_weights: [['2024-01-15', 88], ['2024-09-06', 81], ['2025-09-06', 84], ['2026-02-08', 89], ['2026-05-15', 91.4], ['2026-08-24', 88], ['2026-11-24', 88], ['2026-12-10', 87.2]].map(([date, kg]) => ({ date, kg })),
