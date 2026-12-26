@@ -1,6 +1,6 @@
 // Haus's Worker (Cloudflare, free plan): the one thing that runs when no computer of Hamed's is on. The app asks it to tell
-// Slack about a task (POST /task) or to pull his watch now (POST /health/sync), both with the person's Firebase ID token.
-// Every minute it keeps the calendar blocks fresh and brings in the watch's figures, and at nine it tells of late tasks.
+// Slack about a task (POST /task, with the person's Firebase ID token); every minute it keeps the calendar blocks fresh,
+// brings in the watch's figures, and at nine it tells of late tasks.
 // Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
 import { serviceToken, verifyIdToken } from './google.js';
@@ -41,16 +41,9 @@ export default {
     const origin = request.headers.get('Origin') ?? '';
     if (!ORIGINS.test(origin)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return reply(204, null, origin);
-    const path = new URL(request.url).pathname;
-    if (request.method !== 'POST' || (path !== '/task' && path !== '/health/sync')) return reply(404, null, origin);
+    if (request.method !== 'POST' || new URL(request.url).pathname !== '/task') return reply(404, null, origin);
     const who = await verifyIdToken((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT);
     if (!who) return reply(401, null, origin);
-    // Hamed asking for his watch now: everything is asked for at once, without waiting for the quarter hour.
-    if (path === '/health/sync') {
-      if (who.uid !== env.OWNER_UID || !env.GOOGLE_HEALTH_REFRESH_TOKEN) return reply(403, null, origin);
-      const [deps, token] = await Promise.all([dependencies(env), healthToken(env)]);
-      return reply(200, { changed: await syncHealth({ store: deps.store, api: healthApi(token) }, Date.now(), { everything: true }) }, origin);
-    }
     const event = await request.json().catch(() => null);
     if (!event || typeof event.taskId !== 'string' || !/^[\w-]{1,64}$/.test(event.taskId)) return reply(400, null, origin);
     const deps = await dependencies(env);

@@ -174,13 +174,12 @@ const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 
 /**
- * Brings the watch's figures up to date. Every quarter hour (and the first time, and when he asks) it asks for everything
- * over two weeks; the other minutes, only what moves through the day. A part Google refuses is left as it was and named in
- * the log.
+ * Brings the watch's figures up to date. Every quarter hour (and the first time) it asks for everything over two weeks; the
+ * other minutes, only what moves through the day. A part Google refuses is left as it was and named in the log.
  */
-export async function syncHealth({ store, api }, now = Date.now(), { everything = false } = {}) {
+export async function syncHealth({ store, api }, now = Date.now()) {
   const stored = (await store.get(DOC))?.value;
-  const full = everything || !stored || new Date(now).getUTCMinutes() % 15 === 0;
+  const full = !stored || new Date(now).getUTCMinutes() % 15 === 0;
   const from = cairoDay(full ? now - (BACK_DAYS - 1) * DAY : now);
   const asked = await Promise.allSettled(parts(api, now, from, stored?.nights?.length ?? 0).filter((part) => full || !part.slow).map((part) => part.run()));
   asked.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));

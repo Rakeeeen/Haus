@@ -334,8 +334,7 @@ that hour; `domain/health/ecg.ts` draws each beat as a monitor would, which is a
 nothing is redrawn; all of it stops on a light device and with reduced motion. The day's fill is the plain mean of the four shares (`domain/health/body.ts`).
 The watch's readings are `dashboard/health_watch`, written by the Worker from Google Health (`worker/src/health.js`):
 what moves through the day every minute, what changes once a day (sleep, resting rate, HRV, skin temperature, workouts)
-every quarter hour, and only when a figure changed. "Pull now" (`data/healthSync.ts` → the Worker's `POST /health/sync`,
-owner only) asks for everything at once; the band's own sync to the phone is out of reach.
+every quarter hour, and only when a figure changed.
 
 Each organ is a drawn icon on its vessel's end, ringed with its share; a pulse band under the picture runs his rhythm (a
 drawing of his rate, not an ECG signal). Every part below opens with how he stands as a sentence (`PanelHead`), then one

@@ -148,9 +148,4 @@ export const HEALTH = {
   'Your workouts': 'تمارينك',
   '{n} minutes': '{n} دقيقة',
   '{n} km': '{n} كم',
-  'Pull now': 'اسحب دلوقتي',
-  'Pulling…': 'بيسحب…',
-  'Pulled': 'اتسحبت',
-  'Could not pull, try again': 'ماعرفتش أسحب، جرّب تاني',
-  'Last changed at {time}': 'آخر تغيير الساعة {time}',
 } as const;

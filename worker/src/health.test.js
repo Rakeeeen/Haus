@@ -50,13 +50,6 @@ describe('the watch sync', () => {
     expect(store.set).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for everything when he asks, whatever the minute', async () => {
-    const store = database({ nights: [], days: {} });
-    const api = google();
-    await syncHealth({ store, api }, at('08'), { everything: true });
-    expect(api.mock.calls.map(([path]) => path.split('/')[0])).toContain('exercise');
-  });
-
   it('keeps what it had for a part Google refuses', async () => {
     const store = database({ nights: [], days: { '2026-03-01': { steps: 900 } }, resting: 58 });
     vi.spyOn(console, 'error').mockImplementation(() => {});
