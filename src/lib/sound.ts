@@ -8,14 +8,22 @@ import { noticeState } from '@/lib/noticeStore';
  * startle. Each is fetched and decoded once, at the first press on the page, and played from memory after that, so it is
  * heard with the press that made it (an <audio> copy per play went back for the file, and was late). A browser allows sound
  * only after a click or a key; failing to play (no audio, a page not yet touched) is silent.
+ *
+ * The audio is put to sleep once a sound has rung out, and woken for the next one. Left open, it kept the Mac from sleeping,
+ * and when WebKit froze the hidden Mac app's page under it, it came back dead: no sound again until Haus was restarted.
  */
 const VOLUME = 0.5;
+/** How long the audio stays awake after a sound, well past the longer of the two. */
+const AWAKE_MS = 10_000;
 let audio: AudioContext | null = null;
 const decoded = new Map<string, Promise<AudioBuffer>>();
+let rest: number | undefined;
 
 function open(): AudioContext {
   audio ??= new AudioContext({ latencyHint: 'interactive' });
   if (audio.state !== 'running') void audio.resume().catch(() => { /* not allowed yet */ });
+  window.clearTimeout(rest);
+  rest = window.setTimeout(() => void audio?.suspend().catch(() => { /* already closed to us */ }), AWAKE_MS);
   return audio;
 }
 

@@ -64,6 +64,9 @@ are in `docs/DESIGN-SPEC.md`.
 
 ## Things that look like bugs but are load-bearing
 
+- The Mac app turns WebKit's background throttling off (`lib.rs`) and `lib/sound.ts` suspends its `AudioContext` between
+  sounds. Without the first, a hidden window's page froze after four minutes (no notifications); without the second, the
+  audio held the Mac awake and could come back silent for good.
 - `getLogicalDate()` (`domain/day.ts`) rolls the "day" at 04:00, not midnight —
   water and the daily snapshot use this. Focus sessions use `getPomoLogicalDate()`
   instead, which is the real calendar day (no rollback).

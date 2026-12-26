@@ -18,6 +18,7 @@ mod touch_id;
 mod updater;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -122,6 +123,9 @@ fn create_main_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .inner_size(1280.0, 860.0)
         .min_inner_size(380.0, 560.0)
         .visible(visible)
+        // WebKit freezes a page four minutes after its window goes out of sight: no water reminder, no end of a focus session
+        // and no bank message until the window came back (macOS 14 and later; Tauri does nothing before that).
+        .background_throttling(BackgroundThrottlingPolicy::Disabled)
         // Haus's own pages stay in the window; any other link opens in the browser, as it would from a Mac app.
         .on_navigation(move |url| {
             let ours = url.host_str() == Some("haus.rakeeeen.com") || homes.iter().any(|home| home.origin() == url.origin()) || url.scheme() == "about";

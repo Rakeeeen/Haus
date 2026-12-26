@@ -446,7 +446,10 @@ speculatively.
   `assets/sounds/task-done.wav`, called from `useWork.updateTask` when a task's status becomes `done` (so the tick, a drag
   to Done, the editor and the Home card all make it). The file is rendered by `scripts/sound/build_task_done.py` (pure
   Python; its header explains each choice and every number can be tuned). `localStorage.haus_sound = 'off'` silences it.
-  (The focus timer has no sounds; they were tried and removed.)
+  (The focus timer has no sounds; they were tried and removed.) A notification has its own (see Notifications).
+- **The audio sleeps between sounds** (`lib/sound.ts`): the `AudioContext` is suspended 10 s after a sound and resumed for
+  the next. Left running it held the Mac and the headset awake, and when WebKit froze the Mac app's hidden page under it,
+  it came back with a dead link to the speakers: silence until a restart.
 - **No scrollbars.** `global.css` hides every scrollbar (`*`); everything still scrolls. Don't add a custom one.
 - **Cards ease to their height.** Content that grows or shrinks (a filtered list, a column gaining a card) is wrapped in
   `ui/AutoHeight`, which animates the height on the system's spring instead of jumping. It clips, so popovers go outside it.
@@ -755,6 +758,8 @@ that talks to it (`isDesktopApp`, `desktopCall`, `onDesktopEvent`). Only Haus's 
   (Tauri's own, free, not Apple's): the public half is in `tauri.conf.json`, the private half only on the Mac that
   releases (`~/.tauri/haus-updater.key`, outside the repo). Lose it and installed apps can't be updated any more:
   everyone would install a new DMG once, with a new key.
+- **The page is never frozen** (`background_throttling(Disabled)` in `lib.rs`, macOS 14+). By default WebKit suspends an
+  app's page four minutes after its window goes out of sight, which held every notification back until it was opened again.
 - **Closing the window hides it**; the Dock icon brings it back, Quit (the app menu, or ⌘Q held) ends it. Links
   to other sites open in the browser.
 
