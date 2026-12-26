@@ -347,6 +347,13 @@ plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calen
   the photo is enlarged and read twice (and its header once in Persian, which reads Arabic digits, for the date), then `domain/health/inbody.ts` takes each figure by its name, or, where the names
   can't be read, by the figures agreeing with each other and his height. He checks them before saving. The picture leaves
   the device for nobody. The "grams of fat" figure is the watch's burn less the food written, over 7.7: an estimate.
+- **Saved foods** can be put right or removed; what was already written keeps its calories. A **recipe** is a food with
+  its ingredients (`domain/health/recipe.ts`); **the usual** of a meal is read off the last two months, nothing saved
+  (`meals.ts`). Weighings and the waist (`health_waist`) are written in the Body part.
+- **The advisor** part is what takes days to tell, each a tested rule: recovery (resting rate and HRV against his own
+  month, `recovery.ts`, which also turns the day's sentence), the burn worked out from closed days and weighings
+  (`energy.ts`: ten closed days and two weighings at least three weeks apart, so one a month is enough) and the last seven days with one thing to change
+  (`week.ts`).
 - **The motion is one frame loop** (`ui/useBeatClock`), not CSS animations: in the Mac app a CSS animation dropped to about
   30 frames a second (holes of 100 ms) whenever the page also drew for a scroll or a hover; the same movement made by script
   held 100–150 with none. It runs only while on screen. Nothing inside an SVG is moved, and the drops in the vessels are six

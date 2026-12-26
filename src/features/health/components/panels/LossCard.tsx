@@ -2,7 +2,7 @@ import React from 'react';
 import { useHealthDay } from '@/data/useHealth';
 import { fatGrams } from '@/domain/health/body';
 import { closedGap } from '@/domain/health/reading';
-import { dayOf, kcalOf } from '@/domain/health/log';
+import { kcalOn } from '@/domain/health/log';
 import type { Watch } from '@/domain/health/watch';
 import { count } from '@/domain/health/words';
 import { clock, daysSaid } from '@/features/health/format';
@@ -11,7 +11,7 @@ import { tr } from '@/lib/i18n';
 /** What the day's burning and eating come to on the scale: the figure that says it was worth it. */
 export const LossCard: React.FC<{ watch: Watch | null; today: string }> = ({ watch, today }) => {
   const health = useHealthDay(today, today);
-  const eatenOn = (day: string) => kcalOf(dayOf(health.months.find((month) => month[day]) ?? {}, day).items);
+  const eatenOn = (day: string) => kcalOn(health.months, day);
   const eaten = eatenOn(today);
   const burnt = watch?.days[today]?.burn ?? 0;
   if (!burnt) return null;

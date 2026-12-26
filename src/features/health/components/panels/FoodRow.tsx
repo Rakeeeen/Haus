@@ -11,7 +11,7 @@ import { tr } from '@/lib/i18n';
 /**
  * A food of his, ready to go in: the plus adds what he usually eats of it, in one press; its name opens it to say how much.
  */
-export const FoodRow: React.FC<{ food: Food; open: boolean; onOpen: () => void; onAdd: (amount: number) => void }> = ({ food, open, onOpen, onAdd }) => {
+export const FoodRow: React.FC<{ food: Food; open: boolean; onOpen: () => void; onAdd: (amount: number) => void; onEdit: () => void }> = ({ food, open, onOpen, onAdd, onEdit }) => {
   const usual = usualAmount(food);
   const [amount, setAmount] = useState(String(usual));
   useEffect(() => { if (open) setAmount(String(usual)); }, [open, usual]);
@@ -37,6 +37,7 @@ export const FoodRow: React.FC<{ food: Food; open: boolean; onOpen: () => void; 
           <div className="flex flex-col gap-3 px-4 pb-4 pt-2">
             <Stepper value={amount} onChange={setAmount} onEnter={add} step={byWeight(food) ? 10 : 1} unit={byWeight(food) ? tr('g') : ''} label={tr(byWeight(food) ? 'Grams' : 'Servings')} autoFocus />
             <Button tone="ink" className="w-full" disabled={!(value > 0)} onClick={add}>{tr('Add — {n} kcal', { n: kcalFor(food, value > 0 ? value : 0).toLocaleString('en-US') })}</Button>
+            <Button size="sm" tone="ghost" className="w-full" onClick={onEdit}>{tr('Change this food')}</Button>
           </div>
         </Collapse>
     </li>

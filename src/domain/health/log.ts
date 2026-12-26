@@ -19,6 +19,8 @@ const EMPTY_DAY: DayLog = { items: [] };
 export const dayOf = (month: MonthLog, day: string): DayLog => month[day] ?? EMPTY_DAY;
 
 export const kcalOf = (items: readonly Entry[]): number => Math.round(items.reduce((sum, item) => sum + item.kcal, 0));
+/** What a day came to, wherever among the saved months it is. */
+export const kcalOn = (months: readonly MonthLog[], day: string): number => kcalOf(dayOf(months.find((month) => month[day]) ?? {}, day).items);
 export const mealItems = (day: DayLog, meal: Meal): Entry[] => day.items.filter((item) => item.meal === meal);
 export const mealTotals = (day: DayLog): Record<Meal, number> =>
   Object.fromEntries(MEALS.map((meal) => [meal, kcalOf(mealItems(day, meal))])) as Record<Meal, number>;

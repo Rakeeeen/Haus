@@ -17,6 +17,9 @@ export function dayShares({ eaten, budget, asleep, sleepGoal, steps, stepGoal, g
 }
 
 /** A kilo of body fat holds about 7,700 calories: what a gap between burnt and eaten comes to, in grams. */
+/** The waist to stay under: half of his height, the line health services draw. */
+export const waistLimit = (heightCm: number): number => Math.round(heightCm / 2);
+
 export const fatGrams = (burnt: number, eaten: number): number => Math.round((burnt - eaten) / 7.7);
 
 /** The whole day as one figure, 0 to 1: the four, weighed alike. */

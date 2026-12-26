@@ -10,8 +10,11 @@ export interface Watch {
   resting?: number;
   hrv?: number;
   nights: Night[];
-  days: Record<string, { steps?: number; burn?: number }>;
+  days: Record<string, { steps?: number; burn?: number; resting?: number; hrv?: number }>;
 }
+
+/** A weighing of his, from the scale or an InBody sheet. */
+export interface Weight { date: string; kg: number; source?: string }
 
 /** One InBody result. */
 export interface InBody { date: string; kg: number; bmi?: number; fatPercent?: number; muscleKg?: number; visceral?: number }

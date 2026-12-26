@@ -13,6 +13,8 @@ export interface Facts {
   night: NightTime;
   /** The next exam still ahead today or tomorrow, as an ISO time. */
   exam?: string;
+  /** His body has not come through: the watch's resting rate or variability is off his usual. */
+  worn?: boolean;
 }
 
 export interface Advice { action: string; state: string }
@@ -40,6 +42,7 @@ function actionNow(facts: Facts, now: Date): string {
   if (asleepHour(hour, night)) return exam ? tr('It is your sleep time: put the screen down, your exam is at {time}.', { time: examSaid(exam) }) : tr('It is your sleep time: put the screen down and sleep.');
   const toBed = Math.round(((night.start - hour + 24) % 24) * 60);
   if (toBed <= 60) return tr('{time} to your bedtime: finish what is in your hand.', { time: spoken(toBed) });
+  if (hour < 14 && facts.worn) return tr('Your body is still tired: take today easy and be in bed at {bed}.', { bed: hourSaid(night.start) });
   if (hour < 12 && asleep > 0 && asleep < sleepGoal - SHORT_BY) return tr('You only slept {time}: keep today light and be in bed at {bed}.', { time: spoken(asleep), bed: hourSaid(night.start) });
   const behind = behindOnWater(facts, hour);
   if (behind) return tr('Drink a glass of water now: you are {n} behind.', { n: behind });
@@ -58,6 +61,7 @@ function stateNow(facts: Facts, now: Date): string {
   const hour = hourOf(now);
   const tomorrow = exam ? tr('Good luck in your exam.') : tr('Tomorrow, be in bed at {bed}.', { bed: hourSaid(night.start) });
   if (asleep > 0 && asleep < sleepGoal - SHORT_BY) return `${tr('You are tired: only {time} of sleep.', { time: spoken(asleep) })} ${tomorrow}`;
+  if (facts.worn) return `${tr('Your body has not come through yet: your heart is working harder than usual.')} ${tomorrow}`;
   if (eaten > budget) return `${tr('A heavy day of food, {n} over.', { n: count(eaten - budget) })} ${tr('Start tomorrow light.')}`;
   const lagging = [behindOnWater(facts, hour) > 0 && tr('water'), behindOnSteps(facts, hour) && tr('walking')].filter(Boolean) as string[];
   if (lagging.length) return `${tr('You are all right, but behind on {what}.', { what: lagging.join(tr(' and ')) })} ${tomorrow}`;

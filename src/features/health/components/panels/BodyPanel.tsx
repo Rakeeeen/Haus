@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useBodyRecords, useGoals } from '@/data/useHealth';
 import { InBodyUpload } from '@/features/health/components/panels/InBodyUpload';
 import type { Verdict as Value } from '@/domain/health/reading';
+import { GoalModal } from '@/features/health/components/panels/GoalModal';
 import { GoalValue } from '@/features/health/components/panels/GoalValue';
 import { PanelHead } from '@/features/health/components/panels/PanelHead';
+import { WaistCard } from '@/features/health/components/panels/WaistCard';
+import { todayKey } from '@/domain/health/log';
 import { Verdict } from '@/features/health/components/panels/Verdict';
 import { WeightChart } from '@/features/health/components/panels/WeightChart';
 import { monthAndYear } from '@/features/health/format';
+import { Button } from '@/ui/Button';
 import { EmptyLine } from '@/ui/EmptyLine';
 import { tr } from '@/lib/i18n';
 
@@ -27,11 +31,19 @@ const Reading: React.FC<{ name: string; value: string; usual?: string; verdict?:
 
 /** The body over time: where the weight stands against the goal, its line, and the last InBody read in words. */
 export const BodyPanel: React.FC = () => {
-  const { weights, inbody, addInBody, heightCm } = useBodyRecords();
+  const { weights, inbody, waists, addInBody, addWeight, addWaist, heightCm } = useBodyRecords();
   const goals = useGoals();
+  const [weighing, setWeighing] = useState(false);
   const goal = goals.weight;
-  if (!weights.length) return <div className="flex flex-col items-center gap-4"><EmptyLine>{tr('No weight recorded yet')}</EmptyLine><InBodyUpload known={{ heightCm, kg: weights[weights.length - 1]?.kg }} onSave={addInBody} /></div>;
   const latest = weights[weights.length - 1];
+  const today = todayKey();
+  const weigh = (
+    <>
+      <Button tone="outline" onClick={() => setWeighing(true)}>{tr('Write today’s weight')}</Button>
+      <GoalModal isOpen={weighing} title={tr('Your weight today')} label={tr('kg')} current={latest?.date === today ? latest.kg : undefined} onClose={() => setWeighing(false)} onSave={(kg) => addWeight(today, kg)} />
+    </>
+  );
+  if (!latest) return <div className="flex flex-col items-center gap-4"><EmptyLine>{tr('No weight recorded yet')}</EmptyLine>{weigh}<InBodyUpload known={{ heightCm }} onSave={addInBody} /></div>;
   const lowest = weights.reduce((low, w) => (w.kg < low.kg ? w : low));
   const scan = inbody[inbody.length - 1];
   const up = Math.round((latest.kg - lowest.kg) * 10) / 10;
@@ -42,9 +54,11 @@ export const BodyPanel: React.FC = () => {
         <GoalValue value={goal} title={tr('Your weight goal')} label={tr('kg')} onSave={goals.setWeight}>{goal ? tr('{kg} kg', { kg: goal }) : tr('Set a goal')}</GoalValue>
         {up > 0 && ` · ${tr('{kg} above your lightest, {month}', { kg: up, month: monthAndYear(lowest.date) })}`}
       </>}>
-        <InBodyUpload known={{ heightCm, kg: weights[weights.length - 1]?.kg }} onSave={addInBody} />
+        {weigh}
+        <InBodyUpload known={{ heightCm, kg: latest.kg }} onSave={addInBody} />
       </PanelHead>
       <section className="card !p-4 sm:!p-8"><WeightChart weights={weights} goal={goal} /></section>
+      <WaistCard waists={waists} heightCm={heightCm} onSave={(cm) => addWaist(today, cm)} />
       {scan && (
         <section className="card !p-4 sm:!p-8 flex flex-col gap-2">
           <h3 className="text-[20px] font-bold">{tr('InBody, {month}', { month: monthAndYear(scan.date) })}</h3>

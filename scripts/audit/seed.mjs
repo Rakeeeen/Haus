@@ -98,7 +98,7 @@ const values = {
   ],
   focus_task_time: { 'task-1': 60, 'task-2': 35 },
   health_settings: { budget: 1750 },
-  health_done: { [day(-1)]: true, [day(-2)]: true, [day(-3)]: true },
+  health_done: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [day(-1 - i), true])),
   health_foods: [
     { id: 'f-1', name: 'العيش البلدي', kcal100: 270, last: 70 },
     { id: 'f-2', name: 'البيض المقلي', kcal100: 195, last: 150 },
@@ -112,7 +112,11 @@ const values = {
       { id: 'e-3', meal: 'lunch', name: 'الرز الأبيض', grams: 150, kcal: 150 },
       { id: 'e-4', meal: 'snacks', name: 'شوكولاتة Elit', grams: null, servings: 2, kcal: 42 },
     ] },
-    [day(-1)]: { items: [{ id: 'e-5', meal: 'dinner', name: 'العيش البلدي', grams: 35, kcal: 95 }] },
+    ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [day(-1 - i), { items: [
+      { id: `p-${i}-1`, meal: 'breakfast', name: 'البيض المقلي', grams: 150, kcal: 293 },
+      { id: `p-${i}-2`, meal: 'lunch', name: 'الرز الأبيض', grams: 250, kcal: 900 + (i % 3) * 150 },
+      { id: `p-${i}-3`, meal: 'dinner', name: 'العيش البلدي', grams: 35 + (i % 2) * 35, kcal: 500 + (i % 2) * 200 },
+    ] }])),
   },
   health_watch: {
     readAt: stamp(0, 10), heart: { bpm: 74, at: stamp(0, 10), recent: [72, 73, 75, 90, 104, 96, 80, 74], trend: [72, 70, 92, 108, 86, 71, 69, 80, 96, 76] }, resting: 66, hrv: 70,
@@ -121,12 +125,13 @@ const values = {
       end: `${day(d)}T0${[7, 6, 5, 4, 8, 7, 6, 7, 6][i]}:30:00+02:00`, asleep: [430, 380, 390, 400, 500, 520, 370, 470, 410][i],
       stages: [['LIGHT', 90], ['DEEP', 80], ['LIGHT', 60], ['REM', 50], ['AWAKE', 15], ['LIGHT', 70], ['DEEP', 40], ['REM', 45]].map(([type, minutes]) => ({ type, minutes })),
     })),
-    days: Object.fromEntries([-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0].map((d, i) => [day(d), { steps: [3100, 5200, 9100, 2400, 6100, 8300, 4200, 2900, 7600, 10400, 3300, 5100, 6800, 2100][i], burn: 2300 + i * 40 }])),
+    days: Object.fromEntries([-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0].map((d, i) => [day(d), { steps: [3100, 5200, 9100, 2400, 6100, 8300, 4200, 2900, 7600, 10400, 3300, 5100, 6800, 2100][i], burn: 2300 + i * 40, resting: d === 0 ? 68 : 61 + (i % 3), hrv: d === 0 ? 52 : 68 + (i % 4) }])),
   },
   // Made-up figures: the repository is public.
-  health_weights: [['2024-01-15', 88], ['2024-09-06', 81], ['2025-09-06', 84], ['2026-02-08', 89], ['2026-05-15', 91.4], ['2026-08-24', 88], ['2026-12-25', 87]].map(([date, kg]) => ({ date, kg })),
+  health_weights: [['2024-01-15', 88], ['2024-09-06', 81], ['2025-09-06', 84], ['2026-02-08', 89], ['2026-05-15', 91.4], ['2026-08-24', 88], ['2026-11-24', 88], ['2026-12-10', 87.2]].map(([date, kg]) => ({ date, kg })),
   health_inbody: [{ date: '2026-05-15', kg: 91.4, fatPercent: 24.6, muscleKg: 37.2, visceral: 9 }],
-  health_profile: { goalKg: 78 },
+  health_profile: { goalKg: 78, heightCm: 178 },
+  health_waist: [{ date: '2026-10-15', cm: 101 }, { date: '2026-12-10', cm: 97 }],
   // As the calendar Worker leaves it: his sleep block, and an exam tomorrow.
   calendar_blocks: { fetchedAt: '2026-12-15T09:00:00.000Z', blocks: [
     { id: 'c-sleep', title: 'Sleep', start: '2026-12-15T21:00:00+02:00', end: '2026-12-16T04:00:00+02:00' },

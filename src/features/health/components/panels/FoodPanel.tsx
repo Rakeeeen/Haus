@@ -34,7 +34,7 @@ export const FoodPanel = React.memo<{ today: string }>(({ today }) => {
     search.current?.focus({ preventScroll: true });
     adder.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  const panel = <AddPanel inSheet={!beside} meal={meal} onMeal={setMeal} foods={health.foods} months={health.months} newId={health.newId} onAdd={health.add} search={search} />;
+  const panel = <AddPanel inSheet={!beside} meal={meal} onMeal={setMeal} foods={health.foods} months={health.months} newId={health.newId} onAdd={health.add} onSaveFood={health.keepFood} onRemoveFood={health.dropFood} search={search} />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +49,7 @@ export const FoodPanel = React.memo<{ today: string }>(({ today }) => {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {MEALS.map((each) => (
           <MealCard key={each} meal={each} items={mealItems(health.log, each)} canCopy={mealItems(health.yesterday, each).length > 0}
-            onAdd={() => addTo(each)} onCopy={() => health.copy(each)} onChange={health.change} onRemove={health.remove} />
+            usual={health.usual(each)} onAdd={() => addTo(each)} onCopy={() => health.copy(each)} onUsual={() => health.addUsual(each)} onChange={health.change} onRemove={health.remove} />
         ))}
       </div>
       {beside && (

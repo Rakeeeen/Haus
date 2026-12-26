@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Weight } from '@/data/useHealth';
+import type { Weight } from '@/domain/health/watch';
 import { ICON_STROKE_LINECAP, ICON_STROKE_LINEJOIN } from '@/ui/icons';
 import { isRtl } from '@/lib/lang';
 import { tr } from '@/lib/i18n';

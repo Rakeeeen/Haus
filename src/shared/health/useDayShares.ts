@@ -3,6 +3,7 @@ import { useBlocks } from '@/data/useBlocks';
 import { useGoals, useHealthDay, useWatch } from '@/data/useHealth';
 import { asleepOn, dayShares } from '@/domain/health/body';
 import { adviceFor } from '@/domain/health/advice';
+import { recoveryOf } from '@/domain/health/recovery';
 import { kcalOf, shiftDay, todayKey } from '@/domain/health/log';
 import { nightOf } from '@/domain/health/reading';
 import { WATER_GOAL } from '@/domain/water';
@@ -26,7 +27,7 @@ export function useDayShares(now: Date, glasses: number, enabled = true) {
   const exam = calendar.blocks.find((block) => /امتحان|\bexam\b/i.test(block.title) && Date.parse(block.start) > now.getTime() && Date.parse(block.start) - now.getTime() < 36 * 3_600_000);
   const advice = adviceFor({
     eaten, budget: health.budget, asleep, sleepGoal: goals.sleep, steps, stepGoal: goals.steps, glasses, glassGoal: WATER_GOAL,
-    night: nightOf(calendar.blocks, shiftDay(today, 1), undefined), exam: exam?.start,
+    night: nightOf(calendar.blocks, shiftDay(today, 1), undefined), exam: exam?.start, worn: recoveryOf(watch, today)?.level === 'tired',
   }, now);
   return { today, health, watch, goals, eaten, asleep, steps, shares, figures, advice };
 }

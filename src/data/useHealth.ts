@@ -1,18 +1,22 @@
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { dayOf, monthKeyOf, shiftDay, streakOf } from '@/domain/health/log';
-import type { InBody, Watch } from '@/domain/health/watch';
+import type { InBody, Watch, Weight } from '@/domain/health/watch';
 import { DEFAULT_GOALS, DEFAULT_SETTINGS, type DoneDays, type Food, type HealthSettings, type MonthLog } from '@/domain/health/types';
 
 const NO_MONTH: MonthLog = {};
 const NO_FOODS: Food[] = [];
 const NONE_DONE: DoneDays = {};
 
-export interface Weight { date: string; kg: number; source?: string }
+export interface Waist { date: string; cm: number }
 export interface Profile { goalKg?: number; heightCm?: number }
 
 const NO_WEIGHTS: Weight[] = [];
 const NO_INBODY: InBody[] = [];
 const NO_PROFILE: Profile = {};
+const NO_WAIST: Waist[] = [];
+
+/** A day's figure put in its place in a list kept oldest first; one of the same day is replaced. */
+const byDate = <T extends { date: string }>(saved: T[], next: T): T[] => [...saved.filter((one) => one.date !== next.date), next].sort((a, b) => a.date.localeCompare(b.date));
 
 /** What the watch last said. It is written from outside the app (the sync), never here. */
 export const useWatch = (enabled = true) => useFirebaseSync<Watch | null>('health_watch', null, enabled)[0];
@@ -37,19 +41,24 @@ export function useGoals(enabled = true) {
 }
 
 
-/** His weights and InBody readings, oldest first. */
+/** His weights, waist and InBody readings, oldest first. */
 export function useBodyRecords() {
   const [weights, setWeights] = useFirebaseSync<Weight[]>('health_weights', NO_WEIGHTS);
   const [inbody, setInbody] = useFirebaseSync<InBody[]>('health_inbody', NO_INBODY);
   const [profile] = useFirebaseSync<Profile>('health_profile', NO_PROFILE);
-  /** A new result, and its weight on the line; one of the same day is replaced. */
+  const [waists, setWaists] = useFirebaseSync<Waist[]>('health_waist', NO_WAIST);
+  const addWeight = (date: string, kg: number) => setWeights((saved) => byDate(saved, { date, kg }));
+  const addWaist = (date: string, cm: number) => setWaists((saved) => byDate(saved, { date, cm }));
+  /** A new result, and its weight on the line. */
   const addInBody = (scan: InBody) => {
-    const byDate = <T extends { date: string }>(saved: T[], next: T) => [...saved.filter((one) => one.date !== next.date), next].sort((a, b) => a.date.localeCompare(b.date));
     setInbody((saved) => byDate(saved, scan));
     setWeights((saved) => byDate(saved, { date: scan.date, kg: scan.kg, source: 'inbody' }));
   };
-  return { weights, inbody, addInBody, heightCm: profile.heightCm };
+  return { weights, inbody, waists, addInBody, addWeight, addWaist, heightCm: profile.heightCm };
 }
+
+/** One earlier month of the log, for what is worked out over more than the two a day is read with. */
+export const useLogMonth = (day: string) => useFirebaseSync<MonthLog>(monthKeyOf(day), NO_MONTH)[0];
 
 /**
  * One day of Hamed's food log, with what it is read against: his foods, his calories, the days he closed. A month of days is

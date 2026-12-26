@@ -19,6 +19,8 @@ export const entryOf = (food: Food, amount: number, meal: Meal, id: string): Ent
 export const saveFood = (foods: readonly Food[], food: Food): Food[] =>
   [food, ...foods.filter((other) => other.id !== food.id && plainName(other.name) !== plainName(food.name))];
 
+export const removeFood = (foods: readonly Food[], id: string): Food[] => foods.filter((food) => food.id !== id);
+
 /** How often each name was eaten at a meal (all meals if none is said). */
 export function eatenCounts(months: readonly MonthLog[], meal?: Meal): Map<string, number> {
   const counts = new Map<string, number>();

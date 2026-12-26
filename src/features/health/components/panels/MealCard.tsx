@@ -13,8 +13,10 @@ import { tr } from '@/lib/i18n';
 /** One meal in a card of its own: its name and total over what was eaten, and adding at its foot. */
 export const MealCard: React.FC<{
   meal: Meal; items: Entry[]; canCopy: boolean;
-  onAdd: () => void; onCopy: () => void; onChange: (entry: Entry) => void; onRemove: (entry: Entry) => void;
-}> = ({ meal, items, canCopy, onAdd, onCopy, onChange, onRemove }) => (
+  /** What this meal usually is, offered while nothing is written. */
+  usual: Entry[];
+  onAdd: () => void; onCopy: () => void; onUsual: () => void; onChange: (entry: Entry) => void; onRemove: (entry: Entry) => void;
+}> = ({ meal, items, canCopy, usual, onAdd, onCopy, onUsual, onChange, onRemove }) => (
   <section className="card !p-4 flex flex-col gap-3">
     <header className="flex items-center gap-2 px-2 pb-3 border-b border-ink/10">
       <span aria-hidden className="w-3 h-3 rounded-full shrink-0" style={{ background: MEAL_INK[meal] }} />
@@ -28,6 +30,7 @@ export const MealCard: React.FC<{
     </ul>
     {items.length === 0 && <p className="px-2 py-3 text-[14px] text-ink-mute">{tr('Nothing here yet')}</p>}
     <div className="mt-auto flex flex-col gap-2">
+      {items.length === 0 && usual.length > 0 && <Button size="sm" tone="ghost" onClick={onUsual} data-tip={usual.map((entry) => entry.name).join(tr(', '))}>{tr('Your usual — {n} kcal', { n: count(kcalOf(usual)) })}</Button>}
       {items.length === 0 && canCopy && <Button size="sm" tone="ghost" onClick={onCopy}>{tr('Same as the day before')}</Button>}
       <Button size="sm" tone="outline" className="w-full" onClick={onAdd} aria-label={tr('Add to {meal}', { meal: mealName(meal) })}><IconPlus size={12} />{tr('Add food')}</Button>
     </div>

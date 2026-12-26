@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NAME } from '@/constants/brand';
 import type { Organ } from '@/domain/health/body';
+import { AdvisorPanel } from '@/features/health/components/panels/AdvisorPanel';
 import { BodyPanel } from '@/features/health/components/panels/BodyPanel';
 import { FoodPanel } from '@/features/health/components/panels/FoodPanel';
 import { MovePanel } from '@/features/health/components/panels/MovePanel';
@@ -15,10 +16,10 @@ import { Tabs } from '@/ui/Tabs';
 import { useNow } from '@/ui/useNow';
 import { tr } from '@/lib/i18n';
 
-type Part = Organ | 'body';
+type Part = Organ | 'body' | 'advisor';
 const PARTS: { value: Part; label: string }[] = [
   { value: 'food', label: tr('Food') }, { value: 'sleep', label: tr('Sleep') }, { value: 'move', label: tr('Movement') },
-  { value: 'water', label: tr('Water') }, { value: 'body', label: tr('Body') },
+  { value: 'water', label: tr('Water') }, { value: 'body', label: tr('Body') }, { value: 'advisor', label: tr('Advisor') },
 ];
 
 /** Health: his body as one living picture that says what the day is short of, and under it the part he picks. */
@@ -46,12 +47,13 @@ export const Health: React.FC<{ navigate: (to: string) => void }> = ({ navigate 
           <PulseBand watch={body.watch} rhythm={body.rhythm} />
         </div>
         <div ref={below} className="scroll-mt-6 min-h-[70vh] flex flex-col gap-8 pt-6">
-          <Tabs layoutId="healthTab" ruled value={part} onChange={setPart} options={PARTS} />
+          <Tabs layoutId="healthTab" ruled className="max-[380px]:gap-4" value={part} onChange={setPart} options={PARTS} />
           {part === 'food' && <FoodPanel today={body.today} />}
           {part === 'sleep' && <SleepPanel watch={body.watch} today={body.today} />}
           {part === 'move' && <MovePanel watch={body.watch} today={body.today} />}
           {part === 'water' && <WaterPanel today={body.today} onOpen={() => navigate('water')} />}
           {part === 'body' && <BodyPanel />}
+          {part === 'advisor' && <AdvisorPanel today={body.today} />}
         </div>
       </div>
     </PageFrame>

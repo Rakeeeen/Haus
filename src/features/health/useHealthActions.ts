@@ -1,5 +1,6 @@
 import { useHealthDay } from '@/data/useHealth';
-import { entryOf, saveFood } from '@/domain/health/foods';
+import { entryOf, removeFood, saveFood } from '@/domain/health/foods';
+import { usualMeal } from '@/domain/health/meals';
 import { addEntries, copiedMeal, removeEntry, replaceEntry } from '@/domain/health/log';
 import type { Entry, Food, Meal, MonthLog } from '@/domain/health/types';
 import { tr } from '@/lib/i18n';
@@ -31,7 +32,23 @@ export function useHealthActions(day: string, today: string) {
 
   const change = (entry: Entry) => edit(tr('Changed {name}', { name: entry.name }), (month) => replaceEntry(month, day, entry));
 
+  const usual = (meal: Meal) => usualMeal(health.months, meal, today);
+
+  const addUsual = (meal: Meal) => {
+    const entries = usual(meal).map((entry) => ({ ...entry, id: newId() }));
+    edit(tr('Your usual'), (month) => addEntries(month, day, entries));
+  };
+
+  /** One of his foods put right. What was already written keeps the calories it was written with. */
+  const keepFood = (food: Food) => health.setFoods((foods) => saveFood(foods, food));
+
+  const dropFood = (food: Food) => {
+    const next = removeFood(health.foods, food.id);
+    health.setFoods(() => next);
+    pushUndo({ label: tr('Removed {name}', { name: food.name }), undo: valueStep(health.setFoods, next, health.foods) });
+  };
+
   const toggleDone = () => health.setDone((done) => ({ ...done, [day]: !done[day] }));
 
-  return { ...health, add, change, remove, copy, toggleDone, newId };
+  return { ...health, add, change, remove, copy, usual, addUsual, keepFood, dropFood, toggleDone, newId };
 }

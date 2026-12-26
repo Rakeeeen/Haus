@@ -2,6 +2,9 @@
 export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 export type Meal = (typeof MEALS)[number];
 
+/** One thing a home recipe is made of. */
+export interface Ingredient { name: string; grams: number; kcal100: number }
+
 export interface Food {
   id: string;
   name: string;
@@ -11,6 +14,9 @@ export interface Food {
   perServing?: number;
   /** What was last eaten of it: grams, or servings where it has no weight. */
   last?: number;
+  /** A home recipe: what went into the pot, and what it weighed once cooked (their sum where not said). */
+  parts?: Ingredient[];
+  cooked?: number;
 }
 
 export interface Entry {

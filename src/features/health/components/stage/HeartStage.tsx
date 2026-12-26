@@ -23,7 +23,7 @@ const placeOf = (organ: Organ): React.CSSProperties => {
  * movement and water, each filled by its own. On a phone the four stand in a square under the heart.
  */
 export const HeartStage = React.memo<{
-  rates: number[]; tip: string; shares: Record<Organ, number>; readings: Record<Organ, OrganReading>; chosen: Organ | 'body';
+  rates: number[]; tip: string; shares: Record<Organ, number>; readings: Record<Organ, OrganReading>; chosen: Organ | 'body' | 'advisor';
   onChoose: (organ: Organ | 'body') => void;
 }>(({ rates, tip, shares, readings, chosen, onChoose }) => {
   const box = usePump<HTMLElement>(rates);
