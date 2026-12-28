@@ -3,8 +3,10 @@
 // brings in the watch's figures, and at nine it tells of late tasks.
 // Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
+import { foodRequest, hasFoodKey } from './food.js';
 import { serviceToken, verifyIdToken } from './google.js';
 import { healthApi, healthToken, syncHealth } from './health.js';
+import { egyptHijriDay } from './hijri.js';
 import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
 import { slack } from './slack.js';
 
@@ -36,11 +38,24 @@ async function dependencies(env) {
 const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
 const reply = (status, body, origin) => new Response(body ? JSON.stringify(body) : null, { status, headers: { 'Content-Type': 'application/json', ...corsFor(origin) } });
 
+async function food(request, env) {
+  if (request.method !== 'POST') return new Response(null, { status: 405 });
+  if (!(await hasFoodKey(request.headers.get('Authorization'), env.FOOD_KEY))) return new Response(null, { status: 401 });
+  const input = await request.json().catch(() => null);
+  const { store } = await dependencies(env);
+  const answer = await foodRequest(store, input);
+  return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json' } });
+}
+
 export default {
   async fetch(request, env) {
+    // The MCP server's writes come from a server, not a page: they are let in by their key alone.
+    if (new URL(request.url).pathname === '/food') return food(request, env);
     const origin = request.headers.get('Origin') ?? '';
     if (!ORIGINS.test(origin)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return reply(204, null, origin);
+    // A public date, the same for everyone: no token asked.
+    if (request.method === 'GET' && new URL(request.url).pathname === '/hijri') return reply(200, { day: await egyptHijriDay() }, origin);
     if (request.method !== 'POST' || new URL(request.url).pathname !== '/task') return reply(404, null, origin);
     const who = await verifyIdToken((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT);
     if (!who) return reply(401, null, origin);

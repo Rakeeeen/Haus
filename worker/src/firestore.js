@@ -50,6 +50,20 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       } while (pageToken);
       return found;
     },
+    /** A document's fields with when it was last written (both null if there is none). */
+    async getAt(path) {
+      const doc = await call(`/${path}`);
+      return { fields: doc ? decodeFields(doc.fields) : null, updateTime: doc?.updateTime ?? null };
+    },
+    /** Writes a whole document only if it is still as it was read; false if something wrote it meanwhile. */
+    async setIf(path, object, updateTime) {
+      const condition = updateTime ? `currentDocument.updateTime=${encodeURIComponent(updateTime)}` : 'currentDocument.exists=false';
+      const response = await fetchImpl(`${root}/${path}?${condition}`, { method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: encodeFields(object) }) });
+      if (response.ok) return true;
+      const body = await response.json().catch(() => ({}));
+      if (['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(body.error?.status)) return false;
+      throw new Error(body.error?.message || `Firestore ${response.status}`);
+    },
     /** Writes a whole document. */
     set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
   };

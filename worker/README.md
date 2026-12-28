@@ -102,3 +102,21 @@ settings and records) can be deleted.
    continue). It hands three secrets to Cloudflare and keeps nothing.
 3. `npx wrangler deploy`, once, so the running Worker has the code.
 
+
+## Claude writing food and fasting (once)
+
+The Worker takes these writes at `POST /food`, behind a key of its own; the MCP server offers the tools only where it has
+the Worker's address and that key. One command sets both sides up and publishes the server (it makes the key, keeps it in
+`mcp/food-key.txt`, and hands it to Cloudflare and Vercel):
+
+```bash
+node mcp/scripts/online.js
+```
+
+
+## Egypt's Hijri date
+
+`GET /hijri` reads today's date from Dar al-Ifta's own site and hands the day of the month to the app (their date service
+answers neither a browser nor Cloudflare; their pages do).
+Nothing to set up beyond `npx wrangler deploy`; until then the app shows the calculated (Umm al-Qura) date.
+

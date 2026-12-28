@@ -5,6 +5,9 @@
 //                                                 (for a new access key, delete mcp/access-key.txt first)
 //   node mcp/scripts/online.js --stage    only builds the folder that would be sent (mcp/.deploy)
 //
+// It also gives Claude its few writes (food and fasting, through the Worker): a key of their own is made once
+// (mcp/food-key.txt) and handed to both the Worker and Vercel, so `npx wrangler login` must have been done.
+//
 // The Firebase key sent to Vercel must only be able to read (role "Cloud Datastore Viewer"); the bot's own key, which
 // can delete everything, is refused. That is checked here by trying to write.
 
@@ -22,10 +25,14 @@ const PROJECT = 'haus-mcp';
 const TEAM = 'rakeeen';
 const FIREBASE = 'rakeeen-home';
 const URL_MCP = `https://${PROJECT}.vercel.app/mcp`;
+const FOOD_KEY_FILE = path.join(ROOT, 'mcp', 'food-key.txt');
+const WORKER_URL = 'https://haus-worker.hamed-rakeeen.workers.dev';
+/** Nine that read, four that write. */
+const TOOLS = 13;
 
 /** Everything the online server imports, laid out as in the repository (report/data.js reads finance.json by path). */
 const FILES = [
-  ...['about', 'cairo', 'firestore', 'format', 'http', 'protocol', 'report', 'source', 'tools', 'view'].map((name) => `mcp/src/${name}.js`),
+  ...['about', 'cairo', 'firestore', 'format', 'http', 'protocol', 'report', 'source', 'tools', 'view', 'write'].map((name) => `mcp/src/${name}.js`),
   'src/constants/finance.json',
 ];
 
@@ -83,9 +90,10 @@ async function checkReadOnly(account) {
   }
 }
 
-function accessKey() {
-  if (!fs.existsSync(KEY_FILE)) fs.writeFileSync(KEY_FILE, `${randomBytes(32).toString('base64url')}\n`, { mode: 0o600 });
-  return fs.readFileSync(KEY_FILE, 'utf8').trim();
+/** The key kept in `file`, made the first time. */
+function keyIn(file) {
+  if (!fs.existsSync(file)) fs.writeFileSync(file, `${randomBytes(32).toString('base64url')}\n`, { mode: 0o600 });
+  return fs.readFileSync(file, 'utf8').trim();
 }
 
 const CLI = ['--yes', 'vercel@69'];
@@ -106,7 +114,7 @@ async function checkOnline(key) {
   for (const file of ['src/constants/finance.json', 'mcp/src/http.js']) {
     check((await fetch(`https://${PROJECT}.vercel.app/${file}`)).status === 404, `${file} is not public`);
   }
-  check((await ask(key, 'tools/list')).body?.result?.tools?.length === 9, 'the nine tools answer');
+  check((await ask(key, 'tools/list')).body?.result?.tools?.length === TOOLS, `the ${TOOLS} tools answer`);
   const today = await ask(key, 'tools/call', { name: 'haus_today', arguments: {} });
   check(today.body?.result && !today.body.result.isError, `reads Haus ${today.body?.result?.isError ? today.body.result.content[0].text : ''}`);
 }
@@ -126,10 +134,14 @@ async function main() {
   if (spawnSync('npx', [...CLI, 'whoami'], { cwd: STAGE, stdio: 'ignore' }).status !== 0) vercel(['login']);
   vercel(['link', '--yes', '--scope', TEAM, '--project', PROJECT]);
 
-  const key = accessKey();
+  const key = keyIn(KEY_FILE);
   const setVariable = (name, value) => vercel(['env', 'add', name, '--environment', 'production', '--sensitive', '--force', '--yes', '--scope', TEAM], { input: value, stdio: ['pipe', 'inherit', 'inherit'] });
   // Sent every time, so a new key is one deleted file and one run away.
   setVariable('MCP_ACCESS_KEY', key);
+  const foodKey = keyIn(FOOD_KEY_FILE);
+  execFileSync('npx', ['wrangler', 'secret', 'put', 'FOOD_KEY'], { cwd: path.join(ROOT, 'worker'), input: foodKey, stdio: ['pipe', 'inherit', 'inherit'] });
+  setVariable('HAUS_WORKER_URL', WORKER_URL);
+  setVariable('HAUS_FOOD_KEY', foodKey);
   if (account) {
     setVariable('FIREBASE_SERVICE_ACCOUNT', JSON.stringify(account));
   } else {
@@ -141,7 +153,7 @@ async function main() {
   await checkOnline(key);
 
   spawnSync('pbcopy', { input: key });
-  console.log(`\nIn Claude → Add custom connector:\n  Name:     Haus\n  URL:      ${URL_MCP}\n  Sign-in:  API key (Authorization: Bearer)\n  Key:      copied to the clipboard (also in backend/mcp-access-key.txt)`);
+  console.log(`\nIn Claude → Add custom connector:\n  Name:     Haus\n  URL:      ${URL_MCP}\n  Sign-in:  API key (Authorization: Bearer)\n  Key:      copied to the clipboard (also in mcp/access-key.txt)`);
   if (keyPath) console.log(`\nNow delete ${keyPath}`);
 }
 
