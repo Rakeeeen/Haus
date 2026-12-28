@@ -55,6 +55,24 @@ export function closeTab(tabs: Tabs, id: string): Tabs {
   return { list, active: tabs.active === id ? list[Math.min(index, list.length - 1)].id : tabs.active };
 }
 
+/** A tab that was closed, with where it stood. */
+export interface ClosedTab { tab: Tab; index: number }
+/** How many closed tabs can be brought back. */
+const CLOSED_KEPT = 20;
+
+/** The closed tabs after a change to `tabs`, the latest last. */
+export function closedAfter(closed: readonly ClosedTab[], tabs: Tabs, next: Tabs): ClosedTab[] {
+  const gone = tabs.list.flatMap((tab, index) => (next.list.some((t) => t.id === tab.id) ? [] : [{ tab, index }]));
+  // The leftmost goes on last, so it is back first and each one after finds its own place.
+  return gone.length ? [...closed, ...gone.reverse()].slice(-CLOSED_KEPT) : [...closed];
+}
+
+/** Puts a closed tab back where it was, its way back and forward and its pin with it, and brings it to the front. */
+export function reopenTab(tabs: Tabs, { tab, index }: ClosedTab): Tabs {
+  const at = Math.min(index, tabs.list.length);
+  return { list: [...tabs.list.slice(0, at), tab, ...tabs.list.slice(at)], active: tab.id };
+}
+
 export const activate = (tabs: Tabs, id: string): Tabs => (tabs.list.some((t) => t.id === id) ? { ...tabs, active: id } : tabs);
 
 /** How the page got to where it is: a new place, the same spot swapped, or the browser going back or forward. */

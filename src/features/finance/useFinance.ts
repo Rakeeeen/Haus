@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { EMPTY_BANKS, EMPTY_BUCKETS, MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
-import type { Percentages } from '@/domain/finance/split';
 import { DEFAULT_BUCKET_LIST, type BucketInfo } from '@/domain/finance/buckets';
 import type {
   FinanceBanks, FinanceBuckets,
@@ -20,8 +19,6 @@ export function useFinance() {
   const [thndrFlows] = useFirebaseSync<ThndrFlow[]>('finance_thndr_flows', []);
   const [debts, setDebts] = useFirebaseSync<Debt[]>('finance_debts', []);
   const [logs, setLogs] = useFirebaseSync<FinanceLog[]>('finance_logs', []);
-  // How the last income was split (each bucket's share, in percent) — the next one starts from it.
-  const [splitTemplate, setSplitTemplate] = useFirebaseSync<Percentages>('finance_split_template', {});
   // Hamed's monthly salary, set from the Payit tab when it changes (the MCP server reads it too); until then, the default.
   const [salary, setSalary] = useFirebaseSync<number>('finance_salary', MONTHLY_SALARY_EGP);
 
@@ -63,8 +60,6 @@ export function useFinance() {
     setBuckets,
     bucketList: bucketList ?? DEFAULT_BUCKET_LIST,
     setBucketList,
-    splitTemplate,
-    setSplitTemplate,
     salary,
     setSalary,
     gold,

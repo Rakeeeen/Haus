@@ -19,7 +19,7 @@ import { DebtModal, DebtsTab } from '@/features/finance/components/DebtsTab';
 import { LogsTab } from '@/features/finance/components/LogsTab';
 import { SmsTab } from '@/features/finance/components/SmsTab';
 import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
-import { SplitModal } from '@/features/finance/components/SplitModal';
+import { AssignModal } from '@/features/finance/components/AssignModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
 import { tr } from '@/lib/i18n';
 import { useFinanceSheets } from '@/features/finance/useFinanceSheets';
@@ -36,7 +36,7 @@ const TAB_OPTIONS = (['overview', 'sms', 'gold', 'subscriptions', 'debts', 'logs
 
 export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   const finance = useFinance();
-  const { banks, buckets, bucketList, splitTemplate, salary, setSalary, gold, thndr, thndrFlows, subscriptions, debts, logs } = finance;
+  const { banks, buckets, bucketList, salary, setSalary, gold, thndr, thndrFlows, subscriptions, debts, logs } = finance;
   const inbox = useSmsInbox();
 
   const [tab, setTab] = useState<FinanceTab>('overview');
@@ -51,7 +51,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
 
   const thndrEntries = thndr ?? [];
   const thndrMoves = thndrFlows ?? [];
-  const { handleMoveU, dismissSms, handleSplitU, saveDebtU, setDebtsU, setSubscriptionsU, setGoldU, removeLogU, saveThndrU, saveBucketU, dropBucketU } =
+  const { handleMoveU, dismissSms, assignU, saveDebtU, setDebtsU, setSubscriptionsU, setGoldU, removeLogU, saveThndrU, saveBucketU, dropBucketU } =
     useFinanceUndo(finance, inbox);
 
   return (
@@ -63,7 +63,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         navigate={navigate}
         trailing={<PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
         aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}
-        className="max-w-page mb-10 md:mb-12"
+        className="max-w-page mb-6"
       />
 
       <div className="w-full max-w-page mx-auto">
@@ -81,7 +81,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             privacyMode={privacyMode}
             free={free}
             onMove={sheets.openMove}
-            onSplit={sheets.openSplit}
+            onAssign={sheets.openAssign}
             onOpenTab={setTab}
             onEditThndr={sheets.openThndr}
           />
@@ -127,16 +127,13 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         onSave={saveDebtU}
       />
 
-      <SplitModal
-        isOpen={sheets.split.open}
-        onClose={sheets.closeSplit}
-        mode={sheets.split.mode}
+      <AssignModal
+        isOpen={sheets.assign}
+        onClose={sheets.closeAssign}
         buckets={buckets}
         bucketList={bucketList}
         free={free}
-        template={splitTemplate ?? {}}
-        debts={debts ?? []}
-        onConfirm={handleSplitU}
+        onConfirm={assignU}
       />
 
       <BucketModal

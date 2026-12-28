@@ -7,6 +7,7 @@ import { GoalValue } from '@/features/health/components/panels/GoalValue';
 import { PanelHead } from '@/features/health/components/panels/PanelHead';
 import { WaistCard } from '@/features/health/components/panels/WaistCard';
 import { todayKey } from '@/domain/health/log';
+import { count } from '@/domain/health/words';
 import { Verdict } from '@/features/health/components/panels/Verdict';
 import { WeightChart } from '@/features/health/components/panels/WeightChart';
 import { monthAndYear } from '@/features/health/format';
@@ -29,6 +30,14 @@ const Reading: React.FC<{ name: string; value: string; usual?: string; verdict?:
   </li>
 );
 
+/** What he eats a day, said beside what he weighs toward, and changed where it is said. */
+const Eating: React.FC<{ budget: number; onSave: (budget: number) => void }> = ({ budget, onSave }) => (
+  <>
+    {tr('Eating')}{' '}
+    <GoalValue value={budget} title={tr('Change your calories')} label={tr('Daily calories')} onSave={onSave}>{tr('{n} calories a day', { n: count(budget) })}</GoalValue>
+  </>
+);
+
 /** The body over time: where the weight stands against the goal, its line, and the last InBody read in words. */
 export const BodyPanel: React.FC = () => {
   const { weights, inbody, waists, addInBody, addWeight, addWaist, heightCm } = useBodyRecords();
@@ -43,7 +52,8 @@ export const BodyPanel: React.FC = () => {
       <GoalModal isOpen={weighing} title={tr('Your weight today')} label={tr('kg')} current={latest?.date === today ? latest.kg : undefined} onClose={() => setWeighing(false)} onSave={(kg) => addWeight(today, kg)} />
     </>
   );
-  if (!latest) return <div className="flex flex-col items-center gap-4"><EmptyLine>{tr('No weight recorded yet')}</EmptyLine>{weigh}<InBodyUpload known={{ heightCm }} onSave={addInBody} /></div>;
+  const eating = <Eating budget={goals.budget} onSave={goals.setBudget} />;
+  if (!latest) return <div className="flex flex-col items-center gap-4"><EmptyLine>{tr('No weight recorded yet')}</EmptyLine><p className="text-[16px] text-ink-mute">{eating}</p>{weigh}<InBodyUpload known={{ heightCm }} onSave={addInBody} /></div>;
   const lowest = weights.reduce((low, w) => (w.kg < low.kg ? w : low));
   const scan = inbody[inbody.length - 1];
   const up = Math.round((latest.kg - lowest.kg) * 10) / 10;
@@ -52,6 +62,7 @@ export const BodyPanel: React.FC = () => {
       <PanelHead title={tr('You weigh {kg} kg', { kg: latest.kg })} sub={<>
         {goal ? `${tr('{kg} to your goal', { kg: Math.round((latest.kg - goal) * 10) / 10 })} ` : ''}
         <GoalValue value={goal} title={tr('Your weight goal')} label={tr('kg')} onSave={goals.setWeight}>{goal ? tr('{kg} kg', { kg: goal }) : tr('Set a goal')}</GoalValue>
+        {' · '}{eating}
         {up > 0 && ` · ${tr('{kg} above your lightest, {month}', { kg: up, month: monthAndYear(lowest.date) })}`}
       </>}>
         {weigh}

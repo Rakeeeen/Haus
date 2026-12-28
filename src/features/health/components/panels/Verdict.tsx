@@ -2,7 +2,7 @@ import React from 'react';
 import type { Verdict as Value } from '@/domain/health/reading';
 import { tr } from '@/lib/i18n';
 
-const WORDS: Record<Value, () => string> = { low: () => tr('Low'), ok: () => tr('Good'), high: () => tr('High') };
+const WORDS: Record<Value, () => string> = { low: () => tr('Low|reading'), ok: () => tr('Good'), high: () => tr('High|reading') };
 
 /** A figure's verdict, in a word: purple when it is as it should be, rust when it isn't. */
 export const Verdict: React.FC<{ value: Value }> = ({ value }) => (

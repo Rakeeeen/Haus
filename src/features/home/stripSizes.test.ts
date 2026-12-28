@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { grownHeight, scrollForCard, stripSizes } from '@/features/home/stripSizes';
+
+describe('the strips', () => {
+  it('grow with the window, within limits', () => {
+    expect(stripSizes(820)).toMatchObject({ rest: 62, open: 530 });
+    expect(stripSizes(600)).toMatchObject({ rest: 54, open: 440 });
+    expect(stripSizes(1400)).toMatchObject({ rest: 68, open: 660 });
+  });
+
+  it('gives every card one height on a narrow screen, whatever the window', () => {
+    expect(stripSizes(844, false).open).toBe(460);
+    expect(stripSizes(1180, false).open).toBe(460);
+  });
+
+  it('a grown card goes from where the strips start to the foot of the window', () => {
+    expect(grownHeight(820, 189)).toBe(583);
+    expect(grownHeight(500, 189)).toBe(440);
+  });
+
+  it('keeps the first card at the page’s top, the last at its foot, and one between in the window’s middle', () => {
+    const page = { top: 189, rest: 62, open: 530, below: 200, windowHeight: 820 };
+    expect(scrollForCard(0, 7, page)).toBe(0);
+    expect(scrollForCard(1, 7, page)).toBe(116);
+    expect(scrollForCard(6, 7, page)).toBe(189 + 6 * 72 + 530 + 10 + 200 - 820);
+  });
+});

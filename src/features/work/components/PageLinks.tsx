@@ -2,8 +2,9 @@ import React from 'react';
 import { pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
 import { IconButton } from '@/ui/Button';
-import { PageIcon } from '@/features/work/components/PageIcon';
+import { PageIcon } from '@/shared/work/PageIcon';
 import { IconPage, IconTrash2 } from '@/ui/icons';
+import { Pressable } from '@/ui/Pressable';
 import { tr } from '@/lib/i18n';
 
 /** What a row can say beside a page's title; each is left out when not given. */
@@ -31,7 +32,7 @@ export const PageLinks: React.FC<{ pages: readonly Page[]; onOpen: (id: string) 
       return (
         <li key={page.id} className="group relative border-b border-ink/8 last:border-b-0">
           {/* A row that opens a page: a link in all but name, so it is a plain button with the row's own look. */}
-          <button type="button" onClick={() => onOpen(page.id)} aria-label={tr('Open {title}', { title: pageTitle(page) })} className="page-row" data-deletable={onDelete ? '' : undefined}>
+          <Pressable onClick={() => onOpen(page.id)} aria-label={tr('Open {title}', { title: pageTitle(page) })} className="page-row" data-deletable={onDelete ? '' : undefined}>
             <span className="w-6 shrink-0 grid place-items-center">
               {page.icon ? <PageIcon value={page.icon} size={20} /> : <IconPage size={20} className="text-ink-mute" />}
             </span>
@@ -47,7 +48,7 @@ export const PageLinks: React.FC<{ pages: readonly Page[]; onOpen: (id: string) 
                 {edited && <span className="page-row-cell whitespace-nowrap">{edited}</span>}
               </span>
             )}
-          </button>
+          </Pressable>
           {onDelete && (
             <span className="show-on-hover absolute inset-y-0 end-2 flex items-center">
               <IconButton tone="ghost" size="sm" aria-label={tr('Delete {title}', { title: pageTitle(page) })} data-tip={tr('Delete page')} onClick={() => onDelete(page)}>

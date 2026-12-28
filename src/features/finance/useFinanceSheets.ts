@@ -9,21 +9,21 @@ import type { MoveDraft } from '@/features/finance/components/useMoveForm';
  */
 export function useFinanceSheets() {
   const [move, setMove] = useState<{ open: boolean; draft: MoveDraft }>({ open: false, draft: { type: 'deposit', bank: null } });
-  const [split, setSplit] = useState<{ open: boolean; mode: 'income' | 'assign' }>({ open: false, mode: 'income' });
+  const [assign, setAssign] = useState(false);
   const [thndrOpen, setThndrOpen] = useState(false);
   const [bucket, setBucket] = useState<{ open: boolean; bucket: BucketInfo | null }>({ open: false, bucket: null });
   const [debt, setDebt] = useState<{ open: boolean; debt: Debt | null; type: Debt['type'] }>({ open: false, debt: null, type: 'owed_to_me' });
 
   return {
-    move, split, thndrOpen, bucket, debt,
+    move, assign, thndrOpen, bucket, debt,
     openMove: (draft: MoveDraft) => setMove({ open: true, draft }),
-    openSplit: (mode: 'income' | 'assign') => setSplit({ open: true, mode }),
+    openAssign: () => setAssign(true),
     openThndr: () => setThndrOpen(true),
     openBucket: (of: BucketInfo | null) => setBucket({ open: true, bucket: of }),
     editDebt: (of: Debt) => setDebt({ open: true, debt: of, type: of.type }),
     addDebt: (type: Debt['type']) => setDebt({ open: true, debt: null, type }),
     closeMove: () => setMove((m) => ({ ...m, open: false })),
-    closeSplit: () => setSplit((m) => ({ ...m, open: false })),
+    closeAssign: () => setAssign(false),
     closeThndr: () => setThndrOpen(false),
     closeBucket: () => setBucket((m) => ({ ...m, open: false })),
     closeDebt: () => setDebt((m) => ({ ...m, open: false })),

@@ -48,7 +48,7 @@ export const SettingsDialog = lazy(() => loaders.settings().then((m) => ({ defau
 export function preloadPages(isOwner: boolean): void {
   preloadWhenIdle([
     loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
-    ...(isOwner ? [loaders.finance, loaders.activity] : []),
+    ...(isOwner ? [loaders.finance, loaders.health, loaders.activity] : []),
     loaders.notes, loaders.notePage, ...(isOwner ? [loaders.pages, loaders.pageView] : []),
   ]);
 }

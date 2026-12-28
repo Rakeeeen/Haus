@@ -8,7 +8,7 @@ import { tr } from '@/lib/i18n';
 const ABOUT: Record<string, { name: () => string; means: () => string }> = {
   DEEP: { name: () => tr('Deep'), means: () => tr('The body rests and repairs') },
   REM: { name: () => tr('Dreaming'), means: () => tr('Memory and mood') },
-  LIGHT: { name: () => tr('Light'), means: () => tr('Most of any night') },
+  LIGHT: { name: () => tr('Light|sleep'), means: () => tr('Most of any night') },
   AWAKE: { name: () => tr('Awake'), means: () => tr('Time lost from the night') },
 };
 

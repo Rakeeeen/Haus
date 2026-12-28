@@ -22,6 +22,15 @@ export function focusStage({ mode, running, isOvertime, timeLeft, total, fridayL
   return nightLocked ? 'night' : 'ready';
 }
 
-/** How far through the stretch the clock is, 0 to 1. Past the time, all of it. */
-export const stageProgress = ({ isOvertime, timeLeft, total }: Pick<StageInput, 'isOvertime' | 'timeLeft' | 'total'>): number =>
-  isOvertime ? 1 : total > 0 ? Math.min(1, Math.max(0, (total - timeLeft) / total)) : 0;
+/** How long into a running stretch the Focus page gives itself over to the clock, in seconds. */
+const FULL_AFTER = 5 * 60;
+
+/** Focus is running and has been for five minutes: the card takes the page. */
+export const takesPage = ({ mode, running, isOvertime, timeLeft, total }: Pick<StageInput, 'mode' | 'running' | 'isOvertime' | 'timeLeft' | 'total'>): boolean =>
+  running && (isOvertime || (mode === 'focus' && total - timeLeft >= FULL_AFTER));
+
+/** Nothing under way: the states that give the page back. */
+const AT_REST: readonly FocusStageState[] = ['ready', 'break-over', 'night', 'friday'];
+
+/** Whether the card has the page: once taken it is kept, through a pause, the overtime and the break, until all is at rest. */
+export const keepsPage = (had: boolean, state: FocusStageState, taken: boolean): boolean => taken || (had && !AT_REST.includes(state));

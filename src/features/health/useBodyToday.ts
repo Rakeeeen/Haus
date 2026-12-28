@@ -1,7 +1,7 @@
 import { createElement, useMemo } from 'react';
 import { usePrayer } from '@/data/usePrayer';
 import { useWaterTally } from '@/data/useWaterTally';
-import { dayFill, type Organ } from '@/domain/health/body';
+import type { Organ } from '@/domain/health/body';
 import { rhythmOf } from '@/domain/health/pulse';
 import { WATER_GOAL } from '@/domain/water';
 import type { OrganReading } from '@/features/health/components/stage/OrganNode';
@@ -16,7 +16,7 @@ const RESTING_BPM = 70;
 export function useBodyToday(now: Date) {
   const { times } = usePrayer();
   const water = useWaterTally('owner', times, now);
-  const { today, health, watch, goals, eaten, asleep, shares, figures, steps, advice } = useDayShares(now, water.shown);
+  const { today, food, health, watch, goals, eaten, asleep, shares, figures, steps, tip } = useDayShares(now, water.shown);
   const readings = useMemo((): Record<Organ, OrganReading> => ({
     food: { name: tr('Food'), figure: count(Math.abs(health.budget - eaten)), line: tr(eaten > health.budget ? 'calories over' : 'calories left') },
     sleep: { name: tr('Sleep'), figure: asleep ? createElement(Duration, { minutes: asleep, word: 'text-[14px]' }) : '—', line: tr('of {time}', { time: spoken(goals.sleep) }) },
@@ -28,7 +28,6 @@ export function useBodyToday(now: Date) {
   const rhythm = useMemo(() => rhythmOf(watch, now), [watch, minute]);
   const rates = useMemo(() => rhythm?.rates ?? [watch?.resting ?? RESTING_BPM], [rhythm, watch?.resting]);
   return {
-    today, watch, shares, readings, rhythm, rates, advice,
-    percent: Math.round(dayFill(shares) * 100),
+    today, food, watch, shares, readings, rhythm, rates, tip,
   };
 }

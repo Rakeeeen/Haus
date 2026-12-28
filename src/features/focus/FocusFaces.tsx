@@ -5,13 +5,13 @@ import { TimerFaces } from '@/ui/TimerFaces';
 import { timerColor } from '@/features/focus/timerColor';
 
 /** The running session's clock, at the Focus page's size. */
-export const FocusFaces: React.FC = () => {
+export const FocusFaces: React.FC<{ size?: 'page' | 'full' }> = ({ size = 'page' }) => {
   const { timeLeft, overtime, isOvertime, running, mode, focusDuration, breakDuration } = usePomodoro();
   const sessionSeconds = focusDuration * 60;
   const totalSeconds = mode === 'focus' ? sessionSeconds : breakDuration * 60;
   return (
     <TimerFaces
-      size="page"
+      size={size}
       color={timerColor(mode, isOvertime)}
       reading={{
         seconds: isOvertime ? overtime : timeLeft,

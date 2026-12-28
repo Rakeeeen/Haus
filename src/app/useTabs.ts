@@ -3,18 +3,19 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { NAME } from '@/constants/brand';
 import { activate, activeTab, canStep, closeOthers, closeTab, moveTab, openTab, pathOf, step, togglePin, visit, type Tabs } from '@/domain/tabs';
 import { screenIcon, screenName } from '@/app/screens';
-import { nameTab, newTabId, setTabs, tabsState, useTabs } from '@/lib/tabsStore';
+import { nameTab, newTabId, reopenClosedTab, setTabs, tabsState, useTabs } from '@/lib/tabsStore';
 import { closeWindow } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
 
 /** Whether a key meant for a tab was pressed while writing: the field keeps it. */
 const inField = (target: EventTarget | null) => target instanceof HTMLElement && !!target.closest('input, textarea, [contenteditable="true"]');
 
-/** ⌘T a new tab, ⌘W close it, ⌘1…9 go to one. (A browser keeps ⌘T and ⌘W for itself; they work in the Mac app.) */
-function useTabKeys(open: (path: string) => void, close: (id: string) => void, select: (id: string) => void) {
+/** ⌘T a new tab, ⌘W close it, ⌘⇧T the last closed one back, ⌘1…9 go to one. (A browser keeps these for itself; they work in the Mac app.) */
+function useTabKeys(open: (path: string) => void, close: (id: string) => void, select: (id: string) => void, reopen: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      if (e.shiftKey) { if (e.code === 'KeyT') { e.preventDefault(); reopen(); } return; }
       const { tabs } = tabsState();
       if (e.code === 'KeyT') open('/');
       else if (e.code === 'KeyW') { if (tabs.list.length > 1) close(tabs.active); else closeWindow(); }
@@ -24,7 +25,7 @@ function useTabKeys(open: (path: string) => void, close: (id: string) => void, s
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, close, select]);
+  }, [open, close, select, reopen]);
 }
 
 /** Ties the tabs to the router: the address is the front tab's place, and each screen's own title names it. */
@@ -69,7 +70,11 @@ export function useTabBar() {
   const open = useCallback((path: string) => show((t) => openTab(t, path, newTabId())), [show]);
   const close = useCallback((id: string) => show((t) => closeTab(t, id)), [show]);
   const select = useCallback((id: string) => show((t) => activate(t, id)), [show]);
-  useTabKeys(open, close, select);
+  const reopen = useCallback(() => {
+    if (!reopenClosedTab()) return;
+    navigate(pathOf(activeTab(tabsState().tabs)), { replace: true });
+  }, [navigate]);
+  useTabKeys(open, close, select, reopen);
 
   const front = activeTab(tabs);
   return {

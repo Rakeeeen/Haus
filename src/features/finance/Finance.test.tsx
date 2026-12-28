@@ -20,7 +20,6 @@ vi.mock('@/features/finance/useFinance', () => ({
   useFinance: () => ({
     banks: EMPTY_BANKS, buckets: EMPTY_BUCKETS, setBuckets: vi.fn(),
     bucketList: DEFAULT_BUCKET_LIST, setBucketList: vi.fn(),
-    splitTemplate: {}, setSplitTemplate: vi.fn(),
     gold: [], setGold: vi.fn(), thndr: [], setThndr: vi.fn(), thndrFlows: [],
     subscriptions: [], setSubscriptions: vi.fn(),
     debts: state.debts, setDebts: state.setDebts,

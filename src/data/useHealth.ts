@@ -26,11 +26,18 @@ const NO_WATER: Record<string, number> = {};
 /** The glasses of the days before, by `toDateString()`, as Water keeps them. */
 export const useWaterHistory = () => useFirebaseSync<Record<string, number>>('hydration_history', NO_WATER)[0];
 
+const NO_FOCUS: Record<string, { minutes: number }> = {};
+
+/** The focus of the days before, by `toDateString()`, as Focus keeps them. */
+export const useFocusHistory = () => useFirebaseSync<Record<string, { minutes: number }>>('pomodoro_history', NO_FOCUS)[0];
+
 /** His goals for steps, sleep and weight, each changed where it is shown. */
 export function useGoals(enabled = true) {
   const [settings, setSettings] = useFirebaseSync<HealthSettings>('health_settings', DEFAULT_SETTINGS, enabled);
   const [profile, setProfile] = useFirebaseSync<Profile>('health_profile', NO_PROFILE, enabled);
   return {
+    budget: settings.budget,
+    setBudget: (budget: number) => setSettings((saved) => ({ ...saved, budget })),
     steps: settings.steps ?? DEFAULT_GOALS.steps,
     sleep: settings.sleep ?? DEFAULT_GOALS.sleep,
     weight: profile.goalKg,

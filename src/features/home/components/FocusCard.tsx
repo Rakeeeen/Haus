@@ -1,8 +1,7 @@
 import { FOCUS_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
-import { Button, IconButton } from '@/ui/Button';
-import { IconPlay as Play } from '@/ui/icons';
+import { Button } from '@/ui/Button';
 import { hourglassSand } from '@/domain/focus/hourglass';
 import { TimerFaces } from '@/ui/TimerFaces';
 import { FocusVector } from '@/features/home/components/visuals';
@@ -20,14 +19,13 @@ export const FocusCardBody: React.FC<{
   overtimeSeconds: number;
   timeLeft: number;
   totalSecs: number;
-  onResume: (e: React.MouseEvent) => void;
   focusMinutes: number;
   focusHours: string;
   nightLocked: boolean;
   fridayLocked: boolean;
   onStart: (e: React.MouseEvent) => void;
 }> = ({
-  running, overtime, paused, mode, overtimeSeconds, timeLeft, totalSecs, onResume,
+  running, overtime, paused, mode, overtimeSeconds, timeLeft, totalSecs,
   focusMinutes, focusHours, nightLocked, fridayLocked, onStart,
 }) => {
   const accent = overtime ? 'var(--pomo-overtime)' : mode === 'break' ? 'var(--pomo-break)' : 'var(--pomo-focus)';
@@ -35,8 +33,7 @@ export const FocusCardBody: React.FC<{
   if (running || overtime || paused) {
     return (
       <div className="flex-1 flex flex-col justify-between">
-        {/* Top — status strip, mirrors idle header. Paused gets its own dimmed label —
-            the resume control sits below, under the timer. */}
+        {/* Top — status strip, mirrors idle header. Paused gets its own dimmed label; pressing the card goes to Focus. */}
         <div className="flex justify-between items-start">
           <span className="font-mono-main text-[10px] font-bold tracking-[0.25em] uppercase"
             style={{ color: accent, opacity: paused ? 0.4 : 1 }}>
@@ -59,13 +56,6 @@ export const FocusCardBody: React.FC<{
           />
         </div>
 
-        {paused && (
-          <div className="flex justify-center">
-            <IconButton tone="ink" size="lg" onClick={onResume} data-tip={tr('Resume')} aria-label={tr('Resume')}>
-              <Play size={18} />
-            </IconButton>
-          </div>
-        )}
       </div>
     );
   }

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { PageIcon } from '@/features/work/components/PageIcon';
+import { PageIcon } from '@/shared/work/PageIcon';
 import { IconSmile } from '@/ui/icons';
 import { QuietButton } from '@/ui/QuietButton';
 import { textDirection } from '@/lib/textDirection';
 import { isRtl } from '@/lib/lang';
 import { IconPicker } from '@/features/work/components/IconPicker';
+import { Pressable } from '@/ui/Pressable';
+import { BareTextArea } from '@/ui/BareTextArea';
 import { tr } from '@/lib/i18n';
 
 /**
@@ -33,10 +35,10 @@ export const DocHead: React.FC<{
       {icon && (
         <div className="relative flex items-end">
           {icon.value ? (
-            <button
-              type="button" disabled={!editable} onClick={() => setPicking(true)} aria-label={tr('Page icon')}
+            <Pressable
+              disabled={!editable} onClick={() => setPicking(true)} aria-label={tr('Page icon')}
               className="grid place-items-center w-20 h-20 -ms-2 rounded-[16px] transition-colors enabled:hover:bg-ink/6"
-            ><PageIcon value={icon.value} size={64} /></button>
+            ><PageIcon value={icon.value} size={64} /></Pressable>
           ) : editable && (
             <QuietButton onClick={() => setPicking(true)} className="-ms-2"><IconSmile size={16} />{tr('Add icon')}</QuietButton>
           )}
@@ -47,9 +49,8 @@ export const DocHead: React.FC<{
         {editable ? (
           <>
             <span aria-hidden dir={dir} className="doc-title text-silver">{title || '\u00A0'}</span>
-            <textarea
+            <BareTextArea
               autoFocus={focusTitle}
-              rows={1}
               dir={dir}
               value={title}
               onChange={(e) => onTitle(e.target.value.replace(/\n+/g, ' '))}
@@ -57,7 +58,7 @@ export const DocHead: React.FC<{
               placeholder={tr('Untitled')}
               aria-label={tr('Title')}
               spellCheck={false}
-              className="doc-title resize-none overflow-hidden bg-transparent outline-none text-transparent caret-[var(--ink)] placeholder:text-ink-faint"
+              className="doc-title text-transparent caret-[var(--ink)] placeholder:text-ink-faint"
             />
           </>
         ) : (

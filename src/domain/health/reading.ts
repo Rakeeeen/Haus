@@ -25,7 +25,7 @@ export interface NightTime { from: number; to: number; start: number; end: numbe
 
 const nightBetween = (start: number, end: number): NightTime => ({ from: windowPlace(start), to: windowPlace(end), start, end });
 const hourOf = (iso: string): number => new Date(iso).getHours() + new Date(iso).getMinutes() / 60;
-export const SLEEP_BLOCK = /\bsleep\b|(^|\s)(ال)?نوم(\s|$)/i;
+const SLEEP_BLOCK = /\bsleep\b|(^|\s)(ال)?نوم(\s|$)/i;
 
 /**
  * The night that ends on `day`, as his calendar has it (its "Sleep" block). A day the calendar no longer holds takes the

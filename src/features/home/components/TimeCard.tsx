@@ -33,6 +33,10 @@ const CLOCKS_CLEARANCE_PX = 56;
 const HOME_CLOCK_SIZE = 'clamp(72px, 7vw, 92px)';
 const HOME_DIGITS_HEIGHT = 'clamp(56px, 5.4vw, 72px)';
 
+/** Under the title: Egypt's clock and the others, side by side on a screen, one over the other on a phone. */
+const MAIN_ROW = 'flex flex-wrap items-end justify-between gap-x-8 gap-y-8 mt-6 '
+  + 'max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-start max-sm:flex-1 max-sm:gap-y-4 max-sm:mt-4';
+
 const LabeledClock: React.FC<{ id: ClockId }> = ({ id }) => {
   const { label, timeZone } = WORLD_CLOCKS[id];
   return (
@@ -44,9 +48,9 @@ const LabeledClock: React.FC<{ id: ClockId }> = ({ id }) => {
 };
 
 /**
- * How many rows the other clocks can stack in right now. At lg the big card has the dock's height, so a shorter dock
- * (a guest's has fewer cards) leaves less room, and the clocks at the top of the stack move down beside the bottom row
- * one at a time (domain/clock.ts) instead of crowding the title row; below lg the card grows with its content.
+ * How many rows the other clocks can stack in right now. At lg the open card's height follows the window, so a short window
+ * leaves less room, and the clocks at the top of the stack move down beside the bottom row
+ * one at a time (domain/clock.ts) instead of crowding the title row; below lg the card has its own fixed height.
  */
 function useClockRows() {
   const body = useRef<HTMLDivElement>(null);
@@ -63,7 +67,7 @@ function useClockRows() {
       setRows(clockRowsThatFit(free, probe.current?.offsetHeight ?? 0, CLOCK_ROW_GAP_PX));
     };
     measure();
-    // The card's height changes with the dock; a row's with the screen's width (the clocks scale with it).
+    // The card's height changes with the window; a row's with the screen's width (the clocks scale with it).
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     if (probe.current) observer.observe(probe.current);
@@ -74,7 +78,7 @@ function useClockRows() {
 }
 
 /**
- * The big card for the Time dock entry. Same bottom-row layout as Water: the main reading
+ * Time's open card. Same bottom-row layout as Water: the main reading
  * (Egypt's clock and its dotted digits) bottom-left, the rest bottom-right where Add Glass
  * sits. Wraps and right-aligns when the card is too narrow for both.
  */
@@ -90,7 +94,7 @@ export const TimeCardBody: React.FC<{ clock: ClockParts; /** Clocks for this vie
     <div ref={body} className="flex-1 min-h-0 flex flex-col justify-between">
       <BigCardHeader ref={header} title={tr('TIME')} drawing={TIME_ICON} icon={(size) => <span className="block opacity-60"><TimeVector size={size} /></span>} />
 
-      <div className="flex flex-wrap items-end justify-between max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-start max-sm:flex-1 gap-x-8 gap-y-8 max-sm:gap-y-4 mt-6 max-sm:mt-4">
+      <div className={MAIN_ROW}>
         <div className="flex items-center max-sm:justify-center gap-4 sm:gap-5">
           <div className="shrink-0" style={{ width: homeClock }}>
             <PixelWallClock timeZone={WORLD_CLOCKS.egypt.timeZone} emblem={CLOCK_EMBLEMS.egypt} width="100%" />

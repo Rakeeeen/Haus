@@ -36,7 +36,7 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
   const used = projects.filter((p) => pages.some((page) => page.projectId === p.id)).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <WorkShell navigate={navigate} crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Pages') }]} title={tr('Pages')}>
+    <WorkShell navigate={navigate} crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Pages') }]} title={tr('Pages')}>
       <div className="spring-group phone-grid flex flex-wrap items-center gap-3">
         <SearchField wide value={query} onChange={setQuery} label={tr('Search pages')} placeholder={tr('Search pages')} />
         {used.length > 0 && (

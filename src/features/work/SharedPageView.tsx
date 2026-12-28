@@ -8,7 +8,7 @@ import type { Page } from '@/domain/work/types';
 import { DocFrame } from '@/features/work/components/DocFrame';
 import { DocHead } from '@/features/work/components/DocHead';
 import { NoteEditor } from '@/features/work/components/NoteEditor';
-import { PageIcon } from '@/features/work/components/PageIcon';
+import { PageIcon } from '@/shared/work/PageIcon';
 import { PageLinks } from '@/features/work/components/PageLinks';
 import { linkedPageIds, type PageLinkHost } from '@/features/work/components/pageLinkNode';
 import { useSaveWhenIdle } from '@/features/work/useSaveWhenIdle';

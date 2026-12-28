@@ -3,37 +3,21 @@ import { useLocation } from 'react-router-dom';
 import { BANK_LABELS } from '@/features/finance/components/visuals';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { usePomodoro } from '@/data/usePomodoro';
-import { usePrayer } from '@/data/usePrayer';
-import { currentDayRole } from '@/data/dataScope';
-import { useWaterTally } from '@/data/useWaterTally';
 import { useSmsInbox } from '@/data/useSmsInbox';
 import { useWork } from '@/data/useWork';
-import { getDayMoments } from '@/domain/devotion/prayer';
 import type { Subscription } from '@/domain/finance/types';
 import type { FocusNotification } from '@/domain/focus/session';
-import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited, waterNag, waterNotice, type Notice } from '@/domain/notices';
-import { WATER_GOAL } from '@/domain/water';
-import { markRead, readMemory, tell, useNotices, writeMemory } from '@/lib/noticeStore';
-import { playNotice } from '@/lib/sound';
-import { showSystemBanner } from '@/lib/systemNotify';
+import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited } from '@/domain/notices';
+import { deliver } from '@/app/deliverNotices';
+import { WaterNotices } from '@/app/WaterNotices';
+import { markRead, readMemory, useNotices, writeMemory } from '@/lib/noticeStore';
 import { trStored } from '@/lib/i18n';
 import { useNow } from '@/ui/useNow';
 
-/** Keeps what is new, sounds once for the lot, and shows the computer's banners. */
-function deliver(notices: readonly Notice[]) {
-  const fresh = tell(notices);
-  if (!fresh.length) return;
-  playNotice();
-  fresh.slice(0, 3).forEach((n) => showSystemBanner(n.title, n.body));
-}
-
-/** Tasks, the focus timer and the water: what everyone in Haus hears about. Only Hamed is teased about his water. */
-const CommonNotices: React.FC<{ teased: boolean }> = ({ teased }) => {
-  const now = useNow();
+/** Tasks and the focus timer: what everyone in Haus hears about, beside their water (WaterNotices). */
+const CommonNotices: React.FC = () => {
   const work = useWork();
-  const { times } = usePrayer();
   const [focus] = useFirebaseSync<FocusNotification | null>('focus_notification', null);
-  const water = useWaterTally(currentDayRole(), times, now);
 
   useEffect(() => {
     if (!work.ready) return;
@@ -48,30 +32,6 @@ const CommonNotices: React.FC<{ teased: boolean }> = ({ teased }) => {
     const notice = focusNotice(focus, new Date());
     if (notice) deliver([notice]);
   }, [focus]);
-
-  // A glass drunk answers the reminder, wherever it was counted.
-  const drunk = useRef<number | null>(null);
-  useEffect(() => {
-    if (!water.ready) return;
-    if (drunk.current !== null && water.shown > drunk.current) markRead((n) => n.kind === 'water');
-    drunk.current = water.shown;
-  }, [water.shown, water.ready]);
-
-  useEffect(() => {
-    if (!water.ready || !times?.Fajr) return;
-    const { fajr, maghrib } = getDayMoments(times, now);
-    const state = { now, phase: water.phase, fajr, maghrib, glasses: water.shown, goal: WATER_GOAL };
-    const askedAt = readMemory<number>('waterAt') ?? 0;
-    const notice = waterNotice({ ...state, lastAt: askedAt });
-    if (notice) {
-      writeMemory('waterAt', now.getTime());
-      writeMemory('waterHad', water.shown);
-      deliver([notice]);
-      return;
-    }
-    const nag = teased ? waterNag({ ...state, askedAt, had: readMemory<number>('waterHad') }) : null;
-    if (nag) deliver([nag]);
-  }, [now, times, water.shown, water.ready, water.phase.open, teased]);
   return null;
 };
 
@@ -119,7 +79,8 @@ const FocusAnswered: React.FC = () => {
 /** Watches for what is worth telling while Haus is open, and for what has been seen to (domain/notices.ts holds the rules). */
 export const Notifier: React.FC<{ isOwner: boolean }> = ({ isOwner }) => (
   <>
-    <CommonNotices teased={isOwner} />
+    <CommonNotices />
+    <WaterNotices teased={isOwner} />
     {isOwner && <OwnerNotices />}
     <VisitedNotices />
     <FocusAnswered />

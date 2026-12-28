@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Node } from '@tiptap/core';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from '@tiptap/react';
 import { IconPicker } from '@/features/work/components/IconPicker';
-import { PageIcon } from '@/features/work/components/PageIcon';
+import { PageIcon } from '@/shared/work/PageIcon';
 import { htmlBlockEnd } from '@/features/work/components/editor/htmlBlock';
+import { Pressable } from '@/ui/Pressable';
 import { tr } from '@/lib/i18n';
 
 export const CALLOUT_ICON = 'ph:lightbulb';
@@ -16,10 +17,10 @@ const CalloutView: React.FC<ReactNodeViewProps> = ({ node, updateAttributes, edi
     // The direction comes from the box's first line (lineDirection.ts), so its icon stands on the side the words start from.
     <NodeViewWrapper className="callout">
       <div contentEditable={false} className="relative shrink-0">
-        <button
-          type="button" disabled={!editor.isEditable} onClick={() => setPicking(true)} aria-label={tr('Page icon')}
+        <Pressable
+          disabled={!editor.isEditable} onClick={() => setPicking(true)} aria-label={tr('Page icon')}
           className="callout-icon grid place-items-center w-8 h-8 rounded-[8px] transition-colors enabled:hover:bg-ink/6"
-        ><PageIcon value={icon} size={20} /></button>
+        ><PageIcon value={icon} size={20} /></Pressable>
         {picking && <IconPicker value={icon} onPick={(next) => updateAttributes({ icon: next || CALLOUT_ICON })} onClose={() => setPicking(false)} />}
       </div>
       <NodeViewContent className="callout-body" />

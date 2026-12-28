@@ -1,7 +1,7 @@
 import { useHealthDay } from '@/data/useHealth';
 import { entryOf, removeFood, saveFood } from '@/domain/health/foods';
 import { usualMeal } from '@/domain/health/meals';
-import { addEntries, copiedMeal, removeEntry, replaceEntry } from '@/domain/health/log';
+import { addEntries, copiedMeal, removeEntry, replaceEntry, writtenAgain } from '@/domain/health/log';
 import type { Entry, Food, Meal, MonthLog } from '@/domain/health/types';
 import { tr } from '@/lib/i18n';
 import { pushUndo, valueStep } from '@/lib/undoStack';
@@ -35,7 +35,7 @@ export function useHealthActions(day: string, today: string) {
   const usual = (meal: Meal) => usualMeal(health.months, meal, today);
 
   const addUsual = (meal: Meal) => {
-    const entries = usual(meal).map((entry) => ({ ...entry, id: newId() }));
+    const entries = writtenAgain(usual(meal), newId);
     edit(tr('Your usual'), (month) => addEntries(month, day, entries));
   };
 

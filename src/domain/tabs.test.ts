@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeTab, closeOthers, closeTab, moveTab, togglePin, freshTabs, openTab, pathOf, step, validTabs, visit } from '@/domain/tabs';
+import { activeTab, closeOthers, closeTab, moveTab, togglePin, freshTabs, openTab, closedAfter, reopenTab, pathOf, step, validTabs, visit } from '@/domain/tabs';
 
 const at = (tabs: ReturnType<typeof freshTabs>) => pathOf(activeTab(tabs));
 
@@ -51,5 +51,15 @@ describe('tabs', () => {
     expect(validTabs({ list: [{ id: 'a', entries: [], at: 0 }], active: 'a' })).toBeNull();
     expect(validTabs({ list: [{ id: 'a', entries: ['/'], at: 3 }], active: 'a' })).toBeNull();
     expect(validTabs({ list: [{ id: 'a', entries: ['/'], at: 0 }], active: 'gone' })?.active).toBe('a');
+  });
+});
+
+describe('a closed tab', () => {
+  it('comes back where it was, with its history and pin', () => {
+    let tabs = openTab(visit(freshTabs('/', 'a'), '/water', 'PUSH'), '/work', 'b');
+    tabs = togglePin({ ...tabs, active: 'a' }, 'a');
+    const next = closeTab(tabs, 'a');
+    const [closed] = closedAfter([], tabs, next);
+    expect(reopenTab(next, closed)).toEqual(tabs);
   });
 });

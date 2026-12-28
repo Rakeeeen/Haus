@@ -10,7 +10,7 @@ export const HOME = {
   // dock and cards
   Focus: 'التركيز', Money: 'الفلوس', Cards: 'الكروت', Tasks: 'التاسكات', Finance: 'الفلوس', Time: 'الوقت',
   FINANCE: 'الفلوس', EGP: 'جنيه', TASKS: 'التاسكات', TIME: 'الوقت', WATER: 'المية',
-  'GLASSES TODAY': 'كوبايات النهاردة', 'DUE TODAY': 'ميعادها النهاردة', 'Your Focus': 'التركيز', 'FOCUSED TODAY': 'تركيز النهاردة', 'TOTAL BALANCE': 'الرصيد كله',
+  'Your Focus': 'التركيز', 
   Resume: 'كمّل', 'YOUR FOCUS': 'التركيز', 'Reopens at Fajr': 'نرجع الفجر',
   'Include today from the Water page first': 'احسب النهاردة من صفحة المية الأول', 'REOPENS AT FAJR': 'نرجع الفجر', 'START FOCUS': 'ابدأ تركيز',
   'Annual fingerprint': 'بصمة السنة',
@@ -25,7 +25,6 @@ export const HOME = {
   Invited: 'معزوم', 'Signed in, no code yet': 'دخل ولسه مكتبش الكود', In: 'جوه',
   Offline: 'مش أونلاين', 'Online · {page}': 'أونلاين · {page}', 'Offline · seen {when}': 'مش أونلاين · آخر ظهور {when}',
   'Not focusing': 'مش بيركّز', 'On a break': 'في راحة', 'Focusing now': 'بيركّز دلوقتي',
-  EGYPT: 'مصر',
   // the Mac menu and small errors
   'Water closed until Fajr': 'المية مقفولة لحد الفجر', 'That is not an email address': 'الإيميل ده مش مظبوط', 'Google sent no sign-in.': 'جوجل مردّش. جرّب تاني.', 'e.g. {n}': 'مثلا {n}',
   'CHECKING…': 'بنتأكد…', AUTHENTICATE: 'أكّد هويتك',
@@ -65,4 +64,6 @@ export const HOME = {
   'REGISTER ON THIS DEVICE': 'سجّل على الجهاز ده', 'No passkey on this device? Get a code': 'مفيش بصمة على الجهاز ده؟ اطلب كود',
   'Open your trusted device (Mac), then click the button below. A 6-digit code will appear there.': 'افتح جهازك الموثوق (الماك) ودوس الزرار اللي تحت. هيظهر هناك كود من 6 أرقام.',
   'SEND CODE TO MY MAC': 'ابعت الكود على الماك', 'Enter the 6-digit code shown on your Mac.': 'اكتب الكود (6 أرقام) اللي ظاهر على الماك.', 'VERIFY CODE': 'أكّد الكود',
+  Sections: 'الأقسام',
+  PAGES: 'الصفحات',
 } as const;

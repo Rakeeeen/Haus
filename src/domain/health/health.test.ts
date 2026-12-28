@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entryOf, kcalFor, saveFood, searchFoods, eatenCounts } from '@/domain/health/foods';
-import { addEntries, copiedMeal, dayOf, kcalOf, mealTotals, mealAt, monthKeyOf, removeEntry, replaceEntry, resized, shiftDay, streakOf, todayKey } from '@/domain/health/log';
+import { addEntries, copiedMeal, dayOf, kcalOf, mealTotals, monthKeyOf, removeEntry, replaceEntry, resized, shiftDay, streakOf, todayKey } from '@/domain/health/log';
 import type { Food, MonthLog } from '@/domain/health/types';
 
 const rice: Food = { id: 'rice', name: 'الرز الأبيض', kcal100: 100 };
@@ -10,7 +10,7 @@ describe('foods', () => {
   it('counts calories by weight, or by the serving', () => {
     expect(kcalFor(rice, 150)).toBe(150);
     expect(kcalFor(bar, 2)).toBe(42);
-    expect(entryOf(bar, 1, 'snacks', 'e1')).toEqual({ id: 'e1', meal: 'snacks', name: 'Elit Chocolate', grams: null, servings: 1, kcal: 21 });
+    expect(entryOf(bar, 1, 'snacks', 'e1', new Date(2026, 11, 26, 9))).toEqual({ at: new Date(2026, 11, 26, 9).toISOString(), id: 'e1', meal: 'snacks', name: 'Elit Chocolate', grams: null, servings: 1, kcal: 21 });
   });
 
   it('keeps one food of a name, whatever the spelling marks', () => {
@@ -29,7 +29,7 @@ describe('a day', () => {
 
   it('adds up its meals, and loses what is removed', () => {
     expect(kcalOf(dayOf(month, '2026-12-26').items)).toBe(221);
-    expect(mealTotals(dayOf(month, '2026-12-26'))).toEqual({ breakfast: 0, lunch: 200, dinner: 0, snacks: 21 });
+    expect(mealTotals(dayOf(month, '2026-12-26'))).toEqual({ breakfast: 0, lunch: 200, dinner: 0, snacks: 21, suhoor: 0 });
     expect(dayOf(removeEntry(month, '2026-12-26', 'a'), '2026-12-26').items).toHaveLength(1);
   });
 
@@ -40,12 +40,10 @@ describe('a day', () => {
     expect(resized(entryOf(bar, 1, 'snacks', 'b'), 3)).toMatchObject({ servings: 3, kcal: 63 });
   });
 
-  it('starts adding on the meal of the hour', () => {
-    expect([8, 13, 17, 22, 2].map((hour) => mealAt(new Date(2026, 11, 26, hour)))).toEqual(['breakfast', 'lunch', 'snacks', 'dinner', 'dinner']);
-  });
 
   it('copies a meal under new ids', () => {
-    expect(copiedMeal(dayOf(month, '2026-12-26'), 'lunch', () => 'z')).toEqual([{ ...entryOf(rice, 200, 'lunch', 'a'), id: 'z' }]);
+    const then = new Date(2026, 11, 26, 9);
+    expect(copiedMeal(dayOf(month, '2026-12-26'), 'lunch', () => 'z', then)).toMatchObject([{ name: rice.name, grams: 200, meal: 'lunch', id: 'z', at: then.toISOString() }]);
   });
 
   it('rolls at four in the morning and is saved by the month', () => {

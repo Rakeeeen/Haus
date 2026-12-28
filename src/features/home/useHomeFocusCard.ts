@@ -15,7 +15,6 @@ export function useHomeFocusCard(focus: ReturnType<typeof useHomeFocus>, role: '
     running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode,
     overtimeSeconds: pomodoro.overtime, timeLeft: pomodoro.timeLeft, totalSecs: focus.totalSecs,
     focusMinutes: focus.minutes, focusHours: focus.hours, nightLocked, fridayLocked,
-    onResume: (e: React.MouseEvent) => { e.stopPropagation(); pomodoro.start(); },
     onStart: (e: React.MouseEvent) => { e.stopPropagation(); if (!fridayLocked) pomodoro.start(); },
   };
 }

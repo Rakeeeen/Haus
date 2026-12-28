@@ -1,4 +1,6 @@
+import { useCallback, useMemo } from 'react';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
+import { useHijriShift } from '@/data/useHijriShift';
 import { waterMarkerKey, type DayRole } from '@/domain/dayRules';
 import type { PrayerTimes } from '@/domain/devotion/prayer';
 import type { Fasting } from '@/domain/fasting';
@@ -6,8 +8,17 @@ import { addToDay, applyLateGlass } from '@/domain/water';
 import { dayTally, waterPhase } from '@/domain/waterDay';
 import { pushUndo, valueStep } from '@/lib/undoStack';
 
-/** What this person said about their fasting. */
-export const useFasting = () => useFirebaseSync<Fasting>('water_fasting', {});
+/** What this person said about their fasting, with Egypt's Hijri date for Ramadan to go by. */
+export function useFasting() {
+  const [said, setSaid, ready] = useFirebaseSync<Fasting>('water_fasting', {});
+  const hijriShift = useHijriShift();
+  const fasting = useMemo<Fasting>(() => ({ ...said, hijriShift }), [said, hijriShift]);
+  const change = useCallback((next: (was: Fasting) => Fasting) => setSaid((was) => {
+    const { hijriShift: _, ...kept } = next({ ...was, hijriShift });
+    return kept;
+  }), [setSaid, hijriShift]);
+  return [fasting, change, ready] as const;
+}
 
 /** The water day as every screen reads it: its count, where it stands, and a glass more or less. */
 export function useWaterTally(role: DayRole, times: PrayerTimes | undefined, now: Date) {

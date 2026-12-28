@@ -5,7 +5,8 @@
 Personal life-dashboard for Hamed — water, focus/Pomodoro and finance, with the day's
 rhythm taken from the real prayer times. Everything that can be set is in one window (your picture, or ⌘,). React + TypeScript + Vite + Firebase (Firestore + Auth), deployed
 to GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. `worker/` is a
-Cloudflare Worker for the Slack messages and the calendar blocks (`worker/README.md`); `mcp/` is Haus for Claude, read only,
+Cloudflare Worker for the Slack messages and the calendar blocks (`worker/README.md`); `mcp/` is Haus for Claude, read only
+but for his food and fasting (written through the Worker's `/food`, `worker/src/food.js`),
 and publishes `firestore.rules`. Neither is deployed by that workflow. A Mac app lives in `desktop/` (Tauri: the live site in a
 window with tabs, sign-in through the browser, native Touch ID —
 see "The Mac app" in docs/ARCHITECTURE.md; released by `desktop/scripts/release.sh`, not by the workflow; the installed app updates itself from that release). Only `lib/desktopShell.ts`
@@ -81,6 +82,11 @@ are in `docs/DESIGN-SPEC.md`.
 - `getLogicalDate()` (`domain/day.ts`) rolls the "day" at 04:00, not midnight —
   water and the daily snapshot use this. Focus sessions use `getPomoLogicalDate()`
   instead, which is the real calendar day (no rollback).
+- **The food day turns at Fajr, always** (`domain/health/foodDay.ts`); a fast changes only its meals (no lunch, suhoor), its
+  hours and its water, and moves nothing already written. Fasting tomorrow opens tomorrow for its suhoor. Sleep, steps and
+  weight stay on `getLogicalDate`. Each entry keeps `at` (when written), never shown.
+- **The advisor** (`domain/health/coach`) answers in figures and codes; its words are `features/health/components/coach/words.ts`.
+  A day's plan is worked out from the days before it, so yesterday's can be checked without storing anything.
 - `useFirebaseSync`'s `setValue` is `useCallback`-memoized on purpose — an
   earlier version recreated it every render, which made a consumer's `useEffect`
   re-run constantly and contributed to a Firestore client crash
@@ -104,11 +110,10 @@ are in `docs/DESIGN-SPEC.md`.
   the rest of that night (`data/useNightPass`, remembered on the device). Then it is the ordinary Start. What is focused in the night
   counts live on the slot of the day that closed (`domain/dayRules` `focusDayIndex` is `todayIdx` then), so it shows in Home and Today all night;
   at Fajr `DailyResetManager` moves it to that day's history and zeroes the slot (`closeFocusNight`, own marker). The session carries `night`
-  in its checkpoint so the Isha auto-save leaves it alone. A running focus session takes Home's big card at any hour.
+  in its checkpoint so the Isha auto-save leaves it alone. A running focus session takes Home's open card at any hour.
 - **WebKit (the Mac app) restyles everything inside a box on every frame in which an element and its direct child both change
-  style** (a height on one, a margin or transform on the other). That made Home's big card shrink in jerks (13 ms a frame,
-  40 moves a second on a 120 Hz screen; Chrome doesn't do it). So `BigCard` keeps a box that never changes between its
-  height and the card's moving edges, and a drawing that never changes square by square is one `<path>`
+  style** (a height on one, a margin or transform on the other): it once made Home's big card shrink in jerks (13 ms a frame,
+  40 moves a second on a 120 Hz screen; Chrome doesn't do it). A drawing that never changes square by square is one `<path>`
   (`ui/pixelStyle.squaresPath`), never an element per square. Judge motion by where the thing is on the screen, frame by
   frame: `requestAnimationFrame` read 110 a second while the screen showed 40.
 - A day is closed once and only forward, in a transaction (`data/valuesTransaction.ts`, `domain/dayCloseOut.ts`); so is the
@@ -135,12 +140,9 @@ are in `docs/DESIGN-SPEC.md`.
 - **Snow** (`ui/snow`, December to February only, on until turned off with the ❄ in Home's header, `lib/snowChoice.ts`):
   **Home only**, one canvas behind everything. Pixel flakes jump a grid cell at a time (never a smooth fall — Hamed wants it
   "like code"). It starts from the top and runs out; it is never switched on or off all at once. Gusts push all of it; the
-  pointer pushes only what is around it (`snowScene.stir`). A pile of the same dots builds up from the bottom **over the
-  content, never taller than half of today's date** (`data-snow-limit`; Hamed wants it low), reaching that after **3 hours**
-  (`snowPile.FILL_MS`). It lies in drifts, never a level line (Hamed wants waves): `snowPile.depthAt` shapes it, crests at
-  the limit, showing first in patches on them; while another page is open it stays and melts cell by cell (the deepest in 3 minutes, `MELT_MS`), so Home
-  is found with what is left, and it scatters where it is brushed. The reference is claude.ai's winter theme. None on
-  writing pages (`plain-paper`) or with reduced motion. Outside winter its code is not even fetched.
+  pointer pushes only what is around it (`snowScene.stir`). **Nothing piles up**: a flake that reaches the bottom is gone
+  (Hamed had the pile removed). The reference is claude.ai's winter theme. None on writing pages (`plain-paper`) or with
+  reduced motion. Outside winter its code is not even fetched.
 - **Full or light** (`lib/performanceMode.ts`, rule in `domain/performance.ts`): a weak device runs light by itself, or by
   choice in Settings → Look. Full must stay exactly as it was; anything that changes for a weak device goes behind
   `html[data-light]` / `useLight()`. See "Full or light" in docs/ARCHITECTURE.md.

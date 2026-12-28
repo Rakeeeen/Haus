@@ -168,6 +168,13 @@ count's climb (`ui/arabicNumerals.ts`, `ui/ArabicNumeral.tsx`). A counted thing 
 Mac or phone live). `main.tsx` applies it before the first render (so every route starts in it), and `setThemeChoice()`
 switches and saves; `ui/ThemeButton` is the one button that goes round the three.
 
+**Water reminders** (`domain/waterReminder.ts`, sent by `app/WaterNotices`) go by the day's pace, not the hour: the glasses
+are spread over the hours water can be drunk and he is asked only when behind; two glasses in an hour buy the next one, a
+glass just drunk and a focus session are waited out, and after three unanswered they come half as often.
+
+**Egypt's Hijri date** is the one Dar al-Ifta announces: `data/useHijriShift` asks the Worker's `GET /hijri` and keeps how
+many days it stands from the calculated calendar; the date on Home and Ramadan's rules both move by it.
+
 **Full or light.** `lib/performanceMode.ts` owns how hard Haus works on a device; the choice is Automatic, Full or Light
 (Settings → Look), kept on that device only. The rule is pure (`domain/performance.ts`): Automatic runs light where there is
 no graphics card to draw with, on an old Intel chip, on little memory and few cores, or where two timed looks
@@ -226,14 +233,14 @@ and comments), **sprints** and notes. Notion's git field is left out.
   reads in the direction of its first letter (`lineDirection.ts`; an empty line takes the page's) so Arabic and English can
   follow each other. Markdown is what is stored (the imported notes too); a
   change is saved 800ms after typing stops, and when the page or tab is left. `domain/work/notes.ts` has the list rules.
-- **Pages** (`/work/pages`, Hamed's only, a door on the Tasks page) are Notion's pages: a title, Markdown
+- **Pages** (`/work/pages`, Hamed's only, a section of its own on Home: the page opened last, `data/useLastPage`) are Notion's pages: a title, Markdown
   text (the same `NoteEditor`) and pages inside pages, as deep as wanted, with the way back walking up through them. A page
   inside a page is a block of the text ("/" → Page; `pageLinkNode.tsx`), written `[Title](haus-page:<id>)` on a line of its
   own and shown with the page's current title; one whose block was taken out is listed under the text, never lost.
   Pages and notes share one frame (`DocFrame` + `DocHead`): every screen's margins and way back, a silver title typed straight
   into, and a "…" menu (project, full width or a column in the middle — `wide` on the document — and delete). A page's icon
   is one of Phosphor's filled set, stored as `ph:<name>` (`domain/work/pageIcons.ts`, with the Arabic search words in
-  `constants/ar/iconWords.ts`); an older page's emoji is still shown. The set is `features/work/components/pageIcons.data.json`,
+  `constants/ar/iconWords.ts`); an older page's emoji is still shown. The set is `shared/work/pageIcons.data.json`,
   written by `node scripts/icons/page-icons.mjs` and fetched only when an icon is drawn (`pageIconSet.ts`).
   The blocks and marks Markdown has none of its own for are written as the HTML that means them
   (`features/work/components/editor/`, round trips tested in `markdown.test.ts`): a toggle or a heading that opens and closes
@@ -314,12 +321,24 @@ Every square-grid drawing (clocks, digits, the date tile, `ui/PixelCount` for "n
 (`ui/ArabicNumeral`), and a change turns over as one soft wipe from the top (`TurningNumber`). `PixelCount`'s `align` is the
 point that stays still while the number's width changes, so nothing jumps.
 
-Home is composed from small files: `useHomeWater`, `useHomeFocus`, `BigCardBody`, and `PhoneDock` on a phone.
+Home is composed from small files: `useHomeData` (with `useHomeWater`, `useHomeFocus`, …), `useHomeGreeting`, `HomeSections`,
+`StripStack` and `HomeCardBody`.
+
+**Home is strips on every screen** (`StripStack`): every section a strip, one open into its big card where it stands, sized
+from the window (`stripSizes.ts`). A wide screen has each card's drawing at the side (`SideRail`, fixed in the window's
+middle; the open card is scrolled level with it, the first to the page's top and the last to its foot; ↑ ↓ step through them,
+Enter opens the open one's page) and opens with the Time card grown down to the window's foot; a narrow one gives every card
+one height. A press answers at once; a second one soon after does the card's own thing (water logs a glass). A change of
+cards is one curve for both strips and the scroll, with no spring past the mark (`stripMotion.SWAP`, `followScroll`); where the page rests is `useRestingScroll`, the grown card `useGrownCard`, the double
+press `useDoublePress`; leaving a grown card by
+scrolling is `grownWheel.ts`, which tells the rest of a flick from a new push (`flick.ts`). A strip's face is exactly as tall
+as its strip at every frame (that is what keeps its words centred while it swells), and the open card's body is laid out at
+its final height and uncovered.
 Pages sit in `ui/PageFrame`.
 
 ## Health
 
-Hamed's alone (`/health`, a dock card, never a guest's). `domain/health/` holds the rules (tested): a day is the logical
+Hamed's alone (`/health`, one of Home's sections, never a guest's). `domain/health/` holds the rules (tested): a day is the logical
 one (04:00, as water), and its food is saved **a month to a value** (`dashboard/health_month_YYYY_MM`) beside
 `health_foods`, `health_settings` and `health_done` (the days closed with "done logging": only those will count when
 anything is worked out from the log). No rules change was needed, and Claude reads it all with `haus_records`.
@@ -339,9 +358,10 @@ every quarter hour, and only when a figure changed.
 Each organ is a drawn icon on its vessel's end, ringed with its share; a pulse band under the picture runs his rhythm (a
 drawing of his rate, not an ECG signal). Every part below opens with how he stands as a sentence (`PanelHead`), then one
 picture: sleep as the night picked over columns of the nights before, weeks as columns against a goal, weight with its axis. The
-words for what is unusual come from `domain/health/reading.ts`; what to do now and how he stands, a sentence each, from
-plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calendar's sleep block and exams).
+words for what is unusual come from `domain/health/reading.ts`; how he stands, the sentence under the heart's pointer,
+from plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calendar's sleep block and exams).
 
+- **The food day** turns at Fajr (`domain/health/foodDay.ts`), fasted or not; sleep and steps keep the 04:00 day.
 - **Goals** (calories, steps, sleep, weight) are written in Haus and changed where they are shown: Google's health API hands
   out none. His night for the sleep chart is from nine to the day's Fajr.
 - **InBody** (and a pharmacy machine's body report) is read from a photo on the device (`tesseract.js`, loaded when asked):
@@ -351,12 +371,10 @@ plain rules in `domain/health/advice.ts` (the hour, the day's figures, the calen
 - **Saved foods** can be put right or removed; what was already written keeps its calories. A **recipe** is a food with
   its ingredients (`domain/health/recipe.ts`); **the usual** of a meal is read off the last two months, nothing saved
   (`meals.ts`). Weighings and the waist (`health_waist`) are written in the Body part.
-- **The advisor** part is what takes days to tell, each a tested rule: recovery (resting rate and HRV against his own
-  month, `recovery.ts`, which also turns the day's sentence), the burn worked out from closed days and weighings
-  (`energy.ts`: ten closed days and two weighings at least three weeks apart, so one a month is enough) and the last seven days with one thing to change
-  (`week.ts`). A step goal grows or comes within reach only when he presses it (`stepGoal.ts`).
-  The heart's words and the sentence above come from the same facts, the calendar's among them (`context.ts`: exams
-  near, what he is on now) and a fast as the water day sees it.
+- **The advisor** part (`domain/health/coach`, tested rules, no model): the last seven days scored against his goals
+  (`report.ts`), at most three measurable things to do today and whether yesterday's were done (`plan.ts`, worked out from
+  the days before, nothing stored), and what short nights cost him (`patterns.ts`). With them: recovery (`recovery.ts`), the
+  burn from closed days and weighings (`energy.ts`) and a step goal that moves only when he presses it (`stepGoal.ts`).
 - **The motion is one frame loop** (`ui/useBeatClock`), not CSS animations: in the Mac app a CSS animation dropped to about
   30 frames a second (holes of 100 ms) whenever the page also drew for a scroll or a hover; the same movement made by script
   held 100–150 with none. It runs only while on screen. Nothing inside an SVG is moved, and the drops in the vessels are six
@@ -402,7 +420,8 @@ value: the owner's stay in `dashboard/{key}` (exactly as before, so the bots sti
 `users/{uid}/data/{key}`, with their localStorage keys prefixed. A guest sees Water, Focus and Time — no Finance (the route
 isn't even registered for them). Screens receive who is looking as a `viewer` prop (a feature never imports another).
 
-**Fingerprint for the owner, a code for a guest.** Touch ID is Hamed's alone. An invited guest signs in with Google and
+**Fingerprint for the owner, a code for a guest.** Touch ID is Hamed's alone. It holds while Haus is used and lapses after an hour of leaving it alone
+(`features/auth/useIdleLock`): judged at the next touch, not on a timer, so reminders keep coming until then. An invited guest signs in with Google and
 sees `GuestCodeGate`: it asks (`guest_requests/{uid}`), Hamed's screen (`GuestCodeBanner`, owner only) answers with a
 one-time 8-digit code in `guest_codes/{uid}` — a document only he can read — shown for five minutes, and he tells it to the
 guest. The guest types it; `firestore.rules` itself compares it to the stored code (a rule can read a document the
@@ -625,7 +644,7 @@ photo (`domain/googlePhoto.ts` asks for a sharp size). The screen's clock is `ui
 prayer times (`constants/greetings.ts`, pairs of English and Egyptian, none a question, the Arabic fitting any gender), drawn
 from a shuffle kept on the device (`domain/shuffleBag.ts`) and unchanged until the part of the day changes; and in the quarter
 hour before a prayer a countdown in three steps (15, 10, 5), where only the number rolls (`ui/RollingText.tsx`). **Parts**: `HomeHeader`,
-`Dock` (+ `dockCards.ts`, the data for its cards), `BigCard`, `FingerprintModal`; the card bodies stay in `components/`.
+`StripStack` (+ `sectionCards.ts`, what each section's strip shows), `FingerprintModal`; the card bodies stay in `components/`.
 - **Sideways rows with a mouse.** Scrollbars are hidden everywhere, so a row that scrolls sideways (the client cards, the
   timeline) uses `ui/useWheelToSide`: a plain wheel over it scrolls it sideways (`horizontalWheel.ts` decides, and lets the page
   scroll again once the row is at its end); a trackpad and Shift + wheel work as they always did.
@@ -693,12 +712,16 @@ folder named in the layer list. What already broke a rule when it arrived is in 
   one bucket or be split over several (`domain/finance/shares.ts`), logged as a line each. `data/useSmsInbox.ts` is the only reader. Test
   messages are made up: real ones carry names and account numbers. The page no longer shows the Shortcut's address and key
   (it was set up once; to set up another phone, read the key from `dashboard/sms_key` and post to `.../documents/sms_inbox`).
-- **The Focus page** (`features/focus/Pomodoro.tsx`) only holds the tabs. The timer tab is `FocusStage`: one card in three bands —
-  the task (`FocusTaskPicker`: the Tasks page's own list, filters and order, `shared/work/useHubTasks`, without the finished ones; finishing the task on the timer ends its session into the break,
-  once across devices: `data/useEndForTask`, watched by `app/FocusTaskWatcher`), the clock (`FocusFaces`, drawing
-  `ui/TimerFaces`: the pixel clock or the hourglass, shared with Home's card) under one status line, and a row of equal
-  buttons (`FocusControls`) — with today's sessions listed beside it (`FocusToday`, from `domain/focus/today.ts`). The chart tab is `FocusAnalysis`. The pixel faces live in `ui/`: `PixelDigits`, `PixelClock`
-  (the timer's clock), `PixelWallClock` (the Home clock, its emblems in `clockEmblems.ts`), sharing the geometry in `pixelClockFace.tsx`.
+- **The Focus page** (`features/focus/Pomodoro.tsx`) holds the tabs. The timer tab is `FocusStage`, one card: the state and
+  the controls (`FocusControls`, solid icons from `ui/controlIcons`) across its top, the clock (`FocusFaces`, drawing
+  `ui/TimerFaces`: the pixel clock or the hourglass, shared with Home's card), and at its foot the task and the length
+  (`FocusSetup`; the picker is the Tasks page's own list, `shared/work/useHubTasks`; finishing the task on the timer ends its
+  session into the break, once across devices: `data/useEndForTask`, watched by `app/FocusTaskWatcher`). Five minutes into a
+  running stretch the card reaches the window's foot and keeps only the clock, the rest showing under the pointer
+  (`domain/focus/stage.takesPage` takes the page, `keepsPage` keeps it until the timer is at rest).
+  The figures tab is today's sessions (`FocusToday`, from `domain/focus/today.ts`) over `FocusAnalysis`. The pixel faces live
+  in `ui/`: `PixelDigits`, `PixelClock` (the timer's clock), `PixelWallClock` (the Home clock, its emblems in
+  `clockEmblems.ts`), sharing the geometry in `pixelClockFace.tsx`.
 - **Finance's screens** are tested through `features/finance/Finance.test.tsx`, with `useFinance` replaced by plain state.
 ## Reads, and Firestore's free plan
 

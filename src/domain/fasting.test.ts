@@ -8,7 +8,15 @@ describe('fasting', () => {
     expect(isRamadan(day(2, 7))).toBe(false);
     expect(isRamadan(day(2, 8))).toBe(true);
     expect(isRamadan(day(3, 9))).toBe(false);
-    expect(nextRamadan(day(12, 24, 2026)).toDateString()).toBe(day(2, 8).toDateString());
+    expect(nextRamadan(0, day(12, 24, 2026)).toDateString()).toBe(day(2, 8).toDateString());
+  });
+
+  it('starts Ramadan when Egypt does, a day after or before the calculated calendar', () => {
+    expect(isRamadan(day(2, 8), -1)).toBe(false);
+    expect(isRamadan(day(2, 9), -1)).toBe(true);
+    expect(isRamadan(day(2, 7), 1)).toBe(true);
+    expect(fastsOn({ hijriShift: -1 }, day(2, 8))).toBe(false);
+    expect(nextRamadan(-1, day(12, 24, 2026)).toDateString()).toBe(day(2, 9).toDateString());
   });
 
   it('fasts Ramadan by itself until that is switched off', () => {

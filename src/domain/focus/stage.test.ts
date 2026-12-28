@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { focusStage, stageProgress, type StageInput } from '@/domain/focus/stage';
+import { focusStage, keepsPage, takesPage, type StageInput } from '@/domain/focus/stage';
 
 const idle: StageInput = { mode: 'focus', running: false, isOvertime: false, timeLeft: 1500, total: 1500, fridayLocked: false, nightLocked: false };
 const of = (over: Partial<StageInput>) => focusStage({ ...idle, ...over });
@@ -14,8 +14,27 @@ describe('the focus card', () => {
     expect([of({ nightLocked: true }), of({ fridayLocked: true, nightLocked: true })]).toEqual(['night', 'friday']);
     expect(of({ nightLocked: true, timeLeft: 900 })).toBe('paused');
   });
+});
 
-  it('measures how far through it is', () => {
-    expect([stageProgress({ ...idle }), stageProgress({ ...idle, timeLeft: 375 }), stageProgress({ ...idle, isOvertime: true, timeLeft: 0 })]).toEqual([0, 0.75, 1]);
+describe('the clock taking the page', () => {
+  const running = { mode: 'focus' as const, running: true, isOvertime: false, total: 1500 };
+  it('after five minutes of focus, and gives it back on a pause or a break', () => {
+    expect(takesPage({ ...running, timeLeft: 1201 })).toBe(false);
+    expect(takesPage({ ...running, timeLeft: 1200 })).toBe(true);
+    expect(takesPage({ ...running, timeLeft: 900, running: false })).toBe(false);
+    expect(takesPage({ ...running, timeLeft: 0, mode: 'break' })).toBe(false);
+    expect(takesPage({ ...running, timeLeft: 0, isOvertime: true })).toBe(true);
+  });
+});
+
+describe('keeping the page', () => {
+  it('holds it through a pause, the overtime and the break, until everything is at rest', () => {
+    for (const state of ['running', 'paused', 'overtime', 'break'] as const) expect(keepsPage(true, state, false)).toBe(true);
+    for (const state of ['ready', 'break-over', 'night', 'friday'] as const) expect(keepsPage(true, state, false)).toBe(false);
+  });
+
+  it('is not given to a session that never earned it', () => {
+    expect(keepsPage(false, 'break', false)).toBe(false);
+    expect(keepsPage(false, 'running', true)).toBe(true);
   });
 });

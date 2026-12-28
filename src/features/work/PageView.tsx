@@ -5,10 +5,11 @@ import { useWork } from '@/data/useWork';
 import type { CommentAuthor } from '@/data/usePageComments';
 import { ancestorsOf, childrenOf, descendantsOf, pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
-import { PageIcon } from '@/features/work/components/PageIcon';
+import { PageIcon } from '@/shared/work/PageIcon';
 import { DeletePageModal } from '@/features/work/components/DeletePageModal';
 import { docMenu } from '@/features/work/components/docMenu';
 import { useDocProjects } from '@/features/work/useDocProjects';
+import { useRememberPage } from '@/features/work/useRememberPage';
 import { useRemovePage } from '@/features/work/useRemovePage';
 import { DocFrame } from '@/features/work/components/DocFrame';
 import { DocHead } from '@/features/work/components/DocHead';
@@ -23,7 +24,7 @@ import { tr } from '@/lib/i18n';
 
 type Go = (to: string, replace?: boolean) => void;
 const mark = (icon: string) => (icon ? <PageIcon value={icon} size={14} /> : undefined);
-const CRUMBS = () => [{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Pages'), to: 'work/pages' }];
+const CRUMBS = () => [{ label: tr('Home'), to: 'home' }, { label: tr('Pages'), to: 'work/pages' }];
 
 /** A page, found by the address. Each page is its own `PageDoc` (keyed), so moving from a page to one inside it starts clean. */
 export const PageView: React.FC<{ navigate: Go; me: CommentAuthor }> = ({ navigate, me }) => {
@@ -53,6 +54,7 @@ const PageDoc: React.FC<{ page: Page; navigate: Go; me: CommentAuthor }> = ({ pa
   const [sharing, setSharing] = useState(false);
   const comments = useInlineComments(page.id, { me, canWrite: true, removesAll: true });
   const removeWithBlock = useRemovePage();
+  useRememberPage(page);
   const { ordered, markUsed } = useDocProjects(projects);
   const [title, setTitle] = useState(page.title);
   const [deleting, setDeleting] = useState(false);

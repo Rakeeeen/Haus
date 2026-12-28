@@ -26,10 +26,9 @@ export const PerformanceSection: React.FC = () => {
   const reason = useLightReason();
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-[12px] font-bold text-ink-mute">{tr('Performance')}</h3>
+      <h3 className="text-[12px] font-bold text-ink-mute">{tr('Performance')} ({tr('Light moves less')})</h3>
       <Segmented options={CHOICES} value={choice} onChange={setPerfChoice} />
       <p className="text-[14px] text-ink" role="status">{tr(SAYS[reason ?? 'full'])}</p>
-      <p className="text-[14px] text-ink-mute">{tr('Light moves less, with no snow or blur. This choice is for this device only.')}</p>
     </section>
   );
 };

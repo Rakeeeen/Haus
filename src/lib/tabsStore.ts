@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { freshTabs, validTabs, type Tabs } from '@/domain/tabs';
+import { closedAfter, freshTabs, reopenTab, validTabs, type ClosedTab, type Tabs } from '@/domain/tabs';
 
 const TABS_KEY = 'haus.tabs';
 const TITLES_KEY = 'haus.tabTitles';
+const CLOSED_KEY = 'haus.closedTabs';
 /** How many places' names are kept for tabs to show before their page has loaded. */
 const NAMES_KEPT = 80;
 
@@ -33,9 +34,29 @@ function publish(next: TabsState) {
   listeners.forEach((listener) => listener());
 }
 
+const closedTabs = (): ClosedTab[] => read(CLOSED_KEY, (v) => (Array.isArray(v) ? (v as ClosedTab[]) : null), []);
+
+function keepClosed(closed: ClosedTab[]): void {
+  try { localStorage.setItem(CLOSED_KEY, JSON.stringify(closed)); } catch { /* storage can be off */ }
+}
+
+/** Changes the tabs; whatever the change closes is remembered, to be brought back. */
 export function setTabs(change: (tabs: Tabs) => Tabs): void {
-  const tabs = change(tabsState().tabs);
-  if (tabs !== tabsState().tabs) publish({ ...tabsState(), tabs });
+  const before = tabsState().tabs;
+  const tabs = change(before);
+  if (tabs === before) return;
+  keepClosed(closedAfter(closedTabs(), before, tabs));
+  publish({ ...tabsState(), tabs });
+}
+
+/** Brings back the tab closed last; false when there is none. */
+export function reopenClosedTab(): boolean {
+  const closed = closedTabs();
+  const last = closed.pop();
+  if (!last) return false;
+  keepClosed(closed);
+  publish({ ...tabsState(), tabs: reopenTab(tabsState().tabs, last) });
+  return true;
 }
 
 export function nameTab(path: string, title: string): void {

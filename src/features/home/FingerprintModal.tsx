@@ -38,7 +38,7 @@ const MonthTile = React.memo(function MonthTile({ index, year, current, future, 
       initial={{ opacity: 0, scale: still ? 1 : 0.9 }}
       animate={{ opacity: future ? 0.35 : 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 300, damping: 26, delay: still ? 0 : TILES_AFTER + index * 0.03, opacity: { duration: 0.22, delay: still ? 0 : TILES_AFTER + index * 0.03 } }}
-      // This month is the one solid tile; months with days in them sit on silver, the rest are just an outline, like the dock's resting cards.
+      // This month is the one solid tile; months with days in them sit on silver, the rest are just an outline, like Home's closed strips.
       className={`flex flex-col items-center gap-2 p-3 max-sm:py-5 border rounded-box ${
         current ? 'bg-paper border-ink text-ink'
         : hasData ? 'bg-paper border-transparent text-ink'
@@ -88,7 +88,7 @@ export const FingerprintModal: React.FC<{
     >
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {months.map((days, i) => (
-          <MonthTile key={i} index={i} year={year} current={i === currentMonth} future={i > currentMonth} days={days} focusFull={focusFull} />
+          <MonthTile key={i} index={i} year={year} current={i === currentMonth} future={i > currentMonth} days={days} focusFull={focusFull} /> // audit-disable-line index-key — a month is its place in the year
         ))}
       </div>
     </AppModal>

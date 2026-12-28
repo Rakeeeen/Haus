@@ -26,7 +26,7 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
   const ssChars = [ss[0] ?? '0', ss[1] ?? '0'];
   // A face sized by its width (the running timer) would grow and shrink with its digits' widths every second. So it keeps
   // room for the widest digits and is pinned at its stars: the minutes end against them, the seconds start after them, and
-  // only the outer edges move. A face sized by its height (the dock's clock) is the same size whatever its width, and stays close.
+  // only the outer edges move. A face sized by its height (a strip's clock) is the same size whatever its width, and stays close.
   const steady = drawn && !height;
   const widest = widestNumeral(digitH);
   const mmWidth = mmChars.reduce((sum, ch) => sum + widthOf(ch), 0);

@@ -1,5 +1,5 @@
 /** Hamed's food log. A day is the logical one (it rolls at 04:00, as water does); a month of days is one saved value. */
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks', 'suhoor'] as const;
 export type Meal = (typeof MEALS)[number];
 
 /** One thing a home recipe is made of. */
@@ -28,6 +28,8 @@ export interface Entry {
   /** How many servings, for what isn't weighed. */
   servings?: number;
   kcal: number;
+  /** When it was written (ISO). Kept, never shown: for whoever reads the log to advise him. */
+  at?: string;
 }
 
 export interface DayLog {

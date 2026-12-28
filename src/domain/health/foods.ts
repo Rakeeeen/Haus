@@ -12,8 +12,8 @@ export const kcalFor = (food: Food, amount: number): number =>
 
 export const usualAmount = (food: Food): number => food.last ?? (byWeight(food) ? 100 : 1);
 
-export const entryOf = (food: Food, amount: number, meal: Meal, id: string): Entry =>
-  ({ id, meal, name: food.name, grams: byWeight(food) ? amount : null, ...(byWeight(food) ? {} : { servings: amount }), kcal: kcalFor(food, amount) });
+export const entryOf = (food: Food, amount: number, meal: Meal, id: string, now: Date = new Date()): Entry =>
+  ({ id, meal, name: food.name, grams: byWeight(food) ? amount : null, ...(byWeight(food) ? {} : { servings: amount }), kcal: kcalFor(food, amount), at: now.toISOString() });
 
 /** A food added or changed: one of each name, the newest first. */
 export const saveFood = (foods: readonly Food[], food: Food): Food[] =>

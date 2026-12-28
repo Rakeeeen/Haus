@@ -5,19 +5,19 @@ import type { Debt, Subscription } from '@/domain/finance/types';
 import { sectionLabel } from '@/features/finance/components/labels';
 import type { FinanceTab } from '@/features/finance/components/OverviewTab';
 import { IconChevronRight as ChevronRight } from '@/ui/icons';
+import { Pressable } from '@/ui/Pressable';
 import { tr, trStored } from '@/lib/i18n';
 
 /** A quiet summary in the side column that opens its tab. */
 const Glance: React.FC<{ title: string; to: FinanceTab; onOpen: (tab: FinanceTab) => void; children: React.ReactNode }> = ({ title, to, onOpen, children }) => (
-  <button type="button" onClick={() => onOpen(to)} className="w-full text-start cursor-pointer group block">
+  <Pressable onClick={() => onOpen(to)} className="w-full group block">
     <div className="flex items-center justify-between mb-4">
       <span className={sectionLabel}>{title}</span>
       <span className="text-ink-mute group-hover:text-ink transition-colors"><ChevronRight size={14} className="rtl:-scale-x-100" /></span>
     </div>
     {children}
-  </button>
+  </Pressable>
 );
-
 
 /** The overview's margin: what's coming up, and what you owe. */
 export const OverviewAside: React.FC<{
@@ -30,9 +30,9 @@ export const OverviewAside: React.FC<{
   const upNext = upcomingRenewals(subscriptions, new Date(), 3);
   const iOwe = debts.filter((d) => d.type === 'owed_by_me').sort((a, b) => b.amount - a.amount);
   return (
-    <>
+    <aside className="flex flex-col gap-12 min-w-0">
       {/* In the margin: what's coming up, and what you owe */}
-      <div className="order-4 lg:col-start-3 lg:row-start-1">
+      <div>
         <Glance title={tr('Up next')} to="subscriptions" onOpen={onOpenTab}>
           {upNext.length === 0 ? (
             <p className="font-mono-main text-xs text-ink-mute">{tr('No Payit yet.')}</p>
@@ -55,7 +55,7 @@ export const OverviewAside: React.FC<{
       </div>
 
       {iOwe.length > 0 && (
-        <div className="order-5 lg:col-start-3 lg:row-start-2">
+        <div>
           <Glance title={tr('I owe')} to="debts" onOpen={onOpenTab}>
             <ul className="space-y-5">
               {iOwe.slice(0, 3).map((debt) => (
@@ -71,6 +71,6 @@ export const OverviewAside: React.FC<{
           </Glance>
         </div>
       )}
-    </>
+    </aside>
   );
 };

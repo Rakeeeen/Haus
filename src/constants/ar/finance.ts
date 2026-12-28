@@ -4,7 +4,7 @@ export const MONEY = {
   "Tawarru'": 'الطوارئ', Future: 'المستقبل', Basmala: 'بسملة', Sadaqa: 'صدقة', CIB: 'CIB', 'Ahly Main': 'الأهلي الأساسي', 'Ahly Meeza': 'ميزة الأهلي', 'Banque Misr': 'بنك مصر',
   Payit: 'الاشتراكات', Thndr: 'ثاندر', Urgent: 'طوارئ',
   // undo
-  'Money move': 'اتحرّكت فلوس', Split: 'قسّم', 'Split|undo': 'اتقسم الدخل', 'Debt change': 'اتعدّل دين', 'Payit change': 'اتعدّل اشتراك', 'Gold change': 'اتعدّل الدهب', 'Thndr change': 'اتعدّل ثاندر',
+  'Money move': 'اتحرّكت فلوس','Debt change': 'اتعدّل دين', 'Payit change': 'اتعدّل اشتراك', 'Gold change': 'اتعدّل الدهب', 'Thndr change': 'اتعدّل ثاندر',
   'Dismissed a message': 'اتشالت رسالة', 'Removed a log': 'اتمسح سطر', Finances: 'الفلوس',
   // tabs
   Overview: 'نظرة عامة', SMS: 'الرسايل', Debts: 'الديون', Logs: 'السجل', PRIVATE: 'مخفي', VISIBLE: 'ظاهر',
@@ -34,7 +34,7 @@ export const MONEY = {
   'Enter an amount': 'اكتب مبلغ', 'More than the bank holds': 'أكتر من اللي في البنك', "The bank can't cover the fee": 'البنك مش هيكفي الرسوم',
   'More than the bucket holds': 'أكتر من اللي في المحفظة', "The bucket can't cover the fee": 'المحفظة مش هتكفي الرسوم',
   // overview
-  'Total in banks': 'اللي في البنوك', 'Money in / out': 'فلوس داخلة / خارجة', 'Split income': 'قسّم الدخل', Banks: 'البنوك', 'Move money in {bank}': 'حرّك فلوس في {bank}',
+  'Total in banks': 'اللي في البنوك', 'Money in / out': 'فلوس داخلة / خارجة',Banks: 'البنوك', 'Move money in {bank}': 'حرّك فلوس في {bank}',
   Buckets: 'المحافظ', Cash: 'كاش', Gold: 'دهب', 'Change Thndr': 'عدّل ثاندر',
   'The buckets hold more than the banks do': 'المحافظ فيها أكتر من البنوك', 'Sort out': 'ظبّطها', 'Up next': 'اللي جاي', 'No Payit yet.': 'لسه مفيش اشتراكات.', 'I owe': 'عليا', more: 'كمان',
   'Privacy on': 'الأرقام مخفية', 'Privacy off': 'الأرقام ظاهرة',
@@ -44,12 +44,12 @@ export const MONEY = {
   'Waiting for you · {n}': 'مستنياك · {n}', 'Bank messages': 'رسايل البنك', 'Nothing waiting.': 'مفيش حاجة مستنية.',
   'InstaPay received': 'تحويل إنستاباي جالك', Salary: 'المرتب', 'InstaPay sent': 'تحويل إنستاباي بعته', 'Card payment': 'دفع بالكارت',
   // split
-  'Split Income': 'قسّم الدخل', 'Take From Buckets': 'خد من المحافظ', 'Assign Money': 'وزّع الفلوس',
+'Take From Buckets': 'خد من المحافظ', 'Assign Money': 'وزّع الفلوس',
   'The buckets hold {amount} more than the banks — pick the buckets that money came out of.': 'المحافظ فيها {amount} زيادة عن البنوك — اختار الفلوس دي طلعت من أنهي محفظة.',
   'You have {amount} free (in banks, in no bucket). Move some of it into buckets.': 'عندك {amount} فاضيين (في البنك ومش في محفظة). وزّع منهم على المحافظ.',
-  'Over by': 'زيادة', 'Still to sort': 'لسه محتاج يتوزع', 'Stays free': 'هيفضل فاضي', 'Take out': 'خد', 'Amount received': 'المبلغ اللي جالك', 'Landed in': 'نزل في', 'Take from': 'خد من', 'Split across': 'وزّع على',
-  'Also clear the Urgent debt (': 'وسدّد دين الطوارئ كمان (', of: 'من',
-  'Enter the amount': 'اكتب المبلغ', 'Split is more than the income': 'التقسيم أكبر من الدخل', 'Enter amounts': 'اكتب المبالغ', 'More than your free money': 'أكتر من الفاضي معاك',
+  'Over by': 'زيادة', 'Still to sort': 'لسه محتاج يتوزع', 'Stays free': 'هيفضل فاضي', 'Take out': 'خد','Take from': 'خد من', 'Split across': 'وزّع على',
+of: 'من',
+  'Enter the amount': 'اكتب المبلغ','Enter amounts': 'اكتب المبالغ', 'More than your free money': 'أكتر من الفاضي معاك',
   'More than the shortfall': 'أكتر من العجز', 'More than the banks hold': 'أكتر من اللي في البنوك',
   // payit
   'Due today': 'ميعادها النهاردة', Monthly: 'شهري', Yearly: 'سنوي', 'Edit Payit': 'عدّل الاشتراك', 'Add Payit': 'ضيف اشتراك', 'e.g. Netflix, Spotify': 'مثلا: Netflix، Spotify',
@@ -63,4 +63,5 @@ export const MONEY = {
   reconcile: 'مطابقة', manual: 'يدوي', split: 'تقسيم', deposit: 'إيداع', withdraw: 'سحب', match: 'مطابقة',
   // thndr and forms
   'Thndr becomes {amount}': 'ثاندر هيبقى {amount}', 'Check the amount': 'راجع المبلغ', 'Now {amount} — part of the Future fund.': 'دلوقتي {amount} — جزء من محفظة المستقبل.', '(optional)': '(لو حبيت)',
+  'Assigned money': 'اتوزّعت فلوس',
 } as const;

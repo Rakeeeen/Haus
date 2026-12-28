@@ -7,11 +7,11 @@ const RESTING_BPM = 70;
 
 /** Home's health card: what is left of today's calories, and the heart as the Health page draws it. A guest has none. */
 export function useHomeHealth(isOwner: boolean, now: Date, glasses: number) {
-  const { health, watch, eaten, shares, advice } = useDayShares(now, glasses, isOwner);
+  const { health, watch, eaten, shares, tip } = useDayShares(now, glasses, isOwner);
   // Once a minute: the same array between, so the beat isn't restarted.
   const minute = Math.floor(now.getTime() / 60_000);
   const rates = useMemo(() => rhythmOf(watch, now)?.rates ?? [RESTING_BPM], [watch, minute]);
-  return { rates, tip: advice.state, fill: dayFill(shares), shares, left: health.budget - eaten };
+  return { rates, tip, fill: dayFill(shares), shares, left: health.budget - eaten };
 }
 
 export type HomeHealth = ReturnType<typeof useHomeHealth>;

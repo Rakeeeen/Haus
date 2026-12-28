@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ancestorsOf, blankPage, childrenOf, descendantsOf, findPages, isPage, normalizePage, pageTitle } from '@/domain/work/pages';
+import { ancestorsOf, blankPage, childrenOf, descendantsOf, findPages, isPage, normalizePage, openedSaid, pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
 
 const page = (id: string, parentId: string | null, createdAt = `2026-12-0${id.length}T00:00:00.000Z`): Page =>
@@ -64,5 +64,14 @@ describe('pages', () => {
     expect(findPages(all, '', '').map((q) => q.id)).toEqual(['c', 'b', 'a']);
     expect(findPages(all, '', 'x').map((q) => q.id)).toEqual(['b', 'a']);
     expect(findPages(all, 'read', '').map((q) => q.id)).toEqual(['c']);
+  });
+});
+
+describe('when a page was last opened', () => {
+  it('is said as today, yesterday, or the date', () => {
+    const now = new Date(2026, 11, 28, 9);
+    expect(openedSaid(new Date(2026, 11, 28, 1).toISOString(), now)).toBe('Today');
+    expect(openedSaid(new Date(2026, 11, 27, 23).toISOString(), now)).toBe('Yesterday');
+    expect(openedSaid(new Date(2026, 11, 20).toISOString(), now)).toBe('20 December');
   });
 });

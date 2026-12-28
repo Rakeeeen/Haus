@@ -7,7 +7,7 @@ import { useHubTasks } from '@/shared/work/useHubTasks';
 import { SelectMenu } from '@/ui/SelectMenu';
 import { tr } from '@/lib/i18n';
 
-/** Which task the session is on, under the clock and changeable at any time. Nothing where there is no work side. */
+/** Which task the session is on, changeable at any time. Nothing where there is no work side. */
 export const FocusTaskPicker: React.FC = () => {
   const { taskId, setTask } = usePomodoro();
   const work = useWorkOptional();
@@ -15,7 +15,7 @@ export const FocusTaskPicker: React.FC = () => {
   const { list } = useHubTasks(work?.tasks ?? [], work?.me ?? OWNER_KEY, work?.role === 'owner');
   if (!work) return null;
   return (
-    <div className="w-full max-w-[360px] text-start">
+    <div className="flex-1 min-w-48 text-start">
       <div className="min-w-0"><SelectMenu
         ariaLabel={tr('Task for this session')}
         value={taskId ?? ''}

@@ -1,12 +1,10 @@
-import type { Debt, FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
+import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
 import type { MoneyMove } from '@/domain/finance/moves';
 import { sumOf } from '@/domain/finance/insights';
 import { tr } from '@/lib/i18n';
 
 /** EGP assigned to each bucket. */
 export type Allocations = Partial<Record<string, number>>;
-/** Each bucket's share of an income, 0–100. */
-export type Percentages = Partial<Record<string, number>>;
 
 const keysOf = (a: Allocations) => Object.keys(a);
 
@@ -19,64 +17,16 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  */
 export const freeMoneyOf = (banks: FinanceBanks, buckets: FinanceBuckets) => cents(sumOf(banks) - sumOf(buckets));
 
-export const allocationTotal = (a: Allocations) => cents(keysOf(a).reduce((s, k) => s + (a[k] || 0), 0));
+const allocationTotal = (a: Allocations) => cents(keysOf(a).reduce((s, k) => s + (a[k] || 0), 0));
 
 /** What's left of `amount` once `allocations` are taken out (negative when over-allocated). */
 export const remainderOf = (amount: number, allocations: Allocations) => cents(amount - allocationTotal(allocations));
-
-/**
- * Turns remembered percentages into whole-pound amounts for `amount`, for the buckets there are now (`ids`, in their order).
- * Never hands out more than there is; whatever is left stays unassigned.
- */
-export function suggestAllocations(amount: number, percents: Percentages, ids: readonly string[]): Allocations {
-  const out: Allocations = {};
-  let left = Math.max(0, Math.floor(amount));
-  for (const key of ids) {
-    const pct = percents[key] || 0;
-    if (pct <= 0) continue;
-    const share = Math.min(left, Math.floor((amount * pct) / 100));
-    if (share <= 0) continue;
-    out[key] = share;
-    left -= share;
-  }
-  return out;
-}
-
-/** The percentages an allocation amounts to, to one decimal — what gets remembered for next time. */
-export function toPercentages(allocations: Allocations, amount: number): Percentages {
-  const out: Percentages = {};
-  if (amount <= 0) return out;
-  for (const key of keysOf(allocations)) {
-    const value = allocations[key] || 0;
-    if (value > 0) out[key] = Math.round((value / amount) * 1000) / 10;
-  }
-  return out;
-}
-
-export interface Income { bank: keyof FinanceBanks; amount: number; allocations: Allocations }
-
-/** An income arriving in a bank and being split across buckets; the rest stays free. */
-export function applyIncome(banks: FinanceBanks, buckets: FinanceBuckets, income: Income) {
-  const nextBuckets = { ...buckets };
-  for (const key of keysOf(income.allocations)) nextBuckets[key] = cents((buckets[key] || 0) + (income.allocations[key] || 0));
-  return {
-    banks: { ...banks, [income.bank]: cents((banks[income.bank] || 0) + income.amount) },
-    buckets: nextBuckets,
-  };
-}
 
 /** Bucket-only change: +1 moves free money into buckets, −1 takes money out of them (the bank already lost it). */
 export function applyAssignment(buckets: FinanceBuckets, allocations: Allocations, direction: 1 | -1): FinanceBuckets {
   const next = { ...buckets };
   for (const key of keysOf(allocations)) next[key] = cents((buckets[key] || 0) + direction * (allocations[key] || 0));
   return next;
-}
-
-/** Why an income split can't be saved, or null. */
-export function incomeError(income: Income): string | null {
-  if (!Number.isFinite(income.amount) || income.amount <= 0) return tr('Enter the amount');
-  if (allocationTotal(income.allocations) > income.amount) return tr('Split is more than the income');
-  return null;
 }
 
 /** Why an assignment can't be saved, or null. `free` decides the direction: positive moves free money into buckets, negative takes it back out. */
@@ -89,26 +39,6 @@ export function assignmentError(buckets: FinanceBuckets, free: number, allocatio
   }
   return null;
 }
-
-/** Pays the "Urgent" debt (what you took from Tawarru') back first-in-first-out; returns what was actually repaid. */
-export function repayUrgent(debts: Debt[], amount: number): { debts: Debt[]; repaid: number } {
-  let left = amount;
-  const next: Debt[] = [];
-  for (const debt of debts) {
-    if (left > 0 && debt.type === 'owed_by_me' && debt.personName === 'Urgent') {
-      const pay = Math.min(left, debt.amount);
-      left = cents(left - pay);
-      const remaining = cents(debt.amount - pay);
-      if (remaining > 0) next.push({ ...debt, amount: remaining });
-    } else {
-      next.push(debt);
-    }
-  }
-  return { debts: next, repaid: cents(amount - left) };
-}
-
-export const urgentDebtTotal = (debts: Debt[]) =>
-  debts.filter((d) => d.type === 'owed_by_me' && d.personName === 'Urgent').reduce((s, d) => s + d.amount, 0);
 
 /** The movement that makes a bank's balance equal what the bank itself says; null when they already match. */
 export function matchMove(banks: FinanceBanks, bank: keyof FinanceBanks, actual: number): MoneyMove | null {

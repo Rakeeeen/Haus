@@ -37,8 +37,7 @@ export const SHARED = {
   'A test notification': 'إشعار تجربة', 'This is how it arrives.': 'كده الإشعارات هتوصلك.',
   'When a session or a break ends.': 'لما جلسة أو راحة تخلص.', 'Every hour, until the day’s glasses are done.': 'كل ساعة، لحد ما كوبايات اليوم تكمل.',
   // fasting, under Water
-  'Fasting today': 'صيام النهاردة', Ramadan: 'صيام رمضان',
-  'No water or reminders from Fajr to Maghrib; both run from Maghrib to Fajr.': 'من الفجر للمغرب لا مية ولا تذكير، ومن المغرب للفجر الاتنين شغالين.',
+  'Fasting today': 'صايم النهاردة', Ramadan: 'صيام رمضان',
   'Off: Ramadan passes like any other month.': 'مقفول: رمضان هيعدّي زي أي شهر.', 'It is Ramadan: water opens from Maghrib to Fajr.': 'رمضان شغال: المية مفتوحة من المغرب للفجر.',
   'Fasting. Water opens at Maghrib': 'صيام، والمية تفتح مع المغرب',
   'A new task for you, or one that is late.': 'تاسك جديدة ليك، أو واحدة اتأخرت.', 'Money in or out, from the bank’s messages.': 'فلوس دخلت أو خرجت، من رسايل البنك.',
@@ -61,9 +60,9 @@ export const SHARED = {
   'Running light: this device’s graphics chip is an old one.': 'شغال خفيف عشان كارت الشاشة هنا قديم.',
   'Running light: this device has little to spare.': 'شغال خفيف عشان إمكانيات الجهاز على قدّها.',
   'Running light: Haus was slow here.': 'شغال خفيف عشان هاوس كان بيتقل هنا.',
-  'Light moves less, with no snow or blur. This choice is for this device only.': 'الخفيف حركته أقل، من غير تلج ولا تغبيش. والاختيار ده للجهاز ده بس.',
+  'Light moves less': 'الخفيف حركته أقل',
   'Pause for guests': 'وقّف هاوس للضيوف', 'They see a resting page until you switch it off.': 'هيشوفوا صفحة راحة لحد ما تقفله.',
   'Haus in its own window, with tabs.': 'هاوس في شباك لوحده، وبتابات.', 'Get it': 'نزّله',
   'Haus in the browser': 'هاوس في المتصفح', 'Add it to your home screen from the browser’s share menu.': 'ضيفه للشاشة الرئيسية من قايمة المشاركة في المتصفح.',
-  'Go to a tab': 'روح لتاب',
+  'Go to a tab': 'روح لتاب', 'Reopen closed tab': 'رجّع التاب المقفول',
 } as const;

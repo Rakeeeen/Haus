@@ -1,6 +1,6 @@
 import { isLight } from '@/lib/performanceMode';
 import React from 'react';
-import { ARROW_ICON, CHEER_ICON, FINANCE_ICON, FOCUS_ICON, TASKS_ICON, HEALTH_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
+import { CHEER_ICON, FINANCE_ICON, FOCUS_ICON, PAGE_ICON, TASKS_ICON, HEALTH_ICON, TIME_ICON } from '@/ui/sketchIcons.data';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import type { Layers } from '@/ui/sketchIcons.data';
 import { ICON_STROKE_LINEJOIN } from '@/ui/icons';
@@ -12,21 +12,13 @@ import { monthRings } from '@/domain/fingerprint';
  * No app state — just props in, SVG out.
  */
 
-// Priority indicator — a hand-drawn arrow pointing at the card that matters now, with the
-// same line boil as the section icons.
-export const SidebarActiveVector: React.FC = () => (
-  <SketchSvg size={22} className="text-ink-soft">
-    <Boil frames={ARROW_ICON.frames} />
-  </SketchSvg>
-);
-
 // ─── Section icons ──────────────────────────────────────────────────────────
 // Hand-drawn, like the illustrations (see scripts/illustrations): a thick ink line over a flat
 // paper shape set a little off it. Each is drawn three times, slightly differently, and the
 // three are flicked through four times a second, the "line boil" of a hand-drawn animation.
 // Whatever the old dotted icon showed is still shown: the
 // stopwatch hand turns while a session runs, the clock tells the time.
-// size=20 → small card   size=36 → big card corner
+// size=30 → strip   size=36 → card corner
 
 /** A still drawing with one part moving over it, on a layer of its own (only that layer is moved, nothing is redrawn). */
 const Layered: React.FC<{ size: number | string; still: readonly Layers[]; moving: readonly Layers[]; paused?: boolean; className?: string; style?: React.CSSProperties }> = ({ size, still, moving, paused, className = '', style }) => (
@@ -53,6 +45,13 @@ export const FinanceVector: React.FC<{ size?: number | string }> = ({ size = 20 
 export const TasksVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => (
   <SketchSvg size={size}>
     <Boil frames={TASKS_ICON.frames} />
+  </SketchSvg>
+);
+
+// PAGES — a written sheet.
+export const PagesVector: React.FC<{ size?: number | string }> = ({ size = 20 }) => (
+  <SketchSvg size={size}>
+    <Boil frames={PAGE_ICON.frames} />
   </SketchSvg>
 );
 

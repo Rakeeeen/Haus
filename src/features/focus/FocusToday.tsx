@@ -34,7 +34,7 @@ export const FocusToday: React.FC = () => {
   const minutes = today.reduce((sum, s) => sum + s.duration, 0);
 
   return (
-    <aside className="card !p-0 min-w-0 flex flex-col lg:self-start">
+    <aside className="card !p-0 min-w-0 flex flex-col">
       <header className="flex items-baseline justify-between gap-4 px-6 py-4">
         <h2 className="font-sans-main text-[20px] leading-8 font-black text-ink">{tr('Today')}</h2>
         {rows.length > 1 && <p className="font-mono-main text-[14px] leading-6 text-ink-mute">{durationLabel(minutes)} · {said(today.length)}</p>}
@@ -42,7 +42,7 @@ export const FocusToday: React.FC = () => {
       {rows.length === 0 ? (
         <p className="border-t border-ink/10 p-6 text-start text-[14px] leading-6 text-ink-faint">{tr('Your sessions show here as you finish them.')}</p>
       ) : (
-        <ul className="min-h-0 border-t border-ink/10 divide-y divide-ink/10 lg:max-h-[440px] overflow-y-auto">
+        <ul className="border-t border-ink/10 divide-y divide-ink/10">
           {rows.map((row) => (
             <TodayRow key={row.taskId ?? ''} row={row} title={work?.tasks.find((t) => t.id === row.taskId)?.title || tr('No task')} />
           ))}

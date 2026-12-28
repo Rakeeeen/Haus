@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { eatenCounts, plainName, searchFoods } from '@/domain/health/foods';
-import { MEALS, type Food, type Meal, type MonthLog } from '@/domain/health/types';
+import type { Food, Meal, MonthLog } from '@/domain/health/types';
 import { FoodRow } from '@/features/health/components/panels/FoodRow';
 import { FoodForm } from '@/features/health/components/panels/FoodForm';
 import { mealName } from '@/features/health/mealName';
@@ -14,10 +14,10 @@ const SHOWN = 9;
 
 /** Adding food: which meal, find it, and in. His foods lie side by side where there is room; one follows another. */
 export const AddPanel: React.FC<{
-  meal: Meal; onMeal: (meal: Meal) => void; foods: Food[]; months: MonthLog[]; newId: () => string;
+  meals: Meal[]; meal: Meal; onMeal: (meal: Meal) => void; foods: Food[]; months: MonthLog[]; newId: () => string;
   onAdd: (food: Food, amount: number, meal: Meal) => void; onSaveFood: (food: Food) => void; onRemoveFood: (food: Food) => void;
   search?: React.Ref<HTMLInputElement>; inSheet?: boolean;
-}> = ({ meal, onMeal, foods, months, newId, onAdd, onSaveFood, onRemoveFood, search, inSheet = false }) => {
+}> = ({ meals, meal, onMeal, foods, months, newId, onAdd, onSaveFood, onRemoveFood, search, inSheet = false }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   // The form open over the list: for a food not yet his ('new'), or for one being put right.
@@ -47,7 +47,7 @@ export const AddPanel: React.FC<{
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <div className="md:w-[360px] shrink-0"><Segmented options={MEALS.map((value) => ({ value, label: mealName(value) }))} value={meal} onChange={onMeal} /></div>
+        <div className="md:w-[360px] shrink-0"><Segmented options={meals.map((value) => ({ value, label: mealName(value) }))} value={meal} onChange={onMeal} /></div>
         <div className="flex-1 min-w-0">
           <TextInput ref={search} font="sans" dir="auto" value={query} onChange={(e) => { setQuery(e.target.value); setOpen(null); }}
             placeholder={tr('Search your foods')} aria-label={tr('Search your foods')}

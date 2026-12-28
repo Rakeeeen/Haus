@@ -64,7 +64,6 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
         <Button tone="outline" size="sm" onClick={() => navigate('work/projects')}>{tr('Projects')}<span className="text-ink-mute">{projects.length}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/tasks')}>{tr('All tasks')}<span className="text-ink-mute">{open} {tr('open')}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/sprints')}>{tr('Sprints')}</Button>
-        {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/pages')}>{tr('Pages')}</Button>}
         <Button tone="outline" size="sm" onClick={() => navigate('work/notes')}>{tr('Notes')}</Button>
         {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/activity')}>{tr('Logs')}</Button>}
       </div>

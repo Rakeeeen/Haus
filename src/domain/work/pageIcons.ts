@@ -1,7 +1,7 @@
 import { ICON_WORDS_AR } from '@/constants/ar/iconWords';
 
 /**
- * A page's drawn icon is stored as "ph:<name>" (a Phosphor icon, features/work/components/pageIcons.data.json). What isn't written that way is an
+ * A page's drawn icon is stored as "ph:<name>" (a Phosphor icon, shared/work/pageIcons.data.json). What isn't written that way is an
  * older page's emoji, shown as it is.
  */
 const PREFIX = 'ph:';

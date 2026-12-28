@@ -39,16 +39,13 @@ export const Health: React.FC<{ navigate: (to: string) => void }> = ({ navigate 
     <PageFrame>
       <PageHeader crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Health') }]} title={tr('Health')} navigate={navigate} className="max-w-page mb-2" />
       <div className="w-full max-w-page mx-auto flex flex-col gap-6">
-        <p className="text-[18px] sm:text-[20px]">
-          {tr('Your day is {n}% there.', { n: body.percent })} <strong>{body.advice.action}</strong>
-        </p>
-        <div className="flex flex-col gap-2">
-          <HeartStage tip={body.advice.state} rates={body.rates} shares={body.shares} readings={body.readings} chosen={part} onChoose={choose} />
+        <div className="flex flex-col gap-2 md:min-h-[calc(100dvh-230px)]">
+          <HeartStage tip={body.tip} rates={body.rates} shares={body.shares} readings={body.readings} chosen={part} onChoose={choose} />
           <PulseBand watch={body.watch} rhythm={body.rhythm} />
         </div>
         <div ref={below} className="scroll-mt-6 min-h-[70vh] flex flex-col gap-8 pt-6">
           <Tabs layoutId="healthTab" ruled className="max-[380px]:gap-4" value={part} onChange={setPart} options={PARTS} />
-          {part === 'food' && <FoodPanel today={body.today} />}
+          {part === 'food' && <FoodPanel food={body.food} />}
           {part === 'sleep' && <SleepPanel watch={body.watch} today={body.today} />}
           {part === 'move' && <MovePanel watch={body.watch} today={body.today} />}
           {part === 'water' && <WaterPanel today={body.today} onOpen={() => navigate('water')} />}

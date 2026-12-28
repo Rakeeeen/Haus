@@ -37,15 +37,12 @@ def finance_note(h):
 
 
 def time(h):
-    """An alarm clock: two bells and two feet, never taken for the stopwatch."""
-    h.disc(500, 545, 268)
-    h.disc(500, 545, 200, lit=True)
-    h.circle(500, 545, 320)
-    h.stroke([(150, 300), (158, 180), (250, 112), (372, 142), (150, 300)])
-    h.stroke([(850, 300), (842, 180), (750, 112), (628, 142), (850, 300)])
-    h.line((300, 800), (222, 912))
-    h.line((700, 800), (780, 912))
-    h.line((470, 130), (532, 128))
+    """A round wall clock with its four quarters marked: no bells or button, so it is neither an alarm nor the stopwatch."""
+    h.disc(500, 545, 372)
+    h.disc(500, 545, 290, lit=True)
+    h.circle(500, 545, 418)
+    for a, b in (((500, 262), (500, 312)), ((500, 778), (500, 828)), ((217, 545), (267, 545)), ((733, 545), (783, 545))):
+        h.line(a, b)
 
 
 def time_hour(h):

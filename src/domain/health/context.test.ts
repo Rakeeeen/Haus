@@ -9,11 +9,11 @@ const blocks = [
 ];
 
 describe('what the calendar says around now', () => {
-  it('finds the exam ahead and what he is on, his sleep block aside', () => {
-    expect(dayContext(blocks, new Date('2026-03-02T22:00:00'))).toEqual({ exam: '2026-03-03T11:00:00', examDays: true, doing: 'مذاكرة' });
+  it('finds the exam ahead', () => {
+    expect(dayContext(blocks, new Date('2026-03-02T22:00:00'))).toEqual({ exam: '2026-03-03T11:00:00', examDays: true, coming: { name: 'محاسبة', days: 1 }, studyUntil: 23 });
   });
   it('keeps exam days for a day after one, and no longer', () => {
-    expect(dayContext(blocks, new Date('2026-03-04T10:00:00'))).toMatchObject({ exam: undefined, examDays: true });
+    expect(dayContext(blocks, new Date('2026-03-04T10:00:00'))).toMatchObject({ exam: undefined, examDays: true, coming: undefined });
     expect(dayContext(blocks, new Date('2026-03-05T10:00:00'))).toMatchObject({ examDays: false });
   });
 });

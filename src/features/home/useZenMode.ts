@@ -1,28 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CardId } from '@/features/home/useCardSelection';
 
-/** An undisturbed focus session (or the idle Time card) runs this long before the big card grows to fill the dock's space. */
+/** An undisturbed focus session (or the idle Time card) runs this long before the open card grows to the window's foot. */
 const ZEN_FIRST_MS = 5 * 60_000;
 /** After you wave it off by hovering in from the left edge, it comes back after this. */
 const ZEN_RESUME_MS = 3 * 60_000;
-/** The edge strip that brings the dock back only starts listening this long after zen engages (see `zenEdgeArmed`). */
-const EDGE_ARM_DELAY_MS = 600;
 
-// Remembered across visits: a Home left grown (for another page or tab) is found grown, not shrunk for having been left.
-let leftGrown = false;
+// Home opens grown on a wide screen, and is then found as it was left: a card grown before another page or tab is grown
+// still, not shrunk for having been left.
+let leftGrown: boolean | null = null;
+const opensGrown = (): boolean => window.matchMedia?.('(min-width: 1024px)')?.matches ?? false;
 
 /**
- * ZEN MODE — once a focus session has run undisturbed past the threshold, or the Time card has sat there as the idle view that
- * long, the big card takes over the column: the dock collapses to nothing, the date fades, and the stage grows into the freed
- * height. Hovering in from the left edge drops it back instantly; if the same condition still holds and nothing is touched, it
- * re-expands after `ZEN_RESUME_MS`. The clock follows what is on screen: switching to Water or Finance resets it even if a
- * session runs in the background, since zen is a take-over for whichever card you are looking at, not a timer for the session.
+ * ZEN MODE — once a focus session has run undisturbed past the threshold, or the Time card has sat there as the idle view
+ * that long, the open card reaches down to the window's foot. Scrolling down, the side or the arrows bring it back; if the
+ * same still holds and nothing is touched, it grows again after `ZEN_RESUME_MS`. The clock follows what is on screen: turning
+ * to Water or Finance resets it even if a session runs behind, since zen is for the card being looked at.
  */
-export function useZenMode(opts: { displayedCardId: CardId; focusActive: boolean; now: Date }) {
-  const { displayedCardId, focusActive, now } = opts;
-  const [zenMode, setZenMode] = useState(() => leftGrown);
+export function useZenMode(opts: { cardId: CardId; focusActive: boolean; now: Date }) {
+  const { cardId, focusActive, now } = opts;
+  const [zenMode, setZenMode] = useState(() => leftGrown ?? opensGrown());
   useEffect(() => { leftGrown = zenMode; }, [zenMode]);
-  const zenEligible = displayedCardId === 'pomodoro' ? focusActive : displayedCardId === 'time';
+  const zenEligible = cardId === 'pomodoro' ? focusActive : cardId === 'time';
   const zenSinceRef = useRef<number | null>(null);
   const zenIsFirstRef = useRef(true);
 
@@ -52,17 +51,7 @@ export function useZenMode(opts: { displayedCardId: CardId; focusActive: boolean
     zenIsFirstRef.current = false;
   };
 
-  const zenActive = zenMode && (displayedCardId === 'pomodoro' || displayedCardId === 'time');
+  const zenActive = zenMode && (cardId === 'pomodoro' || cardId === 'time');
 
-  // The invisible edge strip that reveals the dock on hover only starts listening a moment after zen engages. Without that,
-  // a mouse resting where the dock used to be sits on the strip the instant the card expands under it, exits zen, restarts the
-  // timer, re-triggers zen, and repeats — the card would flicker instead of settling.
-  const [zenEdgeArmed, setZenEdgeArmed] = useState(false);
-  useEffect(() => {
-    if (!zenActive) { setZenEdgeArmed(false); return; }
-    const t = setTimeout(() => setZenEdgeArmed(true), EDGE_ARM_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [zenActive]);
-
-  return { zenActive, zenEdgeArmed, exitZen };
+  return { zenActive, exitZen };
 }

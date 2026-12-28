@@ -1,5 +1,6 @@
 import type { Page } from '@/domain/work/types';
 import { tr } from '@/lib/i18n';
+import { locale } from '@/lib/lang';
 
 /** What marks a document of the notes' collection as a page. */
 export const PAGE_KIND = 'page';
@@ -9,6 +10,14 @@ export const isPage = (raw: object): boolean => (raw as { kind?: unknown }).kind
 
 /** A page's title, or what to call it while it has none. */
 export const pageTitle = (page: Pick<Page, 'title'>): string => page.title.trim() || tr('Untitled');
+
+/** When a page was last opened, as Home says it: today, yesterday, or the date. */
+export function openedSaid(at: string, now: Date = new Date()): string {
+  const day = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const ago = Math.round((day(now) - day(new Date(at))) / 86_400_000);
+  if (ago <= 0) return tr('Today');
+  return ago === 1 ? tr('Yesterday') : new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+}
 
 /** Fills what a page may lack, so the rest of the app can count on every field. */
 export function normalizePage(raw: Partial<Page> & { id: string }): Page {

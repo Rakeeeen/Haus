@@ -19,12 +19,14 @@ let audio: AudioContext | null = null;
 const decoded = new Map<string, Promise<AudioBuffer>>();
 let rest: number | undefined;
 
+const make = (): AudioContext => (audio ??= new AudioContext({ latencyHint: 'interactive' }));
+
 function open(): AudioContext {
-  audio ??= new AudioContext({ latencyHint: 'interactive' });
-  if (audio.state !== 'running') void audio.resume().catch(() => { /* not allowed yet */ });
+  const context = make();
+  if (context.state !== 'running') void context.resume().catch(() => { /* not allowed yet */ });
   window.clearTimeout(rest);
   rest = window.setTimeout(() => void audio?.suspend().catch(() => { /* already closed to us */ }), AWAKE_MS);
-  return audio;
+  return context;
 }
 
 function load(context: AudioContext, url: string): Promise<AudioBuffer> {
@@ -56,6 +58,18 @@ function play(url: string): void {
     }).catch(() => { /* unavailable */ });
   } catch { /* no audio */ }
 }
+
+/**
+ * Making the audio takes some machines a fifth of a second, which the first press on the page paid for with a stutter. So
+ * it is made ahead, asleep, while the page is idle; a press then only wakes it.
+ */
+function makeAhead(): void {
+  try {
+    void make().suspend().catch(() => { /* already asleep */ });
+  } catch { /* no audio */ }
+}
+if (window.requestIdleCallback) window.requestIdleCallback(makeAhead, { timeout: 5000 });
+else window.setTimeout(makeAhead, 2000);
 
 /** The first press or key opens the audio and readies both sounds, before either is needed; once is enough. */
 const WARMING = ['pointerdown', 'click', 'keydown'] as const;

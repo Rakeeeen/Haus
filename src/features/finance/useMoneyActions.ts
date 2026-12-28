@@ -2,21 +2,21 @@ import { smsKey } from '@/domain/finance/bankSms';
 import { upsertById } from '@/domain/finance/collections';
 import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
 import { logParts } from '@/domain/finance/shares';
-import { applyAssignment, applyIncome, remainderOf, repayUrgent, toPercentages, type BucketMatch } from '@/domain/finance/split';
-import { TAWARRU, bucketName, removeBucket } from '@/domain/finance/buckets';
+import { applyAssignment, type BucketMatch } from '@/domain/finance/split';
+import { bucketName, removeBucket } from '@/domain/finance/buckets';
 import type { Debt, PendingSms } from '@/domain/finance/types';
 import type { useFinance } from '@/features/finance/useFinance';
 import type { useSmsInbox } from '@/data/useSmsInbox';
 import { BANK_LABELS } from '@/features/finance/components/visuals';
-import type { SplitResult } from '@/features/finance/components/SplitModal';
+import type { AssignResult } from '@/features/finance/components/AssignModal';
 
 /**
- * What the Finance page does to the money: a move in or out of a bank, a split income, an assignment, Thndr's reading, a debt,
+ * What the Finance page does to the money: a move in or out of a bank, an assignment, Thndr's reading, a debt,
  * a bucket removed. Each writes the parts it touches and logs itself; the page wraps them for ⌘Z.
  */
 export function useMoneyActions(finance: ReturnType<typeof useFinance>, inbox: ReturnType<typeof useSmsInbox>) {
   const {
-    banks, buckets, setBuckets, bucketList, setBucketList, setSplitTemplate, setThndr, debts, setDebts,
+    banks, buckets, setBuckets, bucketList, setBucketList, setThndr, debts, setDebts,
     updateBankBalance, updateBucketBalance, addLog,
   } = finance;
 
@@ -74,7 +74,7 @@ export function useMoneyActions(finance: ReturnType<typeof useFinance>, inbox: R
     setThndr((prev) => [...(prev || []), { id: crypto.randomUUID(), value, timestamp: new Date().toISOString() }]);
 
   /** Moves free money into buckets, or takes it back out of them — the bank itself doesn't change. */
-  const assignToBuckets = async (result: Extract<SplitResult, { kind: 'assign' }>) => {
+  const assignToBuckets = async (result: AssignResult) => {
     await setBuckets(applyAssignment(buckets, result.allocations, result.direction));
     for (const key of Object.keys(result.allocations)) {
       const amount = result.allocations[key];
@@ -82,25 +82,5 @@ export function useMoneyActions(finance: ReturnType<typeof useFinance>, inbox: R
     }
   };
 
-  /** An income lands in a bank and is divided across buckets; what isn't given to one stays free. */
-  const receiveIncome = async (result: Extract<SplitResult, { kind: 'income' }>) => {
-    const next = applyIncome(banks, buckets, result);
-    await Promise.all([updateBankBalance(result.bank, next.banks[result.bank]), setBuckets(next.buckets)]);
-
-    const bank = BANK_LABELS[result.bank];
-    for (const { id } of bucketList) {
-      const amount = result.allocations[id];
-      if (amount) await addLog({ type: 'deposit', amount, bank, bucket: loggedName(id), mode: 'split' });
-    }
-    const unsplit = remainderOf(result.amount, result.allocations);
-    if (unsplit > 0) await addLog({ type: 'deposit', amount: unsplit, bank, mode: 'split' });
-
-    const toTawarru = result.allocations[TAWARRU];
-    if (result.repayUrgent && toTawarru) await setDebts((prev) => repayUrgent(prev || [], toTawarru).debts);
-    await setSplitTemplate(toPercentages(result.allocations, result.amount));
-  };
-
-  const handleSplit = (result: SplitResult) => (result.kind === 'income' ? receiveIncome(result) : assignToBuckets(result));
-
-  return { saveDebt, dropBucket, handleMove, saveThndr, handleSplit };
+  return { saveDebt, dropBucket, handleMove, saveThndr, assignToBuckets };
 }

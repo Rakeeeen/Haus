@@ -30,7 +30,7 @@ export const WaterCardBody: React.FC<{
       {/* A phone's card is tall: the count stands alone in the middle of it, and says enough without a caption. */}
       <div className="flex max-sm:flex-1 max-sm:items-center max-sm:justify-center">
         {closedText ? (
-          <WaterBowl glasses={glasses} goal={WATER_GOAL} label={closedText} style={{ width: phone ? 'min(68vw, 280px)' : 'clamp(220px, 28vw, 380px)' }} />
+          <WaterBowl glasses={glasses} goal={WATER_GOAL} label={closedText} style={{ width: phone ? 'min(68vw, 280px)' : 'clamp(200px, 22vw, 300px)' }} />
         ) : (
           <PixelCount value={glasses} of={WATER_GOAL} height={phone ? 'min(23vw, 96px)' : 'clamp(60px, 6vw, 84px)'} />
         )}

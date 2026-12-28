@@ -1,4 +1,4 @@
-// Writes src/features/work/components/pageIcons.data.json: the icons a page can wear (Phosphor's filled set, MIT), with the group each sits under
+// Writes src/shared/work/pageIcons.data.json: the icons a page can wear (Phosphor's filled set, MIT), with the group each sits under
 // in the picker and the words it is found by. Run after updating @phosphor-icons/core: node scripts/icons/page-icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +38,7 @@ const rows = icons.map((icon) => {
 const lead = (name) => [/^smiley/, /^hand/, /^heart/].findIndex((pattern) => pattern.test(name)) + 1 || 9;
 rows.sort((a, b) => lead(a[0]) - lead(b[0]) || a[0].localeCompare(b[0]));
 
-const out = path.join(ROOT, 'src/features/work/components/pageIcons.data.json');
+const out = path.join(ROOT, 'src/shared/work/pageIcons.data.json');
 fs.writeFileSync(out, `${JSON.stringify({ groups: GROUPS, icons: rows })}\n`);
 console.log(`${rows.length} icons, ${Math.round(fs.statSync(out).size / 1024)} KB`);
 console.log(GROUPS.map((g, at) => `${g} ${rows.filter((r) => r[1] === at).length}`).join(' · '));

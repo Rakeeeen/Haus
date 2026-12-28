@@ -1,11 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { drawnIconName, iconValue, searchIcons, type IconRow } from '@/domain/work/pageIcons';
 import { useStoredState } from '@/lib/useStoredState';
-import { IconDrawing } from '@/features/work/components/PageIcon';
-import { useIconSet } from '@/features/work/components/pageIconSet';
+import { IconDrawing } from '@/shared/work/PageIcon';
+import { useIconSet } from '@/shared/work/pageIconSet';
 import { useDismiss } from '@/ui/useDismiss';
-import { IconSearch } from '@/ui/icons';
 import { LIST_PANEL } from '@/ui/menuStyle';
+import { Pressable } from '@/ui/Pressable';
+import { PanelSearch } from '@/ui/PanelSearch';
 import { tr } from '@/lib/i18n';
 
 const PER_ROW = 10;
@@ -28,6 +29,9 @@ const GROUPS: Record<string, { label: string; icon: string }> = {
 };
 
 const isNames = (v: unknown): v is string[] => Array.isArray(v) && v.every((n) => typeof n === 'string');
+
+/** The panel under the icon it changes (a sheet on a phone, global.css). */
+const PANEL = `phone-sheet absolute top-full start-0 mt-2 z-40 w-[392px] max-w-[calc(100vw-48px)] flex flex-col gap-2 ${LIST_PANEL} shadow-[0_16px_40px_rgba(0,0,0,0.3)] !p-3`;
 
 /**
  * Every icon a page can take, as Notion's picker: a search, the ones used lately, then the groups, with a tab for each along
@@ -68,14 +72,10 @@ export const IconPicker: React.FC<{ value: string; onPick: (icon: string) => voi
   const shownAt = at || sections[0]?.id;
 
   return (
-    <div ref={root} role="dialog" aria-label={tr('Page icon')} className={`phone-sheet absolute top-full start-0 mt-2 z-40 w-[392px] max-w-[calc(100vw-48px)] flex flex-col gap-2 ${LIST_PANEL} shadow-[0_16px_40px_rgba(0,0,0,0.3)] !p-3`}>
+    <div ref={root} role="dialog" aria-label={tr('Page icon')} className={PANEL}>
       <div className="flex items-center gap-2">
-        <label className="flex-1 min-w-0 flex items-center gap-2 h-9 px-3 rounded-[10px] bg-ink/6">
-          <IconSearch size={16} className="shrink-0 text-ink-mute" />
-          <input autoFocus dir="auto" value={query} onChange={(e) => { setQuery(e.target.value); if (scroller.current) scroller.current.scrollTop = 0; }} aria-label={tr('Search icons')} placeholder={tr('Search icons')}
-            className="min-w-0 flex-1 bg-transparent outline-none font-sans-main text-[16px] text-ink placeholder:text-ink-faint" />
-        </label>
-        {value && <button type="button" onClick={() => { onPick(''); onClose(); }} className="h-9 px-3 rounded-[10px] font-sans-main text-[14px] text-ink-mute hover:text-ink hover:bg-ink/6">{tr('Remove')}</button>}
+        <PanelSearch value={query} onChange={(next) => { setQuery(next); if (scroller.current) scroller.current.scrollTop = 0; }} label={tr('Search icons')} />
+        {value && <Pressable onClick={() => { onPick(''); onClose(); }} className="h-9 px-3 rounded-[10px] font-sans-main text-[14px] text-ink-mute hover:text-ink hover:bg-ink/6">{tr('Remove')}</Pressable>}
       </div>
       <div ref={scroller} onScroll={onScroll} className="relative h-[320px] max-sm:h-[40dvh] overflow-y-auto overscroll-contain">
         {set && sections.every((s) => s.icons.length === 0) && <p className="py-10 text-center font-sans-main text-[14px] text-ink-mute">{tr('Nothing found.')}</p>}
@@ -87,10 +87,10 @@ export const IconPicker: React.FC<{ value: string; onPick: (icon: string) => voi
             {GROUPS[section.id] && <h3 className="h-8 flex items-center px-1 font-sans-main text-[14px] font-semibold text-ink-mute">{GROUPS[section.id].label}</h3>}
             <div className="grid grid-cols-10">
               {section.icons.map(([name, , , path]) => (
-                <button key={name} type="button" onClick={() => pick(name)} aria-label={name.replace(/-/g, ' ')} aria-pressed={name === picked}
+                <Pressable key={name} onClick={() => pick(name)} aria-label={name.replace(/-/g, ' ')} aria-pressed={name === picked}
                   className={`h-9 grid place-items-center rounded-[8px] text-ink-soft transition-colors hover:bg-ink/10 hover:text-ink ${name === picked ? 'bg-ink/10 text-ink' : ''}`}>
                   <IconDrawing path={path} size={22} />
-                </button>
+                </Pressable>
               ))}
             </div>
           </section>
@@ -99,10 +99,10 @@ export const IconPicker: React.FC<{ value: string; onPick: (icon: string) => voi
       {!query.trim() && (
         <div className="flex items-center justify-between border-t border-ink/10 pt-2">
           {sections.map((section) => (
-            <button key={section.id} type="button" onClick={() => jump(section.id)} aria-label={GROUPS[section.id].label} data-tip={GROUPS[section.id].label} aria-pressed={shownAt === section.id}
+            <Pressable key={section.id} onClick={() => jump(section.id)} aria-label={GROUPS[section.id].label} data-tip={GROUPS[section.id].label} aria-pressed={shownAt === section.id}
               className={`w-8 h-8 grid place-items-center rounded-[8px] transition-colors hover:text-ink ${shownAt === section.id ? 'bg-ink/10 text-ink' : 'text-ink-mute'}`}>
               <IconDrawing path={set?.path(GROUPS[section.id].icon)} size={18} />
-            </button>
+            </Pressable>
           ))}
         </div>
       )}

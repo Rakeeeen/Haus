@@ -2,16 +2,16 @@ import React from 'react';
 import { usePomodoro } from '@/data/usePomodoro';
 import type { FocusStageState } from '@/domain/focus/stage';
 import { NightOpen } from '@/shared/focus/NightOpen';
-import { Button } from '@/ui/Button';
+import { IconButton } from '@/ui/Button';
+import { ControlBreak, ControlFinish, ControlPause, ControlPlay, ControlRestart, ControlSkip } from '@/ui/controlIcons';
 import { tr } from '@/lib/i18n';
 
-/** One thing to do leads: wide and purple. What else can be done stands beside it, quieter; on a phone, under it. */
-const ROW = 'spring-group flex flex-wrap justify-center gap-2';
-const MAIN = '!min-h-[56px] w-full sm:w-64 !text-[16px]';
-const ASIDE = '!min-h-[56px] flex-1 sm:flex-none sm:w-32';
+type Press = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-const Main: React.FC<React.ComponentProps<typeof Button>> = (props) => <Button {...props} className={MAIN} />;
-const Aside: React.FC<React.ComponentProps<typeof Button>> = (props) => <Button {...props} tone="outline" className={ASIDE} />;
+/** A round button that is its icon alone. The one thing to do now is the purple one. */
+const Round: React.FC<Press & { label: string; main?: boolean }> = ({ label, main, children, ...press }) => (
+  <IconButton {...press} size="lg" tone={main ? 'primary' : 'outline'} aria-label={label} data-tip={label}>{children}</IconButton>
+);
 
 /**
  * Start, or resume. Between Isha and Fajr the button looks closed but can be pressed: it asks, and a yes opens focus for the
@@ -22,50 +22,35 @@ const Begin: React.FC<{ state: FocusStageState }> = ({ state }) => {
   return (
     <NightOpen>
       {(ask) => (
-        <Main onClick={state === 'night' ? ask : start} disabled={state === 'friday'} aria-disabled={state === 'night' ? true : undefined}>
-          {state === 'paused' ? tr('Resume') : tr('Start')}
-        </Main>
+        <Round main label={state === 'paused' ? tr('Resume') : tr('Start')} onClick={state === 'night' ? ask : start} disabled={state === 'friday'} aria-disabled={state === 'night' ? true : undefined}>
+          <ControlPlay size={24} />
+        </Round>
       )}
     </NightOpen>
   );
 };
 
-/** The card's foot, for each state of the timer. */
+/** Stop or go on, for a stretch that is under way. `going` where the card's state already says it is running. */
+const Toggle: React.FC<{ going?: boolean }> = ({ going }) => {
+  const timer = usePomodoro();
+  const { start, pause } = timer;
+  const running = going ?? timer.running;
+  return <Round main label={running ? tr('Pause') : tr('Resume')} onClick={running ? pause : start}>{running ? <ControlPause size={24} /> : <ControlPlay size={24} />}</Round>;
+};
+
+/** What can be done, for each state of the timer: the same row on the card and once the clock has the page. */
 export const FocusControls: React.FC<{ state: FocusStageState }> = ({ state }) => {
-  const { running, start, pause, reset, mode, startBreak, startNewSession, saveProgress, skipBreak } = usePomodoro();
-  switch (state) {
-    case 'overtime':
-      return (
-        <div className={ROW}>
-          <Main onClick={startBreak}>{tr('Take a break')}</Main>
-          <Aside onClick={running ? pause : start}>{running ? tr('Stop') : tr('Resume')}</Aside>
-          <Aside onClick={startNewSession}>{tr('Restart')}</Aside>
-        </div>
-      );
-    case 'break-over':
-      return <div className={ROW}><Main onClick={startNewSession}>{tr('Start new session')}</Main></div>;
-    case 'break':
-      return (
-        <div className={ROW}>
-          <Main onClick={running ? pause : start}>{running ? tr('Pause') : tr('Resume')}</Main>
-          <Aside onClick={skipBreak}>{tr('Skip Break')}</Aside>
-          <Aside onClick={reset}>{tr('Reset')}</Aside>
-        </div>
-      );
-    case 'running':
-      return (
-        <div className={ROW}>
-          <Main onClick={pause}>{tr('Pause')}</Main>
-          {mode === 'focus' && <Aside onClick={saveProgress}>{tr('Done')}</Aside>}
-          <Aside onClick={reset}>{tr('Reset')}</Aside>
-        </div>
-      );
-    default:
-      return (
-        <div className={ROW}>
-          <Begin state={state} />
-          {state === 'paused' && <Aside onClick={reset}>{tr('Reset')}</Aside>}
-        </div>
-      );
-  }
+  const { reset, mode, startBreak, startNewSession, saveProgress, skipBreak } = usePomodoro();
+  const again = (press: () => void, label: string) => <Round label={label} onClick={press}><ControlRestart size={22} /></Round>;
+  const actions: Partial<Record<FocusStageState, React.ReactNode>> = {
+    overtime: <><Round label={tr('Take a break')} onClick={startBreak}><ControlBreak size={22} /></Round><Toggle />{again(startNewSession, tr('Restart'))}</>,
+    'break-over': <Round main label={tr('Start new session')} onClick={startNewSession}><ControlPlay size={24} /></Round>,
+    break: <><Round label={tr('Skip Break')} onClick={skipBreak}><ControlSkip size={22} className="rtl:-scale-x-100" /></Round><Toggle />{again(reset, tr('Reset'))}</>,
+    running: <>{mode === 'focus' && <Round label={tr('Done')} onClick={saveProgress}><ControlFinish size={22} /></Round>}<Toggle going />{again(reset, tr('Reset'))}</>,
+  };
+  return (
+    <div className="spring-group flex items-center justify-center gap-1.5">
+      {actions[state] ?? <><Begin state={state} />{state === 'paused' && again(reset, tr('Reset'))}</>}
+    </div>
+  );
 };

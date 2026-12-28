@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited, waterNag, waterNotice, type Notice } from '@/domain/notices';
+import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited, type Notice } from '@/domain/notices';
 import type { Task } from '@/domain/work/types';
 
 const task = (over: Partial<Task> = {}) => ({ id: 't', title: 'Design', status: 'todo', date: null, endDate: null, priority: null, assigneeUids: ['sara'], createdByUid: null, updatedByUid: null, ...over }) as unknown as Task;
@@ -20,42 +20,6 @@ describe('task notices', () => {
     expect(taskNotices(before, [task({ status: 'done', updatedByUid: 'sara' })], 'owner')).toHaveLength(1);
     expect(taskNotices(before, [task({ status: 'done' })], 'owner')).toEqual([]);
     expect(taskNotices(before, [task()], 'sara')).toEqual([]);
-  });
-});
-
-describe('water', () => {
-  const day = (hour: number, minute = 0) => new Date(2026, 11, 23, hour, minute);
-  const base = { phase: { open: true, late: false }, fajr: day(5).getTime(), maghrib: day(17).getTime(), goal: 12, glasses: 3, lastAt: 0 };
-  it('is asked for hourly, from two hours after Fajr to Maghrib, until the goal', () => {
-    expect(waterNotice({ ...base, now: day(6, 59) })).toBeNull();
-    expect(waterNotice({ ...base, now: day(7) })?.body).toBe('3 of 12 glasses today');
-    expect(waterNotice({ ...base, now: day(10), lastAt: day(9, 30).getTime() })).toBeNull();
-    expect(waterNotice({ ...base, now: day(17) })).toBeNull();
-    expect(waterNotice({ ...base, now: day(10), glasses: 12 })).toBeNull();
-  });
-
-  it('follows a fast: silent while water is shut, asked for through the open night', () => {
-    expect(waterNotice({ ...base, phase: { open: false, late: false }, now: day(10) })).toBeNull();
-    expect(waterNotice({ ...base, phase: { open: true, late: true }, now: day(17) })).not.toBeNull();
-    expect(waterNotice({ ...base, phase: { open: true, late: true }, now: day(3) })).not.toBeNull();
-  });
-
-  const asked = day(9).getTime();
-  const nag = (now: Date, glasses = 3, had: number | null = 3) => waterNag({ ...base, now, glasses, askedAt: asked, had });
-
-  it('teases ten minutes after a reminder no glass answered, within that hour', () => {
-    expect(nag(day(9, 9))).toBeNull();
-    expect(nag(day(9, 10))?.kind).toBe('water');
-    expect(nag(day(10))).toBeNull();
-  });
-
-  it('keeps quiet after a glass, or with no reminder to follow', () => {
-    expect(nag(day(9, 15), 4)).toBeNull();
-    expect(nag(day(9, 15), 3, null)).toBeNull();
-  });
-
-  it('is told once per reminder', () => {
-    expect(nag(day(9, 10))?.key).toBe(nag(day(9, 40))?.key);
   });
 });
 

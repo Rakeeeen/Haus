@@ -20,17 +20,28 @@ export interface TimerReading {
   overtime: boolean;
 }
 
-/** `page` is the Focus page's clock, side by side at every width; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
+/** `page` is the Focus page's clock, side by side at every width; `full` the same once it has the page; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
 const SIZES = {
   page: {
     // Close: the Arabic digits keep room for their widest (PixelDigits), so part of the space beside the dial is theirs already.
-    face: 'w-full min-h-[120px] flex items-center justify-center gap-2 sm:gap-4',
+    face: 'w-full min-h-[120px] flex items-center justify-center gap-0',
+    // The digits keep room for their widest, which reads as a gap: the face beside them is drawn into it.
+    near: '-me-2 sm:-me-3',
     digits: 'shrink-0 w-[184px] sm:w-[304px]',
     dial: { wide: '128px', phone: '76px' },
     glass: { wide: '136px', phone: '84px' },
   },
+  /** The page given over to the clock. */
+  full: {
+    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-0',
+    near: 'sm:-me-6',
+    digits: 'shrink-0 w-[220px] sm:w-[400px]',
+    dial: { wide: '176px', phone: '136px' },
+    glass: { wide: '188px', phone: '144px' },
+  },
   card: {
-    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-3',
+    face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-0',
+    near: 'sm:-me-2',
     digits: 'min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full',
     dial: { wide: 'clamp(84px, 14vw, 128px)', phone: '148px' },
     glass: { wide: 'clamp(104px, 14vw, 140px)', phone: '156px' },
@@ -52,13 +63,13 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
       dotColor={color}
       pages={[
         <div key="dial" className={look.face}>
-          <div className="shrink-0">
+          <div className={`shrink-0 ${look.near}`}>
             <PixelClock elapsedSeconds={elapsed} sessionSeconds={total} mode={mode} running={running} isOvertime={overtime} width={look.dial[at]} />
           </div>
           {digits}
         </div>,
         <div key="hourglass" className={`${look.face} text-ink`}>
-          <div className="shrink-0">
+          <div className={`shrink-0 ${look.near}`}>
             <HourglassFace {...sand} mode={mode} running={running} overtime={overtime} color={color} size={look.glass[at]} />
           </div>
           {digits}

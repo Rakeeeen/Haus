@@ -1,36 +1,13 @@
-import { BigCardBody } from '@/features/home/BigCardBody';
-import { useHomeFocus } from '@/features/home/useHomeFocus';
-import { useHomeWater } from '@/features/home/useHomeWater';
-import { useHomeHealth } from '@/features/home/useHomeHealth';
-import { PageFrame } from '@/ui/PageFrame';
 import React, { useEffect, useState } from 'react';
 import { NAME } from '@/constants/brand';
-import { useMediaQuery } from '@/ui/useElementHeight';
-import { useFirebaseSync } from '@/data/useFirebaseSync';
-import { usePrayer } from '@/data/usePrayer';
 import type { Viewer } from '@/domain/access';
-import { getClockParts, HOME_TIME_ZONE } from '@/domain/clock';
-import { lookerKey, peopleOf } from '@/domain/work/people';
-import type { Task } from '@/domain/work/types';
-import { BigCard } from '@/features/home/BigCard';
-import { PhoneDock } from '@/features/home/PhoneDock';
-import type { DockCard } from '@/features/home/Dock';
-import { buildDockCards } from '@/features/home/dockCards';
-import { Dock } from '@/features/home/Dock';
 import { FingerprintModal } from '@/features/home/FingerprintModal';
 import { HomeHeader } from '@/features/home/HomeHeader';
-import { useDailySnapshot } from '@/features/home/useDailySnapshot';
-import { useGreeting } from '@/features/home/useGreeting';
-import { useBlocks } from '@/data/useBlocks';
-import { blockNow } from '@/domain/dayLine';
-import { WATER_GOAL } from '@/domain/water';
-import { useHomeTasks } from '@/features/home/useHomeTasks';
+import { HomeSections } from '@/features/home/HomeSections';
+import { useHomeData } from '@/features/home/useHomeData';
+import { useHomeGreeting } from '@/features/home/useHomeGreeting';
+import { PageFrame } from '@/ui/PageFrame';
 import { useNow } from '@/ui/useNow';
-import { useSwipeCards } from '@/features/home/useSwipeCards';
-import { HomeFooter } from '@/features/home/HomeFooter';
-import { useExtraClocks } from '@/features/home/useExtraClocks';
-import { useHomeStage } from '@/features/home/useHomeStage';
-import { useHomeFocusCard } from '@/features/home/useHomeFocusCard';
 
 interface HomeProps {
   navigate: (to: string) => void;
@@ -39,67 +16,18 @@ interface HomeProps {
 }
 
 /**
- * Home: the greeting line, the dock of small cards on the left, the big card, and today's date. This file only wires the
- * pieces together — each has a file of its own beside it: `useGreeting`, `useDailySnapshot`, `useHomeStage` (the logic:
- * which card, zen mode, the dock under a finger), and `HomeHeader`, `Dock`, `BigCard`, `HomeFooter` (the parts).
+ * Home: the greeting line, every section a strip with one of them open as its card, and today's date. This file only wires
+ * the pieces together — each has a file of its own beside it: `useHomeData`, `useHomeGreeting`, `HomeHeader`, `HomeSections`.
  */
 export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
-  const isOwner = viewer.role === 'owner';
-  const extraClocks = useExtraClocks(viewer.email);
   const now = useNow();
   useEffect(() => { document.title = NAME; }, []);
-
-  // ── Data ───────────────────────────────────────────────────────────────────────────────────────
   // The year's fingerprint, opened by pressing the name in the greeting.
   const [fingerprint, setFingerprint] = useState(false);
-  const { work, dueToday, blockOf, progress, oldTask, cheer, onTaskMenu, taskMenu, projectName } = useHomeTasks(now);
-
-  const [financeBanks] = useFirebaseSync<Record<string, number>>('finance_banks', {});
-  const totalPhysical = Object.values(financeBanks).reduce((a, b) => a + (Number(b) || 0), 0);
-  const focus = useHomeFocus();
-  const { pomodoro } = focus;
-
-  const { times } = usePrayer();
-  const role = isOwner ? 'owner' : 'guest';
-  const water = useHomeWater(role, times, now);
-  const { glasses } = water;
-  const health = useHomeHealth(isOwner, now, glasses);
-  const { dailyHistory } = useDailySnapshot(water, focus.minutes);
-  const focusCard = useHomeFocusCard(focus, role, times, now);
-  const clock = getClockParts(HOME_TIME_ZONE, now);
-
-  // ── Header ─────────────────────────────────────────────────────────────────────────────────────
-  const { calendar } = useBlocks(isOwner);
-  // Until the tasks have arrived there is nothing true to say about them: the plain greeting stands.
-  const facts = work?.ready
-    ? { ...progress, focusMinutes: focus.minutes, glasses, goal: WATER_GOAL, block: blockNow(calendar.blocks, now) }
-    : null;
-  const greeting = useGreeting({ isOwner, guestFirstName: viewer.firstName, chosenName: viewer.chosenName, now, times, facts });
-  const peopleOfTask = (task: Task) => peopleOf(task, work?.projects ?? [], { key: lookerKey(isOwner, work?.guestUid ?? null), name: viewer.firstName, photoUrl: viewer.photoUrl });
-
-  // ── The dock and the big card ──────────────────────────────────────────────────────────────────
-  const { selection, zen, touch, isLgUp, stage, dockRef, mainRef, cardHeight, animateHeight } =
-    useHomeStage({ focusRunning: focus.running, focusActive: pomodoro.mode === 'focus' && focus.running, now });
-  const { displayedCardId } = selection;
-
-  const dockCards = buildDockCards({
-    isOwner,
-    glasses: glasses || 0,
-    dueToday,
-    taskProgress: progress,
-    totalPhysical,
-    caloriesLeft: health.left,
-    focus: { running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode, timeLeft: pomodoro.timeLeft, overtimeSeconds: pomodoro.overtime, minutes: focus.minutes, hours: focus.hours },
-  });
-
-  // The second press on a small card: Water logs a glass, the others open their page.
-  const openCard = (card: DockCard, e: React.MouseEvent) => (card.id === 'water' ? water.addCup(e) : card.route ? navigate(card.route) : undefined);
-  const isPhone = useMediaQuery('(max-width: 639px)');
-  const swipe = useSwipeCards(dockCards.map((c) => c.id), selection.activeCardId, selection.pickCard);
-  // A running session's card swipes between its own faces, so there a swipe never changes cards.
-  const hasFaces = displayedCardId === 'pomodoro' && (focus.running || pomodoro.isOvertime || focus.paused);
+  const data = useHomeData(viewer, now);
+  const greeting = useHomeGreeting(data, viewer, now);
   return (
-    <PageFrame className="relative max-sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+    <PageFrame className="relative">
       <HomeHeader
         greeting={greeting}
         onNameClick={() => setFingerprint(true)}
@@ -107,61 +35,9 @@ export const Home: React.FC<HomeProps> = ({ navigate, viewer }) => {
         name={viewer.chosenName ?? viewer.firstName}
         onGo={navigate}
       />
-
-      <main
-        ref={mainRef}
-        className="w-full max-w-page mx-auto flex-1 flex flex-col lg:flex-row gap-4 md:gap-6 lg:gap-8 items-stretch lg:items-start"
-      >
-        {!isPhone && <Dock
-          cards={dockCards}
-          activeCardId={selection.activeCardId}
-          systemCardId={selection.systemCardId}
-          zenActive={zen.zenActive}
-          isLgUp={isLgUp}
-          dockShift={stage.dockShift}
-          touch={touch}
-          dockRef={dockRef}
-          waterFillLevel={water.fillLevel}
-          clock={clock}
-          totalPhysical={totalPhysical}
-          onPick={selection.pickCard}
-          // Water is the odd one out: double-click logs a glass instead of opening the page.
-          onOpen={openCard}
-        />}
-
-        <BigCard
-          stage={stage}
-          isLgUp={isLgUp}
-          height={cardHeight}
-          animateHeight={animateHeight}
-          touch={touch}
-          zenActive={zen.zenActive}
-          zenEdgeArmed={zen.zenEdgeArmed}
-          onExitZen={zen.exitZen}
-          visible={selection.bigCardVisible}
-          swipe={isPhone && !hasFaces ? swipe : undefined}
-          onOpen={() => { const route = dockCards.find((c) => c.id === selection.activeCardId)?.route; if (route) navigate(route); }}
-        >
-          <BigCardBody
-            card={displayedCardId}
-            water={{ glasses: water.glasses, fillLevel: water.fillLevel, closedText: water.closedText, onAddGlass: water.addCup }}
-            focus={focusCard}
-            tasks={{ today: dueToday, blockOf, oldTask, ready: !!work?.ready, cheer, projectName, peopleOf: peopleOfTask, onFinish: (task) => work?.setTaskStatus(task, 'done'), onContextMenu: onTaskMenu }}
-            totalPhysical={totalPhysical}
-            health={health}
-            time={{ clock, extraClocks }}
-          />
-        </BigCard>
-      </main>
-
-      <HomeFooter now={now} hidden={zen.zenActive} shift={stage.footerShift} swipe={isPhone ? swipe : undefined} />
-
-      {isPhone && (
-        <PhoneDock cards={dockCards} activeCardId={selection.activeCardId} clock={clock} totalPhysical={totalPhysical} onPick={selection.pickCard} onOpen={openCard} />
-      )}
-
-      {taskMenu}
-      <FingerprintModal isOpen={fingerprint} onClose={() => setFingerprint(false)} year={now.getFullYear()} currentMonth={now.getMonth()} dailyHistory={dailyHistory} />
+      <HomeSections data={data} viewer={viewer} now={now} navigate={navigate} />
+      {data.tasks.taskMenu}
+      <FingerprintModal isOpen={fingerprint} onClose={() => setFingerprint(false)} year={now.getFullYear()} currentMonth={now.getMonth()} dailyHistory={data.dailyHistory} />
     </PageFrame>
   );
 };

@@ -18,13 +18,6 @@ export const isRtl = (): boolean => typeof document !== 'undefined' && document.
 export const dirSign = (): 1 | -1 => (isRtl() ? -1 : 1);
 
 /**
- * The margin on the side a line starts from, by its physical name: framer-motion adds no unit to `marginInlineStart` and
- * `marginInlineEnd`, so a number animated onto them is thrown away by the browser.
- */
-export const startMargin = (): 'marginLeft' | 'marginRight' => (isRtl() ? 'marginRight' : 'marginLeft');
-export const endMargin = (): 'marginLeft' | 'marginRight' => (isRtl() ? 'marginLeft' : 'marginRight');
-
-/**
  * Sets the page's language and direction. Called once before the app renders, so nothing is drawn the wrong way round first.
  * Someone invited to a page arrives by its link (`#/s/…`, or the older `#/shared/…`): if they have chosen no language yet, theirs starts in Arabic.
  */

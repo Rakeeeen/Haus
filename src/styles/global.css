@@ -484,7 +484,7 @@
 
 /* A hidden amount's asterisks (ui/MaskedValue), turned the same way. */
 
-/* Dark mode — softer borders on all boxes; the selected dock card is a step stronger. */
+/* Dark mode — softer borders on all boxes; the one marked current (the fingerprint's month) is a step stronger. */
 body.dark-theme [class*="border-ink"]:not([data-active]) {
   border-color: rgba(231, 232, 225, 0.15) !important;
 }
@@ -793,9 +793,20 @@ html[lang='ar'] body { --fade: var(--paper); }
    header (lib/snowChoice.ts). */
 .snow { pointer-events: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; color: rgb(84 104 138 / 0.55); }
 body.dark-theme .snow { color: rgb(255 255 255 / 0.42); }
-/* What has piled up lies over the page (under dialogs and notices), and lets every press through. */
-.snow.snow-ground { z-index: 30; }
 html.plain-paper .snow { display: none; }
+
+/* === The Focus page's card (features/focus/FocusStage) === Given the page it keeps only the clock: the heading, the buttons,
+   the task and the face's dots come while the pointer is in it (or a key has the focus in it). */
+.focus-card { transition: min-height 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+.focus-card :is(.focus-more, [data-dots]) { transition: opacity 0.35s ease, visibility 0.35s; }
+.focus-card[data-quiet]:not(:has(:focus-visible)) :is(.focus-more, [data-dots]) { opacity: 0; visibility: hidden; }
+
+/* === The bell that comes where a page has none (shared/notices/NoticeFloat) === On the breadcrumbs' line, at the end of the
+   page's column, inside the same margins as the page. */
+.notice-float { position: fixed; z-index: 60; top: max(0.75rem, env(safe-area-inset-top)); inset-inline-end: 1.5rem; }
+@media (min-width: 768px) { .notice-float { top: 2rem; inset-inline-end: max(3rem, calc((100vw - 87.5rem) / 2)); } }
+@media (min-width: 1024px) { .notice-float { inset-inline-end: max(5rem, calc((100vw - 87.5rem) / 2)); } }
+:root:has(.tab-bar) .notice-float { top: 3.75rem; }
 
 /* === Tabs (app/TabBar) === The strip takes the room the page had above itself. */
 @media (min-width: 768px) { :root:has(.tab-bar) .page-frame { padding-top: 2rem; } }

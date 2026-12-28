@@ -21,8 +21,8 @@ const SCREENS = [
   ['work', '/work'], ['tasks', '/work/tasks'], ['projects', '/work/projects'], ['project', '/work/projects/p-hawlaha'],
   ['sprints', '/work/sprints'], ['notes', '/work/notes'], ['note', '/work/notes/n-1'], ['pages', '/work/pages'], ['page', '/work/pages/pg-1'], ['subpage', '/work/pages/pg-2'], ['page-empty', '/work/pages/pg-3'], ['activity', '/work/activity'],
 ];
-/** The dock cards whose big card is worth its own picture (Time is the one home opens on). */
-const HERO_CARDS = ['water', 'tasks', 'pomodoro', 'finance', 'health'];
+/** Home's sections whose open card is worth its own picture (Time is the one Home opens on). */
+const HERO_CARDS = ['water', 'tasks', 'pomodoro', 'finance', 'health', 'pages'];
 /** Screens whose header tabs hold more of the page than the address says: each other tab gets its own picture. */
 const TABBED = ['water', 'focus', 'finance', 'health'];
 const VIEWPORTS = {
@@ -88,9 +88,15 @@ async function context(device, lang, theme, signedIn) {
     ...VIEWPORTS[device], locale: lang === 'ar' ? 'ar-EG' : 'en-US', timezoneId: 'Africa/Cairo',
     colorScheme: theme, reducedMotion: 'reduce',
   });
-  // Starts at the fixed moment and then runs: a frozen clock would also freeze the page-change animation (blank pages).
-  await ctx.clock.install({ time: new Date(NOW) });
-  await ctx.clock.resume();
+  // Only the date is moved to the fixed moment. A faked clock (`ctx.clock`) also takes over `performance.now`, which the
+  // app's animations run on: they stopped half way and Home's cards were shot see-through.
+  await ctx.addInitScript((offset) => {
+    const Real = Date;
+    globalThis.Date = class extends Real {
+      constructor(...args) { if (args.length) super(...args); else super(Real.now() + offset); }
+      static now() { return Real.now() + offset; }
+    };
+  }, new Date(NOW).getTime() - Date.now());
   await ctx.addInitScript(([l, t]) => {
     localStorage.setItem('haus_lang', l);
     localStorage.setItem('theme', t);
@@ -157,10 +163,10 @@ for (const v of variants) {
         await shoot(page, path.join(dir, `${name}-tab${i}.png`));
       }
     }
-    // Home's big card shows the card picked in the dock: one picture and measurement for each.
+    // Home opens one section at a time as its card: one picture and measurement for each.
     if (name === 'home') {
       for (const card of HERO_CARDS) {
-        const target = page.locator(`[data-dock-card="${card}"]`).first();
+        const target = page.locator(`[data-section="${card}"]`).first();
         if (!(await target.count())) continue;
         errors.length = 0;
         await target.click();

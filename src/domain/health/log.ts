@@ -25,15 +25,6 @@ export const mealItems = (day: DayLog, meal: Meal): Entry[] => day.items.filter(
 export const mealTotals = (day: DayLog): Record<Meal, number> =>
   Object.fromEntries(MEALS.map((meal) => [meal, kcalOf(mealItems(day, meal))])) as Record<Meal, number>;
 
-/** The meal the hour is most likely at: what adding food starts on. */
-export function mealAt(now: Date = new Date()): Meal {
-  const hour = now.getHours();
-  if (hour >= 4 && hour < 11) return 'breakfast';
-  if (hour >= 11 && hour < 16) return 'lunch';
-  if (hour >= 16 && hour < 19) return 'snacks';
-  return 'dinner';
-}
-
 /** How much of it was eaten: grams, or pieces; null where neither was kept. */
 export const amountOf = (entry: Entry): number | null => entry.grams ?? entry.servings ?? null;
 
@@ -56,9 +47,20 @@ export const removeEntry = (month: MonthLog, day: string, id: string): MonthLog 
 export const replaceEntry = (month: MonthLog, day: string, entry: Entry): MonthLog =>
   withDay(month, day, (log) => ({ ...log, items: log.items.map((item) => (item.id === entry.id ? entry : item)) }));
 
+/** Things eaten before, as written again now. */
+export const writtenAgain = (items: readonly Entry[], newId: () => string, now: Date = new Date()): Entry[] =>
+  items.map((item) => ({ ...item, id: newId(), at: now.toISOString() }));
+
 /** One meal of another day, as new entries for this one. */
-export const copiedMeal = (from: DayLog, meal: Meal, newId: () => string): Entry[] =>
-  mealItems(from, meal).map((item) => ({ ...item, id: newId() }));
+export const copiedMeal = (from: DayLog, meal: Meal, newId: () => string, now: Date = new Date()): Entry[] =>
+  writtenAgain(mealItems(from, meal), newId, now);
+
+/**
+ * The meals a day shows. A fasted one has no lunch. Suhoor is eaten before the next Fajr, so it belongs to the day before a
+ * fast, and counts in that day's calories. A meal with something written in it always shows.
+ */
+export const mealsShown = (day: DayLog, fasting: boolean, fastsNext: boolean): Meal[] =>
+  MEALS.filter((meal) => (meal === 'lunch' ? !fasting : meal === 'suhoor' ? fastsNext : true) || mealItems(day, meal).length > 0);
 
 /**
  * Days in a row closed with "done logging", up to today. Today still open doesn't break it: the run is counted up to
