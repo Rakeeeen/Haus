@@ -1,4 +1,4 @@
-// The app talking to its page, as the old app did (desktop/src-tauri/src/lib.rs): window events named `haus:<name>`
+// The app talking to its page: window events named `haus:<name>`
 // (lib/desktopShell.ts listens with `onDesktopEvent`).
 
 /** After each load: back / forward with two fingers is the page's (ui/useHistorySwipe). */

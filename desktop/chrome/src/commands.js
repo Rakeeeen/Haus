@@ -24,8 +24,6 @@ const commands = {
   },
   start_google_sign_in: () => signIn(),
   touch_id: ({ reason }) => native.touchId(String(reason ?? '')),
-  // The page draws its own pointer and blanks the system's itself; nothing for the app to hold here.
-  set_own_pointer: () => null,
   close: (args, window) => { window?.close(); },
   start_drag: () => { native.startDrag(); },
   toggle_zoom: (args, window) => { if (window?.isMaximized()) window.unmaximize(); else window?.maximize(); },

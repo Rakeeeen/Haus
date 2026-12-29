@@ -24,7 +24,7 @@ const px = (e: WheelEvent, d: number) => (e.deltaMode === 1 ? d * 16 : d);
  * Two fingers sideways on the trackpad goes back or forward a page where the window itself can't (or, in the Mac app, where
  * it does it badly).
  *
- * In the Mac app the trackpad's own phases arrive (`haus:scroll`, `desktop/src-tauri/src/scroll_phase.rs`): the gesture
+ * In the Mac app the trackpad's own phases arrive (`haus:scroll`, `desktop/chrome/native/scroll.mm`): the gesture
  * begins when the fingers land, its direction is locked once (a sideways gesture never scrolls the page up or down, and an
  * up-and-down one never swipes), and the page changes only when the fingers lift, if they travelled far enough. Anywhere
  * else the lift is guessed from the wheel steps dying away (`createWheelSwipes`).

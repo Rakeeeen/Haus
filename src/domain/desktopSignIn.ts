@@ -1,5 +1,5 @@
 /**
- * The Mac app signs in through the browser (`desktop/src-tauri/src/sign_in.rs` explains why and how). The app opens Haus's
+ * The Mac app signs in through the browser (`desktop/chrome/src/signIn.js` explains why and how). The app opens Haus's
  * site at `/?desktop-sign-in=<port>&state=<random>`; once Google has answered, the browser is sent to the app's one-time
  * address on this Mac, `http://127.0.0.1:<port>/callback`, with the same `state` and Google's tokens.
  */

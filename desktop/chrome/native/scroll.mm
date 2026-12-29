@@ -1,5 +1,5 @@
 // When two fingers touch the trackpad to scroll and when they lift: `watchScroll(listener)` calls it with "began" or
-// "ended" and the number of the window under them, as desktop/src-tauri/src/scroll_phase.rs tells the old app's page. A page's wheel events carry no "fingers
+// "ended" and the number of the window under them. A page's wheel events carry no "fingers
 // lifted" (the Mac keeps sending momentum), so only AppKit's own phases say it exactly. Events are looked at, never taken.
 #import "haus.h"
 

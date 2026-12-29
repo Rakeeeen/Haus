@@ -1,6 +1,6 @@
-// A banner from macOS for something Haus wants said, silent (the page plays Haus's own sound), as the old app's
-// notify.rs. `notify(title, body)` answers through a promise: "shown", or why macOS would not show it. The first call
-// asks the Mac's permission and waits for the answer, so the first banner is not lost.
+// A banner from macOS for something Haus wants said, silent (the page plays Haus's own sound). `notify(title, body)`
+// answers through a promise: "shown", or why macOS would not show it. The first call asks the Mac's permission and waits
+// for the answer, so the first banner is not lost.
 #import "haus.h"
 #import <UserNotifications/UserNotifications.h>
 

@@ -1,6 +1,7 @@
 /**
- * The Mac app (`desktop/`, Tauri) shows this same site in its own window and adds what only an app can do:
- * mark, signing in through the browser, Touch ID. Inside the app, Tauri puts `window.__TAURI__` on the page; anywhere else
+ * The Mac app (`desktop/chrome/`) shows this same site in its own window and adds what only an app can do: tabs torn into
+ * windows, signing in through the browser, Touch ID. Inside the app, its preload puts `window.__TAURI__` on the page (the
+ * name the first app used, kept); anywhere else
  * (a browser, the phone) it isn't there, `isDesktopApp()` is false and nothing here is called.
  *
  * The app answers a call (`desktopCall`) and sends its own news as a window event named `haus:<name>` (`onDesktopEvent`).
@@ -12,38 +13,25 @@ interface TauriGlobal {
 
 const tauri = (): TauriGlobal | undefined => (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
 
-/** Whether the Mac app's window has no title bar of its own (its buttons lie over the page's top left); older ones do. */
+/** Whether the window has no title bar of its own: the Mac app's buttons lie over the page's top left. */
 export const hasOverlayTitleBar = (): boolean => (window as unknown as { __hausOverlay?: boolean }).__hausOverlay === true;
-
-/**
- * Tells the app whether the page's own pointer is on screen, so the app holds the Mac's arrow out of sight meanwhile. The
- * page blanks the arrow itself too (global.css): where one of the two misses, the other covers. An older app doesn't answer.
- */
-export const setOwnPointer = (own: boolean): void => {
-  desktopCall('set_own_pointer', { own }).catch(() => {});
-};
 
 /** Whether this page is running inside the Mac app. */
 export const isDesktopApp = (): boolean => typeof window !== 'undefined' && typeof tauri()?.core?.invoke === 'function';
 
-/**
- * Whether the Mac app has left going back / forward with two fingers to the page (it says so by setting this once the page
- * has loaded; an older app still swipes by itself, and the page must not swipe too — one swipe would go back twice).
- * WebKit's own swipe slides a snapshot of the page, which for a single-page app like Haus is blank or stale until the page
- * redraws; the page's own swipe (`ui/useHistorySwipe`) goes back with Haus's own page transition instead.
- */
+/** Whether the Mac app has left going back / forward with two fingers to the page (`ui/useHistorySwipe`). */
 export const appLeavesSwipeToPage = (): boolean => (window as unknown as { __hausPageSwipe?: boolean }).__hausPageSwipe === true;
 
 interface AppWindows { __hausWindows?: boolean; __hausExtraWindow?: unknown }
 const windows = (): AppWindows => window as unknown as AppWindows;
 
-/** Whether the app can give a tab a window of its own (the Chromium app, `desktop/chrome`; older ones can't). */
+/** Whether the app can give a tab a window of its own (the Mac app; a browser has its own tabs). */
 export const canTearTabs = (): boolean => windows().__hausWindows === true;
 
 /** In a window a tab was torn off into: that tab, as the app was given it. Null in the first window and in a browser. */
 export const extraWindowTab = (): unknown => (typeof window === 'undefined' ? null : windows().__hausExtraWindow ?? null);
 
-/** Asks the Mac app to do something (one of the commands in `desktop/src-tauri/src/lib.rs`). */
+/** Asks the Mac app to do something (one of the commands in `desktop/chrome/src/commands.js`). */
 export function desktopCall<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
   const shell = tauri();
   if (!shell) return Promise.reject(new Error('Not in the Mac app'));

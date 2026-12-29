@@ -21,7 +21,7 @@ else {
   app.on('ready', () => { atLogin = native.launchedAtLogin(); });
   app.whenReady().then(() => {
     // From source the Dock would show Electron's own icon.
-    if (!app.isPackaged) app.dock?.setIcon(path.join(__dirname, '..', '..', 'src-tauri', 'icons', '128x128@2x.png'));
+    if (!app.isPackaged) app.dock?.setIcon(path.join(__dirname, '..', '..', 'icons', '128x128@2x.png'));
     limitPermissions(session.defaultSession);
     handleCommands();
     watchSwipe();

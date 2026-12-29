@@ -12,6 +12,7 @@
     "build": "node scripts/package.mjs"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "electron": "45.8.2"
   }
 }

@@ -1,4 +1,4 @@
-// Signing in with Google from the app, as desktop/src-tauri/src/sign_in.rs did: Google won't sign in inside an app's own
+// Signing in with Google from the app. Google won't sign in inside an app's own
 // window, so it happens in the Mac's browser and comes back to a port only this Mac can reach (RFC 8252). The browser is
 // sent on to a page of Haus's own whose button brings the app up.
 const http = require('node:http');

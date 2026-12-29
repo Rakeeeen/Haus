@@ -1,4 +1,4 @@
-// Touch ID, with the Mac's password when it can't be used (a closed lid), as the old app asked (touch_id.rs). Electron's
+// Touch ID, with the Mac's password when it can't be used (a closed lid): LocalAuthentication offers that, and Electron's
 // own prompt has no password. `touchId(reason)` answers through a promise.
 #import "haus.h"
 #import <LocalAuthentication/LocalAuthentication.h>

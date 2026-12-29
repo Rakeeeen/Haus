@@ -4,13 +4,13 @@ import { Toast } from '@/ui/Toast';
 import { onDesktopEvent } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
 
-/** As `HOLD` in `desktop/src-tauri/src/quit.rs`: how long ⌘Q must be held. */
+/** As `HOLD` in `desktop/chrome/native/quit.mm`: how long ⌘Q must be held. */
 const HOLD_MS = 1000;
 /** How long the hint stays after ⌘Q is let go too early. */
 const LINGER_MS = 1600;
 
 /**
- * "Hold ⌘Q to quit": the Mac app quits only when ⌘Q is held (`quit.rs`, as Chrome's "Warn before quitting"). It rises at
+ * "Hold ⌘Q to quit": the Mac app quits only when ⌘Q is held (`native/quit.mm`, as Chrome's "Warn before quitting"). It rises at
  * the bottom as every short notice does; a line fills along it while the keys are held, and it stays a moment after a tap,
  * so a tap says what to do. Mounted only inside the Mac app.
  */

@@ -1,4 +1,4 @@
-// The app's own settings (ui/MacSettingsFields), as the old app kept them (settings.rs): they belong to this Mac, so
+// The app's own settings (ui/MacSettingsFields), as macOS apps keep them: they belong to this Mac, so
 // they are a file in the app's folder. "Open at login" is macOS's own login item, read back from there.
 const fs = require('node:fs');
 const path = require('node:path');

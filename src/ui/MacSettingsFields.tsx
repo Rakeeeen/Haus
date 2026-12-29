@@ -4,7 +4,7 @@ import { Segmented } from '@/ui/Segmented';
 import { desktopCall } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
 
-/** The Mac app's own settings, kept by the app on this Mac (`desktop/src-tauri/src/settings.rs`), not in Haus's data. */
+/** The Mac app's own settings, kept by the app on this Mac (`desktop/chrome/src/settings.js`), not in Haus's data. */
 interface DesktopSettingsValue {
   openAtLogin: boolean;
   loginShowsWindow: boolean;

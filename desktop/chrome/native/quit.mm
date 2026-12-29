@@ -1,4 +1,4 @@
-// ⌘Q quits only when it is held, as in Chrome and as the old app did (quit.rs). The proof that it is still held is the
+// ⌘Q quits only when it is held (as in Chrome). The proof that it is still held is the
 // key's own repeat, stamped with when it happened, so a tap read late can never quit; a timer only where key repeat is
 // switched off. A press that began in another app arrives as repeats alone, and is ignored. `watchQuit(listener)` calls
 // it with "hold", "cancel" and "quit". `cancelQuit()` for when Haus stops being in front.

@@ -47,7 +47,7 @@ set(plist, 'NSHumanReadableCopyright', 'Rakeeeen');
 run('/usr/bin/plutil', ['-remove', 'ElectronAsarIntegrity', plist]);
 fs.rmSync(path.join(CONTENTS, 'Resources', 'default_app.asar'));
 fs.rmSync(path.join(CONTENTS, 'Resources', 'electron.icns'));
-fs.copyFileSync(path.join(HERE, '..', 'src-tauri', 'icons', 'icon.icns'), path.join(CONTENTS, 'Resources', 'icon.icns'));
+fs.copyFileSync(path.join(HERE, '..', 'icons', 'icon.icns'), path.join(CONTENTS, 'Resources', 'icon.icns'));
 set(plist, 'CFBundleIconFile', 'icon.icns');
 
 const inside = path.join(CONTENTS, 'Resources', 'app');

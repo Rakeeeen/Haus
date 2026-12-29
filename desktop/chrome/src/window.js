@@ -1,5 +1,4 @@
-// Haus's windows, as the old app made its one (desktop/src-tauri/src/lib.rs): the tab strip is the title bar, the page
-// keeps running out of sight, and there is a rubber band at a page's ends. Closing the first window only hides it; a
+// Haus's windows: the tab strip is the title bar, the page keeps running out of sight, and there is a rubber band at a page's ends. Closing the first window only hides it; a
 // window a tab was torn into closes for good.
 const { app, BrowserWindow, nativeTheme, screen } = require('electron');
 const path = require('node:path');

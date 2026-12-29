@@ -30,7 +30,7 @@ const sha512 = crypto.createHash('sha512').update(fs.readFileSync(`${out}/Haus.t
 const url = `https://github.com/${repo}/releases/download/${tag}/Haus.tar.gz`;
 fs.writeFileSync(`${out}/haus-chromium.json`, JSON.stringify({ version, notes, url, sha512 }, null, 2));
 EOF_NODE
-"$here/../node_modules/.bin/tauri" signer sign -f "$key" -p "" "$out/haus-chromium.json" >/dev/null
+"$here/node_modules/.bin/tauri" signer sign -f "$key" -p "" "$out/haus-chromium.json" >/dev/null
 
 gh release create "$tag" --repo "$repo" --title "Haus for Mac $version" --notes "$notes" \
   "$out/Haus.tar.gz" "$out/haus-chromium.json" "$out/haus-chromium.json.sig"

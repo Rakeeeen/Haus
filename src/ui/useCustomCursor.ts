@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import { MIN_PRESS_MS } from '@/ui/springPose';
-import { isDesktopApp, setOwnPointer } from '@/lib/desktopShell';
 import { watchClickables } from '@/ui/cursorTilt';
+import { isDesktopApp } from '@/lib/desktopShell';
 
 /**
  * Moves Haus's arrow with the mouse, and decides which arrow is on screen: ours while a mouse moves over the page, the
@@ -18,11 +18,10 @@ export const useCustomCursor = (cursorRef: RefObject<HTMLDivElement>): void => {
     let release = 0;
     let pressedAt = 0;
 
-    // The one switch: the page's attribute, and in the Mac app the Mac's arrow held hidden with it (or given back).
+    // The one switch: the page's attribute, which says whose arrow is on screen.
     const own = (on: boolean) => {
       if (root.hasAttribute('data-own-pointer') === on) return;
       root.toggleAttribute('data-own-pointer', on);
-      if (isDesktopApp()) setOwnPointer(on);
     };
     const draw = () => { frame = 0; el.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
     const follow = (e: PointerEvent) => {
