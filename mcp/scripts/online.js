@@ -115,7 +115,13 @@ async function checkOnline(key) {
   for (const file of ['src/constants/finance.json', 'mcp/src/http.js']) {
     check((await fetch(`https://${PROJECT}.vercel.app/${file}`)).status === 404, `${file} is not public`);
   }
-  check((await ask(key, 'tools/list')).body?.result?.tools?.length === TOOLS, `the ${TOOLS} tools answer`);
+  // The address goes on answering with the version before for a moment after a deploy: wait for the new one.
+  let offered = 0;
+  for (let tries = 0; tries < 20 && offered !== TOOLS; tries += 1) {
+    if (tries) await new Promise((done) => setTimeout(done, 3000));
+    offered = (await ask(key, 'tools/list')).body?.result?.tools?.length ?? 0;
+  }
+  check(offered === TOOLS, `the ${TOOLS} tools answer (got ${offered})`);
   const today = await ask(key, 'tools/call', { name: 'haus_today', arguments: {} });
   check(today.body?.result && !today.body.result.isError, `reads Haus ${today.body?.result?.isError ? today.body.result.content[0].text : ''}`);
 }
