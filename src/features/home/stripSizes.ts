@@ -22,14 +22,22 @@ export const grownHeight = (windowHeight: number, top: number): number => Math.m
 /** How much the open card's contents are drawn down to suit its height. */
 export const bodyScale = (height: number): number => within(height / 640, 0.8, 0.94);
 
+/** What a scroll is worked out from: where the strips start, a closed strip, the open card, what is under them, the window. */
+interface Page { top: number; rest: number; open: number; below: number; windowHeight: number }
+
+/** How far the page goes once the strips have settled, `count` of them with one open. */
+export const maxScroll = (count: number, { top, rest, open, below, windowHeight }: Page): number =>
+  Math.max(0, Math.round(top + (count - 1) * (rest + STRIP_GAP) + open + STRIP_GAP + below - windowHeight));
+
 /**
  * Where to scroll for the open card, the one `at` of `count`: the first stands at the page's top and the last at its foot;
  * one between comes to the window's middle, level with the list at the side. `top` is where the strips start and `below`
  * what the page holds under them.
  */
-export function scrollForCard(at: number, count: number, { top, rest, open, below, windowHeight }: { top: number; rest: number; open: number; below: number; windowHeight: number }): number {
+export function scrollForCard(at: number, count: number, page: Page): number {
+  const { top, rest, open, windowHeight } = page;
   if (at <= 0) return 0;
   const card = top + at * (rest + STRIP_GAP);
-  const to = at < count - 1 ? card + open / 2 - windowHeight / 2 : card + open + STRIP_GAP + below - windowHeight;
+  const to = at < count - 1 ? card + open / 2 - windowHeight / 2 : maxScroll(count, page);
   return Math.max(0, Math.round(to));
 }

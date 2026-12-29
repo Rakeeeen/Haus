@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grownHeight, scrollForCard, stripSizes } from '@/features/home/stripSizes';
+import { grownHeight, maxScroll, scrollForCard, stripSizes } from '@/features/home/stripSizes';
 
 describe('the strips', () => {
   it('grow with the window, within limits', () => {
@@ -23,5 +23,13 @@ describe('the strips', () => {
     expect(scrollForCard(0, 7, page)).toBe(0);
     expect(scrollForCard(1, 7, page)).toBe(116);
     expect(scrollForCard(6, 7, page)).toBe(189 + 6 * 72 + 530 + 10 + 200 - 820);
+    expect(scrollForCard(6, 7, page)).toBe(maxScroll(7, page));
+  });
+
+  it('knows how far the page can ever be scrolled: a slide past it would have to come back', () => {
+    // A phone: the card's head asked for near the foot is further than the page goes.
+    const phone = { top: 189, rest: 64, open: 460, below: 100, windowHeight: 844 };
+    expect(maxScroll(7, phone)).toBe(189 + 6 * 74 + 460 + 10 + 100 - 844);
+    expect(maxScroll(7, phone)).toBeLessThan(189 + 5 * 74);
   });
 });
