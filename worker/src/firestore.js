@@ -64,6 +64,16 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       if (['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(body.error?.status)) return false;
       throw new Error(body.error?.message || `Firestore ${response.status}`);
     },
+    /** Several documents in one ask, in the order asked, each as `getAt` gives it. */
+    async getMany(paths) {
+      const name = `projects/${projectId}/databases/(default)/documents/`;
+      const answers = await call(':batchGet', { method: 'POST', body: JSON.stringify({ documents: paths.map((path) => name + path) }) });
+      const found = new Map((answers ?? []).filter((a) => a.found).map((a) => [a.found.name, a.found]));
+      return paths.map((path) => {
+        const doc = found.get(name + path);
+        return { fields: doc ? decodeFields(doc.fields) : null, updateTime: doc?.updateTime ?? null };
+      });
+    },
     /** Writes several documents at once, only if each is still as it was read; false (and nothing written) if one isn't. */
     async commit(writes) {
       const name = `projects/${projectId}/databases/(default)/documents/`;
