@@ -8,11 +8,8 @@ import { SelectMenu } from '@/ui/SelectMenu';
 import { isValidEmail } from '@/domain/access';
 import { sharedPageLink, type PageRole } from '@/domain/work/pageShare';
 import type { Page } from '@/domain/work/types';
+import { PAGE_ROLES } from '@/features/work/components/pageRoles';
 import { tr } from '@/lib/i18n';
-
-const ROLES: ReadonlyArray<{ value: PageRole; label: string }> = [
-  { value: 'read', label: tr('Can read') }, { value: 'comment', label: tr('Can comment') }, { value: 'edit', label: tr('Can edit') },
-];
 
 /** Who is invited to this page: invite an e-mail, change what each may do, take them off, copy the page's link. */
 export const ShareModal: React.FC<{
@@ -45,7 +42,7 @@ export const ShareModal: React.FC<{
 
       <form onSubmit={invite} className="flex flex-col gap-3 mb-6">
         <TextInput font="sans" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr('Google email')} aria-label={tr('Google email')} />
-        <Segmented options={ROLES} value={role} onChange={setRole} />
+        <Segmented options={PAGE_ROLES} value={role} onChange={setRole} />
         <Button type="submit" disabled={busy || !isValidEmail(email)} className="w-full">{tr('Invite')}</Button>
       </form>
 
@@ -57,7 +54,7 @@ export const ShareModal: React.FC<{
             <li key={address} className="flex items-center gap-3">
               <span className="flex-1 min-w-0 truncate text-start font-sans-main text-[14px]"><bdi dir="ltr">{address}</bdi></span>
               <div className="w-32 shrink-0">
-                <SelectMenu ariaLabel={tr('What they may do')} value={what} options={[...ROLES]} onChange={(next) => void run(() => onShare(address, next as PageRole))} />
+                <SelectMenu ariaLabel={tr('What they may do')} value={what} options={[...PAGE_ROLES]} onChange={(next) => void run(() => onShare(address, next as PageRole))} />
               </div>
               <Button tone="ghost" size="sm" disabled={busy} onClick={() => void run(() => onUnshare(address))}>{tr('Remove')}</Button>
             </li>

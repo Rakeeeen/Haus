@@ -1,3 +1,4 @@
+import rules from '@/constants/dayRules.json';
 /**
  * Time blocks: when in the day a task is meant to be done. The blocks come from Hamed's calendar (the Worker reads them into
  * `dashboard/calendar_blocks`); which block a task is in is chosen on the task (`dashboard/block_links`). Both are the
@@ -50,7 +51,7 @@ export interface BlockPlace {
 export const NO_CALENDAR: CalendarBlocks = { blocks: [], fetchedAt: null };
 export const NO_LINKS: BlockLinks = { tasks: {} };
 
-const DAY_STARTS_AT_HOUR = 4;
+const DAY_STARTS_AT_HOUR: number = rules.calendarDayStartsAtHour;
 const HOUR_MS = 3_600_000;
 /** The Worker writes at least once an hour; past this, something is stopping it. */
 const STALE_AFTER_MS = 3 * HOUR_MS;

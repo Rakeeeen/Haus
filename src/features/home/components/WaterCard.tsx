@@ -6,7 +6,6 @@ import React from 'react';
 import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
 import { PixelCount } from '@/ui/PixelCount';
-import { WATER_GOAL } from '@/domain/water';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { tr } from '@/lib/i18n';
 
@@ -16,11 +15,14 @@ import { tr } from '@/lib/i18n';
  */
 export const WaterCardBody: React.FC<{
   glasses: number;
+  goal: number;
   fillLevel: number;
   /** What a shut water day says; null while it is open. */
   closedText: string | null;
+  /** The day's glasses are all drunk: there is nothing to add. */
+  full: boolean;
   onAddGlass: (e: React.MouseEvent) => void;
-}> = ({ glasses, fillLevel, closedText, onAddGlass }) => {
+}> = ({ glasses, goal, fillLevel, closedText, full, onAddGlass }) => {
   const phone = useMediaQuery('(max-width: 639px)');
   return (
   <div className="flex-1 flex flex-col justify-between">
@@ -30,14 +32,14 @@ export const WaterCardBody: React.FC<{
       {/* A phone's card is tall: the count stands alone in the middle of it, and says enough without a caption. */}
       <div className="flex max-sm:flex-1 max-sm:items-center max-sm:justify-center">
         {closedText ? (
-          <WaterBowl glasses={glasses} goal={WATER_GOAL} label={closedText} style={{ width: phone ? 'min(68vw, 280px)' : 'clamp(200px, 22vw, 300px)' }} />
+          <WaterBowl glasses={glasses} goal={goal} label={closedText} style={{ width: phone ? 'min(68vw, 280px)' : 'clamp(200px, 22vw, 300px)' }} />
         ) : (
-          <PixelCount value={glasses} of={WATER_GOAL} height={phone ? 'min(23vw, 96px)' : 'clamp(60px, 6vw, 84px)'} />
+          <PixelCount value={glasses} of={goal} height={phone ? 'min(23vw, 96px)' : 'clamp(60px, 6vw, 84px)'} />
         )}
       </div>
 
-      {closedText ? (
-        <span className="font-sans-main text-sm font-bold text-ink-mute max-sm:text-center">{closedText}</span>
+      {closedText || full ? (
+        <span className="font-sans-main text-sm font-bold text-ink-mute max-sm:text-center">{closedText ?? tr('All {n} glasses done', { n: goal })}</span>
       ) : (
         <Button onClick={onAddGlass} className="max-sm:w-full max-sm:justify-center">
           <Plus size={18} />

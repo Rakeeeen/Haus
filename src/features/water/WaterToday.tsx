@@ -5,7 +5,6 @@ import { PixelCount } from '@/ui/PixelCount';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { tr, byLang } from '@/lib/i18n';
 import { arabicCount, GLASS } from '@/domain/arabicCount';
-import { WATER_GOAL } from '@/domain/water';
 import { WaterBowl } from '@/shared/water/WaterBowl';
 import type { useWaterDay } from '@/features/water/useWaterDay';
 
@@ -19,6 +18,8 @@ const MainButton: React.FC<{ day: Day }> = ({ day }) => {
   if (day.fridayLocked) {
     return <Button onClick={day.includeToday} className={`${MAIN} text-center leading-snug`}>{tr("It's Jumu'ah — count today anyway?")}</Button>;
   }
+  // Twelve is the day's water: nothing more goes in.
+  if (day.full) return <p className={`${MAIN} text-center font-sans-main text-base font-bold text-ink-mute`}>{tr('All {n} glasses done', { n: day.goal })}</p>;
   if (day.takesLate) {
     return (
       <Button tone="outline" onClick={day.addLateGlass} data-tip={tr('Water is closed — this counts toward the day that just ended')} className={MAIN}>
@@ -44,15 +45,15 @@ export const WaterToday: React.FC<{ day: Day }> = ({ day }) => {
     <div className="card !p-6 sm:!p-10 flex flex-col gap-8">
       <WaterBowl
         glasses={day.shownGlasses}
-        goal={WATER_GOAL}
-        label={day.isLocked ? day.closedText : byLang(`${day.shownGlasses} of ${WATER_GOAL} glasses`, `${day.shownGlasses} من ${arabicCount(WATER_GOAL, GLASS)}`)}
+        goal={day.goal}
+        label={day.isLocked ? day.closedText : byLang(`${day.shownGlasses} of ${day.goal} glasses`, `${day.shownGlasses} من ${arabicCount(day.goal, GLASS)}`)}
         className="w-full"
       />
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
         {day.isLocked ? (
           <p className="font-sans-main text-base font-bold text-ink-mute">{day.closedText}</p>
         ) : (
-          <PixelCount value={day.shownGlasses} of={WATER_GOAL} align="center" height={phone ? 'min(18vw, 64px)' : '56px'} />
+          <PixelCount value={day.shownGlasses} of={day.goal} align="center" height={phone ? 'min(18vw, 64px)' : '56px'} />
         )}
         <div className="spring-group flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto sm:min-w-[440px]">
           <MainButton day={day} />

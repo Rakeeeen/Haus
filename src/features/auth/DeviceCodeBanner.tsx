@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { AuthUser } from '@/data/auth';
 import { onDeviceCodeRequest, generateAndStoreCode, DeviceAuthDoc } from '@/data/deviceAuth';
 import { tr } from '@/lib/i18n';
+import { CopyButton } from '@/ui/CopyButton';
 
 interface Props {
   user: AuthUser;
@@ -60,9 +61,10 @@ export const DeviceCodeBanner: React.FC<Props> = ({ user }) => {
       <p className="font-black text-4xl tracking-[0.15em] text-ink mb-3 font-mono-main">
         {code}
       </p>
-      <p className="font-mono-main text-[10px] text-ink-mute">
+      <p className="font-mono-main text-[10px] text-ink-mute mb-3">
         {tr('Expires in')} {mins}:{secs}
       </p>
+      <CopyButton text={code} label={tr('Copy code')} copiedLabel={tr('Copied')} />
     </div>
   );
 };

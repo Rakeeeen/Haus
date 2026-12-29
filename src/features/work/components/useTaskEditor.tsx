@@ -4,7 +4,7 @@ import { useBlocks } from '@/data/useBlocks';
 import { blockPickingDay, blocksOn } from '@/domain/work/blocks';
 import { useWork } from '@/data/useWork';
 import { assignableIn, OWNER_KEY } from '@/domain/work/sharing';
-import { moveToStatus } from '@/domain/work/tasks';
+import { moveToStatus } from '@/domain/work/taskRecord';
 import type { Task } from '@/domain/work/types';
 import type { PersonOf } from '@/features/work/components/TaskBoard';
 import { TaskModal, type Assignee, type TaskEditing } from '@/features/work/components/TaskModal';

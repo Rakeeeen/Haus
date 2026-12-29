@@ -7,9 +7,10 @@ import { markDeleted } from '@/data/deltaSync';
 import { pushUndo, setUndoFallback, type Step } from '@/lib/undoStack';
 import { playTaskDone } from '@/lib/sound';
 import { tellSlack } from '@/data/slackRelay';
-import { asNewTask, forget as forgetDeleted, isDeletedList, remember as rememberDeleted, restorable as restorableDeleted, type DeletedEntry } from '@/domain/work/deletedTasks';
+import { broughtBack, forget as forgetDeleted, isDeletedList, remember as rememberDeleted, restorable as restorableDeleted, type DeletedEntry } from '@/domain/work/deletedTasks';
 import { createdText, deletedText, statusChangeText, type ActivityType } from '@/domain/activity';
-import { becomesDoingOnFocus, blankTask, moveToStatus, nextTaskNo, statusLabel } from '@/domain/work/tasks';
+import { becomesDoingOnFocus, statusLabel } from '@/domain/work/tasks';
+import { blankTask, moveToStatus, nextTaskNo } from '@/domain/work/taskRecord';
 import { adminProjectOf, assignableIn, canEditAsGuest, isAdminOf, OWNER_KEY, viewersOf } from '@/domain/work/sharing';
 import type { Project, Task, TaskStatus } from '@/domain/work/types';
 import { ADMIN_TASK_FIELDS, GUEST_TASK_FIELDS, TASKS, clean, projectsIn, type NewTask, type Ref } from '@/data/work/contract';
@@ -27,8 +28,9 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
   const canDeleteTask = useCallback((task: Task) => !uid || task.createdByUid === uid || adminProjectOf(task, projectsRef.current, uid) !== null, [uid]);
   const isProjectAdmin = useCallback((projectId: string | null | undefined) => !!uid && !!projectId && isAdminOf(projectsRef.current.find((p) => p.id === projectId), uid), [uid]);
 
-  const makeTask = useCallback(async (input: NewTask) => {
-    const ref = doc(collection(db, TASKS));
+  /** `as`: the id a task being brought back had, so it is the same one again. */
+  const makeTask = useCallback(async (input: NewTask, as?: string) => {
+    const ref = as ? doc(db, TASKS, as) : doc(collection(db, TASKS));
     const { title, ...rest } = input;
     // The project a guest is making a task in, if they run it: there they may give the task to any member.
     const wantedProject = rest.projectIds?.[0] ?? rest.projectId ?? null;
@@ -195,17 +197,17 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     if (options?.record !== false) pushUndo({ label: tr('Deleted “{title}”', { title: gone.title || tr('Untitled') }), undo: stepsRef.current.addStep(gone) });
   }, [note, readLog, writeLog]);
 
-  /** Deletes a task for good, and hands back the step that brings it back (as a new task, with a new id: see `asNewTask`). */
+  /** Deletes a task for good, and hands back the step that brings it back, under its own id (`broughtBack`). */
   const removeStep = useCallback((id: string): Step => async () => {
     const gone = tasksRef.current.find((t) => t.id === id);
     await removeTask(id, { record: false, remember: false });
     return gone ? stepsRef.current.addStep(gone) : undefined;
   }, [removeTask]);
-  /** Brings a task back as a new one, and hands back the step that deletes that one again. */
+  /** Brings a task back, and hands back the step that deletes it again. */
   const addStep = useCallback((task: Task): Step => async () => {
-    const newId = await makeTask(asNewTask(task));
+    const id = await makeTask(broughtBack(task), task.id);
     writeLog(forgetDeleted(readLog(), task.id));
-    return stepsRef.current.removeStep(newId);
+    return stepsRef.current.removeStep(id);
   }, [makeTask, readLog, writeLog]);
   stepsRef.current = { removeStep, addStep };
 

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { sessionSavedOnce,
-  advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesAtStake, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
-} from '@/domain/focus/session';
+import { sessionSavedOnce, advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, idleTimer, minutesAtStake, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession } from '@/domain/focus/session';
+import { closeOutFocusDay, weekOrSeed } from '@/domain/focus/week';
 
 describe('breakMinutesFor — 20% of focus, min 1', () => {
   it('25 minutes → 5', () => expect(breakMinutesFor(25)).toBe(5));
@@ -56,10 +55,10 @@ describe('minutes of a session', () => {
     expect(minutesWithOvertime(25, 0)).toBe(25);
     expect(minutesWithOvertime(25, 125)).toBe(27);
   });
-  it('so far: what has elapsed (plus overtime), at least a minute', () => {
+  it('so far: the whole minutes elapsed (plus overtime); under one is nothing (SPEC 6.4)', () => {
     expect(minutesSoFar(25, 600, 0)).toBe(15);
     expect(minutesSoFar(25, 0, 180)).toBe(28);
-    expect(minutesSoFar(25, 1490, 0)).toBe(1);
+    expect(minutesSoFar(25, 1490, 0)).toBe(0);
   });
   it('at stake: the whole minutes a restart or a reset would throw away', () => {
     expect(minutesAtStake(25, idleTimer(25))).toBe(0);
@@ -131,6 +130,6 @@ describe('sessionSavedOnce', () => {
   it('adds the session to the count, the log, the day and its task', () => {
     const next = sessionSavedOnce({ ...saved, checkpoint: { mode: 'focus' } }, session, week);
     expect(next).toMatchObject({ checkpoint: null, sessions: 2, logs: [session.entry], taskTime: { t: { minutes: 10, sessions: 1 } } });
-    expect(next?.week[0]).toMatchObject({ minutes: 35 });
+    expect(next?.week![0]).toMatchObject({ minutes: 35 });
   });
 });

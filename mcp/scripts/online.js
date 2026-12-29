@@ -5,7 +5,7 @@
 //                                                 (for a new access key, delete mcp/access-key.txt first)
 //   node mcp/scripts/online.js --stage    only builds the folder that would be sent (mcp/.deploy)
 //
-// It also gives Claude its few writes (food and fasting, through the Worker): a key of their own is made once
+// It also gives Claude its writes (everything but money, through the Worker): a key of their own is made once
 // (mcp/food-key.txt) and handed to both the Worker and Vercel, so `npx wrangler login` must have been done.
 //
 // The Firebase key sent to Vercel must only be able to read (role "Cloud Datastore Viewer"); the bot's own key, which
@@ -27,13 +27,14 @@ const FIREBASE = 'rakeeen-home';
 const URL_MCP = `https://${PROJECT}.vercel.app/mcp`;
 const FOOD_KEY_FILE = path.join(ROOT, 'mcp', 'food-key.txt');
 const WORKER_URL = 'https://haus-worker.hamed-rakeeen.workers.dev';
-/** Nine that read, four that write. */
-const TOOLS = 13;
+/** Nine that read, thirteen that write. */
+const TOOLS = 22;
 
 /** Everything the online server imports, laid out as in the repository (report/data.js reads finance.json by path). */
 const FILES = [
   ...['about', 'cairo', 'firestore', 'format', 'http', 'protocol', 'report', 'source', 'tools', 'view', 'write'].map((name) => `mcp/src/${name}.js`),
   'src/constants/finance.json',
+  'src/constants/dayRules.json',
 ];
 
 function stage() {
@@ -54,7 +55,7 @@ function stage() {
     framework: null,
     outputDirectory: 'public',
     rewrites: [{ source: '/mcp', destination: '/api/mcp' }],
-    functions: { 'api/mcp.js': { includeFiles: 'src/constants/finance.json', maxDuration: 30 } },
+    functions: { 'api/mcp.js': { includeFiles: 'src/constants/*.json', maxDuration: 30 } },
   }, null, 2));
 }
 

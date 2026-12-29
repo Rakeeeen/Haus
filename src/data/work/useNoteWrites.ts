@@ -2,10 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { arrayUnion, collection, deleteDoc, doc, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { markDeleted } from '@/data/deltaSync';
-import {
-  blankNote, canDeleteNote as mayDeleteNote, canEditNote as mayEditNote, canRequestEdit as mayRequestEdit, noteAuthorKey, noteTitle,
-  requestId, viewersOfNote, type NoteViewer,
-} from '@/domain/work/notes';
+import { blankNote, canDeleteNote as mayDeleteNote, canEditNote as mayEditNote, canRequestEdit as mayRequestEdit, noteAuthorKey, noteTitle, requestId, type NoteViewer } from '@/domain/work/notes';
+import { viewersOfNote } from '@/domain/work/sharing';
 import type { Note, NoteEditRequest, Project } from '@/domain/work/types';
 import { NOTES, NOTE_REQUESTS, clean, type Ref } from '@/data/work/contract';
 
@@ -18,10 +16,11 @@ export function useNoteWrites({ uid, guestName, projectsRef, notesRef }: Source)
   const canDeleteNote = useCallback((n: Note) => mayDeleteNote(n, noteViewer), [noteViewer]);
   const canRequestEdit = useCallback((n: Note) => mayRequestEdit(n, noteViewer), [noteViewer]);
 
-  const addNote = useCallback(async (projectId: string | null = null) => {
+  const addNote = useCallback(async (projectId: string | null = null, markdown = '') => {
     const ref = doc(collection(db, NOTES));
     // Whoever makes it is its author; the project's members (or the author alone, with no project) are who can read it.
-    await setDoc(ref, clean(blankNote(projectId, uid ? { uid, name: guestName ?? 'Guest' } : null, viewersOfNote(projectId, uid ?? undefined, projectsRef.current))));
+    const note = blankNote(projectId, uid ? { uid, name: guestName ?? 'Guest' } : null, viewersOfNote(projectId, uid ?? undefined, projectsRef.current));
+    await setDoc(ref, clean({ ...note, markdown }));
     return ref.id;
   }, [uid, guestName]);
 

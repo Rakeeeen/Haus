@@ -1,16 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { BANK_LABELS } from '@/features/finance/components/visuals';
+import { BANK_LABELS } from '@/domain/finance/banks';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { usePomodoro } from '@/data/usePomodoro';
+import { usePrayer } from '@/data/usePrayer';
+import { lastIsha } from '@/domain/dayRules';
 import { useSmsInbox } from '@/data/useSmsInbox';
+import { usePageRequests } from '@/data/pageRequests';
 import { useWork } from '@/data/useWork';
 import type { Subscription } from '@/domain/finance/types';
 import type { FocusNotification } from '@/domain/focus/session';
-import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited } from '@/domain/notices';
+import { bankDealtWith, focusNotice, moneyNotices, noticeTask, smsMarks, requestNotices, subscriptionNotices, taskMarks, tasksActedOn, taskNotices, visited } from '@/domain/notices';
 import { deliver } from '@/app/deliverNotices';
 import { WaterNotices } from '@/app/WaterNotices';
-import { markRead, readMemory, useNotices, writeMemory } from '@/lib/noticeStore';
+import { clearBefore, markRead, readMemory, useNotices, writeMemory } from '@/lib/noticeStore';
 import { trStored } from '@/lib/i18n';
 import { useNow } from '@/ui/useNow';
 
@@ -35,7 +38,7 @@ const CommonNotices: React.FC = () => {
   return null;
 };
 
-/** Money in and out (the phone's bank messages) and subscriptions due: Hamed's alone. */
+/** Money in and out (the phone's bank messages), subscriptions due and who asks to see a page: Hamed's alone. */
 const OwnerNotices: React.FC = () => {
   const now = useNow();
   const inbox = useSmsInbox();
@@ -50,6 +53,17 @@ const OwnerNotices: React.FC = () => {
   }, [inbox.ready, inbox.items]);
 
   useEffect(() => { deliver(subscriptionNotices(subscriptions, now)); }, [subscriptions, now]);
+
+  const { requests } = usePageRequests();
+  useEffect(() => { deliver(requestNotices(requests)); }, [requests]);
+  return null;
+};
+
+/** The bell's list starts again every day at Isha. */
+const ClearedAtIsha: React.FC = () => {
+  const now = useNow();
+  const { times } = usePrayer();
+  useEffect(() => { if (times?.Isha) clearBefore(lastIsha(times, now)); }, [now, times]);
   return null;
 };
 
@@ -83,6 +97,7 @@ export const Notifier: React.FC<{ isOwner: boolean }> = ({ isOwner }) => (
     <WaterNotices teased={isOwner} />
     {isOwner && <OwnerNotices />}
     <VisitedNotices />
+    <ClearedAtIsha />
     <FocusAnswered />
   </>
 );

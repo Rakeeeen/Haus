@@ -45,3 +45,11 @@ export function planSync(record: SyncRecord | null, held: ReadonlyArray<{ update
   if (!newest || Number.isNaN(at)) return { mode: 'full', reason: 'no change times kept' };
   return { mode: 'changes', since: new Date(at - SYNC_MARGIN_MS).toISOString() };
 }
+
+/**
+ * Whether a deletion marker still stands for a document: not when the document was written after it — a task brought back
+ * under its own id is alive, though the marker of its deletion stays.
+ */
+export const isDeleted = (updatedAt: unknown, deletedAt: unknown): boolean =>
+  typeof deletedAt === 'string' && !(typeof updatedAt === 'string' && updatedAt > deletedAt);
+

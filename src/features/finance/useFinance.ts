@@ -1,24 +1,24 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
+import { useFinanceLogs } from '@/data/useFinanceLogs';
+import { toCents } from '@/domain/finance/money';
 import { EMPTY_BANKS, EMPTY_BUCKETS, MONTHLY_SALARY_EGP } from '@/domain/finance/defaults';
 import { DEFAULT_BUCKET_LIST, type BucketInfo } from '@/domain/finance/buckets';
 import type {
   FinanceBanks, FinanceBuckets,
-  GoldAsset, Subscription, FinanceLog, Debt, ThndrEntry, ThndrFlow,
+  GoldAsset, Subscription, Debt, ThndrEntry,
 } from '@/domain/finance/types';
 
 export function useFinance() {
-  const [banks, setBanks] = useFirebaseSync<FinanceBanks>('finance_banks', EMPTY_BANKS);
+  const [savedBanks] = useFirebaseSync<FinanceBanks>('finance_banks', EMPTY_BANKS);
   const [buckets, setBuckets, bucketsReady] = useFirebaseSync<FinanceBuckets>('finance_buckets', EMPTY_BUCKETS);
   // The buckets themselves (name, drawing, order): Hamed adds, renames and removes them. Their balances stay in `finance_buckets`.
   const [bucketList, setBucketList, bucketListReady] = useFirebaseSync<BucketInfo[]>('finance_bucket_list', DEFAULT_BUCKET_LIST);
   const [gold, setGold] = useFirebaseSync<GoldAsset[]>('finance_gold', []);
   const [subscriptions, setSubscriptions] = useFirebaseSync<Subscription[]>('finance_subscriptions', []);
   const [thndr, setThndr] = useFirebaseSync<ThndrEntry[]>('finance_thndr', []);
-  // Money the user put into / took out of Thndr — kept apart from the readings so a deposit never looks like a gain.
-  const [thndrFlows] = useFirebaseSync<ThndrFlow[]>('finance_thndr_flows', []);
   const [debts, setDebts] = useFirebaseSync<Debt[]>('finance_debts', []);
-  const [logs, setLogs] = useFirebaseSync<FinanceLog[]>('finance_logs', []);
+  const logs = useFinanceLogs();
   // Hamed's monthly salary, set from the Payit tab when it changes (the MCP server reads it too); until then, the default.
   const [salary, setSalary] = useFirebaseSync<number>('finance_salary', MONTHLY_SALARY_EGP);
 
@@ -39,24 +39,13 @@ export function useFinance() {
     });
   }, [buckets, setBuckets, bucketsReady, bucketList, bucketListReady]);
 
-  // Functional updates, so two changes in a row build on each other instead of on a stale render.
-  const updateBankBalance = (bankKey: keyof FinanceBanks, amount: number) =>
-    setBanks((current) => ({ ...current, [bankKey]: amount }));
-
-  const updateBucketBalance = (bucketKey: string, amount: number) =>
-    setBuckets((current) => ({ ...current, [bucketKey]: amount }));
-
-  const removeLog = (id: string) => setLogs((current) => (current || []).filter((log) => log.id !== id));
-
-  const addLog = (entry: Omit<FinanceLog, 'id' | 'timestamp'>) => {
-    const log: FinanceLog = { ...entry, id: crypto.randomUUID(), timestamp: new Date().toISOString() };
-    return setLogs((current) => [log, ...(current || [])]);
-  };
+  // Balances are changed by amounts (data/moneyWrite), which leaves fractions of a piastre behind: read to the piastre.
+  const banks = useMemo(() => ({ ...EMPTY_BANKS, ...toCents(savedBanks) }), [savedBanks]);
+  const shownBuckets = useMemo(() => toCents(buckets), [buckets]);
 
   return {
     banks,
-    setBanks,
-    buckets,
+    buckets: shownBuckets,
     setBuckets,
     bucketList: bucketList ?? DEFAULT_BUCKET_LIST,
     setBucketList,
@@ -68,14 +57,8 @@ export function useFinance() {
     setSubscriptions,
     thndr,
     setThndr,
-    thndrFlows,
     debts,
     setDebts,
-    updateBankBalance,
-    updateBucketBalance,
     logs,
-    setLogs,
-    addLog,
-    removeLog,
   };
 }

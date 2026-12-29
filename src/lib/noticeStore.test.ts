@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { markRead, noticeState, setKind, tell } from '@/lib/noticeStore';
+import { clearBefore, markRead, noticeState, setKind, tell } from '@/lib/noticeStore';
 import type { Notice } from '@/domain/notices';
 
 const notice = (key: string, kind: Notice['kind'] = 'water'): Notice => ({ key, kind, title: 't', body: 'b', to: 'water' });
@@ -19,12 +19,14 @@ describe('the notice store', () => {
   });
 });
 
-describe('the list forgets', () => {
-  it('drops what is more than 30 days old when something new arrives', () => {
-    const day = 24 * 3600_000;
-    tell([{ key: 'old', kind: 'tasks', title: 't', body: 'b', to: 'work' }], 1_000);
-    tell([{ key: 'new', kind: 'tasks', title: 't', body: 'b', to: 'work' }], 1_000 + 31 * day);
-    expect(noticeState().list.map((n) => n.key)).not.toContain('old');
-    expect(noticeState().list.map((n) => n.key)).toContain('new');
+describe('the list is cleared (SPEC 11.8)', () => {
+  it('drops what was told before the given moment, and never says it again', () => {
+    const told = (key: string, at: number) => tell([{ key, kind: 'tasks', title: 't', body: 'b', to: 'work' }], at);
+    told('before', 1_000);
+    told('after', 3_000);
+    clearBefore(2_000);
+    expect(noticeState().list.map((n) => n.key)).toEqual(expect.arrayContaining(['after']));
+    expect(noticeState().list.map((n) => n.key)).not.toContain('before');
+    expect(told('before', 4_000)).toEqual([]);
   });
 });

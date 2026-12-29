@@ -1,6 +1,12 @@
 // How Haus's records are shown to Claude — pure rules. The block rules mirror src/domain/work/blocks.ts and the task ones
 // src/domain/work/tasks.ts: change both together.
 
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+
+/** The same file the web app reads (src/constants/dayRules.json). */
+const RULES = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/constants/dayRules.json', import.meta.url)), 'utf8'));
+
 const HOUR = 3_600_000;
 export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -27,7 +33,7 @@ export const isOverdue = (task, today) => isOpen(task) && lastDay(task) !== null
 
 /** One day's blocks in order; a block's day starts at 04:00. */
 export const blocksOn = (blocks, day) => blocks
-  .filter((b) => dayKey(new Date(Date.parse(b.start) - 4 * HOUR)) === day)
+  .filter((b) => dayKey(new Date(Date.parse(b.start) - RULES.calendarDayStartsAtHour * HOUR)) === day)
   .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 
 /**

@@ -10,6 +10,7 @@ import { TASKS, type WorkContextType, type WorkScope } from '@/data/work/contrac
 import { useWorkLists } from '@/data/work/useWorkLists';
 import { useTaskWrites } from '@/data/work/useTaskWrites';
 import { useProjectWrites } from '@/data/work/useProjectWrites';
+import { useProjectRemoval } from '@/data/work/useProjectRemoval';
 import { useSprintWrites } from '@/data/work/useSprintWrites';
 import { useNoteWrites } from '@/data/work/useNoteWrites';
 import { usePageWrites } from '@/data/work/usePageWrites';
@@ -34,7 +35,8 @@ export const WorkProvider: React.FC<{ scope: WorkScope; children: React.ReactNod
   const guestName = scope.kind === 'guest' ? scope.name : null;
   const { projects, tasks, sprints, privates, notes, pages, pagesRef, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef } = useWorkLists(uid);
   const { canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, startTask, stopTask, toggleTaskDone, removeTask, stepsRef } = useTaskWrites({ uid, guestName, tasksRef, projectsRef });
-  const { addProject, updateProject, setSharing, setClient, removeProject } = useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef });
+  const { addProject, updateProject, setSharing, setClient } = useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef });
+  const { removeProject } = useProjectRemoval({ tasksRef, projectsRef, sprintsRef });
   const { canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint } = useSprintWrites({ uid, tasksRef, projectsRef, sprintsRef });
   const { addNote, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, requestEdit, answerEdit } = useNoteWrites({ uid, guestName, projectsRef, notesRef });
   const { addPage, updatePage, removePage } = usePageWrites(pagesRef);

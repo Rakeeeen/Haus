@@ -1,7 +1,10 @@
 import { setDoc, type DocumentReference, type DocumentSnapshot } from 'firebase/firestore';
 import { onStopAllSharedDocs, reopenSharedDocs, watchDoc } from '@/data/sharedDoc';
-import { storageKey, writeStored } from '@/data/dataScope';
-import { mergeChange, same } from '@/domain/mergeChange';
+import { scopedDoc, storageKey, writeStored } from '@/data/dataScope';
+import { dropHeld, heldKeys, heldSteps, hold } from '@/data/heldStore';
+import { replayHeld, WATER_COUNTS } from '@/domain/heldChange';
+import { WATER_GOAL_KEY, waterGoalOf } from '@/domain/water';
+import { same } from '@/domain/mergeChange';
 import { withoutUndefined } from '@/domain/withoutUndefined';
 
 /**
@@ -10,8 +13,8 @@ import { withoutUndefined } from '@/domain/withoutUndefined';
  * The rule that keeps devices from wiping each other: **nothing is written until the server has said what is saved now.**
  * A device opens with the copy it kept from last time (it may be days old — a phone). A change made before the server answers
  * is shown at once but held, then applied to the server's value and only then written. The same holds after the device has
- * slept or lost the network: it asks again before it writes. (A change still waiting when the page is closed is dropped —
- * writing it blind is what used to wipe other devices' data.)
+ * slept or lost the network: it asks again before it writes. What is held is kept on the device (data/heldStore), so a
+ * change made with no network is still sent after the app was closed — on top of what the server holds by then, never blind.
  */
 
 /** A change: the new value from the one it is applied to. */
@@ -100,8 +103,6 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
   let confirmed = false;
   /** The document is known to be saved: only then is a write of the same value skipped. */
   let exists = false;
-  let pending: Op[] = [];
-  let beforePending: unknown;
   let watching = false;
 
   const publish = (value: unknown, ready: boolean = state.ready) => {
@@ -143,16 +144,18 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
       // The server has stopped answering (no network): what is changed from here on waits for it, like at the start.
       if (confirmed) { confirmed = false; publish(state.value, false); }
       // The copy Firestore keeps here: enough to paint with, never enough to write from.
-      if (!saved || pending.length) return;
+      if (!saved || heldSteps(key).length) return;
       const localAt = window.localStorage.getItem(stampKey);
       if (!localAt || !saved.updatedAt || Date.parse(saved.updatedAt) >= Date.parse(localAt)) take(saved.value, saved.updatedAt);
       return;
     }
 
     confirmed = true;
-    if (pending.length) {
-      const next = pending.reduce((value, op) => op(value), saved ? saved.value : beforePending);
-      pending = [];
+    const steps = heldSteps(key);
+    if (steps.length) {
+      const most = WATER_COUNTS.includes(key) ? waterGoalOf(readLocal(WATER_GOAL_KEY)) : undefined;
+      const next = replayHeld(steps, saved ? saved.value : steps[0].before, most);
+      dropHeld(key);
       publish(state.value, true);
       if (saved && same(next, saved.value)) take(saved.value, saved.updatedAt);
       else void write(next);
@@ -193,8 +196,7 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
         await write(after);
         return;
       }
-      if (!pending.length) beforePending = before;
-      pending.push(typeof next === 'function' ? (next as Op) : (current) => mergeChange(before, after, current));
+      if (!same(after, before)) hold(key, { before, after, counted: typeof next === 'function' });
       window.localStorage.setItem(localKey, JSON.stringify(after));
       publish(after);
     },
@@ -221,3 +223,10 @@ export function syncedValue(key: string, ref: DocumentReference | null): SyncedV
   }
   return entry;
 }
+
+const nothing = () => {};
+/** Opens every value that has a change waiting, so it is sent even if no screen showing it is opened this time. */
+export function resumeHeld(): void {
+  heldKeys().forEach((key) => syncedValue(key, scopedDoc(key)).subscribe(nothing));
+}
+

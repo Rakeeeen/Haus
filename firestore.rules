@@ -220,7 +220,7 @@ service cloud.firestore {
     match /presence/{uid} {
       allow read, delete: if isOwner();
       allow create, update: if isApprovedGuest() && request.auth.uid == uid
-        && onlyKeys(['name', 'page', 'glasses', 'focusRunning', 'focusMode', 'focusMinutes', 'at'])
+        && onlyKeys(['name', 'page', 'glasses', 'goal', 'focusRunning', 'focusMode', 'focusMinutes', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && request.resource.data.page is string && request.resource.data.page.size() <= 40
         && request.resource.data.at == request.time;
@@ -404,6 +404,17 @@ service cloud.firestore {
         && after.icon is string && after.icon.size() <= 100
         // Later than before, so Hamed's devices, which read by changes, see it.
         && after.updatedAt is string && after.updatedAt.size() <= 40 && after.updatedAt > before.updatedAt;
+    }
+
+    // Someone sent a page's link who is not on it asks to be: one request a person (their latest), which Hamed answers.
+    match /page_requests/{uid} {
+      allow read, delete: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && onlyKeys(['code', 'email', 'name', 'at'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 12
+        && request.resource.data.email == myEmail()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40;
     }
 
     match /work_notes/{id} {

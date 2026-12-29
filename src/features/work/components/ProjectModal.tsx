@@ -12,12 +12,19 @@ import { OWNER_KEY } from '@/domain/work/sharing';
 import type { Priority, Project, ProjectStatus } from '@/domain/work/types';
 import { finishedProjectDraft, projectDraftProblem, signedInGuests, type ProjectDraft, type ProjectEditing } from '@/domain/work/projectDraft';
 import { useProjectDraft } from '@/features/work/components/useProjectDraft';
-import { tr, shownName } from '@/lib/i18n';
+import { tr, byLang, shownName } from '@/lib/i18n';
+import { arabicCount, TASK } from '@/domain/arabicCount';
 import { ModalActions } from '@/ui/ModalActions';
 
 export type { ProjectDraft, ProjectEditing };
 
 const NEW = '__new__';
+
+/** What deleting takes with it, said in words before the second press. */
+const lostLine = (n: number) => (n === 0
+  ? tr('Its sprints and notes are deleted with it.')
+  : byLang(`${n === 1 ? 'Its task' : `Its ${n} tasks`}, sprints and notes are deleted with it. Tasks in other projects stay.`,
+    `${arabicCount(n, TASK)} وسبرنتاته ونوتسه هيتمسحوا معاه. اللي في مشروع تاني بيفضل.`));
 
 /** Making or changing a project. Who it is for (the client) is written to the owner-only record, never to the project. */
 export const ProjectModal: React.FC<{
@@ -32,7 +39,9 @@ export const ProjectModal: React.FC<{
   onClose: () => void;
   onSave: (editing: ProjectEditing, draft: ProjectDraft) => Promise<void>;
   onDelete: (project: Project) => Promise<void>;
-}> = ({ editing, clients, guests, owner, limited = false, onClose, onSave, onDelete }) => {
+  /** How many tasks would be deleted with it: said before asking to confirm. */
+  tasksLost?: (project: Project) => number;
+}> = ({ editing, clients, guests, owner, limited = false, onClose, onSave, onDelete, tasksLost }) => {
   const { draft, set, setLeads, setMembers, restored, startOver, forget } = useProjectDraft(editing, owner, guests);
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
@@ -117,6 +126,9 @@ export const ProjectModal: React.FC<{
               </div>
             )}
           </Field>}
+          {sure && editing.kind === 'edit' && (
+            <p className="font-mono-main text-[12px] text-rust">{lostLine(tasksLost?.(editing.project) ?? 0)}</p>
+          )}
           {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}
           <ModalActions>
             {editing.kind === 'edit' && !limited && (

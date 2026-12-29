@@ -64,6 +64,31 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       if (['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(body.error?.status)) return false;
       throw new Error(body.error?.message || `Firestore ${response.status}`);
     },
+    /** Writes several documents at once, only if each is still as it was read; false (and nothing written) if one isn't. */
+    async commit(writes) {
+      const name = `projects/${projectId}/databases/(default)/documents/`;
+      const response = await fetchImpl(`${root}:commit`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ writes: writes.map((w) => ({
+          update: { name: name + w.path, fields: encodeFields(w.fields) },
+          currentDocument: w.updateTime ? { updateTime: w.updateTime } : { exists: false },
+        })) }),
+      });
+      if (response.ok) return true;
+      const body = await response.json().catch(() => ({}));
+      if (['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(body.error?.status)) return false;
+      throw new Error(body.error?.message || `Firestore ${response.status}`);
+    },
+    /** Writes only these fields of a document that exists; false if it does not. */
+    async merge(path, fields) {
+      const mask = Object.keys(fields).map((key) => `updateMask.fieldPaths=${encodeURIComponent(key)}`).join('&');
+      const response = await fetchImpl(`${root}/${path}?${mask}&currentDocument.exists=true`, { method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: encodeFields(fields) }) });
+      if (response.ok) return true;
+      const body = await response.json().catch(() => ({}));
+      if (body.error?.status === 'NOT_FOUND') return false;
+      throw new Error(body.error?.message || `Firestore ${response.status}`);
+    },
     /** Writes a whole document. */
     set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
   };

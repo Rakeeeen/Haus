@@ -1,17 +1,17 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { isServerCurrent, useFirebaseSync } from '@/data/useFirebaseSync';
+import { isServerCurrent } from '@/data/useFirebaseSync';
 import { useCheckpointHeartbeat } from '@/data/useCheckpointHeartbeat';
 import { useEndForTask } from '@/data/useEndForTask';
 import { useEndPackage } from '@/data/useEndPackage';
-import { finishedSession, useFocusRecord } from '@/data/useFocusRecord';
+import { useFocusRecord } from '@/data/useFocusRecord';
+import { useCheckpointWriter } from '@/data/useCheckpointWriter';
+import { useCheckpointAdoption } from '@/data/useCheckpointAdoption';
+import { useFocusFinish } from '@/data/useFocusFinish';
 import { useFocusPlan } from '@/data/useFocusPlan';
-import { useIshaSave } from '@/data/useIshaSave';
 import { useNightPass } from '@/data/useNightPass';
-import { packageBreakMinutes, packageOf, type PackageId } from '@/domain/focus/packages';
-import {
-  advanceTimer, breakTimer, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer,
-  type FocusCheckpoint, type FocusDayStats, type FocusLogEntry, type FocusNotification, type FocusWeekDay, type TimerState,
-} from '@/domain/focus/session';
+import { packageOf, type PackageId } from '@/domain/focus/packages';
+import { idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusLogEntry, type FocusNotification, type TimerState } from '@/domain/focus/session';
+import { type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 interface PomodoroContextType {
   timeLeft: number;
@@ -24,6 +24,11 @@ interface PomodoroContextType {
   logs: FocusLogEntry[];
   history: Record<string, FocusDayStats & { logs?: FocusLogEntry[] }>;
   todayIdx: number;
+  /** The day sessions count on now (a `toDateString()`). */
+  dayKey: string;
+  /** A session left running with everything closed, long ago: the minutes to ask about, or null. */
+  away: { counted: number; seen: number } | null;
+  answerAway: (wasFocusing: boolean) => void;
   focusDuration: number;
   breakDuration: number;
   packageId: PackageId;
@@ -73,71 +78,26 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isOvertime, setIsOvertime] = useState(false);
 
   const { sessions, weekStats, setWeekStats, logs, history, record, setNotification } = useFocusRecord();
-  const { nightOf, nightOpen, openNight, stampNight, clearNight, nightField, dayIndex: todayIdx } = useNightPass();
+  const { nightOpen, openNight, dayIndex: todayIdx, dayKey } = useNightPass();
+  /** The id of the session on the timer: its log line carries it, so it is written once. */
+  const sessionId = useRef<string | undefined>(undefined);
   /** Puts all five timer numbers at once. */
   const applyTimer = useCallback((state: TimerState) => {
-    if (state.mode === 'break') clearNight();
     if (state.mode === 'break' && state.breakMinutes) setBreakDuration(state.breakMinutes);
     setTimeLeft(state.timeLeft);
     setOvertime(state.overtime);
     setIsOvertime(state.isOvertime);
     setMode(state.mode);
     setRunning(state.running);
-  }, [clearNight, setBreakDuration]);
+  }, [setBreakDuration]);
 
-  // ── The checkpoint ───────────────────────────────────────────────────────────────────────────────
-  // A snapshot of the in-progress timer, so a reload or crash mid-session doesn't lose everything since the last completed
-  // session (once ~5 h of focus was lost because nothing was saved until "take a break"/"save").
-  //
-  // `writtenBy` tags who wrote it — a random id per tab load, of its own. It is how this tab tells "my own
-  // periodic write echoing back through Firestore's listener" from "something else (another device) changed this".
-  // Comparing values doesn't work: a remote pause a second after a remote start writes a value this tab could have produced.
-  const [checkpoint, setCheckpoint, checkpointReady] = useFirebaseSync<FocusCheckpoint | null>('pomodoro_checkpoint', null);
-  const instanceId = useRef<string>(crypto.randomUUID());
-  const hydratedFromCheckpoint = useRef(false);
-  const [hydrated, setHydrated] = useState(false);
   /** The timer as it is now, readable from timers and listeners without re-creating them on every tick. */
   const liveTimer = useRef<TimerState>({ timeLeft, overtime, isOvertime, running, mode });
   useEffect(() => { liveTimer.current = { timeLeft, overtime, isOvertime, running, mode }; }, [timeLeft, overtime, isOvertime, running, mode]);
-
-  const lastWrite = useRef(0);
-  /** The timer and its plan, as the checkpoint holds them. */
-  const snapshot = useCallback((state: TimerState): FocusCheckpoint => {
-    lastWrite.current = Date.now();
-    const length = state.mode === 'break' ? { breakMinutes: state.breakMinutes ?? breakLength.current } : {};
-    return { ...state, ...length, ...plan.current, ...nightField(state), writtenBy: instanceId.current, at: lastWrite.current };
-  }, [plan, nightField]);
-  const writeCheckpoint = useCallback((state: TimerState = liveTimer.current) => {
-    setCheckpoint(snapshot(state));
-  }, [setCheckpoint, snapshot]);
-
-  // On first mount, adopt whatever checkpoint exists (reload/crash recovery). After that, keep adopting later changes — except
-  // this tab's own echoes. Anything external is adopted at once and unconditionally, so a remote Start/Pause/Done takes effect
-  // on an already-open tab without a reload.
-  //
-  // Two things this must get right, both found the hard way:
-  // 1. Wait for `checkpointReady`. The value is seeded from localStorage before Firestore confirms anything, and may be stale
-  //    (a leftover "running" snapshot from a session that has since ended elsewhere). Worse, once adopted, this tab's own
-  //    heartbeat writes a fresh `updatedAt`, so useFirebaseSync's "newest write wins" merge would reject Firestore's real
-  //    correction for good, and the stale session would just keep ticking.
-  // 2. `null` is a real value (idle), not "nothing yet": it must be applied too, so a genuine external clear (a discard elsewhere)
-  //    takes this tab back to idle instead of leaving it as it was.
-  useEffect(() => {
-    if (!checkpointReady) return;
-    const isFirstRun = !hydratedFromCheckpoint.current;
-    hydratedFromCheckpoint.current = true;
-    // Said together with the timer it adopts, so nothing takes the empty timer of the first moment for the real one.
-    setHydrated(true);
-    if (!isFirstRun && checkpoint?.writtenBy === instanceId.current) return;
-    nightOf.current = checkpoint?.mode === 'focus' ? checkpoint.night : undefined;
-    if (!checkpoint) { applyTimer(idleTimer(packageOf(plan.current.packageId).focusMinutes)); return; }
-    setPlan(checkpoint);
-    // A break written before its length travelled with it is at least as long as what is left of it.
-    const own = packageOf(checkpoint.packageId).breakMinutes;
-    if (checkpoint.mode === 'break') setBreakDuration(checkpoint.breakMinutes ?? own ?? Math.max(5, Math.ceil(checkpoint.timeLeft / 60)));
-    // A running snapshot is carried forward to now: it was taken up to a heartbeat ago.
-    applyTimer(advanceTimer(checkpoint, checkpoint.at, Date.now()));
-  }, [checkpoint, checkpointReady, applyTimer, plan, setPlan]);
+  const writer = useCheckpointWriter({ plan, sessionId, breakLength, liveTimer });
+  const { setCheckpoint, lastWrite, snapshot, writeCheckpoint } = writer;
+  const { finished, settle, finishIntoBreak } = useFocusFinish({ plan, sessionId, record, applyTimer, writer });
+  const { hydrated, away, answerAway, dropAway } = useCheckpointAdoption({ writer, plan, setPlan, sessionId, setBreakDuration, applyTimer, settle });
 
   // ── Saying what happened ──────────────────────────────────────────────────────────────────────────────
   const notifyFocus = useCallback((type: FocusNotification['type'], overtimeSeconds = 0, focusedMinutes?: number) => {
@@ -147,21 +107,6 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ...(focusedMinutes === undefined ? {} : { focusedMinutes }),
     });
   }, [focusDuration, setNotification]);
-
-  const finished = useCallback((minutes: number, overtimeSeconds: number) => finishedSession(
-    { minutes, focusMinutes: focusDuration, overtimeSeconds, taskId: plan.current.taskId, dayIndex: todayIdx },
-  ), [focusDuration, todayIdx, plan]);
-
-  /** Ends a focus session that ran `minutes`: records it and goes into its break. */
-  const finishIntoBreak = useCallback((minutes: number, overtimeSeconds: number) => {
-    // Back from the background, for a moment this page doesn't know whether another device already finished this session:
-    // adding it now could count it twice. (With no network at all there is nothing to wait for.)
-    if (navigator.onLine !== false && !isServerCurrent('pomodoro_checkpoint')) return;
-    const next = breakTimer(packageBreakMinutes(packageOf(plan.current.packageId), minutes));
-    record(finished(minutes, overtimeSeconds));
-    applyTimer(next);
-    writeCheckpoint(next);
-  }, [record, finished, applyTimer, writeCheckpoint, plan]);
 
   const { endPackage, ending } = useEndPackage({ plan, finished, finishIntoBreak, snapshot, onBreak: applyTimer });
 
@@ -215,10 +160,12 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Start and pause write the checkpoint at once instead of waiting for the next heartbeat, so a remote reader
   // (another device) sees a pause made here right away, not "eventually".
   const start = useCallback(() => {
-    stampNight();
+    const state = liveTimer.current;
+    const fresh = state.mode === 'focus' && !state.isOvertime && state.timeLeft === packageOf(plan.current.packageId).focusMinutes * 60;
+    if (fresh) sessionId.current = crypto.randomUUID();
     setRunning(true);
-    writeCheckpoint({ ...liveTimer.current, running: true });
-  }, [writeCheckpoint, stampNight]);
+    writeCheckpoint({ ...state, running: true });
+  }, [writeCheckpoint, plan]);
 
   const pause = useCallback(() => {
     setRunning(false);
@@ -226,17 +173,17 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [writeCheckpoint]);
 
   const goIdle = useCallback(() => {
-    clearNight();
+    dropAway();
     applyTimer(idleTimer(focusDuration));
     setCheckpoint(null);
-  }, [focusDuration, applyTimer, setCheckpoint, clearNight]);
+  }, [focusDuration, applyTimer, setCheckpoint, dropAway]);
 
   const startNewSession = useCallback(() => {
-    stampNight();
+    sessionId.current = crypto.randomUUID();
     const next = newSessionTimer(focusDuration);
     applyTimer(next);
     writeCheckpoint(next);
-  }, [focusDuration, applyTimer, writeCheckpoint, stampNight]);
+  }, [focusDuration, applyTimer, writeCheckpoint]);
 
   const choosePackage = useCallback((id: PackageId) => {
     setPlan({ packageId: id, taskId: plan.current.taskId });
@@ -266,21 +213,22 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     finishIntoBreak(minutesWithOvertime(focusDuration, overtime), overtime);
   }, [focusDuration, overtime, finishIntoBreak]);
 
-  /** "Done", before the timer ends: what has been focused so far. */
+  /** "Done", before the timer ends: what has been focused so far. Under a minute there is nothing: the timer comes to rest. */
   const saveProgress = useCallback(() => {
     if (mode !== 'focus') return;
-    finishIntoBreak(minutesSoFar(focusDuration, timeLeft, overtime), overtime);
-  }, [mode, focusDuration, timeLeft, overtime, finishIntoBreak]);
-
-  useIshaSave({ mode, running, isOvertime, focusDuration, todayIdx, liveTimer, applyTimer, plan, night: nightOf });
+    const minutes = minutesSoFar(focusDuration, timeLeft, overtime);
+    if (minutes < 1) goIdle();
+    else finishIntoBreak(minutes, overtime);
+  }, [mode, focusDuration, timeLeft, overtime, finishIntoBreak, goIdle]);
 
   // One value object per change, so the pages that read the timer re-render when it changes — not whenever this provider does.
   const value = useMemo<PomodoroContextType>(() => ({
-    timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx,
+    timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, dayKey,
+    away: away && { counted: away.counted, seen: away.seen }, answerAway,
     focusDuration, breakDuration, packageId: pkg.id, taskId, hydrated, nightOpen, openNight, choosePackage, setTask, endForTask, startOnTask,
     setWeekStats, start, pause, reset: goIdle, startBreak, startNewSession, skipBreak: goIdle, saveProgress,
   }), [
-    timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, focusDuration, breakDuration,
+    timeLeft, overtime, isOvertime, running, mode, sessions, weekStats, logs, history, todayIdx, dayKey, away, answerAway, focusDuration, breakDuration,
     pkg.id, taskId, hydrated, nightOpen, openNight, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
   ]);
 

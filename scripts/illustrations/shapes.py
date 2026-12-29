@@ -49,7 +49,6 @@ ICONS = {
     'health': icon(sections.health, 52),
     'anatomy': icon(heart.under, 15, over=heart.over),
     'cheer': icon(sections.cheer, 54),
-    'arrow': icon(sections.arrow, 80),
     'lock': icon(sections.lock, 46),
     'fingerprint': icon(sections.fingerprint, 40),
     'hourglass': icon(sections.hourglass, 24),

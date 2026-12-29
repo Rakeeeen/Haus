@@ -31,6 +31,8 @@ export function useEndForTask({ plan, liveTimer, setPlan, setTask, finished, fin
     if (!started) { setTask(undefined); return; }
     const unlink = () => setPlan({ packageId });
     const minutes = minutesSoFar(pkg.focusMinutes, state.timeLeft, state.overtime);
+    // Under a minute: nothing to record, the session goes on without the task.
+    if (minutes < 1) { setTask(undefined); return; }
     if (navigator.onLine === false) { finishIntoBreak(minutes, state.overtime); unlink(); return; }
     // A page just woken may be counting a session another device has already finished.
     if (!isServerCurrent('pomodoro_checkpoint')) return;

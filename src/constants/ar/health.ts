@@ -48,7 +48,7 @@ export const HEALTH = {
   kcal: 'سعر', 'What did you eat?': 'أكلت إيه؟', 'Back to your foods': 'ارجع لأكلك',
   'Good luck in your exam.': 'وبالتوفيق في الامتحان.', 'Tomorrow, be in bed at {bed}.': 'وبكرة نام الساعة {bed}.',
   'You are tired: only {time} of sleep.': 'إنت مرهق: نمت {time} بس.',
-  'A heavy day of food, {n} over.': 'أكلك تقيل النهارده، عدّيت بـ{n}.', 'Start tomorrow light.': 'بكرة ابدأ خفيف.',
+   
   'You are all right, but behind on {what}.': 'إنت كويس، بس متأخر في {what}.', water: 'المية', walking: 'المشي', ' and ': ' و',
   'You are doing well today.': 'إنت تمام النهارده.',
   '{night}: you slept {time}': '{night}: نمت {time}', '{night}: no sleep from the watch': '{night}: الساعة مسجلتش نوم',

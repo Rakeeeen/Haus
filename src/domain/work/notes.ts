@@ -1,4 +1,4 @@
-import { OWNER_KEY } from '@/domain/work/sharing';
+import { OWNER_KEY, viewersOfNote } from '@/domain/work/sharing';
 import type { Note, Project } from '@/domain/work/types';
 import { tr } from '@/lib/i18n';
 
@@ -55,15 +55,6 @@ export function normalizeNote(raw: Partial<Note> & { id: string }): Note {
 /** Who a note is Hamed's or a guest's: `OWNER_KEY`, or the guest's uid. */
 export const noteAuthorKey = (note: Pick<Note, 'authorUid'>): string => note.authorUid ?? OWNER_KEY;
 
-/**
- * The guests who may read a note (written onto it for the rules): a project's note is read by the project's members; a note
- * with no project only by its author, if that is a guest. Hamed needs no listing.
- */
-export function viewersOfNote(projectId: string | null, authorUid: string | undefined, projects: readonly Pick<Project, 'id' | 'memberUids'>[]): string[] {
-  if (!projectId) return authorUid ? [authorUid] : [];
-  return [...(projects.find((p) => p.id === projectId)?.memberUids ?? [])];
-}
-
 /** Who is looking, as the permission rules need to know them: Hamed, or a guest by uid. */
 export type NoteViewer = { role: 'owner' } | { role: 'guest'; uid: string };
 
@@ -101,11 +92,6 @@ export function staleNoteViewers(
     })
     .filter(({ note, viewerUids, editorUids }) => !same(note.viewerUids, viewerUids) || !same(note.editorUids, editorUids))
     .map(({ note, viewerUids, editorUids }) => ({ id: note.id, viewerUids, editorUids }));
-}
-
-/** What a note becomes when its project is removed: no project, read by its author alone, nobody else changing it. */
-export function detachedNote(note: Pick<Note, 'authorUid'>): { projectId: null; viewerUids: string[]; editorUids: string[] } {
-  return { projectId: null, viewerUids: note.authorUid ? [note.authorUid] : [], editorUids: [] };
 }
 
 /** A blank note for the editor. A guest's carries their uid and first name; Hamed's carries neither. */

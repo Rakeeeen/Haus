@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET_KB = 705;
+const BUDGET_KB = 610;
 const html = readFileSync('dist/index.html', 'utf8');
 const assets = [...new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]))];
 if (!assets.length) throw new Error('No scripts found in dist/index.html: build first.');

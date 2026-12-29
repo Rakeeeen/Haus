@@ -14,7 +14,6 @@ import { shiftDay } from '@/domain/health/log';
 import { nightOf } from '@/domain/health/reading';
 import { recoveryOf } from '@/domain/health/recovery';
 import { nextStepGoal } from '@/domain/health/stepGoal';
-import { WATER_GOAL } from '@/domain/water';
 import { useNow } from '@/ui/useNow';
 
 /** Everything Haus knows about him, made into how the week went, what to do today and whether yesterday's was done. */
@@ -36,8 +35,8 @@ export function useAdvisor(today: string) {
   const lastWeighed = weights[weights.length - 1]?.date;
   const { coming, studyUntil, examDays } = dayContext(calendar.blocks, now);
   const context: Context = {
-    goals: { budget: health.budget, sleep: goals.sleep, steps: goals.steps, glasses: WATER_GOAL },
-    bedAt: nightOf(calendar.blocks, shiftDay(today, 1), undefined).start,
+    goals: { budget: health.budget, sleep: goals.sleep, steps: goals.steps, glasses: tally.goal },
+    bedAt: nightOf(watch, calendar.blocks, shiftDay(today, 1), undefined).start,
     tired: recovery?.level === 'tired',
     examDays,
     exam: coming,

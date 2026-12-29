@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, setDoc, type WriteBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { watchQuery } from '@/data/sharedDoc';
 import { smsKey } from '@/domain/finance/bankSms';
@@ -23,11 +23,18 @@ export function useSmsInbox() {
   latest.current = all;
 
   // Not awaited: offline, these settle only once the server has them, and the list updates at once either way.
-  const drop = useCallback((item: PendingSms) => {
+  // With a `batch`, the message goes (or comes back) as part of it, together with what was recorded from it.
+  const drop = useCallback((item: PendingSms, batch?: WriteBatch) => {
     const key = smsKey(item.text);
-    latest.current.filter((x) => smsKey(x.text) === key).forEach((x) => void deleteDoc(doc(db, COL, x.id)).catch(failed));
+    latest.current.filter((x) => smsKey(x.text) === key).forEach((x) => {
+      if (batch) batch.delete(doc(db, COL, x.id));
+      else void deleteDoc(doc(db, COL, x.id)).catch(failed);
+    });
   }, []);
-  const put = useCallback((item: PendingSms) => void setDoc(doc(db, COL, item.id), { text: item.text }).catch(failed), []);
+  const put = useCallback((item: PendingSms, batch?: WriteBatch) => {
+    if (batch) batch.set(doc(db, COL, item.id), { text: item.text });
+    else void setDoc(doc(db, COL, item.id), { text: item.text }).catch(failed);
+  }, []);
 
   return { items: all.filter((x, i) => all.findIndex((y) => smsKey(y.text) === smsKey(x.text)) === i), drop, put, ready };
 }

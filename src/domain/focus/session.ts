@@ -1,4 +1,5 @@
 import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
+import { weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 /** Rules for a focus session. */
 
@@ -9,19 +10,6 @@ import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
  */
 export function breakMinutesFor(focusGainedMinutes: number): number {
   return Math.max(1, Math.round(focusGainedMinutes * 0.2));
-}
-
-/** One day of Focus: how many sessions were finished and how many minutes they added up to. */
-export interface FocusDayStats {
-  sessions: number;
-  minutes: number;
-}
-
-/** A day in the Focus week array. The seed data only has `sessions`; `minutes` appears once something is logged. */
-export interface FocusWeekDay {
-  day?: string;
-  sessions: number;
-  minutes?: number;
 }
 
 /** What happened in a focus session, for the notifications to say. */
@@ -40,6 +28,10 @@ export interface FocusNotification {
 
 /** One finished session in today's log. */
 export interface FocusLogEntry {
+  /** The session's own id, so it is never written twice (SPEC 6.17). Older lines have none. */
+  id?: string;
+  /** The day it counts on, as a `toDateString()` (SPEC 6.15). Older lines have none. */
+  day?: string;
   time: string;
   duration: number;
   /** The task it was on, when one was picked. */
@@ -51,11 +43,6 @@ export function recordSession(week: FocusWeekDay[], dayIndex: number, focusedMin
   return week.map((day, i) =>
     i === dayIndex ? { ...day, sessions: day.sessions + 1, minutes: (day.minutes || 0) + focusedMinutes } : day,
   );
-}
-
-/** The week as stored, or `seed` when what is stored isn't a full week (a missing or half-written value). */
-export function weekOrSeed(stored: unknown, seed: FocusWeekDay[]): FocusWeekDay[] {
-  return Array.isArray(stored) && stored.length === 7 ? (stored as FocusWeekDay[]) : seed;
 }
 
 /** What the timer is doing: all five numbers that describe it at an instant. */
@@ -75,11 +62,11 @@ export interface TimerState {
 export interface FocusCheckpoint extends TimerState {
   /** Which tab wrote it, so a tab can tell its own echo from a change made elsewhere. */
   writtenBy?: string;
+  /** The session's own id, carried into its log line. */
+  id?: string;
   /** The session's package (domain/focus/packages.ts) and task, so another device finishes it the same way. */
   packageId?: string;
   taskId?: string;
-  /** Set when the session was started in the focus night (Isha to Fajr): the day that closed, as a `toDateString()`. */
-  night?: string;
   /** When (ms since 1970) the numbers above were true. A reader adds the seconds since then to a running timer (`advanceTimer`),
    *  which is what lets the heartbeat be slow: nobody has to wait for the next write to know what the timer shows now. */
   at?: number;
@@ -125,32 +112,13 @@ export const breakTimer = (breakMinutes: number): TimerState => ({
 export const minutesWithOvertime = (focusMinutes: number, overtimeSeconds: number): number =>
   focusMinutes + Math.floor(overtimeSeconds / 60);
 
-/** Minutes of focus so far in a session saved before (or after) its end — at least one. */
+/** Whole minutes of focus in a session saved before (or after) its end. Under one is nothing to record (SPEC 6.4). */
 export const minutesSoFar = (focusMinutes: number, timeLeftSeconds: number, overtimeSeconds: number): number =>
-  Math.max(1, Math.floor((focusMinutes * 60 - timeLeftSeconds + overtimeSeconds) / 60));
+  Math.max(0, Math.floor((focusMinutes * 60 - timeLeftSeconds + overtimeSeconds) / 60));
 
 /** Whole minutes of focus that starting over, or resetting, would throw away unrecorded. A break's session is already saved. */
 export const minutesAtStake = (focusMinutes: number, { mode, timeLeft, overtime }: Pick<TimerState, 'mode' | 'timeLeft' | 'overtime'>): number =>
   (mode === 'focus' ? Math.floor((focusMinutes * 60 - timeLeft + overtime) / 60) : 0);
-
-/** Friday (Mon = 0 … Sun = 6) — the last day of the Focus week: its Isha close-out starts the next week. */
-const LAST_WEEKDAY_INDEX = 4;
-
-/**
- * Closing out a focus day at Isha: what goes into the history (nothing, if no session was done) and what the week shows
- * after it — today's slot zeroed, or, after Friday's Isha, the whole week started fresh from `seed`.
- */
-export function closeOutFocusDay(
-  week: FocusWeekDay[],
-  dayIndex: number,
-  seed: FocusWeekDay[],
-): { archived: FocusDayStats | null; nextWeek: FocusWeekDay[] } {
-  const today = week[dayIndex] || { sessions: 0, minutes: 0 };
-  return {
-    archived: today.sessions > 0 ? { sessions: today.sessions, minutes: today.minutes || 0 } : null,
-    nextWeek: dayIndex === LAST_WEEKDAY_INDEX ? seed : week.map((day, i) => (i === dayIndex ? { sessions: 0, minutes: 0 } : day)),
-  };
-}
 
 /** A session that has just finished: which day of the week it counts on, its log line, and what is announced. */
 export interface FinishedSession {
@@ -160,23 +128,30 @@ export interface FinishedSession {
 }
 
 /**
- * What saving a session the app finishes by itself (a package running out, Isha) writes, from what the server holds: null when
- * another device got there first (the checkpoint is cleared, or already on its break). The session is added to the count, the
- * log, the week and its task's time, and the timer becomes `nextCheckpoint`.
+ * What saving a finished session writes, from what the server holds: null when another device got there first — its line is
+ * in the log already, or (for one the app ends by itself, not `pressed`) the checkpoint is cleared or already on its break.
+ * The session is added to the count, the log, the week and its task's time, and the timer becomes `nextCheckpoint`.
  */
 export function sessionSavedOnce(
-  saved: { checkpoint: unknown; sessions: unknown; logs: FocusLogEntry[] | undefined; week: FocusWeekDay[] | undefined; taskTime: TaskTime | undefined },
+  saved: { checkpoint: unknown; sessions: unknown; logs: FocusLogEntry[] | undefined; week: FocusWeekDay[] | undefined; history?: Record<string, FocusDayStats>; taskTime: TaskTime | undefined },
   session: FinishedSession,
   seed: FocusWeekDay[],
   nextCheckpoint: FocusCheckpoint | null = null,
+  { pressed = false, past = false }: { pressed?: boolean; past?: boolean } = {},
 ) {
   const current = saved.checkpoint as FocusCheckpoint | null | undefined;
-  if (!current || current.mode === 'break') return null;
+  if (session.entry.id && saved.logs?.some((line) => line.id === session.entry.id)) return null;
+  if (!(pressed && session.entry.id) && (!current || current.mode === 'break')) return null;
+  // A day already closed (the session ended before a Fajr that has passed): its history takes it, not the running week.
+  const day = session.entry.day ?? '';
+  const before = saved.history?.[day];
+  const counted = past && day
+    ? { history: { ...saved.history, [day]: { sessions: (before?.sessions || 0) + 1, minutes: (before?.minutes || 0) + session.entry.duration } } }
+    : { sessions: (Number(saved.sessions) || 0) + 1, week: recordSession(weekOrSeed(saved.week ?? null, seed), session.dayIndex, session.entry.duration) };
   return {
     checkpoint: nextCheckpoint,
-    sessions: (Number(saved.sessions) || 0) + 1,
+    ...counted,
     logs: [session.entry, ...(saved.logs || [])],
-    week: recordSession(weekOrSeed(saved.week ?? null, seed), session.dayIndex, session.entry.duration),
     notification: session.notification,
     taskTime: addTaskTime(saved.taskTime || {}, session.entry.taskId, session.entry.duration, new Date(session.notification.at)),
   };

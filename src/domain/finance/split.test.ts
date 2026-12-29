@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   bucketMatchError, matchBucket,
-  remainderOf, applyAssignment, assignmentError, matchMove,
+  remainderOf, assignmentError, matchMove,
   freeMoneyOf,
 } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
@@ -19,11 +19,6 @@ describe('freeMoneyOf', () => {
 describe('assigning', () => {
   it('leaves over what no bucket was given', () => {
     expect(remainderOf(200, { basmala: 150 })).toBe(50);
-  });
-
-  it('moves buckets only, either way', () => {
-    expect(applyAssignment(buckets, { basmala: 150 }, 1).basmala).toBe(150);
-    expect(applyAssignment(buckets, { mustaqbal: 100 }, -1).mustaqbal).toBe(800);
   });
 });
 

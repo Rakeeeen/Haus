@@ -36,7 +36,7 @@ const TAB_OPTIONS = (['overview', 'sms', 'gold', 'subscriptions', 'debts', 'logs
 
 export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   const finance = useFinance();
-  const { banks, buckets, bucketList, salary, setSalary, gold, thndr, thndrFlows, subscriptions, debts, logs } = finance;
+  const { banks, buckets, bucketList, salary, setSalary, gold, thndr, subscriptions, debts, logs } = finance;
   const inbox = useSmsInbox();
 
   const [tab, setTab] = useState<FinanceTab>('overview');
@@ -50,7 +50,6 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   const free = freeMoneyOf(banks, buckets);
 
   const thndrEntries = thndr ?? [];
-  const thndrMoves = thndrFlows ?? [];
   const { handleMoveU, dismissSms, assignU, saveDebtU, setDebtsU, setSubscriptionsU, setGoldU, removeLogU, saveThndrU, saveBucketU, dropBucketU } =
     useFinanceUndo(finance, inbox);
 
@@ -75,7 +74,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             onEditBucket={sheets.openBucket}
             gold={gold ?? []}
             goldPrices={goldPrices}
-            thndrValue={currentThndrValue(thndrEntries, thndrMoves)}
+            thndrValue={currentThndrValue(thndrEntries)}
             subscriptions={subscriptions ?? []}
             debts={debts ?? []}
             privacyMode={privacyMode}
@@ -149,7 +148,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
       <ThndrHeldModal
         isOpen={sheets.thndrOpen}
         onClose={sheets.closeThndr}
-        current={currentThndrValue(thndrEntries, thndrMoves)}
+        current={currentThndrValue(thndrEntries)}
         onConfirm={saveThndrU}
       />
 

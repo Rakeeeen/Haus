@@ -3,9 +3,10 @@ import { currentDayRole } from '@/data/dataScope';
 import { usePomodoro } from '@/data/usePomodoro';
 import { usePrayer } from '@/data/usePrayer';
 import { useWaterTally } from '@/data/useWaterTally';
+import { useWatch } from '@/data/useHealth';
+import { wokeAt } from '@/domain/health/night';
 import { deliver } from '@/app/deliverNotices';
 import { getDayMoments } from '@/domain/devotion/prayer';
-import { WATER_GOAL } from '@/domain/water';
 import { waterNag, waterNotice } from '@/domain/waterReminder';
 import { markRead, readMemory, writeMemory } from '@/lib/noticeStore';
 import { useNow } from '@/ui/useNow';
@@ -15,6 +16,7 @@ export const WaterNotices: React.FC<{ teased: boolean }> = ({ teased }) => {
   const now = useNow();
   const { times } = usePrayer();
   const water = useWaterTally(currentDayRole(), times, now);
+  const watch = useWatch(teased); // the watch is Hamed's alone
   const { running, mode, isOvertime } = usePomodoro();
   const focusing = running && mode === 'focus' && !isOvertime;
 
@@ -37,7 +39,7 @@ export const WaterNotices: React.FC<{ teased: boolean }> = ({ teased }) => {
     const askedAt = readMemory<number>('waterAt') ?? 0;
     // Yesterday's silence says nothing about today.
     const unanswered = new Date(askedAt).toDateString() === now.toDateString() ? readMemory<number>('waterUnanswered') ?? 0 : 0;
-    const state = { now, phase: water.phase, fajr, maghrib, glasses: water.shown, goal: WATER_GOAL, allDay: currentDayRole() === 'guest', focusing, unanswered };
+    const state = { now, phase: water.phase, fajr, maghrib, woke: wokeAt(watch, now), glasses: water.shown, goal: water.goal, allDay: currentDayRole() === 'guest', focusing, unanswered };
     const notice = waterNotice({ ...state, lastAt: askedAt, drinks: readMemory<number[]>('waterDrinks') ?? [] });
     if (notice) {
       writeMemory('waterAt', now.getTime());

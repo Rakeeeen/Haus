@@ -1,14 +1,14 @@
 import type { NightTime } from '@/domain/health/reading';
-import { count, hourSaid, spoken } from '@/domain/health/words';
+import { hourSaid, spoken } from '@/domain/health/words';
 import { tr } from '@/lib/i18n';
 
 /**
  * How he stands, in one sentence, worked out from the day's figures, the hour and what the calendar holds: what the heart
- * says under the pointer. What to do about it is the advisor's (domain/health/coach).
+ * says under the pointer. What to do about it, and any judgement of what he ate, is the advisor's (domain/health/coach).
  */
 
 export interface Facts {
-  eaten: number; budget: number; asleep: number; sleepGoal: number; steps: number; stepGoal: number; glasses: number; glassGoal: number;
+  asleep: number; sleepGoal: number; steps: number; stepGoal: number; glasses: number; glassGoal: number;
   /** Tonight's sleep, by his calendar. */
   night: NightTime;
   /** The next exam still ahead today or tomorrow, as an ISO time. */
@@ -45,14 +45,13 @@ function aheadSaid(facts: Facts): string {
 }
 
 function stateNow(facts: Facts, now: Date): string {
-  const { eaten, budget, asleep, sleepGoal, night } = facts;
+  const { asleep, sleepGoal, night } = facts;
   const hour = hourOf(now);
   // Up in his sleep time comes before anything the day's figures say: he is not "doing well" then.
   if (asleepHour(hour, night)) return `${tr('You are up in your sleep time.')} ${facts.exam || facts.examDays ? tr('Exams have your sleep out of place: get what you can.') : tr('Your body wants the night.')}`;
   const ahead = aheadSaid(facts);
   if (asleep > 0 && asleep < sleepGoal - SHORT_BY) return `${tr('You are tired: only {time} of sleep.', { time: spoken(asleep) })} ${ahead}`;
   if (facts.worn) return `${tr('Your body has not come through yet: your heart is working harder than usual.')} ${ahead}`;
-  if (eaten > budget) return `${tr('A heavy day of food, {n} over.', { n: count(eaten - budget) })} ${tr('Start tomorrow light.')}`;
   const lagging = [behindOnWater(facts, hour) > 0 && tr('water'), behindOnSteps(facts, hour) && tr('walking')].filter(Boolean) as string[];
   if (lagging.length) return `${tr('You are all right, but behind on {what}.', { what: lagging.join(tr(' and ')) })} ${ahead}`;
   return `${tr('You are doing well today.')} ${ahead}`;

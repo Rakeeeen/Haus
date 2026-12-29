@@ -6,7 +6,9 @@ import { GoalModal } from '@/features/health/components/panels/GoalModal';
 import { GoalValue } from '@/features/health/components/panels/GoalValue';
 import { PanelHead } from '@/features/health/components/panels/PanelHead';
 import { WaistCard } from '@/features/health/components/panels/WaistCard';
-import { todayKey } from '@/domain/health/log';
+import { fajrDay } from '@/domain/bodyDay';
+import { dateKey } from '@/domain/health/log';
+import { usePrayer } from '@/data/usePrayer';
 import { count } from '@/domain/health/words';
 import { Verdict } from '@/features/health/components/panels/Verdict';
 import { WeightChart } from '@/features/health/components/panels/WeightChart';
@@ -45,7 +47,7 @@ export const BodyPanel: React.FC = () => {
   const [weighing, setWeighing] = useState(false);
   const goal = goals.weight;
   const latest = weights[weights.length - 1];
-  const today = todayKey();
+  const today = dateKey(fajrDay(usePrayer().times));
   const weigh = (
     <>
       <Button tone="outline" onClick={() => setWeighing(true)}>{tr('Write today’s weight')}</Button>

@@ -8,6 +8,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "check:size": "node scripts/quality/size.mjs",
+    "publish:haus": "node scripts/publish/publish.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",

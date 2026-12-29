@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { oldestCarried, taskProgress } from '@/domain/work/progress';
-import { blankTask } from '@/domain/work/tasks';
+import { blankTask } from '@/domain/work/taskRecord';
 import type { Task } from '@/domain/work/types';
 
 const NOW = new Date(2026, 10, 19, 10, 0);   // 19 Nov 2026

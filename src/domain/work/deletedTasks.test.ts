@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { KEEP_MS, MAX_KEPT, asNewTask, forget, isDeletedList, remember, restorable } from '@/domain/work/deletedTasks';
-import { blankTask } from '@/domain/work/tasks';
+import { blankTask } from '@/domain/work/taskRecord';
 import type { Task } from '@/domain/work/types';
 
 const t = (id: string, title = id): Task => ({ ...blankTask(1, '2026-11-19'), id, title });

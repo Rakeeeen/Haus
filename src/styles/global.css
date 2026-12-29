@@ -319,8 +319,9 @@
     border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
     border-radius: var(--radius-card);
     padding: 2rem;
-    position: relative;
   }
+  /* Where a card sits is a default only (no weight of its own): `fixed` or `absolute` on it wins. */
+  :where(.card) { position: relative; }
 
   /* Figma's corner smoothing / iOS's continuous curve. Browsers without it keep the plain radius. */
   .card, .rounded-card, .rounded-modal, .rounded-box {

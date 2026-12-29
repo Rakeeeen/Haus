@@ -13,6 +13,15 @@ const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'wor
 const SECRET_IDS = ['sms_key'];
 
 const MAX_ROWS = 200;
+
+/** The money log, newest first: the old document and the month ones (src/domain/finance/logBook.ts). */
+const moneyLog = (values) => Object.entries(values)
+  .filter(([id]) => id === 'finance_logs' || id.startsWith('finance_logs_'))
+  .flatMap(([, lines]) => (Array.isArray(lines) ? lines : []))
+  .sort((a, b) => String(b.timestamp ?? '').localeCompare(String(a.timestamp ?? '')));
+
+/** Amounts to the piastre (they are changed by amounts, which leaves fractions behind). */
+const toCents = (balances) => Object.fromEntries(Object.entries(balances ?? {}).map(([key, n]) => [key, Math.round(n * 100) / 100]));
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const text = (description) => ({ type: 'string', description });
 const number = (description) => ({ type: 'integer', description });
@@ -165,12 +174,12 @@ export function createTools(unfiltered, now = () => new Date()) {
       inputSchema: object({ logEntries: number('How many of the latest log entries, 30 by default') }),
       run: async ({ logEntries } = {}) => {
         const values = await dashboard();
-        const log = Array.isArray(values.finance_logs) ? values.finance_logs : [];
+        const log = moneyLog(values);
         return {
           summary: buildReport(reportInput(values), now()).finance,
-          banks: values.finance_banks ?? {}, buckets: values.finance_buckets ?? {}, debts: values.finance_debts ?? [],
+          banks: toCents(values.finance_banks), buckets: toCents(values.finance_buckets), debts: values.finance_debts ?? [],
           subscriptions: values.finance_subscriptions ?? [], gold: values.finance_gold ?? [],
-          latestLog: [...log].sort((a, b) => String(b.date ?? b.at ?? '').localeCompare(String(a.date ?? a.at ?? ''))).slice(0, cap(logEntries, 30)),
+          latestLog: log.slice(0, cap(logEntries, 30)),
         };
       },
     },
@@ -196,10 +205,10 @@ export function createTools(unfiltered, now = () => new Date()) {
 function reportInput(values) {
   const get = (key, fallback) => values[key] ?? fallback;
   return {
-    glasses: get('hydration_glasses', 0), hydrationHistory: get('hydration_history', {}), dailyHistory: get('daily_history', {}),
+    glasses: get('hydration_glasses', 0), waterGoal: get('water_goal', null), hydrationHistory: get('hydration_history', {}), dailyHistory: get('daily_history', {}),
     pomodoroWeek: get('pomodoro_week', null), pomodoroHistory: get('pomodoro_history', {}), pomodoroLogs: get('pomodoro_logs', []),
     banks: get('finance_banks', {}), buckets: get('finance_buckets', {}), gold: get('finance_gold', []), goldPrices: get('gold_prices', null),
     thndr: get('finance_thndr', []), thndrFlows: get('finance_thndr_flows', []), subscriptions: get('finance_subscriptions', []),
-    debts: get('finance_debts', []), logs: get('finance_logs', []), salary: get('finance_salary', null), bucketList: get('finance_bucket_list', null),
+    debts: get('finance_debts', []), logs: moneyLog(values), salary: get('finance_salary', null), bucketList: get('finance_bucket_list', null),
   };
 }

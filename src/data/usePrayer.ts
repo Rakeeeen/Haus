@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import rules from '@/constants/dayRules.json';
 import type { PrayerTimes } from '@/domain/devotion/prayer';
 
 /** Today's prayer times, from the Aladhan API (Cairo coordinates, method 5), kept in localStorage between visits. */
@@ -11,9 +12,8 @@ export interface PrayerData {
 const TIMES_KEY = 'prayer_times';
 const FETCHED_ON_KEY = 'prayer_fetched_on';
 const API = 'https://api.aladhan.com/v1/timings';
-const LATITUDE = 31.0379;
-const LONGITUDE = 31.3815;
-const CALCULATION_METHOD = 5;
+/** Shared with the Worker, which closes the day by the same times. */
+const { latitude, longitude, method } = rules.prayer;
 /** While anything is listening, how often to check whether the date has changed and the times need fetching again. */
 const NEW_DAY_CHECK_MS = 30 * 60_000;
 
@@ -60,7 +60,7 @@ async function load(): Promise<void> {
   try {
     const d = new Date();
     const date = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-    const response = await fetch(`${API}/${date}?latitude=${LATITUDE}&longitude=${LONGITUDE}&method=${CALCULATION_METHOD}`);
+    const response = await fetch(`${API}/${date}?latitude=${latitude}&longitude=${longitude}&method=${method}`);
     const body = await response.json();
     if (body.code !== 200) return;
     const { timings } = body.data;

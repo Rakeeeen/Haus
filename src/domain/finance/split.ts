@@ -22,13 +22,6 @@ const allocationTotal = (a: Allocations) => cents(keysOf(a).reduce((s, k) => s +
 /** What's left of `amount` once `allocations` are taken out (negative when over-allocated). */
 export const remainderOf = (amount: number, allocations: Allocations) => cents(amount - allocationTotal(allocations));
 
-/** Bucket-only change: +1 moves free money into buckets, −1 takes money out of them (the bank already lost it). */
-export function applyAssignment(buckets: FinanceBuckets, allocations: Allocations, direction: 1 | -1): FinanceBuckets {
-  const next = { ...buckets };
-  for (const key of keysOf(allocations)) next[key] = cents((buckets[key] || 0) + direction * (allocations[key] || 0));
-  return next;
-}
-
 /** Why an assignment can't be saved, or null. `free` decides the direction: positive moves free money into buckets, negative takes it back out. */
 export function assignmentError(buckets: FinanceBuckets, free: number, allocations: Allocations): string | null {
   const total = allocationTotal(allocations);

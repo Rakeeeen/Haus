@@ -48,10 +48,14 @@ export function closedFocusDayKey(role: DayRole, times: PrayerTimes | undefined,
   return yesterdayOf(now).toDateString();
 }
 
-/** The slot of the Focus week a session counts on now: through the focus night it is the day that closed, else today's. */
-export function focusDayIndex(role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): number {
-  return mondayFirst(isFocusNightLockedFor(role, times, now) ? new Date(closedFocusDayKey(role, times, now)) : now);
+/** The day a session counts on now, as a `toDateString()`: through the focus night it is the day that closed, else today. */
+export function focusDayKey(role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): string {
+  return isFocusNightLockedFor(role, times, now) ? closedFocusDayKey(role, times, now) : startOfDay(now).toDateString();
 }
+
+/** That day's slot of the Focus week. */
+export const focusDayIndex = (role: DayRole, times: PrayerTimes | undefined, now: Date = new Date()): number =>
+  mondayFirst(new Date(focusDayKey(role, times, now)));
 
 /** The focus night's close-out, due once Fajr has come: what was done in it goes to the day that closed (`closeFocusNight`). */
 export function focusNightCloseOut(times: PrayerTimes | undefined, now: Date = new Date()): FocusCloseOut {
@@ -76,3 +80,10 @@ export function focusCloseOut(role: DayRole, times: PrayerTimes | undefined, now
   const closed = yesterdayOf(now);
   return { due: true, key: closed.toDateString(), dayIndex: mondayFirst(closed) };
 }
+
+/** The latest Isha that has passed: today's, else yesterday's. The bell's list is cleared of what came before it. */
+export function lastIsha(times: PrayerTimes | undefined, now: Date = new Date()): number {
+  const today = getDayMoments(times, now).isha;
+  return now.getTime() >= today ? today : getDayMoments(times, yesterdayOf(now)).isha;
+}
+

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { publishPresence } from '@/data/presence';
 import { createStepRecorder } from '@/data/stepLog';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
+import { useWaterGoal } from '@/data/useWaterGoal';
 import { usePomodoro } from '@/data/usePomodoro';
 import { focusText, openedText, pageName, pressedText, PRESENCE_EVERY_MS, presenceWait, waterText } from '@/domain/presence';
 
@@ -41,6 +42,7 @@ function useChange<T>(value: T, ready: boolean, changed: (before: T, after: T) =
 export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, name }) => {
   const page = pageName(useLocation().pathname);
   const [glasses, , glassesReady] = useFirebaseSync<number>('hydration_glasses', 0);
+  const [goal] = useWaterGoal();
   const pomodoro = usePomodoro();
   const focusRunning = pomodoro.running || pomodoro.isOvertime;
   const focusMode = pomodoro.mode;
@@ -57,7 +59,7 @@ export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, na
 
   useEffect(() => { step(openedText(page)); }, [page]);
   usePressedLabels((label) => step(pressedText(label, page)));
-  useChange(glasses, glassesReady, (a, b) => step(waterText(a, b)));
+  useChange(glasses, glassesReady, (a, b) => step(waterText(a, b, goal)));
   // The timer's own state settles a moment after the page opens, once its saved checkpoint has arrived.
   useChange(`${focusRunning}|${focusMode}`, glassesReady, (a, b) => {
     const parse = (s: string) => ({ running: s.startsWith('true'), mode: s.endsWith('break') ? 'break' as const : 'focus' as const });
@@ -71,12 +73,12 @@ export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, na
     const publish = () => {
       if (document.visibilityState !== 'visible') return;
       publishedAt.current = Date.now();
-      void publishPresence(uid, { name, page, glasses, focusRunning, focusMode, focusMinutes });
+      void publishPresence(uid, { name, page, glasses, goal, focusRunning, focusMode, focusMinutes });
     };
     const soon = setTimeout(publish, presenceWait(publishedAt.current));
     const timer = setInterval(publish, PRESENCE_EVERY_MS);
     return () => { clearTimeout(soon); clearInterval(timer); };
-  }, [uid, name, page, glasses, focusRunning, focusMode, focusMinutes, glassesReady]);
+  }, [uid, name, page, glasses, goal, focusRunning, focusMode, focusMinutes, glassesReady]);
 
   return null;
 };

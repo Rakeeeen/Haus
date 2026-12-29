@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canComment, canEditShared, roleOnPage, findShared, shareCode, sharedPageLink, withGuest, withoutGuest } from '@/domain/work/pageShare';
+import { canComment, canEditShared, roleOnPage, findShared, shareCode, sharedPageLink, withGuest, withoutGuest, linkCode } from '@/domain/work/pageShare';
 
 describe('inviting someone to a page', () => {
   it('adds and changes by e-mail, whatever its capitals, and keeps the list in step', () => {
@@ -29,3 +29,12 @@ describe('inviting someone to a page', () => {
     expect(findShared([{ id: 'p1' }], {})).toBeUndefined();
   });
 });
+
+describe('which page an address asks for', () => {
+  it('reads a short link, an older long one, and nothing else', () => {
+    expect(linkCode('/s/abc123')).toBe('abc123');
+    expect(linkCode('/shared/page-9')).toBe(shareCode('page-9'));
+    expect(linkCode('/work/pages')).toBeNull();
+  });
+});
+

@@ -8,8 +8,11 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { to12Hour } from './format.js';
 
-const WATER_GOAL = 12;
-const FOCUS_TARGET_MINUTES = 10 * 60;
+/** The goals, read from the file the web app reads (src/constants/dayRules.json). */
+const RULES = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/constants/dayRules.json', import.meta.url)), 'utf8'));
+/** His own goal once he sets one (`water_goal`), else the shared default. */
+const waterGoal = (saved) => (Number.isInteger(saved) && saved >= 4 && saved <= 24 ? saved : RULES.waterGoal);
+const FOCUS_TARGET_MINUTES = RULES.focusTargetHours * 60;
 /**
  * Hamed's monthly salary until he sets one from the web app's Payit tab (`finance_salary`, which `salaryOf` prefers): read from
  * the same file the web app falls back to (src/constants/finance.json).
@@ -60,7 +63,7 @@ export function buildWater(raw, now) {
     const live = isToday ? Number(raw.glasses) || 0 : 0;
     return { value: Math.max(snapshot, archived, live) };
   });
-  return { glasses: days[6].value, goal: WATER_GOAL, week: days };
+  return { glasses: days[6].value, goal: waterGoal(raw.waterGoal), week: days };
 }
 
 export function buildFocus(raw, now) {

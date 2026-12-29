@@ -7,12 +7,14 @@ import { SPRING } from '@/ui/springPose';
 import { useBodyScrollLock } from '@/ui/useBodyScrollLock';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { attachSheetPull } from '@/ui/sheetPull';
+import { ModalHeader } from '@/ui/ModalHeader';
 import { DIALOG_VARIANTS, originOf, pickTrigger, SHEET_VARIANTS, type DialogMotion, type Press } from '@/ui/modalMotion';
 import { tr } from '@/lib/i18n';
 
 interface AppModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  /** Left out, the question must be answered: no ESC, close, click outside or pull, only the content's own buttons. */
+  onClose?: () => void;
   title?: React.ReactNode;
   children?: React.ReactNode;
   maxWidth?: string;
@@ -64,6 +66,7 @@ export const AppModal: React.FC<AppModalProps> = ({
   // Read afresh on every render, so a trigger that has moved is found where it is now — including on the render that closes the
   // dialog, which is the one the exit animation uses (through `custom`, below).
   const motionOf: DialogMotion = { from: originOf(trigger.current, !!still), still: !!still };
+  const closable = !!onClose;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -71,16 +74,16 @@ export const AppModal: React.FC<AppModalProps> = ({
 
   // On a phone it is a sheet: pulled down from anywhere on it, it closes.
   useEffect(() => {
-    if (!isOpen || !phone || !dialogRef.current) return;
-    return attachSheetPull(dialogRef.current, () => onCloseRef.current());
-  }, [isOpen, phone]);
+    if (!isOpen || !phone || !closable || !dialogRef.current) return;
+    return attachSheetPull(dialogRef.current, () => onCloseRef.current?.());
+  }, [isOpen, phone, closable]);
 
   useEffect(() => {
     if (!isOpen) return;
     const before = document.activeElement as HTMLElement | null;
     // Unless something inside has already taken focus (an autofocused field), the dialog itself gets it.
     if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current?.(); };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
@@ -124,33 +127,14 @@ export const AppModal: React.FC<AppModalProps> = ({
               border: '1px solid color-mix(in srgb, var(--ink) 12%, transparent)',
             }}
           >
-            {phone && (
+            {phone && closable && (
               // The head: it can be pulled even when the form under it has been scrolled.
               <div data-pull-head className="sticky top-0 z-20 flex justify-center pt-3 pb-2 bg-paper-dark rounded-t-[28px] touch-none">
                 <span className="h-1.5 w-10 rounded-full bg-ink/20" />
               </div>
             )}
 
-            {/* Header */}
-            {!bare && !confirm && (
-              <div
-                className="flex items-center justify-between gap-3 px-5 pt-2 pb-4 sm:px-8 sm:pt-8 sm:pb-7"
-                style={{ borderBottom: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}
-              >
-                {title && (
-                  <span
-                    id={titleId}
-                    className="font-sans-main font-black uppercase tracking-wide"
-                    style={{ fontSize: 13, color: 'var(--ink)' }}
-                  >
-                    {title}
-                  </span>
-                )}
-                <Button tone="outline" size="sm" onClick={onClose} className="ms-auto">
-                  {phone ? tr('Close') : 'ESC'}
-                </Button>
-              </div>
-            )}
+            {!bare && !confirm && <ModalHeader titleId={titleId} title={title} onClose={onClose} phone={phone} />}
 
             {/* Confirm mode */}
             {confirm ? (
@@ -177,7 +161,7 @@ export const AppModal: React.FC<AppModalProps> = ({
                   <Button
                     tone={confirm.variant === 'info' ? 'primary' : 'danger'}
                     size="sm"
-                    onClick={() => { confirm.onConfirm(); onClose(); }}
+                    onClick={() => { confirm.onConfirm(); onClose?.(); }}
                   >
                     {confirm.confirmText ?? tr('Confirm')}
                   </Button>

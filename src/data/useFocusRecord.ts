@@ -4,41 +4,44 @@ import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { updateValuesTogether } from '@/data/valuesTransaction';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
 import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
-import {
-  recordSession, sessionSavedOnce, weekOrSeed,
-  type FinishedSession, type FocusCheckpoint, type FocusDayStats, type FocusLogEntry, type FocusNotification, type FocusWeekDay,
-} from '@/domain/focus/session';
+import { recordSession, sessionSavedOnce, type FinishedSession, type FocusCheckpoint, type FocusLogEntry, type FocusNotification } from '@/domain/focus/session';
+import { weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 /** The time of day as a focus log line shows it. */
 const clockTime = (at: Date) => at.toLocaleTimeString(locale('en-US'), { hour: 'numeric', minute: '2-digit', hour12: true });
 
 /** A finished session of `minutes`, as it is logged and announced. */
 export function finishedSession(
-  { minutes, focusMinutes, overtimeSeconds, taskId, dayIndex }: { minutes: number; focusMinutes: number; overtimeSeconds: number; taskId?: string; dayIndex: number },
+  { minutes, focusMinutes, overtimeSeconds, taskId, dayIndex, day, id }: {
+    minutes: number; focusMinutes: number; overtimeSeconds: number; taskId?: string; dayIndex: number; day: string; id?: string;
+  },
   at: Date = new Date(),
 ): FinishedSession {
   return {
     dayIndex,
-    // Firestore refuses `undefined`, so the task is only there when there is one.
-    entry: { time: clockTime(at), duration: minutes, ...(taskId ? { taskId } : {}) },
+    // Firestore refuses `undefined`, so the task and the id are only there when there is one.
+    entry: { day, time: clockTime(at), duration: minutes, ...(taskId ? { taskId } : {}), ...(id ? { id } : {}) },
     notification: { id: crypto.randomUUID(), type: 'focus_complete', focusMinutes, overtimeSeconds, focusedMinutes: minutes, at: at.toISOString() },
   };
 }
 
 /**
- * Saves a session the app finishes by itself (a package running out, Isha) in one step on the server and moves the timer to
- * `next`. Every open device tries; only the first one saves. Resolves to whether this one did.
+ * Saves a finished session in one step on the server and moves the timer to `next`. Every open device may try; only the
+ * first one saves. Resolves to whether this one did. `pressed`: a person ended it; `past`: its day has already closed.
  */
-export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint | null): Promise<boolean> {
-  return updateValuesTogether(['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'focus_notification', 'focus_task_time'], (saved) => {
+export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint | null, how: { pressed?: boolean; past?: boolean } = {}): Promise<boolean> {
+  const keys = ['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'pomodoro_history', 'focus_notification', 'focus_task_time'];
+  return updateValuesTogether(keys, (saved) => {
     const written = sessionSavedOnce({
       checkpoint: saved.pomodoro_checkpoint, sessions: saved.pomodoro_sessions,
       logs: saved.pomodoro_logs as FocusLogEntry[] | undefined, week: saved.pomodoro_week as FocusWeekDay[] | undefined,
+      history: saved.pomodoro_history as Record<string, FocusDayStats> | undefined,
       taskTime: saved.focus_task_time as TaskTime | undefined,
-    }, session, POMODORO_WEEKLY_MOCK, next);
+    }, session, POMODORO_WEEKLY_MOCK, next, how);
     return written && {
-      pomodoro_checkpoint: written.checkpoint, pomodoro_sessions: written.sessions, pomodoro_logs: written.logs,
-      pomodoro_week: written.week, focus_notification: written.notification, focus_task_time: written.taskTime,
+      pomodoro_checkpoint: written.checkpoint, pomodoro_logs: written.logs,
+      ...('history' in written ? { pomodoro_history: written.history } : { pomodoro_sessions: written.sessions, pomodoro_week: written.week }),
+      focus_notification: written.notification, focus_task_time: written.taskTime,
     };
   });
 }

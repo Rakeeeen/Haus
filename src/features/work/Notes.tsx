@@ -14,6 +14,7 @@ import { shortDate } from '@/features/work/components/chips';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
 import { NoteRequests } from '@/features/work/components/NoteRequests';
+import { QuickNote } from '@/features/work/components/QuickNote';
 import { byLang, tr } from '@/lib/i18n';
 import { EmptyLine } from '@/ui/EmptyLine';
 import { SectionRule } from '@/ui/SectionRule';
@@ -62,6 +63,7 @@ export const Notes: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
       title={tr('Notes')}
       actions={<Button onClick={create}><Plus size={16} />{tr('New note')}</Button>}
     >
+      <QuickNote onSave={(text) => { void addNote(null, text); }} />
       <Tabs options={[{ value: 'recent', label: tr('Recent') }, { value: 'projects', label: tr('By project') }]} value={view} onChange={setView} layoutId="work-notes-view" ruled />
       <div><SearchField value={query} onChange={setQuery} label={tr('Search notes')} placeholder={tr('Search notes')} /></div>
       <SectionRule />

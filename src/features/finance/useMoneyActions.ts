@@ -1,86 +1,62 @@
 import { smsKey } from '@/domain/finance/bankSms';
-import { upsertById } from '@/domain/finance/collections';
-import { applyMove, totalOf, urgentDebtFor, type MoneyMove } from '@/domain/finance/moves';
-import { logParts } from '@/domain/finance/shares';
-import { applyAssignment, type BucketMatch } from '@/domain/finance/split';
-import { bucketName, removeBucket } from '@/domain/finance/buckets';
-import type { Debt, PendingSms } from '@/domain/finance/types';
-import type { useFinance } from '@/features/finance/useFinance';
+import { bucketName } from '@/domain/finance/buckets';
+import { assignChange, moveChange, type MoneyChange, type Names } from '@/domain/finance/change';
+import type { MoneyMove } from '@/domain/finance/moves';
+import type { BucketMatch } from '@/domain/finance/split';
+import type { PendingSms } from '@/domain/finance/types';
+import { writeMoney } from '@/data/moneyWrite';
 import type { useSmsInbox } from '@/data/useSmsInbox';
-import { BANK_LABELS } from '@/features/finance/components/visuals';
+import type { useFinance } from '@/features/finance/useFinance';
+import { BANK_LABELS } from '@/domain/finance/banks';
 import type { AssignResult } from '@/features/finance/components/AssignModal';
+import { pushUndo, type Step } from '@/lib/undoStack';
+import { tr } from '@/lib/i18n';
 
 /**
- * What the Finance page does to the money: a move in or out of a bank, an assignment, Thndr's reading, a debt,
- * a bucket removed. Each writes the parts it touches and logs itself; the page wraps them for ⌘Z.
+ * What the Finance page does to the money — a move, an assignment, a line taken out of the log. Each is one change,
+ * written whole, and ⌘Z takes back exactly that change (⌘⇧Z does it again), whatever else happened meanwhile.
  */
 export function useMoneyActions(finance: ReturnType<typeof useFinance>, inbox: ReturnType<typeof useSmsInbox>) {
-  const {
-    banks, buckets, setBuckets, bucketList, setBucketList, setThndr, debts, setDebts,
-    updateBankBalance, updateBucketBalance, addLog,
-  } = finance;
+  const { bucketList, logs } = finance;
 
-  const saveDebt = (debt: Debt) => setDebts(upsertById(debts ?? [], debt));
-
-
-  /** A bucket's name as the log keeps it: as shown now, so a log line still reads after the bucket is renamed or removed. */
+  /** A bucket's name as the log keeps it: as shown now, so a line still reads after the bucket is renamed or removed. */
   const loggedName = (id: string) => {
     const bucket = bucketList.find((b) => b.id === id);
     return bucket ? bucketName(bucket) : id;
   };
+  const names: Names = { bank: (id) => BANK_LABELS[id], bucket: loggedName, id: () => crypto.randomUUID() };
 
-  /** A removed bucket's money was in a bank all along: it leaves the buckets and is free again. */
-  const dropBucket = async (id: string) => {
-    const next = removeBucket(bucketList, buckets, id);
-    await Promise.all([setBucketList(next.list), setBuckets(next.buckets)]);
+  // A change recorded from a bank message takes the message off the list with it, and puts it back when undone.
+  const write = (change: MoneyChange, direction: 1 | -1, from?: PendingSms) =>
+    writeMoney(change, direction, from && ((batch) => (direction > 0 ? inbox.drop : inbox.put)(from, batch)));
+  const step = (change: MoneyChange, direction: 1 | -1, from?: PendingSms): Step => () => {
+    write(change, direction, from);
+    return step(change, direction > 0 ? -1 : 1, from);
   };
-
-  /** A bucket set by hand (Match): logged like an assignment, since no bank moves. */
-  const setBucketTo = async ({ bucket, value, delta }: BucketMatch) => {
-    await updateBucketBalance(bucket, value);
-    await addLog({ type: 'assign', amount: delta, bank: '', bucket: loggedName(bucket), mode: 'reconcile' });
+  const record = (label: string, change: MoneyChange) => {
+    write(change, 1);
+    pushUndo({ label, undo: step(change, -1) });
   };
 
   /** `from` is the bank message the move was read from: it is marked in the log and leaves the list. */
-  const handleMove = async (move: MoneyMove | null, from?: PendingSms, bucketMatch?: BucketMatch | null) => {
-    if (bucketMatch) await setBucketTo(bucketMatch);
-    if (!move) return;
-    const next = applyMove(banks, buckets, move);
-    await Promise.all([
-      updateBankBalance(move.bank, next.banks[move.bank]),
-      move.shares ? setBuckets(next.buckets)
-        : move.bucket ? updateBucketBalance(move.bucket, next.buckets[move.bucket]) : Promise.resolve(),
-    ]);
-    // A line in the log for each bucket's part (so undoing one gives back just that), and one for what stayed free.
-    for (const [i, part] of logParts(move, totalOf(move)).entries()) {
-      await addLog({
-        type: move.type,
-        amount: part.amount,
-        ...(move.fee && i === 0 ? { fee: move.fee } : {}),
-        bank: BANK_LABELS[move.bank],
-        ...(part.bucket ? { bucket: loggedName(part.bucket) } : {}),
-        mode: move.mode ?? 'manual',
-        ...(move.category ? { category: move.category } : {}),
-        ...(from ? { sms: smsKey(from.text) } : {}),
-      });
-    }
-    if (from) inbox.drop(from);
-    const debt = urgentDebtFor(move, crypto.randomUUID());
-    if (debt) await setDebts((prev) => [...(prev || []), debt]);
+  const handleMoveU = async (move: MoneyMove | null, from?: PendingSms, bucketMatch: BucketMatch | null = null) => {
+    if (!move && !bucketMatch) return;
+    const message = move ? from : undefined;
+    const change = moveChange(move, bucketMatch, names, new Date(), message && smsKey(message.text));
+    write(change, 1, message);
+    pushUndo({ label: tr('Money move'), undo: step(change, -1, message) });
   };
-
-  /** Thndr's share of the Future fund was changed by hand: a new reading carries the new value. */
-  const saveThndr = (value: number) =>
-    setThndr((prev) => [...(prev || []), { id: crypto.randomUUID(), value, timestamp: new Date().toISOString() }]);
 
   /** Moves free money into buckets, or takes it back out of them — the bank itself doesn't change. */
-  const assignToBuckets = async (result: AssignResult) => {
-    await setBuckets(applyAssignment(buckets, result.allocations, result.direction));
-    for (const key of Object.keys(result.allocations)) {
-      const amount = result.allocations[key];
-      if (amount) await addLog({ type: 'assign', amount: amount * result.direction, bank: '', bucket: loggedName(key), mode: 'manual' });
-    }
+  const assignU = async (result: AssignResult) => record(tr('Assigned money'), assignChange(result.allocations, result.direction, names));
+
+  const removeLogU = async (id: string) => {
+    const log = logs.find((l) => l.id === id);
+    if (!log) return;
+    const line: MoneyChange = { banks: {}, buckets: {}, logs: [log], debts: [] };
+    write(line, -1);
+    pushUndo({ label: tr('Removed a log'), undo: step(line, 1) });
   };
 
-  return { saveDebt, dropBucket, handleMove, saveThndr, assignToBuckets };
+  return { handleMoveU, assignU, removeLogU };
 }

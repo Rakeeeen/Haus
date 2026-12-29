@@ -3,7 +3,6 @@ import { usePrayer } from '@/data/usePrayer';
 import { useWaterTally } from '@/data/useWaterTally';
 import type { Organ } from '@/domain/health/body';
 import { rhythmOf } from '@/domain/health/pulse';
-import { WATER_GOAL } from '@/domain/water';
 import type { OrganReading } from '@/features/health/components/stage/OrganNode';
 import { Duration } from '@/features/health/Duration';
 import { count, spoken } from '@/domain/health/words';
@@ -21,7 +20,7 @@ export function useBodyToday(now: Date) {
     food: { name: tr('Food'), figure: count(Math.abs(health.budget - eaten)), line: tr(eaten > health.budget ? 'calories over' : 'calories left') },
     sleep: { name: tr('Sleep'), figure: asleep ? createElement(Duration, { minutes: asleep, word: 'text-[14px]' }) : '—', line: tr('of {time}', { time: spoken(goals.sleep) }) },
     move: { name: tr('Movement'), figure: steps ? count(steps) : '—', line: tr('of {n} steps', { n: count(goals.steps) }) },
-    water: { name: tr('Water'), figure: String(water.shown), line: tr('of {goal} glasses', { goal: WATER_GOAL }) },
+    water: { name: tr('Water'), figure: String(water.shown), line: tr('of {goal} glasses', { goal: water.goal }) },
   }), figures);
   // Worked out once a minute: the same array between, so the picture and the trace are not restarted.
   const minute = Math.floor(now.getTime() / 60_000);

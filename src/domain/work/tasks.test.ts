@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  addDays, blankTask, compareTasks, coversDay, dayKey, filterTasks, groupByStatus, isOverdue, lastDayOf, monthGrid, moveToStatus,
-  homeStatuses, nextTaskNo, parseDayKey, sortTasks, becomesDoingOnFocus,
-} from '@/domain/work/tasks';
+import { addDays, compareTasks, coversDay, dayKey, filterTasks, groupByStatus, isOverdue, lastDayOf, monthGrid, homeStatuses, parseDayKey, sortTasks, becomesDoingOnFocus } from '@/domain/work/tasks';
+import { blankTask, moveToStatus, nextTaskNo } from '@/domain/work/taskRecord';
 import { normalizeTask } from '@/domain/work/sharing';
 import type { Task } from '@/domain/work/types';
 

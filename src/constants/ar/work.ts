@@ -32,7 +32,7 @@ export const WORK = {
   'No notes on this project yet.': 'لسه مفيش نوتس على المشروع ده.', 'New project': 'مشروع جديد', 'No projects here.': 'مفيش مشاريع هنا.', 'Drop a project here': 'اسحب مشروع هنا', Progress: 'التقدم',
   'Give the project a name': 'سمّي المشروع', 'The end is before the start': 'النهاية قبل البداية', 'Picked up where you left off.': 'كمّلنا من مكان ما وقفت.', 'Start over': 'ابدأ من الأول',
   '+ New client…': '+ عميل جديد…', "The new client's name": 'اسم العميل الجديد', 'No lead': 'من غير مسؤول', End: 'النهاية', 'Guests on this project': 'الضيوف في المشروع ده',
-  'Invite someone from the Guests list on Home first.': 'اعزم حد من ليستة الضيوف في الرئيسية الأول.', Nobody: 'محدش', 'Only their own tasks': 'التاسكات بتاعتهم بس', "Everyone's tasks": 'تاسكات الكل', Save: 'احفظ', 'Add project': 'ضيف مشروع',
+  'Invite someone from the Guests list on Home first.': 'اعزم حد من ليستة الضيوف في الرئيسية الأول.', Nobody: 'محدش', 'Only their own tasks': 'التاسكات بتاعتهم بس', "Everyone's tasks": 'تاسكات الكل', Save: 'احفظ', 'Add project': 'ضيف مشروع', 'A quick note': 'نوتة على السريع', 'asks to see': 'طالب يشوف', 'Requests to see a page': 'طلبات مشاهدة صفحة', 'Ask for access': 'اطلب الوصول', 'Asked. The page opens here by itself once Hamed says yes.': 'الطلب وصل. أول ما حامد يوافق الصفحة هتفتح هنا لوحدها.', 'isn’t on this page’s list.': 'مش في قايمة الصفحة دي.', 'Its sprints and notes are deleted with it.': 'سبرنتاته ونوتسه هيتمسحوا معاه.',
   'Change status': 'غيّر الحالة',
   // tasks
   'Heading {n}': 'عنوان {n}', 'Block — {day}': 'البلوك — {day}',

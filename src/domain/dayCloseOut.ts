@@ -1,4 +1,4 @@
-import { closeOutFocusDay, weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/session';
+import { closeOutFocusDay, weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 /**
  * Closing a day, worked out from what is saved on the server (not from a device's copy). A day is closed once, and only forward:

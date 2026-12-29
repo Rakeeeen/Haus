@@ -1,3 +1,4 @@
+import { byDate } from '@/domain/health/byDate';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { dayOf, monthKeyOf, shiftDay, streakOf } from '@/domain/health/log';
 import type { InBody, Watch, Weight } from '@/domain/health/watch';
@@ -16,8 +17,6 @@ const NO_PROFILE: Profile = {};
 const NO_WAIST: Waist[] = [];
 
 /** A day's figure put in its place in a list kept oldest first; one of the same day is replaced. */
-const byDate = <T extends { date: string }>(saved: T[], next: T): T[] => [...saved.filter((one) => one.date !== next.date), next].sort((a, b) => a.date.localeCompare(b.date));
-
 /** What the watch last said. It is written from outside the app (the sync), never here. */
 export const useWatch = (enabled = true) => useFirebaseSync<Watch | null>('health_watch', null, enabled)[0];
 

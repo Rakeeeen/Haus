@@ -3,8 +3,7 @@ import { usePrayer } from '@/data/usePrayer';
 import { currentDayRole } from '@/data/dataScope';
 import { useFridayGate } from '@/data/useFridayGate';
 import { useWaterTally } from '@/data/useWaterTally';
-import { waterClosedText } from '@/domain/waterDay';
-import { pushUndo, valueStep } from '@/lib/undoStack';
+import { waterClosedText } from '@/domain/waterWords';
 import { tr } from '@/lib/i18n';
 
 /** Today's water as the page uses it: the count, whether water is closed, and what can be done to it. */
@@ -15,7 +14,7 @@ export function useWaterDay() {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
-  const { glasses, setGlasses, history, phase, shown, drink, takeBack } = useWaterTally(currentDayRole(), times, now);
+  const { glasses, history, goal, phase, shown, drink, takeBack, empty, full } = useWaterTally(currentDayRole(), times, now);
   const { friday, includedToday, includeToday } = useFridayGate(now);
   const fridayLocked = friday && !includedToday;
 
@@ -30,8 +29,7 @@ export function useWaterDay() {
 
   const reset = () => {
     if (!phase.open || phase.late) return;
-    setGlasses(0);
-    if (glasses > 0) pushUndo({ label: tr('Reset the glasses'), undo: valueStep(setGlasses, 0, glasses) });
+    empty(tr('Reset the glasses'));
   };
 
   const undo = () => {
@@ -39,7 +37,7 @@ export function useWaterDay() {
   };
 
   return {
-    glasses, history, shownGlasses: shown, fridayLocked, includeToday, addGlass, addLateGlass, reset, undo,
+    glasses, history, goal, full, shownGlasses: shown, fridayLocked, includeToday, addGlass, addLateGlass, reset, undo,
     isLocked: !phase.open,
     /** Shut, and a late glass may still be added to the day that closed. */
     takesLate: !phase.open && phase.late,

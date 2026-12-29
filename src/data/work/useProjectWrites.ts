@@ -2,15 +2,15 @@ import { useCallback } from 'react';
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { markDeleted } from '@/data/deltaSync';
-import { detachedNote, normalizeNote, staleNoteViewers } from '@/domain/work/notes';
-import { isInProject, OWNER_KEY, staleViewers, viewersOf } from '@/domain/work/sharing';
-import { sprintsOfProject, staleSprintViewers } from '@/domain/work/sprints';
+import { normalizeNote, staleNoteViewers } from '@/domain/work/notes';
+import { isInProject, OWNER_KEY, staleViewers } from '@/domain/work/sharing';
+import { staleSprintViewers } from '@/domain/work/sprints';
 import type { Note, Project, Sprint, Task } from '@/domain/work/types';
-import { ADMIN_PROJECT_FIELDS, NOTES, PRIVATES, PROJECTS, SPRINTS, TASKS, clean, projectsIn, type NewProject, type Ref } from '@/data/work/contract';
+import { ADMIN_PROJECT_FIELDS, NOTES, PRIVATES, PROJECTS, SPRINTS, TASKS, clean, type NewProject, type Ref } from '@/data/work/contract';
 
 type Source = { uid: string | null; tasksRef: Ref<Task[]>; projectsRef: Ref<Project[]>; sprintsRef: Ref<Sprint[]> };
 
-/** Making, sharing and removing projects. */
+/** Making, changing and sharing projects (removing one: useProjectRemoval). */
 export function useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef }: Source) {
   const addProject = useCallback(async (input: NewProject, client: string | null = null) => {
     const ref = doc(collection(db, PROJECTS));
@@ -61,28 +61,5 @@ export function useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef }: Sou
     else { await deleteDoc(doc(db, PRIVATES, projectId)); void markDeleted(PRIVATES, projectId); }
   }, []);
 
-  const removeProject = useCallback(async (id: string) => {
-    const batch = writeBatch(db);
-    for (const task of tasksRef.current) {
-      if (!isInProject(task, id)) continue;
-      const projectIds = task.projectIds.filter((p) => p !== id);
-      batch.set(doc(db, TASKS, task.id), {
-        projectIds, projectId: projectIds[0] ?? null, viewerUids: viewersOf(task, projectsIn(projectsRef.current, projectIds)), updatedAt: new Date().toISOString(),
-      }, { merge: true });
-    }
-    // Its sprints go with it.
-    const sprints = sprintsOfProject(sprintsRef.current, id);
-    for (const sprint of sprints) batch.delete(doc(db, SPRINTS, sprint.id));
-    // Its notes stay, with no project (and so read by their author alone).
-    const noteSnap = await getDocs(query(collection(db, NOTES), where('projectId', '==', id)));
-    for (const d of noteSnap.docs) batch.set(doc(db, NOTES, d.id), { ...detachedNote(normalizeNote({ ...(d.data() as Partial<Note>), id: d.id })), updatedAt: new Date().toISOString() }, { merge: true });
-    batch.delete(doc(db, PROJECTS, id));
-    batch.delete(doc(db, PRIVATES, id));
-    await batch.commit();
-    void markDeleted(PROJECTS, id);
-    void markDeleted(PRIVATES, id);
-    for (const sprint of sprints) void markDeleted(SPRINTS, sprint.id);
-  }, []);
-
-  return { addProject, updateProject, setSharing, setClient, removeProject };
+  return { addProject, updateProject, setSharing, setClient };
 }

@@ -1,14 +1,17 @@
 // Haus's Worker (Cloudflare, free plan): the one thing that runs when no computer of Hamed's is on. The app asks it to tell
 // Slack about a task (POST /task, with the person's Firebase ID token); every minute it keeps the calendar blocks fresh,
-// brings in the watch's figures, and at nine it tells of late tasks.
+// closes the day when its time has come, brings in the watch's figures, and at nine it tells of late tasks.
 // Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
+import { claudeRequest } from './claude.js';
+import { closeDays } from './dayClose.js';
 import { foodRequest, hasFoodKey } from './food.js';
 import { serviceToken, verifyIdToken } from './google.js';
 import { healthApi, healthToken, syncHealth } from './health.js';
 import { egyptHijriDay } from './hijri.js';
 import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
 import { slack } from './slack.js';
+import rules from '@/constants/dayRules.json';
 
 const SCOPES = ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/calendar.readonly'];
 const ORIGINS = /^(https:\/\/haus\.rakeeeen\.com|http:\/\/localhost(:\d+)?)$/;
@@ -23,8 +26,18 @@ async function dependencies(env) {
     return (await response.json()).items ?? [];
   };
   const store = firestore(env.FIREBASE_PROJECT, token);
+  /** The app's prayer times, for `date` ("YYYY-MM-DD"). */
+  const prayer = async (date) => {
+    const { latitude, longitude, method } = rules.prayer;
+    const day = date.split('-').reverse().join('-');
+    const response = await fetch(`https://api.aladhan.com/v1/timings/${day}?latitude=${latitude}&longitude=${longitude}&method=${method}`);
+    const body = await response.json();
+    if (body.code !== 200) throw new Error(`Prayer times ${response.status}`);
+    return body.data.timings;
+  };
   return {
     store,
+    prayer,
     slack: slack({ token: env.SLACK_BOT_TOKEN, userToken: env.SLACK_USER_TOKEN, emails: JSON.parse(env.SLACK_EMAILS || '{}'), store }),
     calendar: events,
     ownerUid: env.OWNER_UID,
@@ -38,19 +51,21 @@ async function dependencies(env) {
 const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
 const reply = (status, body, origin) => new Response(body ? JSON.stringify(body) : null, { status, headers: { 'Content-Type': 'application/json', ...corsFor(origin) } });
 
-async function food(request, env) {
+/** Claude's writes, from the MCP server: his food and fasting at /food, the rest at /write. */
+async function claude(request, env, path) {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
   if (!(await hasFoodKey(request.headers.get('Authorization'), env.FOOD_KEY))) return new Response(null, { status: 401 });
   const input = await request.json().catch(() => null);
-  const { store } = await dependencies(env);
-  const answer = await foodRequest(store, input);
+  const deps = await dependencies(env);
+  const answer = path === '/food' ? await foodRequest(deps.store, input) : await claudeRequest(deps, input);
   return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json' } });
 }
 
 export default {
   async fetch(request, env) {
     // The MCP server's writes come from a server, not a page: they are let in by their key alone.
-    if (new URL(request.url).pathname === '/food') return food(request, env);
+    const { pathname } = new URL(request.url);
+    if (pathname === '/food' || pathname === '/write') return claude(request, env, pathname);
     const origin = request.headers.get('Origin') ?? '';
     if (!ORIGINS.test(origin)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return reply(204, null, origin);
@@ -70,7 +85,7 @@ export default {
     const deps = await dependencies(env);
     // The watch joins once Hamed has signed in to Google Health (health-signin.mjs).
     const watch = env.GOOGLE_HEALTH_REFRESH_TOKEN ? [healthToken(env).then((token) => syncHealth({ store: deps.store, api: healthApi(token) }))] : [];
-    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps), ...watch]);
+    const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps), closeDays(deps), ...watch]);
     results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));
   },
 };

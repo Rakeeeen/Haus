@@ -1,7 +1,6 @@
 import { arabicCount, MINUTE, spokenFocusLine } from '@/domain/arabicCount';
 import { formatAmount } from '@/domain/finance/money';
 import { BowlIcon } from '@/shared/water/BowlIcon';
-import { WATER_GOAL } from '@/domain/water';
 import type { Task } from '@/domain/work/types';
 import type { TaskProgress } from '@/domain/work/progress';
 import { FinanceVector, HealthVector, FocusVector, PagesVector, TasksVector, TimeVector } from '@/features/home/components/visuals';
@@ -42,15 +41,15 @@ export interface FocusState {
 }
 
 /** The sections, in order — Water, Tasks, Focus, Finance, Health, Pages, Time (Home stands Time first). A guest has no Finance, Health or Pages. */
-export function buildSectionCards(input: { isOwner: boolean; glasses: number; dueToday: readonly Task[]; taskProgress: TaskProgress; focus: FocusState; totalPhysical: number; caloriesLeft: number; page: LastPage | null }): SectionCard[] {
-  const { isOwner, glasses, dueToday, taskProgress, focus, totalPhysical, caloriesLeft, page } = input;
+export function buildSectionCards(input: { isOwner: boolean; glasses: number; waterGoal: number; dueToday: readonly Task[]; taskProgress: TaskProgress; focus: FocusState; totalPhysical: number; caloriesLeft: number; page: LastPage | null }): SectionCard[] {
+  const { isOwner, glasses, waterGoal, dueToday, taskProgress, focus, totalPhysical, caloriesLeft, page } = input;
   const focusMetric = focus.running || focus.overtime || focus.paused
     ? (focus.overtime
         ? byLang(`+${Math.floor(focus.overtimeSeconds / 60)}m`, `+${arabicCount(Math.floor(focus.overtimeSeconds / 60), MINUTE)}`)
         : `${Math.floor(focus.timeLeft / 60)}:${String(focus.timeLeft % 60).padStart(2, '0')}`)
     : byLang(`${focus.minutes > 0 ? focus.hours : '0'}h`, spokenFocusLine(focus.minutes));
   const cards: SectionCard[] = [
-    { id: 'water', title: tr('Water'), Vector: BowlIcon, route: 'water', metric: null, count: { value: glasses, of: WATER_GOAL } },
+    { id: 'water', title: tr('Water'), Vector: BowlIcon, route: 'water', metric: null, count: { value: glasses, of: waterGoal } },
     { id: 'tasks', title: tr('Tasks'), Vector: TasksVector, route: 'work', metric: String(dueToday.length), dots: taskProgress },
     {
       id: 'pomodoro', title: tr('Your Focus'), Vector: FocusVector, route: 'pomodoro', metric: focusMetric,

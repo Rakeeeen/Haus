@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { watchAuthUser, type AuthUser } from '@/data/auth';
 import { setDataScope } from '@/data/dataScope';
+import { resumeHeld } from '@/data/syncedValue';
 import { fetchInvitation } from '@/data/useMembers';
 import { publishGuestProfile, watchGuestApproval } from '@/data/guestAccess';
 import { OWNER_UID } from '@/constants/owner';
@@ -79,6 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Set before anything that reads values is shown: it decides where those values live.
       const letIn = (ok: boolean) => {
         setDataScope(next === 'owner' ? { kind: 'owner' } : next === 'guest' && ok ? { kind: 'guest', uid: currentUser.uid } : { kind: 'none' });
+        if (ok) resumeHeld(); // changes left waiting when the app was last closed (SPEC 15.2)
         setApproved(ok);
       };
       if (next === 'guest') {

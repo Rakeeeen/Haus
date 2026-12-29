@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { buildTaskMenu, type TaskMenuActions } from '@/shared/work/taskMenu';
-import { blankTask } from '@/domain/work/tasks';
+import { blankTask } from '@/domain/work/taskRecord';
 import type { Task } from '@/domain/work/types';
 
 const NOW = new Date(2026, 10, 19, 10, 0);

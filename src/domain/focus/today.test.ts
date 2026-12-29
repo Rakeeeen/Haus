@@ -6,8 +6,14 @@ const entry = (time: string) => ({ time, duration: 25 });
 describe('today\'s sessions', () => {
   it('takes as many as today counted, from the newest', () => {
     const logs = [entry('3'), entry('2'), entry('1'), entry('yesterday')];
-    expect(todaysSessions(logs, 3).map((s) => s.time)).toEqual(['3', '2', '1']);
-    expect(todaysSessions(logs, 0)).toEqual([]);
+    expect(todaysSessions(logs, 3, 'Mon').map((s) => s.time)).toEqual(['3', '2', '1']);
+    expect(todaysSessions(logs, 0, 'Mon')).toEqual([]);
+  });
+  // SPEC 6.15: by the day each line says, whatever the count holds.
+  it('goes by each line’s day once lines say one', () => {
+    const logs = [{ ...entry('now'), day: 'Mon' }, entry('earlier today'), { ...entry('last night'), day: 'Sun' }];
+    expect(todaysSessions(logs, 2, 'Mon').map((s) => s.time)).toEqual(['now', 'earlier today']);
+    expect(todaysSessions(logs, 0, 'Mon').map((s) => s.time)).toEqual(['now']);
   });
 });
 

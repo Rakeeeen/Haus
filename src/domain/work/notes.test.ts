@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  blankNote, canDeleteNote, canEditNote, canRequestEdit, detachedNote, groupNotesByProject, noteAuthorKey, normalizeNote, noteTitle, notePreview, requestId,
-  searchNotes, sortNotes, staleNoteViewers, viewersOfNote,
-} from '@/domain/work/notes';
+import { blankNote, canDeleteNote, canEditNote, canRequestEdit, groupNotesByProject, noteAuthorKey, normalizeNote, noteTitle, notePreview, requestId, searchNotes, sortNotes, staleNoteViewers } from '@/domain/work/notes';
+import { viewersOfNote } from '@/domain/work/sharing';
 import type { Note } from '@/domain/work/types';
 
 const note = (over: Partial<Note> = {}): Note => ({ id: 'n', title: 'T', markdown: '', projectId: null, viewerUids: [], editorUids: [], createdAt: '', updatedAt: '2026-11-01T00:00:00.000Z', ...over });
@@ -119,13 +117,6 @@ describe('requests', () => {
     expect(requestId('n1', 'g2')).toBe('n1_g2');
     expect(noteAuthorKey({})).toBe('owner');
     expect(noteAuthorKey({ authorUid: 'g1' })).toBe('g1');
-  });
-});
-
-describe('detachedNote', () => {
-  it('leaves a guest\'s note to its author, and Hamed\'s to nobody', () => {
-    expect(detachedNote({ authorUid: 'g1' })).toEqual({ projectId: null, viewerUids: ['g1'], editorUids: [] });
-    expect(detachedNote({})).toEqual({ projectId: null, viewerUids: [], editorUids: [] });
   });
 });
 

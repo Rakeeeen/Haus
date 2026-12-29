@@ -1,7 +1,8 @@
 import { ListHeading } from '@/features/work/components/ListHeading';
 import React, { useEffect, useState } from 'react';
 import { usePresence } from '@/data/presence';
-import { focusLine, isOnline, waterPercent, WATER_GOAL, type Presence, pageShown } from '@/domain/presence';
+import { focusLine, isOnline, waterPercent, type Presence, pageShown } from '@/domain/presence';
+import { DEFAULT_WATER_GOAL } from '@/domain/water';
 import { clock12 } from '@/domain/clock';
 import { Avatar } from '@/ui/Avatar';
 import { tr } from '@/lib/i18n';
@@ -18,7 +19,7 @@ const PersonNow: React.FC<{ person: Person; presence: Presence | undefined; now:
         <p dir="auto" className="font-sans-main text-[16px] font-bold text-start truncate">{person.name}</p>
         {presence && (
           <p className="font-mono-main text-[12px] text-ink-mute">
-            {focusLine(presence)} {tr('· Water')} {presence.glasses}/{WATER_GOAL} ({waterPercent(presence.glasses)}%)
+            {focusLine(presence)} {tr('· Water')} {presence.glasses}/{presence.goal ?? DEFAULT_WATER_GOAL} ({waterPercent(presence.glasses, presence.goal)}%)
           </p>
         )}
       </div>

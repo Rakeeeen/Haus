@@ -26,7 +26,7 @@ const HomeTasksCard: React.FC<{ data: HomeData; viewer: Viewer }> = ({ data: { i
 export const HomeCardBody: React.FC<{ card: CardId; data: HomeData; viewer: Viewer; lastPage: LastPage | null; onOpenPage: (id: string) => void }> = ({ card, data, viewer, lastPage, onOpenPage }) => {
   const extraClocks = useExtraClocks(viewer.email);
   const { water, focusCard, totalPhysical, health, clock } = data;
-  if (card === 'water') return <WaterCardBody glasses={water.glasses} fillLevel={water.fillLevel} closedText={water.closedText} onAddGlass={water.addCup} />;
+  if (card === 'water') return <WaterCardBody glasses={water.glasses} goal={water.goal} fillLevel={water.fillLevel} closedText={water.closedText} full={water.full} onAddGlass={water.addCup} />;
   if (card === 'pomodoro') return <FocusCardBody {...focusCard} />;
   if (card === 'tasks') return <HomeTasksCard data={data} viewer={viewer} />;
   if (card === 'finance') return <FinanceCardBody totalPhysical={totalPhysical} />;

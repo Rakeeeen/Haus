@@ -7,7 +7,6 @@ import { closedWaterDayKey, isWaterClosedFor, type DayRole } from '@/domain/dayR
 import { getDayMoments, type PrayerTimes } from '@/domain/devotion/prayer';
 import { fastsOn, type Fasting } from '@/domain/fasting';
 import type { WaterTally } from '@/domain/water';
-import { tr } from '@/lib/i18n';
 
 export interface WaterPhase {
   /** The ordinary «Add Glass» works now. */
@@ -39,7 +38,3 @@ export function waterPhase(role: DayRole, times: PrayerTimes | undefined, fastin
 /** The glasses of the day on screen. */
 export const dayTally = ({ glasses, history }: WaterTally, { late, dayKey }: WaterPhase): number =>
   late ? glasses + (history[dayKey] || 0) : glasses;
-
-/** What a shut water day says. */
-export const waterClosedText = ({ fasting }: WaterPhase): string =>
-  fasting ? tr('Fasting. Water opens at Maghrib') : tr('Water closed until Fajr');

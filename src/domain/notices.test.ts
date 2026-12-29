@@ -45,7 +45,7 @@ describe('focus, money and subscriptions', () => {
   it('a subscription is told on its day, from its reminder time', () => {
     const sub = { id: 's', name: 'Music', cost: 90, renewalDay: 23, reminderTime: '09:00', bank: 'cib', intervalMonths: 1 };
     expect(subscriptionNotices([sub], new Date(2026, 11, 23, 8, 59))).toEqual([]);
-    expect(subscriptionNotices([sub], new Date(2026, 11, 23, 15, 0))).toMatchObject([{ title: 'Music renews today' }]);
+    expect(subscriptionNotices([sub], new Date(2026, 11, 23, 15, 0))).toMatchObject([{ title: '\u2068Music\u2069 renews today' }]);
     expect(subscriptionNotices([sub], new Date(2026, 11, 24, 15, 0))).toEqual([]);
   });
 });

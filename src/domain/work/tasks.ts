@@ -1,4 +1,4 @@
-import { isFor, OWNER_KEY } from '@/domain/work/sharing';
+import { isFor } from '@/domain/work/sharing';
 import type { Priority, Task, TaskStatus } from '@/domain/work/types';
 import { tr } from '@/lib/i18n';
 
@@ -117,19 +117,6 @@ export function groupByStatus(tasks: readonly Task[]): Record<TaskStatus, Task[]
 /** A task nobody is on yet (or one set aside): starting a focus session on it says it is being worked on. */
 export const becomesDoingOnFocus = (status: TaskStatus): boolean => status === 'todo' || status === 'hold';
 
-/**
- * What a task becomes when it is moved to `status` (dragged to another column, say): the status, when it
- * was last changed, and when it was finished — cleared again if it is reopened.
- */
-export function moveToStatus(task: Task, status: TaskStatus, now: Date = new Date()): Pick<Task, 'status' | 'doneAt' | 'updatedAt'> {
-  const at = now.toISOString();
-  return {
-    status,
-    updatedAt: at,
-    doneAt: status === 'done' ? (task.status === 'done' ? task.doneAt : at) : null,
-  };
-}
-
 export type DayFilter =
   | { kind: 'all' }
   /** Follows the real date: yesterday's "today" is not today's. */
@@ -168,17 +155,6 @@ export function filterTasks(tasks: readonly Task[], filter: TaskFilter, now: Dat
     if (query && !task.title.toLowerCase().includes(query)) return false;
     return true;
   });
-}
-
-export const nextTaskNo = (tasks: readonly Task[]): number => tasks.reduce((max, t) => Math.max(max, t.no), 0) + 1;
-
-/** A blank task for the editor, dated `day`. */
-export function blankTask(no: number, day: string | null, now: Date = new Date()): Omit<Task, 'id'> {
-  const at = now.toISOString();
-  return {
-    no, title: '', status: 'todo', priority: null, date: day, endDate: null, projectId: null, projectIds: [], assignee: null,
-    assigneeUid: null, assigneeUids: [OWNER_KEY], createdByUid: null, viewerUids: [], tags: [], description: '', createdAt: at, updatedAt: at, doneAt: null, sprintId: null,
-  };
 }
 
 export interface CalendarDay { key: string; inMonth: boolean }

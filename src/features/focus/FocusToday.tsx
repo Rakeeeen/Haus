@@ -1,3 +1,4 @@
+import { usePomodoro } from '@/data/usePomodoro';
 import React from 'react';
 import { useFocusRecord } from '@/data/useFocusRecord';
 import { useWorkOptional } from '@/data/useWork';
@@ -29,7 +30,8 @@ const TodayRow: React.FC<{ row: TaskToday; title: string }> = ({ row, title }) =
 export const FocusToday: React.FC = () => {
   const { logs, sessions } = useFocusRecord();
   const work = useWorkOptional();
-  const today = todaysSessions(logs, sessions);
+  const { dayKey } = usePomodoro();
+  const today = todaysSessions(logs, sessions, dayKey);
   const rows = byTask(today);
   const minutes = today.reduce((sum, s) => sum + s.duration, 0);
 

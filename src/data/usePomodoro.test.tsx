@@ -209,23 +209,59 @@ describe('a timer changed elsewhere', () => {
   });
 });
 
-describe('a session left running through Isha', () => {
-  it('is saved by itself, then the timer goes idle (no break: focus is locked until Fajr)', () => {
+describe('a session running when Isha comes (SPEC 6.9)', () => {
+  it('runs on, and ends when he ends it: into its break, counted on the day that closed', () => {
     vi.setSystemTime(new Date('2026-11-09T18:50:00')); // fallback Isha is 19:00
     const { result } = setup();
     act(() => result.current.start());
-    tick(11 * 60);
-    expect(result.current.sessions).toBe(1);
-    // Started at 18:50, saved at Isha (19:00): ten minutes, give or take the second the two timers' ticks are apart.
-    expect(result.current.logs[0].duration).toBeGreaterThanOrEqual(9);
-    expect(result.current.logs[0].duration).toBeLessThanOrEqual(10);
-    expect(result.current).toMatchObject({ mode: 'focus', running: false, timeLeft: 1500 });
-    expect(sent()).toMatchObject({ type: 'focus_complete' });
+    tick(15 * 60);
+    expect(result.current).toMatchObject({ running: true, mode: 'focus', sessions: 0 });
+    act(() => result.current.saveProgress());
+    expect(result.current).toMatchObject({ mode: 'break', running: true, sessions: 1 });
+    expect(result.current.logs[0]).toMatchObject({ duration: 15, day: new Date('2026-11-09T12:00:00').toDateString() });
+  });
+});
+
+describe('everything closed while the timer ran (SPEC 6.12)', () => {
+  const left = (timeLeft: number, at: Date) => store.set('pomodoro_checkpoint', { timeLeft, overtime: 0, isOvertime: false, running: true, mode: 'focus', packageId: 'free', id: 's1', at: at.getTime(), writtenBy: 'another' });
+
+  it('counts the closed time', () => {
+    left(600, new Date('2026-11-09T09:30:00'));
+    const { result } = setup();
+    expect(result.current).toMatchObject({ running: true, isOvertime: true, overtime: 20 * 60 });
+  });
+  it('long after, asks: a yes records all of it once', async () => {
+    left(600, new Date('2026-11-09T06:00:00'));
+    const { result } = setup();
+    expect(result.current.away).toEqual({ counted: 25 + 230, seen: 15 });
+    expect(result.current.running).toBe(false);
+    await act(async () => result.current.answerAway(true));
+    expect(result.current).toMatchObject({ away: null, sessions: 1, mode: 'focus', running: false });
+    expect(result.current.logs[0]).toMatchObject({ id: 's1', duration: 255 });
+  });
+  it('long after, a no records only what a device saw', async () => {
+    left(600, new Date('2026-11-09T06:00:00'));
+    const { result } = setup();
+    await act(async () => result.current.answerAway(false));
+    expect(result.current.logs.map((line) => line.duration)).toEqual([15]);
+  });
+});
+
+describe('one session, one line (SPEC 6.17)', () => {
+  it('a press that another device has already saved adds nothing', async () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    tick(5 * 60);
+    const id = (store.get('pomodoro_checkpoint') as { id: string }).id;
+    store.set('pomodoro_logs', [{ id, duration: 5, time: 'x' }]);
+    store.set('pomodoro_sessions', 1);
+    await act(async () => result.current.saveProgress());
+    expect(store.get('pomodoro_sessions')).toBe(1);
+    expect(store.get('pomodoro_logs')).toHaveLength(1);
   });
 });
 
 describe('focus opened on purpose in the night', () => {
-  const day = new Date('2026-11-09T12:00:00').toDateString(); // the day that closed at Isha
   beforeEach(() => { localStorage.clear(); vi.setSystemTime(new Date('2026-11-09T22:00:00')); });
 
   it('stays closed until it is opened, and is open for the rest of that night only', () => {
@@ -237,13 +273,13 @@ describe('focus opened on purpose in the night', () => {
     expect(result.current.nightOpen).toBe(false);
   });
 
-  it('runs through Isha unsaved, carries its day in the checkpoint, and runs on', () => {
+  it('runs on, unrecorded until it is ended', () => {
     const { result } = setup();
     act(() => result.current.openNight());
     act(() => result.current.start());
     tick(35 * 60);
     expect(result.current).toMatchObject({ running: true, sessions: 0, mode: 'focus' });
-    expect(store.get('pomodoro_checkpoint')).toMatchObject({ running: true, night: day });
+    expect(store.get('pomodoro_checkpoint')).toMatchObject({ running: true });
   });
 
   it('counts live on the closed day\'s slot, so it shows all night, even after midnight', () => {
@@ -315,5 +351,17 @@ describe('focus packages', () => {
     act(() => result.current.start());
     tick(25 * 60 + 5);
     expect(result.current).toMatchObject({ isOvertime: true, mode: 'focus', sessions: 0 });
+  });
+});
+
+describe('a session of under a minute (SPEC 6.4)', () => {
+  it('is not recorded when ended: the timer just comes to rest', () => {
+    const view = setup();
+    act(() => view.result.current.start());
+    tick(40);
+    act(() => view.result.current.saveProgress());
+    expect(store.get('pomodoro_sessions') ?? 0).toBe(0);
+    expect(store.get('pomodoro_logs') ?? []).toEqual([]);
+    expect([view.result.current.mode, view.result.current.running, view.result.current.timeLeft]).toEqual(['focus', false, 25 * 60]);
   });
 });

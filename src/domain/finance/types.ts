@@ -35,20 +35,6 @@ export interface Subscription {
 type ThndrPart = 'clouds' | 'gold' | 'funds' | 'wallet';
 type ThndrParts = Record<ThndrPart, number>;
 
-/** Money the user moved into (deposit) or out of (withdraw) Thndr, or between its parts — as opposed to the portfolio growing or shrinking on its own. */
-export interface ThndrFlow {
-  id: string;
-  /** `transfer` moves money between two parts inside Thndr (wallet → funds, say): the total doesn't change. */
-  type: 'deposit' | 'withdraw' | 'transfer';
-  amount: number;
-  /** Which part of the portfolio it went into / came out of (for a transfer: where it went). */
-  part: ThndrPart;
-  /** A transfer's source part. */
-  from?: ThndrPart;
-  timestamp: string;      // ISO
-  note?: string;
-}
-
 export interface ThndrEntry {
   id: string;
   /** Portfolio value in EGP at that moment — the sum of `parts` when they're recorded. */

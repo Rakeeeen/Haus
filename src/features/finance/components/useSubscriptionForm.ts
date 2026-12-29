@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { evalAmount } from '@/domain/finance/money';
 import type { FinanceBanks, Subscription } from '@/domain/finance/types';
-import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
+import { BANK_KEYS, BANK_LABELS } from '@/domain/finance/banks';
 
 type BankKey = keyof FinanceBanks;
 const bankKeyOf = (name: string): BankKey => BANK_KEYS.find((k) => BANK_LABELS[k] === name) ?? 'cib';

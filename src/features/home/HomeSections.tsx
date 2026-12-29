@@ -16,7 +16,7 @@ export const HomeSections: React.FC<{ data: HomeData; viewer: Viewer; now: Date;
   const { selection, zen, wide } = useHomeStage({ focusRunning: focus.running, focusActive: pomodoro.mode === 'focus' && focus.running, now });
   const lastPage = useHomeLastPage(isOwner, selection.activeCardId === 'pages');
   const cards = buildSectionCards({
-    isOwner, glasses: water.glasses || 0, dueToday: tasks.dueToday, taskProgress: tasks.progress, totalPhysical, caloriesLeft: health.left, page: lastPage,
+    isOwner, glasses: water.glasses || 0, waterGoal: water.goal, dueToday: tasks.dueToday, taskProgress: tasks.progress, totalPhysical, caloriesLeft: health.left, page: lastPage,
     focus: { running: pomodoro.running, overtime: pomodoro.isOvertime, paused: focus.paused, mode: pomodoro.mode, timeLeft: pomodoro.timeLeft, overtimeSeconds: pomodoro.overtime, minutes: focus.minutes, hours: focus.hours },
   });
   const open = (card: SectionCard) => { if (card.route) navigate(card.route); };

@@ -119,13 +119,6 @@ def cheer(h):
     h.stroke([(264, 450), (270, 540), (308, 622)], width=h.width * .8)
 
 
-def arrow(h):
-    """The dock's pointer: to the card that matters now."""
-    h.block([(560, 290), (840, 505), (562, 720)], lit=True, bow=3)
-    h.stroke([(110, 502), (470, 494), (820, 502)])
-    h.stroke([(540, 220), (720, 380), (886, 502), (730, 622), (544, 782)])
-
-
 def lock(h):
     h.block([(272, 500), (730, 494), (726, 852), (276, 858)])
     h.box(218, 448, 786, 912, r=90)

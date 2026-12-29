@@ -2,6 +2,7 @@ import { arabicDuration } from '@/domain/arabicCount';
 import { byLang, tr } from '@/lib/i18n';
 import { locale } from '@/lib/lang';
 import { clock12 } from '@/domain/clock';
+import { DEFAULT_WATER_GOAL } from '@/domain/water';
 
 /**
  * What a guest is doing right now, and the sentences for each thing they do — for Hamed's Logs page. Only guests are
@@ -12,6 +13,8 @@ export interface Presence {
   /** The page they are on, by its name. */
   page: string;
   glasses: number;
+  /** Their glasses a day; absent from a page not yet updated. */
+  goal?: number;
   focusRunning: boolean;
   focusMode: 'focus' | 'break';
   /** Minutes focused today. */
@@ -20,7 +23,6 @@ export interface Presence {
   at: string;
 }
 
-export const WATER_GOAL = 12;
 /** An open tab says it is there this often… */
 export const PRESENCE_EVERY_MS = 5 * 60_000;
 /** …and never rewrites it twice within this, however much changes… */
@@ -63,7 +65,7 @@ export function presenceLine(presence: Pick<Presence, 'at' | 'page'> | undefined
   return tr('Offline · seen {when}', { when: `${day}${clock12(at)}` });
 }
 
-export const waterPercent = (glasses: number): number => Math.round((Math.min(WATER_GOAL, Math.max(0, glasses)) / WATER_GOAL) * 100);
+export const waterPercent = (glasses: number, goal: number = DEFAULT_WATER_GOAL): number => Math.round((Math.min(goal, Math.max(0, glasses)) / goal) * 100);
 
 export function focusLine(p: Pick<Presence, 'focusRunning' | 'focusMode' | 'focusMinutes'>): string {
   const today = byLang(`${p.focusMinutes}m today`, `${arabicDuration(p.focusMinutes)} النهاردة`);
@@ -80,9 +82,9 @@ export function pressedText(label: string, page: string): string | null {
   return `Pressed “${clean.length > 60 ? `${clean.slice(0, 59)}…` : clean}” on ${page}`;
 }
 
-export function waterText(before: number, after: number): string | null {
+export function waterText(before: number, after: number, goal: number = DEFAULT_WATER_GOAL): string | null {
   if (after === before) return null;
-  const now = `now ${after} of ${WATER_GOAL} (${waterPercent(after)}%)`;
+  const now = `now ${after} of ${goal} (${waterPercent(after, goal)}%)`;
   if (after > before) return `Drank water — ${now}`;
   return after === 0 ? 'Water went back to zero' : `Took a glass off — ${now}`;
 }

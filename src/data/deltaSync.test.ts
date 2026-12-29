@@ -47,7 +47,7 @@ describe('syncCollection', () => {
   it('after that, shows what this device holds and asks only for what changed since its newest, and for what was deleted', async () => {
     localStorage.setItem('haus:sync:work_tasks', JSON.stringify({ fullAt: Date.now(), count: 3 }));
     cache.work_tasks = [fake('c', '2026-11-10T09:00:00.000Z'), fake('a', '2026-11-10T12:00:00.000Z'), fake('b', '2026-11-09T12:00:00.000Z'), fake('gone', '2026-11-08T00:00:00.000Z')];
-    cache.work_tasks_deleted = [fake('gone', '')];
+    cache.work_tasks_deleted = [fake('gone', '', { at: '2026-11-09T00:00:00.000Z' })];
     const seen: string[][] = [];
     syncCollection('work_tasks', (docs) => seen.push(ids(docs as never)), () => {});
     await flush();
@@ -62,8 +62,25 @@ describe('syncCollection', () => {
     // The server: one new, one changed, one deleted elsewhere.
     changes.next(server([], [{ type: 'added', doc: fake('d', '2026-11-11T08:00:00.000Z') }, { type: 'modified', doc: fake('a', '2026-11-11T08:01:00.000Z', { title: 'new' }) }]));
     expect(seen[seen.length - 1]).toEqual(['a', 'b', 'c', 'd']);
-    deleted.next(server([fake('b', '')]));
+    deleted.next(server([fake('b', '', { at: '2026-11-11T08:02:00.000Z' })]));
     expect(seen[seen.length - 1]).toEqual(['a', 'c', 'd']);
+  });
+
+  it('keeps a task that was brought back after its deletion, whichever answer comes first (SPEC 7.7)', async () => {
+    localStorage.setItem('haus:sync:work_tasks', JSON.stringify({ fullAt: Date.now(), count: 1 }));
+    cache.work_tasks = [fake('a', '2026-11-10T12:00:00.000Z'), fake('back', '2026-11-10T12:30:00.000Z')];
+    cache.work_tasks_deleted = [fake('back', '', { at: '2026-11-10T12:10:00.000Z' })];
+    const seen: string[][] = [];
+    syncCollection('work_tasks', (docs) => seen.push(ids(docs as never)), () => {});
+    await flush();
+    expect(seen[0]).toEqual(['a', 'back']);
+
+    const [changes, deleted] = live();
+    // Deleted again elsewhere: gone. Then brought back: the newer task wins over the older marker.
+    deleted.next(server([fake('back', '', { at: '2026-11-11T09:00:00.000Z' })]));
+    expect(seen[seen.length - 1]).toEqual(['a']);
+    changes.next(server([], [{ type: 'added', doc: fake('back', '2026-11-11T09:05:00.000Z') }]));
+    expect(seen[seen.length - 1]).toEqual(['a', 'back']);
   });
 
   it('reads everything when this device holds fewer documents than the list had', async () => {

@@ -8,7 +8,7 @@ import { count } from '@/domain/health/words';
 import { clock, daysSaid } from '@/features/health/format';
 import { tr } from '@/lib/i18n';
 
-/** What the day's burning and eating come to on the scale: the figure that says it was worth it. */
+/** What the day's burning and eating come to on the scale: a figure, not a verdict (that is the advisor's alone, SPEC 10.15). */
 export const LossCard: React.FC<{ watch: Watch | null; today: string }> = ({ watch, today }) => {
   const health = useHealthDay(today, today);
   const eatenOn = (day: string) => kcalOn(health.months, day);
@@ -21,7 +21,7 @@ export const LossCard: React.FC<{ watch: Watch | null; today: string }> = ({ wat
     <section className="card !p-4 sm:!p-8 flex flex-wrap items-center gap-x-12 gap-y-6">
       {eaten > 0 ? (
         <div className="flex items-center gap-4">
-          <span className={`font-mono-main text-6xl font-black leading-none numeral-box ${grams > 0 ? 'text-sepia-mark' : 'text-rust'}`}>{count(Math.abs(grams))}</span>
+          <span className="font-mono-main text-6xl font-black leading-none numeral-box text-ink">{count(Math.abs(grams))}</span>
           <span className="flex flex-col gap-2">
             <span className="text-[20px] font-bold leading-none">{tr(grams > 0 ? 'grams of fat off today, roughly' : 'grams of fat on today, roughly')}</span>
             <span className="text-[14px] leading-none text-ink-mute">{tr('The watch counts {burn} burnt by {time}; you wrote {ate} eaten', { burn: count(burnt), time: clock(watch!.readAt), ate: count(eaten) })}</span>

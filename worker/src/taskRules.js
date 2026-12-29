@@ -27,6 +27,14 @@ export function cairoDay(now) {
 /** The hour in Cairo, 0–23. */
 export const cairoHour = (now) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', hourCycle: 'h23' }).format(now));
 
+/** `now` as a Date whose own fields read Cairo's wall clock, for rules written in local time (the app's day rules). */
+export function cairoWall(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(now).map((part) => [part.type, Number(part.value)]));
+  return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+
 /** Whole days from `from` to `to` (both "YYYY-MM-DD"). */
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 

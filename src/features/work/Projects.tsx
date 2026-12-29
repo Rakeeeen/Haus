@@ -4,6 +4,7 @@ import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
 import { useGuests } from '@/data/useMembers';
 import { useWork } from '@/data/useWork';
+import { splitTasks } from '@/domain/work/projectRemoval';
 import { filterProjectsByStatus, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
 import type { Project, ProjectStatus, Task } from '@/domain/work/types';
 import { Button } from '@/ui/Button';
@@ -26,7 +27,7 @@ const isView = oneOf<View>(['cards', 'table', 'timeline']);
 
 /** Shared by the Projects page and a project's page: how to make or change one. */
 export function useProjectEditing() {
-  const { role, projects, privates, addProject, updateProject, setSharing, setClient, removeProject } = useWork();
+  const { role, projects, tasks, privates, addProject, updateProject, setSharing, setClient, removeProject } = useWork();
   const { guests } = useGuests(role === 'owner');
   const [editing, setEditing] = useState<ProjectEditing | null>(null);
   const clients = useMemo(() => [...new Set(Object.values(privates).map((p) => p.client).filter((c): c is string => !!c))].sort(), [privates]);
@@ -53,12 +54,15 @@ export function useProjectEditing() {
     if (sharingChanged) await setSharing(id, memberUids, guestsSeeAll, adminUids, memberProfiles);
   };
 
-  return { role, projects, clients, guests, editing, setEditing, save, remove: (p: Project) => removeProject(p.id) };
+  /** How many tasks go when this project is deleted (those in another project too stay). */
+  const tasksLost = (p: Project) => splitTasks(tasks, p.id).deleted.length;
+
+  return { role, projects, clients, guests, editing, setEditing, save, remove: (p: Project) => removeProject(p.id), tasksLost };
 }
 
 export const Projects: React.FC<{ navigate: (to: string) => void; author: string; authorPhoto?: string | null }> = ({ navigate, author, authorPhoto = null }) => {
   const { tasks, privates, ready, setClient, updateProject } = useWork();
-  const { role, projects, clients, guests, editing, setEditing, save, remove } = useProjectEditing();
+  const { role, projects, clients, guests, editing, setEditing, save, remove, tasksLost } = useProjectEditing();
   const [view, setView] = usePreference<View>('work_projects_view', 'cards', isView);
   const [statuses, setStatuses] = usePreference<ProjectStatus[]>('work_projects_statuses', [], manyOf(PROJECT_STATUSES.map((p) => p.value)));
 
@@ -93,7 +97,7 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
         <ProjectTimeline {...common} />
       )}
 
-      <ProjectModal editing={editing} clients={clients} guests={guests} owner={{ name: author, photoUrl: authorPhoto }} onClose={() => setEditing(null)} onSave={save} onDelete={remove} />
+      <ProjectModal editing={editing} clients={clients} guests={guests} owner={{ name: author, photoUrl: authorPhoto }} onClose={() => setEditing(null)} onSave={save} onDelete={remove} tasksLost={tasksLost} />
     </WorkShell>
   );
 };

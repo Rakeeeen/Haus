@@ -39,7 +39,7 @@ export const Health: React.FC<{ navigate: (to: string) => void }> = ({ navigate 
     <PageFrame>
       <PageHeader crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Health') }]} title={tr('Health')} navigate={navigate} className="max-w-page mb-2" />
       <div className="w-full max-w-page mx-auto flex flex-col gap-6">
-        <div className="flex flex-col gap-2 md:min-h-[calc(100dvh-230px)]">
+        <div className="flex flex-col gap-2">
           <HeartStage tip={body.tip} rates={body.rates} shares={body.shares} readings={body.readings} chosen={part} onChoose={choose} />
           <PulseBand watch={body.watch} rhythm={body.rhythm} />
         </div>

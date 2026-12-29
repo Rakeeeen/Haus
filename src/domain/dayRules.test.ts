@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closedFocusDayKey, closedWaterDayKey, focusCloseOut, focusDayIndex, focusNightCloseOut, isFocusNightLockedFor, isWaterClosedFor } from '@/domain/dayRules';
+import { closedFocusDayKey, closedWaterDayKey, focusCloseOut, focusDayIndex, focusNightCloseOut, isFocusNightLockedFor, isWaterClosedFor, lastIsha } from '@/domain/dayRules';
 
 const times = { Fajr: '04:00', Sunrise: '05:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:30', Isha: '19:45' };
 const at = (hhmm: string, day = '2026-11-09') => new Date(`${day}T${hhmm}:00`); // 2026-11-09 is a Monday
@@ -85,5 +85,13 @@ describe('focusNightCloseOut', () => {
     expect(focusNightCloseOut(times, at('03:59')).due).toBe(false);
     expect(focusNightCloseOut(times, at('04:00'))).toEqual({ due: true, key: key('2026-11-08'), dayIndex: 6 });
     expect(focusNightCloseOut(times, at('15:00')).due).toBe(true);
+  });
+});
+
+describe('the latest Isha (SPEC 11.8)', () => {
+  const times = { Isha: '18:30' };
+  it('is today’s once it has passed, else yesterday’s', () => {
+    expect(lastIsha(times, new Date('2026-12-15T19:00:00'))).toBe(new Date('2026-12-15T18:30:00').getTime());
+    expect(lastIsha(times, new Date('2026-12-15T09:00:00'))).toBe(new Date('2026-12-14T18:30:00').getTime());
   });
 });

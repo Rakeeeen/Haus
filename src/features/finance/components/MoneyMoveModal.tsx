@@ -7,7 +7,7 @@ import { evalAmount, formatEGP } from '@/domain/finance/money';
 import { applyMove, moveError, totalOf, type MoneyMove } from '@/domain/finance/moves';
 import { bucketMatchError, matchBucket, matchMove, type BucketMatch } from '@/domain/finance/split';
 import type { FinanceBanks, FinanceBuckets } from '@/domain/finance/types';
-import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
+import { BANK_KEYS, BANK_LABELS } from '@/domain/finance/banks';
 import { FUTURE, TAWARRU, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { AmountInput, ChoiceGrid, Field, ModalForm, type Choice } from '@/features/finance/components/forms';
 import { FeeField } from '@/features/finance/components/FeeField';

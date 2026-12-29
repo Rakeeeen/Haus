@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TasksCardBody } from '@/features/home/components/TasksCard';
-import { blankTask } from '@/domain/work/tasks';
+import { blankTask } from '@/domain/work/taskRecord';
 import type { Task } from '@/domain/work/types';
 
 const task = (title: string): Task => ({ ...blankTask(1, '2026-11-10'), id: title, title });

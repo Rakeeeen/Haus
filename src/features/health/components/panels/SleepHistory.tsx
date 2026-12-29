@@ -35,7 +35,7 @@ export const SleepHistory: React.FC<{
   const first = span === 'range' ? from ?? shiftDay(last, -6) : shiftDay(last, -(size - 1));
   const length = Math.max(1, Math.min(MOST, daysBetween(first, last) + 1));
   const days = sleepDays(watch, last, length).reverse()
-    .map((day) => ({ day: day.day, value: day.asleep, good: onTime(day, nightOf(blocks, day.day, fajr)) }));
+    .map((day) => ({ day: day.day, value: day.asleep, good: onTime(day, nightOf(watch, blocks, day.day, fajr)) }));
   const turn = (by: number) => setBack((pages) => Math.max(0, pages + by));
   // Beside the filter where there is room; a phone has none, so there they open under it.
   const phone = useMediaQuery('(max-width: 639px)');

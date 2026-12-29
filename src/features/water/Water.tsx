@@ -4,7 +4,6 @@ import { PageHeader } from '@/ui/PageHeader';
 import { PageColumn } from '@/ui/PageColumn';
 import { Tabs } from '@/ui/Tabs';
 import { NAME } from '@/constants/brand';
-import { WATER_GOAL } from '@/domain/water';
 import { tr } from '@/lib/i18n';
 import { useWaterDay } from '@/features/water/useWaterDay';
 import { WaterToday } from '@/features/water/WaterToday';
@@ -30,9 +29,9 @@ export const Water: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
       <PageColumn>
         {tab === 'water' && (<>
           <WaterToday day={day} />
-          <WaterWeek history={day.history} currentKey={day.currentKey} glasses={day.shownGlasses} />
+          <WaterWeek goal={day.goal} history={day.history} currentKey={day.currentKey} glasses={day.shownGlasses} />
         </>)}
-        {tab === 'analytics' && <WaterAnalytics history={day.history} glasses={day.glasses} goal={WATER_GOAL} />}
+        {tab === 'analytics' && <WaterAnalytics history={day.history} glasses={day.glasses} goal={day.goal} />}
       </PageColumn>
     </PageFrame>
   );

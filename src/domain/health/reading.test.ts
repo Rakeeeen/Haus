@@ -20,8 +20,8 @@ describe('reading the day', () => {
   it('takes his night from the calendar, or nine to Fajr, and tells whether a day’s sleep fell in it', () => {
     const block = (title: string, start: string, end: string) => ({ id: start, title, start, end });
     const calendar = [block('Sleep', '2026-12-26T22:00:00', '2026-12-27T04:00:00'), block('مذاكرة', '2026-12-26T01:00:00', '2026-12-26T09:00:00')];
-    expect(nightOf(calendar, '2026-12-20', '05:00')).toMatchObject({ start: 22, end: 4 });
-    const night = nightOf([], '2026-12-26', '05:00');
+    expect(nightOf(null, calendar, '2026-12-20', '05:00')).toMatchObject({ start: 22, end: 4 });
+    const night = nightOf(null, [], '2026-12-26', '05:00');
     expect([night.from, night.to]).toEqual([3 / 24, 11 / 24]);
     const [today, , before] = sleepDays(watch, '2026-12-26', 3);
     expect([onTime(today, night), onTime(before, night)]).toEqual([true, false]);

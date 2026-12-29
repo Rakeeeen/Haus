@@ -1,10 +1,13 @@
 import type { FocusLogEntry } from '@/domain/focus/session';
 
 /**
- * Today's sessions, newest first. The log is kept newest first and carries no dates; the day's count does reset each day,
- * so today's are that many from the top.
+ * The sessions counted on `day` (a `toDateString()`), newest first: each line says its day. Lines written before they did
+ * are known only by the day's count (`count` of them from the top).
  */
-export const todaysSessions = (logs: readonly FocusLogEntry[], count: number): FocusLogEntry[] => logs.slice(0, Math.max(0, count));
+export const todaysSessions = (logs: readonly FocusLogEntry[], count: number, day: string): FocusLogEntry[] => {
+  const undated = new Set(logs.slice(0, Math.max(0, count)).filter((line) => !line.day));
+  return logs.filter((line) => line.day === day || undated.has(line));
+};
 
 /** The day's focus on one task (or on none): all its sessions together. */
 export interface TaskToday {

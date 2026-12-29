@@ -77,7 +77,7 @@ export interface WorkContextType {
   /** Who is on a project, and whether they see every task of it: also brings each task's viewers up to date. */
   setSharing: (projectId: string, memberUids: string[], guestsSeeAll: boolean, adminUids?: string[], memberProfiles?: Project['memberProfiles']) => Promise<void>;
   setClient: (projectId: string, client: string | null) => Promise<void>;
-  /** Removes the project and its client record; its tasks stay, with no project. */
+  /** Removes the project with the tasks only it has, its sprints, notes and client record; ⌘Z puts it all back. Hamed's alone. */
   removeProject: (id: string) => Promise<void>;
   /** May this person plan this project's sprints? Hamed any; a guest the projects they run. */
   canPlanSprints: (projectId: string) => boolean;
@@ -89,7 +89,7 @@ export interface WorkContextType {
   closeSprint: (sprint: Sprint, options: CloseSprint) => Promise<void>;
   /** Removes the sprint; its tasks stay, in none. */
   removeSprint: (sprint: Sprint) => Promise<void>;
-  addNote: (projectId?: string | null) => Promise<string>;
+  addNote: (projectId?: string | null, markdown?: string) => Promise<string>;
   /** A guest changes only the text and title (a note's project is Hamed's to move). */
   updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'markdown' | 'projectId' | 'wide'>>) => Promise<void>;
   removeNote: (id: string) => Promise<void>;

@@ -1,5 +1,6 @@
 import { fatGrams, ORGANS, type Organ } from '@/domain/health/body';
 import { shiftDay } from '@/domain/health/log';
+import { usualNight } from '@/domain/health/night';
 import type { Night, Stage, Watch } from '@/domain/health/watch';
 import type { CalendarBlock } from '@/domain/work/blocks';
 
@@ -28,10 +29,13 @@ const hourOf = (iso: string): number => new Date(iso).getHours() + new Date(iso)
 const SLEEP_BLOCK = /\bsleep\b|(^|\s)(ال)?نوم(\s|$)/i;
 
 /**
- * The night that ends on `day`, as his calendar has it (its "Sleep" block). A day the calendar no longer holds takes the
- * hours of the nearest block; with no such block at all, nine to the day's Fajr ("HH:MM", half past four if unknown).
+ * The night that ends on `day`: as he has actually been sleeping (the watch, domain/health/night); until it knows, as his
+ * calendar has it (its "Sleep" block, the nearest to the day); with neither, nine to the day's Fajr ("HH:MM", half past
+ * four if unknown).
  */
-export function nightOf(blocks: readonly CalendarBlock[], day: string, fajr: string | undefined): NightTime {
+export function nightOf(watch: Watch | null, blocks: readonly CalendarBlock[], day: string, fajr: string | undefined): NightTime {
+  const usual = usualNight(watch, day);
+  if (usual) return nightBetween(usual.bed, usual.wake);
   const nights = blocks.filter((block) => SLEEP_BLOCK.test(block.title));
   const at = (iso: string) => Date.parse(iso);
   const noon = at(`${day}T12:00:00`);

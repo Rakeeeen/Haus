@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
-import { getLogicalDate } from '@/domain/day';
+import { usePrayer } from '@/data/usePrayer';
+import { fajrDay } from '@/domain/bodyDay';
 import { historyKey, raiseDay, waterHistoryKey, type DaySnapshot } from '@/domain/dailyHistory';
 
 /** Keeps the daily history (water and focus per day): the day's numbers are saved as they change. */
@@ -9,7 +10,8 @@ export function useDailySnapshot(water: { dayKey: string; glasses: number }, foc
   // Today's numbers must be the server's too: a phone opening with yesterday's count would file it under today.
   const [, , glassesReady] = useFirebaseSync<number>('hydration_glasses', 0);
   const [, , weekReady] = useFirebaseSync<unknown>('pomodoro_week', null);
-  const todayKey = historyKey(getLogicalDate());
+  const { times } = usePrayer();
+  const todayKey = historyKey(fajrDay(times));
   // Water has a day of its own: the night after a fast is still the fasted day's.
   const waterKey = waterHistoryKey(water.dayKey);
 

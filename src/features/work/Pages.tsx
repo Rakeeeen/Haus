@@ -9,6 +9,7 @@ import { SearchField } from '@/ui/SearchField';
 import { IconPlus as Plus } from '@/ui/icons';
 import { DeletePageModal } from '@/features/work/components/DeletePageModal';
 import { PageLinks } from '@/features/work/components/PageLinks';
+import { PageRequests } from '@/features/work/components/PageRequests';
 import { useRemovePage } from '@/features/work/useRemovePage';
 import { WorkLoading } from '@/features/work/components/WorkLoading';
 import { WorkShell } from '@/features/work/components/WorkShell';
@@ -47,6 +48,7 @@ export const Pages: React.FC<{ navigate: (to: string) => void }> = ({ navigate }
         )}
         <Button onClick={create}><Plus size={16} />{tr('New page')}</Button>
       </div>
+      <PageRequests />
       {!(ready && notesReady) ? (
         <WorkLoading />
       ) : shown.length === 0 ? (

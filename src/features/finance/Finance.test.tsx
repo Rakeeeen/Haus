@@ -20,11 +20,10 @@ vi.mock('@/features/finance/useFinance', () => ({
   useFinance: () => ({
     banks: EMPTY_BANKS, buckets: EMPTY_BUCKETS, setBuckets: vi.fn(),
     bucketList: DEFAULT_BUCKET_LIST, setBucketList: vi.fn(),
-    gold: [], setGold: vi.fn(), thndr: [], setThndr: vi.fn(), thndrFlows: [],
+    gold: [], setGold: vi.fn(), thndr: [], setThndr: vi.fn(),
     subscriptions: [], setSubscriptions: vi.fn(),
     debts: state.debts, setDebts: state.setDebts,
-    updateBankBalance: vi.fn(), updateBucketBalance: vi.fn(),
-    logs: state.logs, addLog: vi.fn(), removeLog: state.removeLog,
+    logs: state.logs,
   }),
 }));
 vi.mock('@/data/useSmsInbox', () => ({

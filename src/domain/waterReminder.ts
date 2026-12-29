@@ -29,6 +29,8 @@ const NAG_MS = 10 * MINUTE;
 /** What a water reminder is judged on. */
 export interface WaterNow {
   now: Date; phase: Pick<WaterPhase, 'open' | 'late'>; fajr: number; maghrib: number; glasses: number; goal: number;
+  /** When he woke today, as the watch knows it (domain/health/night). */
+  woke?: number | null;
   /** A guest's day: asked until their water closes at midnight, not until Maghrib. */
   allDay?: boolean;
   /** A focus session is under way: what there is to say waits for its end. */
@@ -38,13 +40,14 @@ export interface WaterNow {
 }
 
 /** The stretch today's glasses are spread over: from waking to Maghrib (a guest's: midnight), or a fast's open night. */
-function drinkingHours({ now, phase, fajr, maghrib, allDay }: WaterNow): { from: number; to: number } {
+function drinkingHours({ now, phase, fajr, maghrib, allDay, woke }: WaterNow): { from: number; to: number } {
   if (phase.late) {
     const evening = now.getTime() >= maghrib;
     return { from: evening ? maghrib : maghrib - DAY, to: evening ? fajr + DAY : fajr };
   }
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  return { from: fajr + WAKING_MS, to: allDay ? midnight : maghrib };
+  // From when he woke (never before Fajr); without a watch, two hours after Fajr.
+  return { from: woke ? Math.max(fajr, woke) : fajr + WAKING_MS, to: allDay ? midnight : maghrib };
 }
 
 /** Whole glasses behind the pace that would finish an hour before the stretch ends; 0 outside it, or with water shut. */

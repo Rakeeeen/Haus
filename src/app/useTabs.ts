@@ -5,6 +5,7 @@ import { activate, activeTab, canStep, closeOthers, closeTab, moveTab, openTab, 
 import { screenIcon, screenName } from '@/app/screens';
 import { dropTab, nameTab, newTabId, reopenClosedTab, setTabs, tabsState, useTabs } from '@/lib/tabsStore';
 import { canTearTabs, closeWindow, desktopCall } from '@/lib/desktopShell';
+import { useArrowKeys } from '@/ui/useArrowKeys';
 import { tr } from '@/lib/i18n';
 
 /** Whether a key meant for a tab was pressed while writing: the field keeps it. */
@@ -75,6 +76,12 @@ export function useTabBar() {
     navigate(pathOf(activeTab(tabsState().tabs)), { replace: true });
   }, [navigate]);
   useTabKeys(open, close, select, reopen);
+  // ← → go to the tab beside, round the ends, where the screen on show has no use of its own for them (SPEC 4.8).
+  const beside = (by: -1 | 1) => {
+    const { list, active } = tabsState().tabs;
+    select(list[(list.findIndex((t) => t.id === active) + by + list.length) % list.length].id);
+  };
+  useArrowKeys(() => beside(-1), () => beside(1), 'across', { fallback: true, off: tabs.list.length < 2 });
 
   /** Gives a tab a window of its own, and lets it go from this one once that window is there. Never the only tab. */
   const tear = useCallback((id: string, at: { x: number; y: number }) => {

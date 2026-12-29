@@ -8,12 +8,13 @@ import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { Switch } from '@/ui/Switch';
 import { NOTICE_ICON } from '@/shared/notices/noticeIcons';
 import { FastingRows } from '@/features/settings/components/FastingRows';
+import { WaterGoalRow } from '@/features/settings/components/WaterGoalRow';
 import { tr } from '@/lib/i18n';
 
 const KINDS: Record<NoticeKind, { name: () => string; hint: () => string }> = {
   focus: { name: () => tr('Focus'), hint: () => tr('When a session or a break ends.') },
-  water: { name: () => tr('Water'), hint: () => tr('Every hour, until the day’s glasses are done.') },
-  tasks: { name: () => tr('Tasks'), hint: () => tr('A new task for you, or one that is late.') },
+  water: { name: () => tr('Water'), hint: () => tr('Only when you’re behind the day’s pace.') },
+  tasks: { name: () => tr('Tasks'), hint: () => tr('A new task for you, or someone else changing one.') },
   money: { name: () => tr('Money'), hint: () => tr('Money in or out, from the bank’s messages.') },
   subscriptions: { name: () => tr('Subscriptions'), hint: () => tr('A payment that is coming up.') },
 };
@@ -37,7 +38,7 @@ export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }
               <SettingRow icon={<Mark size={16} />} label={KINDS[kind].name()} hint={KINDS[kind].hint()}>
                 <Switch on={!off.includes(kind)} onChange={(on) => setKind(kind, on)} label={KINDS[kind].name()} />
               </SettingRow>
-              {kind === 'water' && <FastingRows />}
+              {kind === 'water' && <><WaterGoalRow /><FastingRows /></>}
             </React.Fragment>
           );
         })}

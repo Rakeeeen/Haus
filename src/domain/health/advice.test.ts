@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { stateFor, type Facts } from '@/domain/health/advice';
 
 const night = { from: 0.125, to: 0.42, start: 21, end: 4 };
-const fine: Facts = { eaten: 1200, budget: 1800, asleep: 420, sleepGoal: 420, steps: 7000, stepGoal: 8000, glasses: 8, glassGoal: 12, night };
+const fine: Facts = { asleep: 420, sleepGoal: 420, steps: 7000, stepGoal: 8000, glasses: 8, glassGoal: 12, night };
 const at = (hour: number, minute = 0) => new Date(2026, 2, 2, hour, minute);
 
 describe('how he stands', () => {

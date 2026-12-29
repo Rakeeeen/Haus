@@ -1,3 +1,4 @@
+import { AwayAsk } from '@/shared/focus/AwayAsk';
 import { BannerAsk } from '@/app/BannerAsk';
 import { MotionConfig } from 'framer-motion';
 import { useLight, watchPerformance } from '@/lib/performanceMode';
@@ -129,7 +130,7 @@ const AppRoutes: React.FC = () => {
       {role === 'owner' && <GoldPriceRefresher />}
 
       {/* The work side's data: all of it for Hamed, a guest's own part for a guest. */}
-      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /><FocusTaskWatcher />{/* One window tells the news, or each would sound it. */}{!extraWindowTab() && <Notifier isOwner={role === 'owner'} />}</WorkProvider>
+      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /><FocusTaskWatcher /><AwayAsk />{/* One window tells the news, or each would sound it. */}{!extraWindowTab() && <Notifier isOwner={role === 'owner'} />}</WorkProvider>
       <NoticeFloat onGo={nav} />
       {!extraWindowTab() && <BannerAsk />}
       {/* Fetched the first time it is asked for, and there from then on so it can animate out. */}

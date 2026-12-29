@@ -76,3 +76,8 @@ export function evalAmount(text: string): number {
   const result = expression();
   return i === src.length && Number.isFinite(result) ? Math.round(result * 1e6) / 1e6 : NaN;
 }
+
+/** Every amount of `balances`, to the piastre. */
+export const toCents = <T extends object>(balances: T): T =>
+  Object.fromEntries(Object.entries(balances).map(([key, n]) => [key, Math.round((n as number) * 100) / 100])) as T;
+

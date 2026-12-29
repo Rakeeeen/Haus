@@ -4,7 +4,7 @@ import type { Subscription } from '@/domain/finance/types';
 import { CYCLES, MONTHS, cycleChoice } from '@/features/finance/components/cycles';
 import { ChoiceGrid, Field, ModalForm, SumInput, TextInput } from '@/features/finance/components/forms';
 import { useSubscriptionForm } from '@/features/finance/components/useSubscriptionForm';
-import { BANK_KEYS, BANK_LABELS } from '@/features/finance/components/visuals';
+import { BANK_KEYS, BANK_LABELS } from '@/domain/finance/banks';
 import { AppModal } from '@/ui/AppModal';
 import { TimePicker } from '@/ui/TimePicker';
 import { tr, trStored } from '@/lib/i18n';

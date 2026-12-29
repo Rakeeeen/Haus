@@ -19,7 +19,7 @@ vi.mock('@/data/firebase', () => ({ db: {} }));
 
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { stopAllSharedDocs } from '@/data/sharedDoc';
-import { noticeSleep, noticeVisibility } from '@/data/syncedValue';
+import { noticeSleep, noticeVisibility, resumeHeld } from '@/data/syncedValue';
 
 const server = (value: unknown, updatedAt?: string) => ({ exists: () => true, data: () => ({ value, updatedAt }) });
 
@@ -83,6 +83,19 @@ describe('useFirebaseSync', () => {
     act(() => pushSnapshot(server(6, '2026-11-09T10:00:00.000Z')));
     expect(result.current[0]).toBe(7);
     expect((setDoc.mock.calls[0] as unknown[])[1]).toMatchObject({ value: 7 });
+  });
+
+  it('keeps a change made with no answer after the app is closed, and sends it next time (SPEC 15.2)', () => {
+    const first = renderHook(() => useFirebaseSync('glasses', 3));
+    act(() => { void first.result.current[1]((n: number) => n + 1); });
+    expect(setDoc).not.toHaveBeenCalled();
+    stopAllSharedDocs(); // the app is closed
+
+    act(() => resumeHeld()); // opened again, on any screen
+    act(() => pushSnapshot(server(6, '2026-11-09T10:00:00.000Z')));
+    expect(setDoc).toHaveBeenCalledTimes(1);
+    expect((setDoc.mock.calls[0] as unknown as [unknown, { value: number }])[1].value).toBe(7);
+    expect(localStorage.getItem('glasses_held')).toBeNull();
   });
 
   it('keeps what others saved when an old copy writes a whole value before the server answers', async () => {

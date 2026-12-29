@@ -12,6 +12,8 @@ export const HOME = {
   FINANCE: 'الفلوس', EGP: 'جنيه', TASKS: 'التاسكات', TIME: 'الوقت', WATER: 'المية',
   'Your Focus': 'التركيز', 
   Resume: 'كمّل', 'YOUR FOCUS': 'التركيز', 'Reopens at Fajr': 'نرجع الفجر',
+  'Were you focusing?': 'كنت بتركز؟', 'All {n} glasses done': 'خلّصت الـ{n} كوباية', 'Count it all': 'احسبه كله', 'Only what was seen': 'اللي اتشاف بس',
+  'The timer was left running with Haus closed. All of it is {all}; what was last seen is {seen}.': 'التايمر فضل شغال وهاوس مقفول. كله على بعضه {all}، وآخر حاجة اتشافت {seen}.',
   'Include today from the Water page first': 'احسب النهاردة من صفحة المية الأول', 'REOPENS AT FAJR': 'نرجع الفجر', 'START FOCUS': 'ابدأ تركيز',
   'Annual fingerprint': 'بصمة السنة',
   // tasks card

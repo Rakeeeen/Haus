@@ -5,7 +5,8 @@ import { goldSummary, rankBanks, rankBuckets, sumOf } from '@/domain/finance/ins
 import type { GoldPrices } from '@/domain/finance/insights';
 import type { Debt, FinanceBanks, FinanceBuckets, GoldAsset, Subscription } from '@/domain/finance/types';
 import { MaskedValue } from '@/ui/MaskedValue';
-import { BANK_LABELS, BANK_VECTORS, BUCKET_VECTORS } from '@/features/finance/components/visuals';
+import { BANK_LABELS } from '@/domain/finance/banks';
+import { BANK_VECTORS, BUCKET_VECTORS } from '@/features/finance/components/visuals';
 import { FUTURE, bucketIds, bucketName, type BucketInfo } from '@/domain/finance/buckets';
 import { EditButton } from '@/features/finance/components/lists';
 import type { MoveDraft } from '@/features/finance/components/useMoveForm';

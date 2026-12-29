@@ -23,12 +23,17 @@ export const restorable = (list: readonly DeletedEntry[], now: number = Date.now
 export const isDeletedList = (value: unknown): value is DeletedEntry[] =>
   Array.isArray(value) && value.every((e) => !!e && typeof e.at === 'number' && !!e.task && typeof e.task.id === 'string' && typeof e.task.title === 'string');
 
-/**
- * What to create to bring `task` back: the same task, new — it gets a new id (the old one is marked deleted for the devices that read
- * tasks by their changes, and a marker can't be taken away) and a new running number, and counts as changed just now so every device
- * picks it up.
- */
+/** `task` as a new one like it (a copy): no id and no running number of its own, and counted as changed just now. */
 export function asNewTask(task: Task, now: Date = new Date()): Partial<Omit<Task, 'id' | 'no'>> & { title: string } {
   const { id: _id, no: _no, ...rest } = task;
+  return { ...rest, updatedAt: now.toISOString() };
+}
+
+/**
+ * What to write to bring `task` back under its own id: everything it was, its number too, so its comments, focus time and
+ * calendar block are its own again. Stamped now — later than the marker of its deletion (domain/sync).
+ */
+export function broughtBack(task: Task, now: Date = new Date()): Omit<Task, 'id'> {
+  const { id: _id, ...rest } = task;
   return { ...rest, updatedAt: now.toISOString() };
 }

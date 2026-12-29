@@ -25,8 +25,9 @@ const SIZES = {
   page: {
     // Close: the Arabic digits keep room for their widest (PixelDigits), so part of the space beside the dial is theirs already.
     face: 'w-full min-h-[120px] flex items-center justify-center gap-0',
-    // The digits keep room for their widest, which reads as a gap: the face beside them is drawn into it.
-    near: '-me-2 sm:-me-3',
+    // Arabic digits keep room for their widest, which reads as a gap: the face beside them is drawn into it. The
+    // English squares fill their box to the edge, so there the gap is made.
+    near: 'rtl:-me-2 rtl:sm:-me-3 ltr:me-3 ltr:sm:me-5',
     digits: 'shrink-0 w-[184px] sm:w-[304px]',
     dial: { wide: '128px', phone: '76px' },
     glass: { wide: '136px', phone: '84px' },
@@ -34,14 +35,14 @@ const SIZES = {
   /** The page given over to the clock. */
   full: {
     face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-0',
-    near: 'sm:-me-6',
+    near: 'rtl:sm:-me-6 ltr:sm:me-6',
     digits: 'shrink-0 w-[220px] sm:w-[400px]',
     dial: { wide: '176px', phone: '136px' },
     glass: { wide: '188px', phone: '144px' },
   },
   card: {
     face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-0',
-    near: 'sm:-me-2',
+    near: 'rtl:sm:-me-2 ltr:sm:me-6',
     digits: 'min-w-0 flex-1 max-w-[300px] max-sm:flex-none max-sm:w-full',
     dial: { wide: 'clamp(84px, 14vw, 128px)', phone: '148px' },
     glass: { wide: 'clamp(104px, 14vw, 140px)', phone: '156px' },

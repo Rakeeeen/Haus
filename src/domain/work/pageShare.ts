@@ -42,6 +42,12 @@ export const findShared = <T extends { id: string }>(pages: readonly T[], link: 
 /** The address of a shared page, for the "copy link" button. */
 export const sharedPageLink = (origin: string, pageId: string): string => `${origin.replace(/\/+$/, '')}/s/${shareCode(pageId)}`;
 
+/** The code of the page an address is a link to (`/s/<code>`, or the older `/shared/<page>`), else null. */
+export function linkCode(path: string): string | null {
+  const [, kind, value] = /^\/(shared|s)\/([^/]+)/.exec(path) ?? [];
+  return kind ? (kind === 's' ? value.slice(0, 12) : shareCode(value)) : null;
+}
+
 /** A comment on a page. */
 export interface PageComment {
   id: string;

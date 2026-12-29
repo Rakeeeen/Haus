@@ -97,3 +97,12 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     ...raw,
   };
 }
+
+/**
+ * The guests who may read a note (written onto it for the rules): a project's note is read by the project's members; a note
+ * with no project only by its author, if that is a guest. Hamed needs no listing.
+ */
+export function viewersOfNote(projectId: string | null, authorUid: string | undefined, projects: readonly Pick<Project, 'id' | 'memberUids'>[]): string[] {
+  if (!projectId) return authorUid ? [authorUid] : [];
+  return [...(projects.find((p) => p.id === projectId)?.memberUids ?? [])];
+}

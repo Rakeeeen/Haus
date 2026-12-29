@@ -1,8 +1,15 @@
+import rules from '@/constants/dayRules.json';
 import { startOfWeek } from '@/domain/day';
 import { getDayMoments, type PrayerTimes } from '@/domain/devotion/prayer';
 
-/** Glasses a day. */
-export const WATER_GOAL = 12;
+/** Glasses a day, until a person sets their own (`water_goal`). Claude's reading of Haus takes both the same way (mcp/src/report.js). */
+export const DEFAULT_WATER_GOAL: number = rules.waterGoal;
+export const WATER_GOAL_KEY = 'water_goal';
+export const WATER_GOAL_RANGE = { min: 4, max: 24 };
+
+/** `saved` as a goal: a whole number of glasses in range, else the default. */
+export const waterGoalOf = (saved: unknown): number =>
+  (Number.isInteger(saved) && (saved as number) >= WATER_GOAL_RANGE.min && (saved as number) <= WATER_GOAL_RANGE.max ? (saved as number) : DEFAULT_WATER_GOAL);
 
 /**
  * Water closes at Maghrib: the day's tally is archived into `hydration_history` and the live

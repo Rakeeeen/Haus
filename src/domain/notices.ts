@@ -15,6 +15,9 @@ export type NoticeKind = 'focus' | 'water' | 'tasks' | 'money' | 'subscriptions'
 export const GUEST_KINDS: readonly NoticeKind[] = ['focus', 'water', 'tasks'];
 export const OWNER_KINDS: readonly NoticeKind[] = [...GUEST_KINDS, 'money', 'subscriptions'];
 
+/** A name inside a sentence, keeping its own direction: an Arabic name must not turn an English line around. */
+const isolated = (name: string) => `\u2068${name}\u2069`;
+
 export interface Notice {
   key: string;
   kind: NoticeKind;
@@ -87,6 +90,15 @@ export function focusNotice(event: FocusNotification | null, now: Date = new Dat
   return { key: `focus:${event.id}`, kind: 'focus', title, body, to: 'pomodoro' };
 }
 
+// ── Pages ────────────────────────────────────────────────────────────────────────
+
+/** Someone asked, from a page's link, to see it: Hamed answers on the Pages screen. */
+export const requestNotices = (requests: readonly { uid: string; code: string; email: string; name: string; at: string }[]): Notice[] =>
+  requests.map((r) => ({
+    key: `page-ask:${r.uid}:${r.at}`, kind: 'tasks', title: byLang('Someone asks to see a page', 'حد طالب يشوف صفحة'),
+    body: isolated(r.name || r.email), to: 'work/pages',
+  }));
+
 // ── Money ────────────────────────────────────────────────────────────────────────
 
 /**
@@ -117,6 +129,6 @@ export function subscriptionNotices(subs: readonly Subscription[], now: Date = n
     const due = nextRenewal(sub, today);
     const [hours, minutes] = (sub.reminderTime || '09:00').split(':').map(Number);
     if (due.toDateString() !== now.toDateString() || now.getHours() * 60 + now.getMinutes() < hours * 60 + minutes) return [];
-    return [{ key: `subscription:${sub.id}:${due.toDateString()}`, kind: 'subscriptions', title: byLang(`${sub.name} renews today`, `${sub.name} بيتجدد النهاردة`), body: byLang(`EGP ${sub.cost.toLocaleString('en-US')} will be charged`, `هيتخصم ${sub.cost.toLocaleString('en-US')} جنيه`), to: 'finance' }];
+    return [{ key: `subscription:${sub.id}:${due.toDateString()}`, kind: 'subscriptions', title: byLang(`${isolated(sub.name)} renews today`, `${isolated(sub.name)} بيتجدد النهاردة`), body: byLang(`EGP ${sub.cost.toLocaleString('en-US')} will be charged`, `هيتخصم ${sub.cost.toLocaleString('en-US')} جنيه`), to: 'finance' }];
   });
 }

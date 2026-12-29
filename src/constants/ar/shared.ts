@@ -36,12 +36,12 @@ export const SHARED = {
   'Show them on this computer too?': 'تظهر على الجهاز كمان؟', Yes: 'أيوه', No: 'لأ', 'Blocked in the browser’s settings.': 'متقفلة من إعدادات المتصفح.',
   'Computer notifications': 'إشعارات الجهاز', 'While Haus is behind other windows.': 'وهاوس ورا شبابيك تانية.', Allow: 'اسمح', 'Try it': 'جرّب', 
   'A test notification': 'إشعار تجربة', 'This is how it arrives.': 'كده الإشعارات هتوصلك.',
-  'When a session or a break ends.': 'لما جلسة أو راحة تخلص.', 'Every hour, until the day’s glasses are done.': 'كل ساعة، لحد ما كوبايات اليوم تكمل.',
+  'When a session or a break ends.': 'لما جلسة أو راحة تخلص.', 'Only when you’re behind the day’s pace.': 'بس لما تتأخر عن معدل اليوم.',
   // fasting, under Water
   'Fasting today': 'صايم النهاردة', Ramadan: 'صيام رمضان',
   'Off: Ramadan passes like any other month.': 'مقفول: رمضان هيعدّي زي أي شهر.', 'It is Ramadan: water opens from Maghrib to Fajr.': 'رمضان شغال: المية مفتوحة من المغرب للفجر.',
   'Fasting. Water opens at Maghrib': 'صيام، والمية تفتح مع المغرب',
-  'A new task for you, or one that is late.': 'تاسك جديدة ليك، أو واحدة اتأخرت.', 'Money in or out, from the bank’s messages.': 'فلوس دخلت أو خرجت، من رسايل البنك.',
+  'A new task for you, or someone else changing one.': 'تاسك جديدة ليك، أو حد غيرك عدّل في واحدة.', 'Copy code': 'انسخ الكود', 'Daily goal': 'هدف اليوم', 'Glasses a day.': 'كام كوباية في اليوم.', 'One glass less': 'كوباية أقل', 'One glass more': 'كوباية زيادة', 'Money in or out, from the bank’s messages.': 'فلوس دخلت أو خرجت، من رسايل البنك.',
   'A payment that is coming up.': 'اشتراك ميعاده قرّب.',
   // settings
   '{n} invited': '{n} معزومين', 

@@ -34,7 +34,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
   const { id } = useParams<{ id: string }>();
   const { role, tasks, notes, privates, ready, loadNotes, canEditTask, isProjectAdmin, setTaskStatus, toggleTaskDone, addNote } = useWork();
   useEffect(() => { loadNotes?.(); }, [loadNotes]);
-  const { guests, projects, clients, editing: projectEditing, setEditing: setProjectEditing, save, remove } = useProjectEditing();
+  const { guests, projects, clients, editing: projectEditing, setEditing: setProjectEditing, save, remove, tasksLost } = useProjectEditing();
   const editor = useTaskEditor(author, authorPhoto);
   const work = useWork();
   const { onContextMenu, menu } = useTaskMenu(work, (task) => editor.open({ kind: 'edit', task }));
@@ -143,7 +143,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
         limited={role !== 'owner'}
         onClose={() => setProjectEditing(null)}
         onSave={save}
-        onDelete={async (p) => { await remove(p); navigate('work/projects', true); }}
+        onDelete={async (p) => { await remove(p); navigate('work/projects', true); }} tasksLost={tasksLost}
       />
     </WorkShell>
   );

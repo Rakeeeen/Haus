@@ -6,9 +6,9 @@ import { Boil, SketchSvg } from '@/ui/Sketch';
 import {
   AHLY_MAIN_ICON, AHLY_MEEZA_ICON, BANQUE_MISR_ICON, BASMALA_ICON, BUCKET_BOOK_ICON, BUCKET_CAR_ICON, BUCKET_GIFT_ICON,
   BUCKET_HEALTH_ICON, BUCKET_HEART_ICON, BUCKET_HOME_ICON, BUCKET_JAR_ICON, BUCKET_LAPTOP_ICON, BUCKET_PLANE_ICON,
-  BUCKET_RING_ICON, BUCKET_STAR_ICON, CIB_ICON, MUSTAQBAL_ICON, SADAQA_ICON, TAWARR2_ICON, type SketchIcon, type Layers,
-} from '@/ui/sketchIcons.data';
-import { tr } from '@/lib/i18n';
+  BUCKET_RING_ICON, BUCKET_STAR_ICON, CIB_ICON, MUSTAQBAL_ICON, SADAQA_ICON, TAWARR2_ICON,
+} from '@/ui/moneyIcons.data';
+import type { SketchIcon, Layers } from '@/ui/sketchIcons.data';
 
 /**
  * Purely presentational pieces for the Finance screen: the hand-drawn bank/bucket
@@ -62,15 +62,6 @@ export const AnimatedValue: React.FC<{ value: number; className?: string }> = ({
     </span>
   );
 };
-
-export const BANK_LABELS: Record<keyof FinanceBanks, string> = {
-  cib: tr('CIB'),
-  ahly_main: tr('Ahly Main'),
-  ahly_meeza: tr('Ahly Meeza'),
-  bm: tr('Banque Misr'),
-};
-
-export const BANK_KEYS = Object.keys(BANK_LABELS) as Array<keyof FinanceBanks>;
 
 export const BANK_VECTORS: Record<keyof FinanceBanks, React.ComponentType<{ balance: number }>> = {
   cib: CIBVector,

@@ -1,7 +1,7 @@
 import { collection, doc, getDocsFromCache, onSnapshot, query, setDoc, where, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { meterOpened, meterSnapshot } from '@/data/readMeter';
-import { planSync, type SyncRecord } from '@/domain/sync';
+import { isDeleted, planSync, type SyncRecord } from '@/domain/sync';
 
 /**
  * A whole collection, kept live, read from the server by its changes only (rules: domain/sync.ts). Hamed's own lists (all the
@@ -9,7 +9,7 @@ import { planSync, type SyncRecord } from '@/domain/sync';
  * `updatedAt` is newer than the newest one held, so it costs the few that changed instead of every document.
  *
  * A document that is deleted leaves a marker in `<collection>_deleted/{id}` ({ at }); that is how a device that only asks for
- * changes learns about it. If the markers can't be read (firestore.rules not yet deployed), or anything else goes wrong, it
+ * changes learns about it; a document written after its marker was brought back, and counts. If the markers can't be read (firestore.rules not yet deployed), or anything else goes wrong, it
  * falls back to listening to the whole collection, as before — never to a list that might be wrong.
  *
  * Every document passed to `onDocs` is the whole list as it stands.
@@ -44,13 +44,17 @@ export function syncCollection(
 
   (async () => {
     let held: QueryDocumentSnapshot[] = [];
+    // When each deleted document was deleted, as far as this device has heard.
+    const deletedAt = new Map<string, unknown>();
+    const note = (markers: QueryDocumentSnapshot[]) => markers.forEach((m) => deletedAt.set(m.id, m.data().at ?? ''));
+    const alive = (d: QueryDocumentSnapshot) => !isDeleted(d.data().updatedAt, deletedAt.get(d.id));
     try {
       const [docs, deleted] = await Promise.all([
         getDocsFromCache(collection(db, name)),
         getDocsFromCache(collection(db, deletedName)).catch(() => null),
       ]);
-      const gone = new Set(deleted?.docs.map((d) => d.id) ?? []);
-      held = docs.docs.filter((d) => !gone.has(d.id));
+      note(deleted?.docs ?? []);
+      held = docs.docs.filter(alive);
     } catch { /* nothing kept here */ }
     if (stopped) return;
 
@@ -60,13 +64,13 @@ export function syncCollection(
     // The copy kept here, shown at once; then only what changed since, and what was deleted since.
     const current = new Map(held.map((d) => [d.id, d]));
     // In the order a listener on the whole collection gives them (by id), so nothing on screen moves.
-    const inOrder = () => [...current.values()].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+    const inOrder = () => [...current.values()].filter(alive).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
     onDocs(inOrder());
     const changed = (snap: { metadata?: { fromCache: boolean } }) => {
       onDocs(inOrder());
       if (!snap.metadata?.fromCache) {
         const record = readRecord();
-        if (record) writeRecord({ ...record, count: current.size });
+        if (record) writeRecord({ ...record, count: inOrder().length });
       }
     };
     meterOpened(`${name} (changes)`);
@@ -82,9 +86,9 @@ export function syncCollection(
     meterOpened(deletedName);
     stops.push(onSnapshot(query(collection(db, deletedName), where('at', '>', plan.since)), (snap) => {
       meterSnapshot(deletedName, snap);
-      let any = false;
-      for (const d of snap.docs) if (current.delete(d.id)) any = true;
-      if (any || !snap.metadata?.fromCache) changed(snap);
+      const before = inOrder().length;
+      note(snap.docs);
+      if (inOrder().length !== before || !snap.metadata?.fromCache) changed(snap);
     }, (error) => { if (!stopped) { console.warn(`Could not read what was deleted from ${name}, reading all of it:`, error.message); listenToAll(); } }));
   })();
 

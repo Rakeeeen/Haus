@@ -81,3 +81,18 @@ describe('the teasing follow-up', () => {
     expect(nag(day(10, 10))?.key).toBe(nag(day(10, 40))?.key);
   });
 });
+
+describe('the day’s water starts when he woke (SPEC 5.9)', () => {
+  const at = (hhmm: string) => new Date(`2026-12-15T${hhmm}:00`);
+  const state = (now: string, woke?: string) => ({
+    now: at(now), phase: { open: true, late: false }, fajr: at('05:00').getTime(), maghrib: at('17:00').getTime(),
+    woke: woke ? at(woke).getTime() : null, glasses: 0, goal: 12, lastAt: 0,
+  });
+  it('asks nothing of a morning still asleep, and counts from the waking', () => {
+    expect(waterNotice(state('09:30', '10:00'))).toBeNull();
+    expect(waterNotice(state('10:05', '10:00'))).toBeNull();
+    expect(waterNotice(state('12:00', '10:00'))).not.toBeNull();
+    expect(waterNotice(state('09:30'))).not.toBeNull();
+  });
+});
+

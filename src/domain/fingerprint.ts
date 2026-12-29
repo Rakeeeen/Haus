@@ -1,3 +1,4 @@
+import { DEFAULT_WATER_GOAL } from '@/domain/water';
 import { byLang } from '@/lib/i18n';
 /**
  * A month's fingerprint: two closed lines round a centre, one for water and one for focus, a point per day, further out the more
@@ -5,7 +6,6 @@ import { byLang } from '@/lib/i18n';
  */
 export interface FingerprintDay { water: number; focus: number }
 
-const WATER_GOAL = 12;
 /** Where a day with nothing sits, as a share of the radius: not at the centre, so the line stays a ring. */
 const EMPTY = 0.16;
 
@@ -31,12 +31,12 @@ function ringPath(shares: number[], centre: number, radius: number): string {
 
 /** The two lines of the month `monthKey` ("2026-11") from the days recorded in it. */
 export function monthRings(
-  monthKey: string, days: Record<string, FingerprintDay>, focusFull: number, centre: number, radius: number,
+  monthKey: string, days: Record<string, FingerprintDay>, focusFull: number, centre: number, radius: number, waterGoal = DEFAULT_WATER_GOAL,
 ): { water: string; focus: string } {
   const [year, month] = monthKey.split('-').map(Number);
   const dates = Array.from({ length: new Date(year, month, 0).getDate() }, (_, i) => `${monthKey}-${String(i + 1).padStart(2, '0')}`);
   return {
-    water: ringPath(dates.map((d) => reach(days[d]?.water ?? 0, WATER_GOAL)), centre, radius),
+    water: ringPath(dates.map((d) => reach(days[d]?.water ?? 0, waterGoal)), centre, radius),
     focus: ringPath(dates.map((d) => reach(days[d]?.focus ?? 0, focusFull)), centre, radius),
   };
 }

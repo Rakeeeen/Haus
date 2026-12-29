@@ -13,20 +13,16 @@ export interface NoticeState {
 
 const KEY = 'haus.notices';
 const LISTED = 50;
-/** The list forgets what is older than this. */
-const KEPT_MS = 30 * 24 * 3600_000;
 const REMEMBERED = 400;
 const EMPTY: NoticeState = { list: [], off: [], said: [], muted: false };
 
 let state: NoticeState | null = null;
 const listeners = new Set<() => void>();
 
-const recent = (list: readonly ToldNotice[], now: number) => list.filter((n) => now - n.at < KEPT_MS);
-
 function load(): NoticeState {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<NoticeState> | null;
-    return saved && Array.isArray(saved.list) && Array.isArray(saved.said) ? { ...EMPTY, ...saved, list: recent(saved.list, Date.now()) } : EMPTY;
+    return saved && Array.isArray(saved.list) && Array.isArray(saved.said) ? { ...EMPTY, ...saved } : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -51,7 +47,7 @@ export function tell(notices: readonly Notice[], now: number = Date.now()): Told
   const { list, off, said, muted } = noticeState();
   const fresh = notices.filter((n) => !said.includes(n.key) && !off.includes(n.kind)).map((n) => ({ ...n, at: now, read: false }));
   if (!fresh.length) return [];
-  publish({ off, muted, list: [...fresh, ...recent(list, now)].slice(0, LISTED), said: [...said, ...fresh.map((n) => n.key)].slice(-REMEMBERED) });
+  publish({ off, muted, list: [...fresh, ...list].slice(0, LISTED), said: [...said, ...fresh.map((n) => n.key)].slice(-REMEMBERED) });
   return fresh;
 }
 
@@ -69,6 +65,13 @@ export function setSound(on: boolean): void {
 export function markRead(where: (notice: ToldNotice) => boolean = () => true): void {
   const current = noticeState();
   if (current.list.some((n) => !n.read && where(n))) publish({ ...current, list: current.list.map((n) => (!n.read && where(n) ? { ...n, read: true } : n)) });
+}
+
+/** Empties the list of what was told before `at` (the day's Isha). What was said stays said. */
+export function clearBefore(at: number): void {
+  const current = noticeState();
+  const list = current.list.filter((n) => n.at >= at);
+  if (list.length !== current.list.length) publish({ ...current, list });
 }
 
 export function setKind(kind: NoticeKind, on: boolean): void {
