@@ -59,3 +59,7 @@ docs/
 CLAUDE.md
 .claude/
 worker/README.md
+
+# The Chromium Mac app's builds
+desktop/chrome/build/
+desktop/chrome/dist/

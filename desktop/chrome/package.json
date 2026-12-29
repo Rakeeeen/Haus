@@ -1,0 +1,17 @@
+{
+  "name": "haus-chrome",
+  "productName": "Haus",
+  "private": true,
+  "version": "2.0.0",
+  "main": "src/main.js",
+  "scripts": {
+    "native": "sh scripts/build-native.sh",
+    "start": "npm run native && electron .",
+    "try": "npm run native && HAUS_SITE=http://localhost:5190 electron .",
+    "selftest": "sh scripts/build-native.sh --test && HAUS_SITE=${HAUS_SITE:-http://localhost:5190} electron scripts/selftest.js",
+    "build": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

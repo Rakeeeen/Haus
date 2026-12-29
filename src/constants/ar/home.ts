@@ -32,16 +32,14 @@ export const HOME = {
   'Remove {email}': 'شيل {email}', Remove: 'شيل', 'No guests yet.': 'لسه مفيش ضيوف.',
   'Google email': 'إيميل جوجل', 'Copy the link to send them': 'انسخ اللينك وابعتهولهم', "Guest's Google email": 'إيميل جوجل بتاع الضيف', Invite: 'اعزم',
   // Mac app
-  'Download Haus.dmg, open it, and drag Haus into Applications.': 'نزّل Haus.dmg، افتحه، واسحب Haus على Applications.',
-  'Open Haus. macOS says it can’t check it — press Done.': 'افتح Haus. الماك هيقولك مش قادر يتأكد منه — دوس Done.',
-  'In System Settings → Privacy & Security, scroll down and press Open Anyway next to Haus, then confirm.': 'من \u2068System Settings\u2069 ← \u2068Privacy & Security\u2069، انزل تحت ودوس Open Anyway جنب Haus وأكّد.',
-  'That’s once. After that Haus opens as usual; to update it, use Check for Updates… in the Haus menu.': 'ده مرة واحدة بس. بعدها هاوس بيفتح عادي، وعشان تحدّثه دوس Check for Updates… من قايمة Haus.',
-  'Haus for Mac': 'هاوس على الماك', Download: 'نزّل',
+  'Haus for Mac': 'هاوس على الماك',
   // pause
   'Pause Haus for everyone?': 'توقّف هاوس عند كل الضيوف؟',
   'Every guest sees a resting page instead of the system until you switch it back on — then it opens for them by itself. Your own screen is not affected, and nothing is lost.': 'كل ضيف هيشوف صفحة استراحة بدل هاوس لحد ما ترجّعه — وساعتها هيفتح عندهم لوحده. شاشتك انت مش هتتأثر، ومفيش حاجة هتروح.',
   'A line for them (optional) — e.g. back at 9': 'سطر ليهم (لو حبيت) — مثلا: راجعين 9', 'Message for guests': 'رسالة للضيوف', 'Pause Haus': 'وقّف هاوس',
   // sign in
+  'All good': 'الدنيا تمام يا باشا', 'Sign-in didn’t finish': 'الدخول مكملش', 'Go back to Haus and try again.': 'ارجع لهاوس وجرّب تاني.',
+  'You’re signed in. Open Haus and carry on.': 'دخلت بحسابك. افتح هاوس وكمّل.', 'Open Haus': 'افتح هاوس',
   'Sign in here, then go back to the app.': 'ادخل من هنا وبعدين ارجع للتطبيق.', 'CONTINUE WITH GOOGLE': 'ادخل بجوجل',
   'New device registration': 'جهاز جديد بيتسجل', 'Expires in': 'بيخلص بعد', 'wants in': 'عايز يدخل', Hide: 'خبّي',
   'Telling Hamed you’re here…': 'بنقول لحامد إنك هنا…', 'Hamed has been told. Ask him for the 8-digit code, then type it here.': 'حامد عرف. اطلب منه الكود (8 أرقام) واكتبه هنا.',

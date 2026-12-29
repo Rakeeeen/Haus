@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { GUEST_KINDS, OWNER_KINDS, type NoticeKind } from '@/domain/notices';
 import { preview, setKind, setSound, useNotices } from '@/lib/noticeStore';
 import { playNotice } from '@/lib/sound';
-import { allowSystemBanners, systemBanners } from '@/lib/systemNotify';
+import { bannerState, setBanners } from '@/lib/systemNotify';
 import { Button } from '@/ui/Button';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { Switch } from '@/ui/Switch';
@@ -26,7 +26,7 @@ const tryOne = () => {
 /** What Haus may tell this device about, how it sounds, and the computer's own banners. */
 export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }) => {
   const { off, muted } = useNotices();
-  const [banners, setBanners] = useState(systemBanners);
+  const [banners, setShown] = useState(bannerState);
   return (
     <div className="flex flex-col gap-4">
       <SettingGroup title={tr('What to tell me')}>
@@ -49,11 +49,9 @@ export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }
             <Switch on={!muted} onChange={setSound} label={tr('Sound')} />
           </span>
         </SettingRow>
-        {banners !== 'off' && (
-          <SettingRow label={tr('Computer notifications')} hint={tr('While Haus is behind other windows.')}>
-            {banners === 'ask'
-              ? <Button tone="outline" size="sm" onClick={() => void allowSystemBanners().then(setBanners)}>{tr('Allow')}</Button>
-              : <span className="text-[14px] text-ink-mute">{tr('On')}</span>}
+        {banners !== 'unsupported' && (
+          <SettingRow label={tr('Computer notifications')} hint={banners === 'blocked' ? tr('Blocked in the browser’s settings.') : tr('While Haus is behind other windows.')}>
+            <Switch on={banners === 'on'} disabled={banners === 'blocked'} onChange={(on) => void setBanners(on).then(setShown)} label={tr('Computer notifications')} />
           </SettingRow>
         )}
       </SettingGroup>

@@ -48,3 +48,11 @@ describe.skipIf(!existsSync('docs/SPEC.md'))('the written behaviour (QUALITY 1)'
     expect(pointed.filter(({ n }) => !numbers.includes(n))).toEqual([]);
   });
 });
+
+describe('the Mac tab bar', () => {
+  // It is `sticky` against the page's own scroll. A box around it that hides what overflows becomes a scroller of its own,
+  // and the bar then leaves with the page. `clip` cuts the same and scrolls nothing.
+  it('has no box around it that hides overflow', () => {
+    expect(readFileSync('src/app/App.tsx', 'utf8')).not.toMatch(/overflow(-[xy])?-hidden/);
+  });
+});

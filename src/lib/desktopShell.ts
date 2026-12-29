@@ -34,6 +34,15 @@ export const isDesktopApp = (): boolean => typeof window !== 'undefined' && type
  */
 export const appLeavesSwipeToPage = (): boolean => (window as unknown as { __hausPageSwipe?: boolean }).__hausPageSwipe === true;
 
+interface AppWindows { __hausWindows?: boolean; __hausExtraWindow?: unknown }
+const windows = (): AppWindows => window as unknown as AppWindows;
+
+/** Whether the app can give a tab a window of its own (the Chromium app, `desktop/chrome`; older ones can't). */
+export const canTearTabs = (): boolean => windows().__hausWindows === true;
+
+/** In a window a tab was torn off into: that tab, as the app was given it. Null in the first window and in a browser. */
+export const extraWindowTab = (): unknown => (typeof window === 'undefined' ? null : windows().__hausExtraWindow ?? null);
+
 /** Asks the Mac app to do something (one of the commands in `desktop/src-tauri/src/lib.rs`). */
 export function desktopCall<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
   const shell = tauri();
@@ -48,11 +57,8 @@ export function onDesktopEvent<T>(name: string, listener: (detail: T) => void): 
   return () => window.removeEventListener(`haus:${name}`, handle);
 }
 
-/** Where the Mac app is downloaded from: the newest release of the repository on GitHub (`desktop/`, built by hand). */
 /** Closes the Mac app's window (it waits in the Dock); nothing in a browser, whose own ⌘W does that. */
 export function closeWindow(): void {
   const shell = tauri() as unknown as { window?: { getCurrentWindow?: () => { close: () => Promise<void> } } } | undefined;
   void shell?.window?.getCurrentWindow?.().close().catch(() => {});
 }
-
-export const MAC_APP_DOWNLOAD_URL = 'https://github.com/Rakeeeen/Haus/releases/latest/download/Haus.dmg';

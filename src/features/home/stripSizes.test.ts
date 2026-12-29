@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { grownHeight, maxScroll, scrollForCard, stripSizes } from '@/features/home/stripSizes';
+import { grownHeight, maxScroll, scrollForCard, stripSizes, settledHeight } from '@/features/home/stripSizes';
 
 describe('the strips', () => {
   it('grow with the window, within limits', () => {
@@ -31,5 +31,13 @@ describe('the strips', () => {
     const phone = { top: 189, rest: 64, open: 460, below: 100, windowHeight: 844 };
     expect(maxScroll(7, phone)).toBe(189 + 6 * 74 + 460 + 10 + 100 - 844);
     expect(maxScroll(7, phone)).toBeLessThan(189 + 5 * 74);
+  });
+});
+
+describe('the height the strips hold under the date', () => {
+  // The date stands under this from the first frame of a change: strips still on their way can't push it or pull it.
+  it('is every closed strip and the open card, each with its gap', () => {
+    expect(settledHeight(7, { rest: 68, open: 660 })).toBe(6 * 78 + 670);
+    expect(settledHeight(1, { rest: 68, open: 660 })).toBe(670);
   });
 });

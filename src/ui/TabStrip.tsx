@@ -15,6 +15,8 @@ export const TabStrip: React.FC<{
   onSelect: (id: string) => void;
   /** A tab was dragged to `index` among the others. */
   onMove: (id: string, index: number) => void;
+  /** A tab was dragged off the strip and let go at `at` on the screen (only where a window of its own can be opened). */
+  onTear?: (id: string, at: { x: number; y: number }) => void;
   onClose: (id: string) => void;
   onNew: () => void;
   onStep: (by: -1 | 1) => void;
@@ -23,8 +25,8 @@ export const TabStrip: React.FC<{
   trailing?: React.ReactNode;
   /** The strip is the window's title bar (the Mac app): it keeps clear of the window's buttons and drags the window. */
   titleBar?: boolean;
-}> = ({ tabs, active, canBack, canForward, onSelect, onMove, onClose, onNew, onStep, onMenu, trailing, titleBar = false }) => {
-  const startDrag = useTabDrag(onMove);
+}> = ({ tabs, active, canBack, canForward, onSelect, onMove, onTear, onClose, onNew, onStep, onMenu, trailing, titleBar = false }) => {
+  const startDrag = useTabDrag(onMove, onTear);
   return (
   // The same room at the sides as the page under it, so both stand in one column; as a title bar it never takes less than
   // the window's buttons need.

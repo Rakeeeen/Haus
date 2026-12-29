@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type React from 'react';
+import { tornOff } from '@/ui/tabTear';
 
 /** How far the pointer goes before a press on a tab is a drag, not a click. */
 const SLOP = 4;
@@ -51,13 +52,21 @@ function swallowClick() {
   setTimeout(() => window.removeEventListener('click', stop, true));
 }
 
+/** Pulled away from the strip, the tab goes with the pointer and the others close up as they were. */
+function pullAway({ tabs, from }: Strip, dx: number, dy: number) {
+  tabs.forEach((tab, i) => { tab.el.style.transform = i === from ? `translate(${dx}px, ${dy}px)` : ''; });
+}
+
 /**
  * Dragging a tab along its strip, as a browser does it: it follows the pointer, the others slide out of its way, and only
- * when it is let go is the new order kept. Call the result from the tab's pointerdown.
+ * when it is let go is the new order kept. With `onTear`, a tab let go far from the strip leaves it for a window of its own,
+ * opened where it was dropped (`at`, on the screen). Call the result from the tab's pointerdown.
  */
-export function useTabDrag(onMove: (id: string, index: number) => void) {
+export function useTabDrag(onMove: (id: string, index: number) => void, onTear?: (id: string, at: { x: number; y: number }) => void) {
   const move = useRef(onMove);
   move.current = onMove;
+  const tear = useRef(onTear);
+  tear.current = onTear;
   const end = useRef<() => void>(() => {});
   useEffect(() => () => end.current(), []);
 
@@ -66,21 +75,31 @@ export function useTabDrag(onMove: (id: string, index: number) => void) {
     const list = held.parentElement;
     if (e.button !== 0 || !list) return;
     const from = e.clientX;
+    const fromY = e.clientY;
+    let torn = false;
     let strip: Strip | null = null;
     let to = 0;
     let rest = 0;
     const onPointer = (at: PointerEvent) => {
-      if (!strip && Math.abs(at.clientX - from) <= SLOP) return;
+      if (!strip && Math.abs(at.clientX - from) <= SLOP && Math.abs(at.clientY - fromY) <= SLOP) return;
       if (!strip) { strip = measure(list, held); held.dataset.dragging = ''; }
-      ({ to, rest } = follow(strip, at.clientX - from));
+      torn = !!tear.current && tornOff(at.clientX, at.clientY, list.getBoundingClientRect(), window.innerWidth);
+      if (torn) pullAway(strip, at.clientX - from, at.clientY - fromY);
+      else ({ to, rest } = follow(strip, at.clientX - from));
     };
-    const stop = () => {
+    const stop = (at?: Event) => {
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('pointerup', stop);
       window.removeEventListener('pointercancel', stop);
       if (!strip) return;
       const done = strip;
       swallowClick();
+      if (torn) {
+        release(done);
+        // Cancelled by the system (not let go): the tab stays where it was.
+        if (at?.type === 'pointerup') tear.current?.(id, { x: (at as PointerEvent).screenX, y: (at as PointerEvent).screenY });
+        return;
+      }
       // Slide into the gap first, then keep the order: the screen doesn't jump.
       held.style.transition = SLIDE;
       held.style.transform = `translateX(${rest}px)`;

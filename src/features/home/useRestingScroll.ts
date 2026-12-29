@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { followScroll } from '@/features/home/followScroll';
-import { FOLD, SWAP, TURN_S } from '@/features/home/stripMotion';
+import { FOLD, pageWait, SWAP } from '@/features/home/stripMotion';
 import { maxScroll, scrollForCard, STRIP_GAP, type stripSizes } from '@/features/home/stripSizes';
 import { laidTop } from '@/ui/laidTop';
 
@@ -42,9 +42,9 @@ export function useRestingScroll(stack: RefObject<HTMLElement | null>, resting: 
     if (zenActive) placed.current = true;
     if (zenActive || openAt < 0) return undefined;
     const to = restingPlace(stack.current, resting);
-    // Back from grown to the same card, scrolled for: the strips unfold in turn, and it sets off with the middle one of
-    // those above the card. A change of cards otherwise, grown before or not.
-    if (back && !another) return followScroll(stack.current, to, { ...FOLD, delay: (TURN_S * (openAt + 1)) / 2 });
+    // Back from grown to the same card, scrolled for: the page sets off with the strips unfolding above it. A change of
+    // cards otherwise, grown before or not.
+    if (back && !another) return followScroll(stack.current, to, { ...FOLD, delay: pageWait(openAt) });
     if (placed.current) return followScroll(stack.current, to, SWAP);
     // A frame later: arriving on a page sends it to its top, after this has run. Placed only once it is done, as
     // development runs an arrival twice over.

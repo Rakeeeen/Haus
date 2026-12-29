@@ -14,11 +14,13 @@ export const Toast: React.FC<{
   /** Dimmed, for "nothing to do" and failures. */
   dim?: boolean;
   action?: { label: string; hint?: string; onClick: () => void };
+  /** A quiet second button, to say no. */
+  dismiss?: { label: string; onClick: () => void };
   /** How long it stays, for the line along its foot; omit for none. */
   ms?: number;
   /** A line that fills over `ms` while `on` (keys being held), and empties when let go. */
   fill?: { on: boolean; ms: number };
-}> = ({ icon, caption, text, dim = false, action, ms, fill }) => (
+}> = ({ icon, caption, text, dim = false, action, dismiss, ms, fill }) => (
   <div className="fixed inset-x-0 bottom-[max(24px,env(safe-area-inset-bottom))] z-[10001] flex justify-center px-4 pointer-events-none">
     <motion.div
       role="status"
@@ -33,6 +35,11 @@ export const Toast: React.FC<{
         <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink-mute">{caption}</span>
         <span dir="auto" className={`block font-sans-main text-[16px] font-semibold leading-snug truncate ${dim ? 'text-ink-mute' : ''}`}>{text}</span>
       </span>
+      {dismiss && (
+        <button type="button" onClick={dismiss.onClick} className="shrink-0 rounded-md px-2 py-2 font-mono-main text-[12px] font-bold uppercase tracking-[0.18em] text-ink-mute hover:text-ink transition-colors cursor-pointer">
+          {dismiss.label}
+        </button>
+      )}
       {action && (
         <button
           type="button"

@@ -8,7 +8,8 @@ import type { CardId } from '@/features/home/useCardSelection';
 import { useDoublePress } from '@/features/home/useDoublePress';
 import { useGrownCard } from '@/features/home/useGrownCard';
 import { useRestingScroll } from '@/features/home/useRestingScroll';
-import { bodyScale, stripSizes } from '@/features/home/stripSizes';
+import { bodyScale, settledHeight, stripSizes } from '@/features/home/stripSizes';
+import { stripWait } from '@/features/home/stripMotion';
 import { useDoubleTap } from '@/features/home/useDoubleTap';
 import { useArrowKeys } from '@/ui/useArrowKeys';
 import { useEnterKey } from '@/ui/useEnterKey';
@@ -69,12 +70,15 @@ export const StripStack: React.FC<{
   // ↑ ↓ to a section, Enter into it: what a press on its open card does.
   useEnterKey(() => { if (shown[openAt]) onShow(shown[openAt]); });
   return (
-    <div ref={stack} className="relative w-full max-w-page mx-auto flex flex-col" onClickCapture={onClickCapture}>
+    // Held at what the strips will take once settled, so the date under them stands still while they move: their sum on the
+    // way (a change cut short by the next one, a grown card giving the window back) pushed it and pulled it.
+    <div ref={stack} className="relative w-full max-w-page mx-auto flex flex-col" onClickCapture={onClickCapture}
+      style={zen.zenActive ? undefined : { height: settledHeight(shown.length, sizes) }}>
       {wide && <SideRail cards={shown} activeCardId={activeCardId} waterFillLevel={figures.waterFillLevel} onJump={side} />}
       {shown.map((card, index) => {
         const open = card.id === activeCardId;
         // Above a grown card the strips make way; those under it are simply past the window's foot.
-        const fold = { hidden: zen.zenActive && index < openAt, grown: zen.zenActive, switching, turn: Math.abs(index - openAt) };
+        const fold = { hidden: zen.zenActive && index < openAt, grown: zen.zenActive, switching, wait: stripWait(index, openAt) };
         return (
           <div key={card.id} className="contents" onClickCapture={(e) => { if (!open) picked(card.id, e); }}>
             <Strip id={card.id} title={card.title} open={open} fold={fold} size={size} onPress={() => (open ? onShow(card) : onPick(card.id))}>

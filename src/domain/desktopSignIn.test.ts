@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { desktopCallbackUrl, desktopSignInRequest } from '@/domain/desktopSignIn';
+import { desktopCallbackUrl, desktopSignInRequest, googleChooserUrl, googleReturn, signedInNotice } from '@/domain/desktopSignIn';
 
 const STATE = '0123456789abcdef0123456789abcdef';
 
@@ -44,5 +44,35 @@ describe('desktopCallbackUrl', () => {
     const url = new URL(desktopCallbackUrl(request, { error: 'cancelled' }));
     expect(url.searchParams.get('error')).toBe('cancelled');
     expect(url.searchParams.has('id_token')).toBe(false);
+  });
+});
+
+describe('straight to the account list', () => {
+  const request = { port: 51234, state: STATE };
+
+  it('asks Google for the accounts, to come back with the app’s request', () => {
+    const url = new URL(googleChooserUrl('client-1', request, 'https://haus.rakeeeen.com/', 'n1'));
+    expect(url.origin).toBe('https://accounts.google.com');
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({ client_id: 'client-1', redirect_uri: 'https://haus.rakeeeen.com/', prompt: 'select_account', nonce: 'n1', state: `51234.${STATE}` });
+  });
+  it('reads Google’s answer back, tokens or refusal', () => {
+    expect(googleReturn(`#state=51234.${STATE}&id_token=abc&access_token=def`)).toEqual({ request, answer: { idToken: 'abc', accessToken: 'def' } });
+    expect(googleReturn(`#error=access_denied&state=51234.${STATE}`)).toEqual({ request, answer: { error: 'cancelled' } });
+  });
+  it('is not every address with a mark in it', () => {
+    expect(googleReturn('#/water')).toBeNull();
+    expect(googleReturn('#id_token=abc&state=nonsense')).toBeNull();
+    expect(googleReturn('')).toBeNull();
+  });
+});
+
+describe('back from the sign-in, to the last page', () => {
+  it('knows where the button asks the app to come up', () => {
+    expect(signedInNotice(`?desktop-signed-in=51234&state=${STATE}`)).toEqual({ openUrl: `http://127.0.0.1:51234/open?state=${STATE}`, failed: false });
+    expect(signedInNotice(`?desktop-signed-in=51234&state=${STATE}&failed=1`)?.failed).toBe(true);
+  });
+  it('is null for any other address, and never points anywhere but this Mac', () => {
+    expect(signedInNotice('')).toBeNull();
+    expect(signedInNotice(`?desktop-signed-in=evil.com&state=${STATE}`)).toBeNull();
   });
 });

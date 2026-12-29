@@ -40,6 +40,12 @@ export function applyStoredTheme(): void {
   window.matchMedia(SYSTEM_DARK).addEventListener('change', paint);
 }
 
+/** The choice was changed in another window: paint it here too. */
+export function themeChangedElsewhere(): void {
+  paint();
+  listeners.forEach((listener) => listener());
+}
+
 /** Switches the theme and remembers the choice. */
 export function setThemeChoice(choice: ThemeChoice): void {
   localStorage.setItem(STORAGE_KEY, choice);

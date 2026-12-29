@@ -40,6 +40,12 @@ function publish(next: NoticeState) {
   listeners.forEach((listener) => listener());
 }
 
+/** Another window wrote the list or a switch: what this one holds is old, and writing it back would undo that. */
+export function noticesChangedElsewhere(): void {
+  state = null;
+  listeners.forEach((listener) => listener());
+}
+
 /** Keeps what is new and wanted, and hands it back so it can be shown and heard. */
 export function tell(notices: readonly Notice[], now: number = Date.now()): ToldNotice[] {
   const { list, off, said, muted } = noticeState();

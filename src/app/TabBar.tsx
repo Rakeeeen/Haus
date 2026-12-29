@@ -24,7 +24,7 @@ export const TabBar: React.FC<{ name: string; photoUrl: string | null; navigate:
   return (
     <div className="tab-bar sticky top-0 z-40 bg-paper">
       <TabStrip titleBar={hasOverlayTitleBar()} tabs={bar.tabs} active={bar.active} canBack={bar.canBack} canForward={bar.canForward}
-        onSelect={bar.select} onMove={bar.move} onClose={bar.close} onNew={() => bar.open('/')} onStep={bar.stepBy}
+        onSelect={bar.select} onMove={bar.move} onTear={bar.tear} onClose={bar.close} onNew={() => bar.open('/')} onStep={bar.stepBy}
         onMenu={(id, x, y) => setMenu({ id, x, y })}
         trailing={<ProfileButton name={name} photoUrl={photoUrl} size={32} onClick={() => navigate('settings')} />} />
       <ContextMenu at={menu && held ? menu : null} onClose={() => setMenu(null)} items={held ? [

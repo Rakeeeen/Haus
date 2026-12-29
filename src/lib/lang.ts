@@ -22,7 +22,8 @@ export const dirSign = (): 1 | -1 => (isRtl() ? -1 : 1);
  * Someone invited to a page arrives by its link (`#/s/…`, or the older `#/shared/…`): if they have chosen no language yet, theirs starts in Arabic.
  */
 export function applyStoredLang(): void {
-  if (localStorage.getItem(STORAGE_KEY) === null && /^#\/(shared|s)\//.test(window.location.hash)) localStorage.setItem(STORAGE_KEY, 'ar');
+  const invited = /^#\/(shared|s)\//.test(window.location.hash) || /[?&]desktop-sign(ed)?-in=/.test(window.location.search);
+  if (localStorage.getItem(STORAGE_KEY) === null && invited) localStorage.setItem(STORAGE_KEY, 'ar');
   const lang = currentLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

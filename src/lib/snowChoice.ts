@@ -18,6 +18,11 @@ export function setSnow(on: boolean): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Turned on or off in another window. */
+export function snowChangedElsewhere(): void {
+  listeners.forEach((listener) => listener());
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => { listeners.delete(listener); };

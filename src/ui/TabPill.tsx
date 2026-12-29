@@ -21,9 +21,10 @@ export const TabPill: React.FC<PillProps> = ({ tab, active, onSelect, onClose, o
     onContextMenu={(e) => { e.preventDefault(); onMenu(e.clientX, e.clientY); }}
   >
     <button type="button" role="tab" aria-selected={active} aria-label={tab.title} data-tip={tab.pinned ? tab.title : undefined} onClick={onSelect}
-      className={`flex items-center gap-2 h-full min-w-0 text-start ${tab.pinned ? 'w-full justify-center' : onClose ? 'flex-1 ps-2.5' : 'flex-1 px-3'}`}>
-      {/* Up a pixel: Arabic letters sit above their dots, so a centred mark reads low beside them. */}
-      <span aria-hidden className="shrink-0 -translate-y-px"><tab.icon size={20} /></span>
+      className={`flex items-center gap-2 h-full min-w-0 text-start ${tab.pinned ? 'w-full justify-center !pe-0' : onClose ? 'flex-1 ps-2.5' : 'flex-1 px-3'}`}>
+      {/* Up a pixel beside a name: Arabic letters sit above their dots, so a centred mark reads low. A pinned mark is alone
+          and stands in the very middle (`!pe-0` above: Arabic tabs keep room at the end for words). */}
+      <span aria-hidden className={`shrink-0 ${tab.pinned ? '' : '-translate-y-px'}`}><tab.icon size={20} /></span>
       {!tab.pinned && <span dir="auto" className="truncate text-[13px] font-medium">{tab.title}</span>}
     </button>
     {onClose && !tab.pinned && (

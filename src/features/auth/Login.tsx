@@ -29,7 +29,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <AuthScreen title={tr('Vault gatekeeper')} gap="mb-10" corner={<ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />}>
+    <AuthScreen title={tr('Vault gatekeeper')} gap="mb-10" corner={<ThemeButton tone="ghost" />}>
       <AuthError message={error} />
       {/* In the Mac app it stays clickable while it waits: a browser tab closed by mistake is opened again. */}
       <GoogleButton onClick={handleGoogleLogin} busy={loading} disabled={loading && !isDesktopApp()} waiting={isDesktopApp() ? tr('FINISH IN YOUR BROWSER…') : undefined} />

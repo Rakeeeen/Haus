@@ -26,7 +26,7 @@ export const TouchIDGate: React.FC<{ user: AuthUser; onCleared: () => void }> = 
     <AuthScreen
       title={TITLE[stage]}
       gap="mb-10"
-      corner={<ThemeButton tone="ghost" className="absolute top-5 end-5 z-20" />}
+      corner={<ThemeButton tone="ghost" />}
       // The hand-drawn fingerprint; its line boils while Touch ID is being asked for.
       mark={<SketchSvg size={52}><Boil frames={FINGERPRINT_ICON.frames} paused={!(asking || busy)} /></SketchSvg>}
     >

@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence } from 'framer-motion';
 import type { Viewer } from '@/domain/access';
 import { HomeCardBody } from '@/features/home/HomeCardBody';
 import { HomeFooter } from '@/features/home/HomeFooter';
@@ -27,7 +28,7 @@ export const HomeSections: React.FC<{ data: HomeData; viewer: Viewer; now: Date;
         // A second press on a strip: Water logs a glass, the others open their page.
         actions={{ onPick: selection.pickCard, onShow: open, onDouble: (card, e) => (card.id === 'water' ? water.addCup(e) : open(card)) }} />
       {/* A grown card takes the window to its foot: the date is not left to scroll to under it. */}
-      {!zen.zenActive && <HomeFooter now={now} />}
+      <AnimatePresence initial={false}>{!zen.zenActive && <HomeFooter key="date" now={now} />}</AnimatePresence>
     </>
   );
 };

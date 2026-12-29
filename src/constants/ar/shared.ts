@@ -33,6 +33,7 @@ export const SHARED = {
   // notifications
   Notifications: 'الإشعارات', Subscriptions: 'الاشتراكات', 'Nothing yet': 'لسه مفيش حاجة', 'What to tell me': 'عايز يوصلك إيه',
   'Notification settings': 'إعدادات الإشعارات', 'How it arrives': 'بيوصلك إزاي', Sound: 'الصوت', 'A soft guitar note.': 'نغمة جيتار هادية.',
+  'Show them on this computer too?': 'تظهر على الجهاز كمان؟', Yes: 'أيوه', No: 'لأ', 'Blocked in the browser’s settings.': 'متقفلة من إعدادات المتصفح.',
   'Computer notifications': 'إشعارات الجهاز', 'While Haus is behind other windows.': 'وهاوس ورا شبابيك تانية.', Allow: 'اسمح', 'Try it': 'جرّب', 
   'A test notification': 'إشعار تجربة', 'This is how it arrives.': 'كده الإشعارات هتوصلك.',
   'When a session or a break ends.': 'لما جلسة أو راحة تخلص.', 'Every hour, until the day’s glasses are done.': 'كل ساعة، لحد ما كوبايات اليوم تكمل.',
@@ -62,7 +63,6 @@ export const SHARED = {
   'Running light: Haus was slow here.': 'شغال خفيف عشان هاوس كان بيتقل هنا.',
   'Light moves less': 'الخفيف حركته أقل',
   'Pause for guests': 'وقّف هاوس للضيوف', 'They see a resting page until you switch it off.': 'هيشوفوا صفحة راحة لحد ما تقفله.',
-  'Haus in its own window, with tabs.': 'هاوس في شباك لوحده، وبتابات.', 'Get it': 'نزّله',
   'Haus in the browser': 'هاوس في المتصفح', 'Add it to your home screen from the browser’s share menu.': 'ضيفه للشاشة الرئيسية من قايمة المشاركة في المتصفح.',
   'Go to a tab': 'روح لتاب', 'Reopen closed tab': 'رجّع التاب المقفول',
 } as const;

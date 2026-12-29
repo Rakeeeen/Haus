@@ -25,9 +25,13 @@ export const bodyScale = (height: number): number => within(height / 640, 0.8, 0
 /** What a scroll is worked out from: where the strips start, a closed strip, the open card, what is under them, the window. */
 interface Page { top: number; rest: number; open: number; below: number; windowHeight: number }
 
-/** How far the page goes once the strips have settled, `count` of them with one open. */
-export const maxScroll = (count: number, { top, rest, open, below, windowHeight }: Page): number =>
-  Math.max(0, Math.round(top + (count - 1) * (rest + STRIP_GAP) + open + STRIP_GAP + below - windowHeight));
+/** What `count` strips take once they have settled, one of them open, each with the gap under it. */
+export const settledHeight = (count: number, { rest, open }: { rest: number; open: number }): number =>
+  (count - 1) * (rest + STRIP_GAP) + open + STRIP_GAP;
+
+/** How far the page goes once the strips have settled. */
+export const maxScroll = (count: number, { top, below, windowHeight, ...sizes }: Page): number =>
+  Math.max(0, Math.round(top + settledHeight(count, sizes) + below - windowHeight));
 
 /**
  * Where to scroll for the open card, the one `at` of `count`: the first stands at the page's top and the last at its foot;

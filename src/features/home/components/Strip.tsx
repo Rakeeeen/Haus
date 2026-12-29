@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CardId } from '@/features/home/useCardSelection';
-import { FOLD, SWAP, TURN_S } from '@/features/home/stripMotion';
+import { FOLD, SWAP } from '@/features/home/stripMotion';
 import { FOOT, STRIP_GAP } from '@/features/home/stripSizes';
 
 const SHAPE = 'relative w-full overflow-hidden border rounded-card cursor-pointer select-none transition-colors';
@@ -36,8 +36,8 @@ export interface Fold {
   grown: boolean;
   /** Another card has just been chosen: the ordinary change, even out of a grown one. */
   switching: boolean;
-  /** How many strips it stands from the open one. */
-  turn: number;
+  /** How long it waits to set off on the way back (s; `stripWait`). */
+  wait: number;
 }
 
 /** A strip's heights (closed: at rest, under the pointer, pressed), the open card's, and how far its contents are drawn down. */
@@ -50,14 +50,14 @@ export const Strip: React.FC<{
   onPress: () => void;
   children: React.ReactNode;
 }> = ({ id, title, open, fold, size, onPress, children }) => {
-  const { hidden, grown, switching, turn } = fold;
+  const { hidden, grown, switching, wait } = fold;
   const [touch, setTouch] = useState<Touch>(null);
   // Going to or coming from a grown card: this move is the slow one, unless it is the way to another card.
   const folded = hidden || grown;
   const wasFolded = useRef(folded);
   const folding = !switching && (folded || wasFolded.current);
   useEffect(() => { wasFolded.current = folded; });
-  const delay = folding && !folded ? turn * TURN_S : 0;
+  const delay = folding && !folded ? wait : 0;
   const closed = touch === 'press' ? size.press : touch === 'hover' ? size.hover : size.rest;
   const height = hidden ? 0 : open ? size.openHeight : closed;
   return (

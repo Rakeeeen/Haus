@@ -3,8 +3,8 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { NAME } from '@/constants/brand';
 import { activate, activeTab, canStep, closeOthers, closeTab, moveTab, openTab, pathOf, step, togglePin, visit, type Tabs } from '@/domain/tabs';
 import { screenIcon, screenName } from '@/app/screens';
-import { nameTab, newTabId, reopenClosedTab, setTabs, tabsState, useTabs } from '@/lib/tabsStore';
-import { closeWindow } from '@/lib/desktopShell';
+import { dropTab, nameTab, newTabId, reopenClosedTab, setTabs, tabsState, useTabs } from '@/lib/tabsStore';
+import { canTearTabs, closeWindow, desktopCall } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
 
 /** Whether a key meant for a tab was pressed while writing: the field keeps it. */
@@ -76,6 +76,18 @@ export function useTabBar() {
   }, [navigate]);
   useTabKeys(open, close, select, reopen);
 
+  /** Gives a tab a window of its own, and lets it go from this one once that window is there. Never the only tab. */
+  const tear = useCallback((id: string, at: { x: number; y: number }) => {
+    const { list } = tabsState().tabs;
+    const tab = list.find((t) => t.id === id);
+    if (!tab || list.length < 2) return;
+    void desktopCall<boolean>('tear_tab', { tab, at }).then((opened) => {
+      if (!opened) return;
+      dropTab((t) => closeTab(t, id));
+      navigate(pathOf(activeTab(tabsState().tabs)), { replace: true });
+    }).catch(() => {});
+  }, [navigate]);
+
   const front = activeTab(tabs);
   return {
     tabs: tabs.list.map((tab) => ({ id: tab.id, title: titles[pathOf(tab)] ?? screenName(pathOf(tab)), icon: screenIcon(pathOf(tab)), pinned: !!tab.pinned })),
@@ -83,6 +95,7 @@ export function useTabBar() {
     canBack: canStep(front, -1),
     canForward: canStep(front, 1),
     open, close, select,
+    tear: canTearTabs() && tabs.list.length > 1 ? tear : undefined,
     pin: (id: string) => setTabs((t) => togglePin(t, id)),
     move: (id: string, index: number) => setTabs((t) => moveTab(t, id, index)),
     closeOthers: (id: string) => show((t) => closeOthers(t, id)),

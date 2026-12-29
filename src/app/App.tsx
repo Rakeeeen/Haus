@@ -1,3 +1,4 @@
+import { BannerAsk } from '@/app/BannerAsk';
 import { MotionConfig } from 'framer-motion';
 import { useLight, watchPerformance } from '@/lib/performanceMode';
 import React, { Suspense, useEffect } from 'react';
@@ -24,7 +25,7 @@ import { GuestReporter } from '@/app/GuestReporter';
 import { GoldPriceRefresher } from '@/app/GoldPriceRefresher';
 import { DesktopSettings } from '@/app/DesktopSettings';
 import { QuitHold } from '@/app/QuitHold';
-import { hasOverlayTitleBar, isDesktopApp } from '@/lib/desktopShell';
+import { hasOverlayTitleBar, isDesktopApp, extraWindowTab } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
 import { TabBar } from '@/app/TabBar';
 import { useNav } from '@/app/useNav';
@@ -118,7 +119,7 @@ const AppRoutes: React.FC = () => {
   const routes = <SignedInRoutes navigate={nav} user={user} isOwner={role === 'owner'} firstName={firstName} person={person} />;
 
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen overflow-x-clip">
       {/* Snow is Home's: leaving it, or turning it off, lets what is in the air run out (ui/snow). */}
       {snowSeason() && !light && <Suspense fallback={null}><Snow on={snowing && currentPage === 'home'} /></Suspense>}
       {isDesktopApp() && <TabBar name={person.name} photoUrl={person.photoUrl} navigate={nav} />}
@@ -128,8 +129,9 @@ const AppRoutes: React.FC = () => {
       {role === 'owner' && <GoldPriceRefresher />}
 
       {/* The work side's data: all of it for Hamed, a guest's own part for a guest. */}
-      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /><FocusTaskWatcher /><Notifier isOwner={role === 'owner'} /></WorkProvider>
+      <WorkProvider scope={role === 'owner' ? { kind: 'owner' } : { kind: 'guest', uid: user.uid, name: firstName }}>{routes}<UndoDeleteBar /><FocusTaskWatcher />{/* One window tells the news, or each would sound it. */}{!extraWindowTab() && <Notifier isOwner={role === 'owner'} />}</WorkProvider>
       <NoticeFloat onGo={nav} />
+      {!extraWindowTab() && <BannerAsk />}
       {/* Fetched the first time it is asked for, and there from then on so it can animate out. */}
       <Suspense fallback={null}><SettingsDialog section={settingsAt} isOwner={role === 'owner'} person={person} /></Suspense>
 
