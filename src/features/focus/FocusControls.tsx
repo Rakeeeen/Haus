@@ -39,9 +39,10 @@ const Toggle: React.FC<{ going?: boolean }> = ({ going }) => {
 };
 
 /** What can be done, for each state of the timer: the same row on the card and once the clock has the page. */
-export const FocusControls: React.FC<{ state: FocusStageState }> = ({ state }) => {
+export const FocusControls: React.FC<{ state: FocusStageState; guard: (press: () => void) => () => void }> = ({ state, guard }) => {
   const { reset, mode, startBreak, startNewSession, saveProgress, skipBreak } = usePomodoro();
-  const again = (press: () => void, label: string) => <Round label={label} onClick={press}><ControlRestart size={22} /></Round>;
+  // Starting over and resetting can lose focus that was never recorded: `guard` asks first (useDiscardWarning).
+  const again = (press: () => void, label: string) => <Round label={label} onClick={guard(press)}><ControlRestart size={22} /></Round>;
   const actions: Partial<Record<FocusStageState, React.ReactNode>> = {
     overtime: <><Round label={tr('Take a break')} onClick={startBreak}><ControlBreak size={22} /></Round><Toggle />{again(startNewSession, tr('Restart'))}</>,
     'break-over': <Round main label={tr('Start new session')} onClick={startNewSession}><ControlPlay size={24} /></Round>,

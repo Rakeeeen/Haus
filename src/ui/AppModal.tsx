@@ -25,7 +25,7 @@ interface AppModalProps {
   raw?: boolean;
   /** No header of the dialog's own: the content draws its title and its way out. */
   bare?: boolean;
-  /** Confirm-dialog mode: shows two action buttons instead of ESC */
+  /** Confirm-dialog mode: its title and message with two action buttons, and no header of its own. */
   confirm?: {
     message: string;
     confirmText?: string;
@@ -132,7 +132,7 @@ export const AppModal: React.FC<AppModalProps> = ({
             )}
 
             {/* Header */}
-            {!bare && (title || !confirm) && (
+            {!bare && !confirm && (
               <div
                 className="flex items-center justify-between gap-3 px-5 pt-2 pb-4 sm:px-8 sm:pt-8 sm:pb-7"
                 style={{ borderBottom: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}

@@ -8,7 +8,7 @@
  * KNOWN_EXCEPTIONS lists what already broke a rule when this check arrived. It may only
  * shrink: an entry that no longer breaks its rule fails the test until it is removed.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -150,7 +150,8 @@ describe('Haus architecture rules (CLAUDE.md, docs/ARCHITECTURE.md)', () => {
     expect(long).toEqual([]);
   });
 
-  it('every top-level folder under src/ is described in docs/ARCHITECTURE.md', () => {
+  // The docs are kept on Hamed's machine, not in the public repository: where they are absent there is nothing to check.
+  it.skipIf(!existsSync(join(ROOT, 'docs/ARCHITECTURE.md')))('every top-level folder under src/ is described in docs/ARCHITECTURE.md', () => {
     const architecture = readFileSync(join(ROOT, 'docs/ARCHITECTURE.md'), 'utf8');
     const folders = readdirSync(SRC).filter((name) => statSync(join(SRC, name)).isDirectory());
     expect(folders.filter((name) => !architecture.includes(`  ${name}/`))).toEqual([]);

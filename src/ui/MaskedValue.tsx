@@ -5,8 +5,8 @@ const SIDES = { start: 'justify-start', end: 'justify-end', 'start-center-phone'
 
 /**
  * An amount behind a shut mashrabiya until the pointer is over it. A finger has no «over»: its first press only opens the
- * screen, and does not also press what the amount sits on (a bank's row, a card) — unless `pressThrough`: on the dock the
- * press still picks the card. The hidden amount still takes its room, so nothing moves when it shows, and the screen is the
+ * screen, and does not also press what the amount sits on (a bank's row, a card) — unless `pressThrough`: on a Home strip's
+ * figure the press still opens the card. The hidden amount still takes its room, so nothing moves when it shows, and the screen is the
  * same size whatever stands behind it. `align` puts it against a side (`end` for amounts that sit flush right). Nothing moves
  * while it is shut.
  */

@@ -129,6 +129,10 @@ export const minutesWithOvertime = (focusMinutes: number, overtimeSeconds: numbe
 export const minutesSoFar = (focusMinutes: number, timeLeftSeconds: number, overtimeSeconds: number): number =>
   Math.max(1, Math.floor((focusMinutes * 60 - timeLeftSeconds + overtimeSeconds) / 60));
 
+/** Whole minutes of focus that starting over, or resetting, would throw away unrecorded. A break's session is already saved. */
+export const minutesAtStake = (focusMinutes: number, { mode, timeLeft, overtime }: Pick<TimerState, 'mode' | 'timeLeft' | 'overtime'>): number =>
+  (mode === 'focus' ? Math.floor((focusMinutes * 60 - timeLeft + overtime) / 60) : 0);
+
 /** Friday (Mon = 0 … Sun = 6) — the last day of the Focus week: its Isha close-out starts the next week. */
 const LAST_WEEKDAY_INDEX = 4;
 

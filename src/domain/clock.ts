@@ -1,7 +1,7 @@
 import { zoneOffsetMs } from '@/lib/zoneOffset';
 import { arabicCount, HOUR } from '@/domain/arabicCount';
 import { byLang, tr } from '@/lib/i18n';
-/** The zone the Home dock's Time card reads in — home. */
+/** The zone the Home's Time card reads in — home. */
 export const HOME_TIME_ZONE = 'Africa/Cairo';
 
 export interface ClockParts {

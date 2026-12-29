@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sessionSavedOnce,
-  advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
+  advanceTimer, CHECKPOINT_MAX_ADVANCE_S, breakMinutesFor, breakTimer, closeOutFocusDay, idleTimer, minutesAtStake, minutesSoFar, minutesWithOvertime, newSessionTimer, recordSession, weekOrSeed,
 } from '@/domain/focus/session';
 
 describe('breakMinutesFor — 20% of focus, min 1', () => {
@@ -60,6 +60,16 @@ describe('minutes of a session', () => {
     expect(minutesSoFar(25, 600, 0)).toBe(15);
     expect(minutesSoFar(25, 0, 180)).toBe(28);
     expect(minutesSoFar(25, 1490, 0)).toBe(1);
+  });
+  it('at stake: the whole minutes a restart or a reset would throw away', () => {
+    expect(minutesAtStake(25, idleTimer(25))).toBe(0);
+    expect(minutesAtStake(25, { ...newSessionTimer(25), timeLeft: 25 * 60 - 59 })).toBe(0);
+    expect(minutesAtStake(25, { ...newSessionTimer(25), timeLeft: 25 * 60 - 60 })).toBe(1);
+    expect(minutesAtStake(25, { ...idleTimer(25), timeLeft: 600 })).toBe(15);
+    expect(minutesAtStake(25, { ...newSessionTimer(25), timeLeft: 0, overtime: 125 })).toBe(27);
+  });
+  it('at stake: nothing in a break, its session is already saved', () => {
+    expect(minutesAtStake(25, { ...breakTimer(5), timeLeft: 30 })).toBe(0);
   });
 });
 

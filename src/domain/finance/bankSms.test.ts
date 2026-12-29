@@ -34,8 +34,8 @@ describe('readBankSms', () => {
   it('CIB: a transfer out and the salary', () => {
     expect(readBankSms('يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 1810.00 جم من حسابك المنتهي بـ ********1111 برقم مرجعي 1a2b3c4d بتاريخ 05-11-2026 12:41 للمزيد، برجاء الاتصال بـ 19666'))
       .toEqual({ bank: 'cib', type: 'withdraw', amount: 1810, instant: true, ref: '1a2b3c4d' });
-    expect(readBankSms('عميلنا العزيز لقد تم تحويل مبلغ EGP7,000.00 على حسابكم لدينا من جهة العمل'))
-      .toEqual({ bank: 'cib', type: 'deposit', amount: 7000, instant: false });
+    expect(readBankSms('عميلنا العزيز لقد تم تحويل مبلغ EGP5,000.00 على حسابكم لدينا من جهة العمل'))
+      .toEqual({ bank: 'cib', type: 'deposit', amount: 5000, instant: false });
   });
 
   it('reads nothing from a refusal, an advert or a wording it does not know', () => {

@@ -58,6 +58,7 @@ describe('buildReport', () => {
     ],
     subscriptions: [{ id: 's', name: 'Spotify', cost: 100, renewalDay: 18, reminderTime: '09:00', bank: 'CIB', intervalMonths: 1, startDate: '2026-01-01' }],
     debts: [{ id: 'd', personName: 'Ali', amount: 300, type: 'owed_by_me' }],
+    salary: 5000,
     logs: [
       { id: 'l1', type: 'deposit', amount: 700, bank: 'CIB', timestamp: new Date(2026, 9, 17, 11, 0).toISOString() },
       { id: 'l2', type: 'assign', amount: 200, bank: '', timestamp: new Date(2026, 9, 17, 12, 0).toISOString() },
@@ -88,7 +89,7 @@ describe('buildReport', () => {
     expect(report.finance.thndr.parts).toEqual({ clouds: 6600, gold: 3200, funds: 1200, wallet: 0 });
   });
   it("Hamed's Share is the salary less the monthly subscriptions", () => {
-    expect(report.finance.share).toEqual({ salary: 7000, monthlySubs: 100, amount: 6900 });
+    expect(report.finance.share).toEqual({ salary: 5000, monthlySubs: 100, amount: 4900 });
   });
   it("only today's deposits and withdrawals count as movements", () => {
     expect(report.finance.today).toMatchObject({ deposits: 700, withdrawals: 0 });

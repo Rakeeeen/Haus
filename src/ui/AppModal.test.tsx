@@ -52,6 +52,7 @@ describe('AppModal', () => {
     const onConfirm = vi.fn();
     render(<AppModal isOpen onClose={onClose} title="Sure?" confirm={{ message: 'Really?', confirmText: 'Do it', onConfirm }} />);
     expect(screen.getByText('Really?')).toBeTruthy();
+    expect(screen.getAllByText('Sure?')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Do it' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);

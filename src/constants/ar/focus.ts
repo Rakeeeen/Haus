@@ -8,5 +8,6 @@ export const FOCUSING = {
   'Focus opens again at Fajr. Open it now and what you focus counts toward {day}, the day that just ended.': 'التركيز بيفتح تاني مع الفجر. لو فتحته دلوقتي، اللي بتركّز فيه هيتحسب على يوم {day} اللي خلص.',
   'Open focus': 'افتح التركيز', 'Wait for Fajr': 'استنّى الفجر',
   'Focus Time': 'وقت التركيز', Analysis: 'الأرقام', 'Focus time': 'وقت التركيز', Free: 'مفتوحة',
+  'Throw this session away?': 'هترمي الجلسة دي؟', 'You will lose {time} of focus: it has not been recorded.': 'هتضيع منك {time} تركيز لسه متسجلتش.', 'Throw away': 'ارميها',
   'No focus yet': 'لسه مفيش تركيز', '1 session': 'جلسة واحدة',
 } as const;
