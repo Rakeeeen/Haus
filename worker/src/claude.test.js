@@ -70,4 +70,61 @@ describe('what Claude may write (SPEC 1.6): everything but money', () => {
     const { deps } = pretend();
     for (const action of ['finance', 'share', 'delete', 'task_delete', undefined]) expect((await ask(deps, { action })).status).toBe(400);
   });
+
+  it('puts a task in a block of its day by name, takes it out, and says what the day has when there is no such block', async () => {
+    const blocks = [{ id: 'b1', title: 'Deep work', start: '2026-12-15T09:00:00+02:00', end: '2026-12-15T11:00:00+02:00' }, { id: 'b2', title: 'Admin', start: '2026-12-15T13:00:00+02:00', end: '2026-12-15T14:00:00+02:00' }];
+    const { docs, deps } = pretend({ 'work_tasks/a': { no: 1, title: 'x', date: '2026-12-15' }, 'dashboard/calendar_blocks': { value: { blocks, fetchedAt: 'x' } } });
+    expect((await ask(deps, { action: 'task_block', id: 'a', block: 'deep work' })).body).toMatchObject({ block: 'Deep work', day: '2026-12-15' });
+    expect(docs['dashboard/block_links'].value.tasks.a).toEqual({ id: 'b1', day: '2026-12-15', title: 'Deep work' });
+    expect((await ask(deps, { action: 'task_block', id: 'a', block: 'gym' })).body.error).toContain('Admin');
+    await ask(deps, { action: 'task_block', id: 'a', block: '' });
+    expect(docs['dashboard/block_links'].value.tasks.a).toBeUndefined();
+  });
+
+  it('deletes keeping a copy, marks it for devices, and brings it back', async () => {
+    const { docs, deps } = pretend({ 'work_tasks/a': { no: 1, title: 'x' }, 'work_tasks/a/comments/c': { text: 'hi' } });
+    deps.store.list = async (collection) => Object.entries(docs).filter(([p]) => p.startsWith(`${collection}/`) && p.split('/').length === collection.split('/').length + 1).map(([p, d]) => ({ id: p.split('/').pop(), ...d }));
+    deps.store.remove = async (path) => { delete docs[path]; };
+    const gone = await ask(deps, { action: 'task_delete', id: 'a' });
+    expect(gone.status).toBe(200);
+    expect(docs['work_tasks/a']).toBeUndefined();
+    expect(docs['work_tasks/a/comments/c']).toBeUndefined();
+    expect(docs['work_tasks_deleted/a']).toEqual({ at: noon.toISOString() });
+    await ask(deps, { action: 'restore' });
+    expect(docs['work_tasks/a']).toMatchObject({ title: 'x', updatedAt: noon.toISOString() });
+    expect(docs['work_tasks/a/comments/c']).toMatchObject({ text: 'hi' });
+  });
+
+  it('deletes a project with what is only its own, keeps a task that is in another too, and puts all back', async () => {
+    const { docs, deps } = pretend({
+      'work_projects/p': { name: 'Old', memberUids: [] }, 'work_projects/q': { name: 'Stays', memberUids: [] },
+      'work_tasks/a': { no: 1, projectIds: ['p'], projectId: 'p' }, 'work_tasks/b': { no: 2, projectIds: ['p', 'q'], projectId: 'p' },
+    });
+    deps.store.remove = async (path) => { delete docs[path]; };
+    expect((await ask(deps, { action: 'project_delete', name: 'old' })).body).toMatchObject({ deleted: 'Old', tasks: 1 });
+    expect(docs['work_tasks/a']).toBeUndefined();
+    expect(docs['work_tasks/b']).toMatchObject({ projectIds: ['q'], projectId: 'q' });
+    await ask(deps, { action: 'restore' });
+    expect(docs['work_projects/p']).toMatchObject({ name: 'Old' });
+    expect(docs['work_tasks/b'].projectIds).toEqual(['p', 'q']);
+  });
+
+  it('gives a task only to people it knows, and has no way to money', async () => {
+    const { docs, deps } = pretend({ 'work_tasks/a': { no: 1, assigneeUids: ['owner'], projectIds: [] }, 'guest_profiles/g1': { name: 'Mona' } });
+    expect((await ask(deps, { action: 'task_update', id: 'a', people: ['Nobody'] })).status).toBe(400);
+    await ask(deps, { action: 'task_update', id: 'a', people: ['mona'] });
+    expect(docs['work_tasks/a']).toMatchObject({ assigneeUids: ['g1'], assigneeUid: 'g1', assignee: 'Mona' });
+    for (const action of ['finance', 'bank', 'debt', 'money_add']) expect((await ask(deps, { action })).status).toBe(400);
+  });
+
+  it('sets goals, takes off what was eaten, and invites a guest', async () => {
+    const { docs, deps } = pretend({ 'dashboard/health_month_2026_12': { value: { '2026-12-15': { items: [{ name: 'عيش', kcal: 100 }, { name: 'بيض', kcal: 150 }] } } } });
+    await ask(deps, { action: 'goals', budget: 1800, water: 10 });
+    expect(docs['dashboard/health_settings'].value).toMatchObject({ budget: 1800 });
+    expect(docs['dashboard/water_goal'].value).toBe(10);
+    expect((await ask(deps, { action: 'eaten_remove', name: 'عيش', date: '2026-12-15' })).body.removed).toMatchObject({ kcal: 100 });
+    expect(docs['dashboard/health_month_2026_12'].value['2026-12-15'].items).toEqual([{ name: 'بيض', kcal: 150 }]);
+    await ask(deps, { action: 'guest', email: 'Mona@Example.com', name: 'Mona' });
+    expect(docs['members/mona@example.com']).toMatchObject({ email: 'mona@example.com', active: true, name: 'Mona' });
+  });
 });

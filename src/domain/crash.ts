@@ -9,11 +9,16 @@ export interface Crash {
   page: string;
 }
 
+/** A page opened before the last publish asking for a part that is no longer there: loading it again is the whole cure. */
+const OLD_BUILD = /dynamically imported module|Importing a module script failed|Loading chunk/i;
+
+export const isOldBuild = (error: unknown): boolean => OLD_BUILD.test(error instanceof Error ? error.message : String(error));
+
 /** Errors that are nobody's fault and fix themselves: no network, a request given up, a page from before the last publish. */
 const NOISE = [
   /ResizeObserver loop/i, /^Script error\.?$/i, /AbortError|aborted/i, /NotAllowedError|^Cancelled/i,
   /Failed to fetch|NetworkError|Load failed|client is offline|network-request-failed|ERR_INTERNET/i,
-  /dynamically imported module|Importing a module script failed|Loading chunk/i,
+  OLD_BUILD,
 ];
 
 export const isNoise = (message: string): boolean => NOISE.some((pattern) => pattern.test(message));

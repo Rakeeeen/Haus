@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { markRead, type ToldNotice } from '@/lib/noticeStore';
+import { useUndoNotice } from '@/lib/undoStack';
 import { SPRING } from '@/ui/springPose';
 import { Toast } from '@/ui/Toast';
 import { isRtl } from '@/lib/lang';
@@ -27,10 +28,13 @@ const CLOSING_MS = 450;
 
 /**
  * What has just arrived, where no bell is on screen to say it. On Home, whose bell is only scrolled away, the same bell
- * comes to the top in its own column, opens, closes and goes. A page with no bell of its own gets a card in the corner.
+ * comes to the top in its own column, opens, closes and goes. A page with no bell of its own gets a card where every other
+ * passing card comes, at the foot in the middle.
  */
 export const NoticeFloat: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) => {
   const arrival = useArrival();
+  // The ⌘Z card stands in the same place: while it is there, this one stands over it.
+  const undone = useUndoNotice();
   const [out, setOut] = useState<ToldNotice | null>(null);
   const [here, setHere] = useState(false);
   const [column, setColumn] = useState<number | null>(null);
@@ -50,7 +54,7 @@ export const NoticeFloat: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) 
   return (
     <AnimatePresence>
       {out && Mark && column === null && (
-        <Toast key={out.key} corner icon={<Mark size={22} />} text={out.title} note={out.body}
+        <Toast key={out.key} raised={!!undone} icon={<Mark size={22} />} text={out.title} note={out.body}
           onHold={arrival.hold} onRelease={arrival.release} action={{ label: tr('Show'), onClick: () => go(out.to) }} />
       )}
       {out && column !== null && (

@@ -23,6 +23,10 @@ const loaders = {
   sharedPageView: () => import('@/features/work/SharedPageView'),
   projectPage: () => import('@/features/work/ProjectPage'),
   settings: () => import('@/features/settings/SettingsDialog'),
+  // Small parts first needed by something he does (⌘Z, a running timer): fetched early, so a publish since the page opened
+  // can't leave them missing at that moment.
+  undoMark: () => import('@/ui/UndoMark'),
+  candle: () => import('@/ui/CandleFace'),
 };
 
 export const Water = lazy(() => loaders.water().then((m) => ({ default: m.Water })));
@@ -48,7 +52,7 @@ export const SettingsDialog = lazy(() => loaders.settings().then((m) => ({ defau
 /** Quietly fetches the pages this person can open (Finance and Activity are Hamed's), the small ones first and the notes editor last. */
 export function preloadPages(isOwner: boolean): void {
   preloadWhenIdle([
-    loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
+    loaders.undoMark, loaders.candle, loaders.settings, loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
     ...(isOwner ? [loaders.finance, loaders.health, loaders.activity] : []),
     loaders.notes, loaders.notePage, ...(isOwner ? [loaders.pages, loaders.pageView] : []),
   ]);

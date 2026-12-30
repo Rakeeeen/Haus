@@ -25,7 +25,7 @@ export async function handleMessage(message, { tools, info, instructions }) {
     case 'ping':
       return reply(id, {});
     case 'tools/list':
-      return reply(id, { tools: tools.map(({ name, description, inputSchema, writes }) => ({ name, description, inputSchema, annotations: { readOnlyHint: !writes } })) });
+      return reply(id, { tools: tools.map(({ name, description, inputSchema, writes, destructive }) => ({ name, description, inputSchema, annotations: { readOnlyHint: !writes, ...(writes ? { destructiveHint: !!destructive } : {}) } })) });
     case 'tools/call': {
       const tool = tools.find((t) => t.name === params.name);
       if (!tool) return failure(id, -32602, `There is no tool called ${params.name}`);

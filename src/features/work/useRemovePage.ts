@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useWork } from '@/data/useWork';
 import type { Page } from '@/domain/work/types';
-import { dropPageLink } from '@/features/work/components/pageLinkNode';
+import { dropPageLink } from '@/domain/work/pages';
 
 /** Deletes a page and the pages inside it, and takes its block out of the page it sat in, so nothing points at what is gone. */
 export function useRemovePage(): (page: Page) => Promise<void> {

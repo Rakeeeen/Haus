@@ -26,9 +26,6 @@ type PageLinkOptions = { now: () => PageLinkHost | null };
  */
 const PAGE_LINK = /^\[([^\]\n]*)\]\(haus-page:([\w-]+)\)[ \t]*(?:\n|$)/;
 const pageLinkMarkdown = (id: string, title: string): string => `[${title.replace(/[[\]\n]/g, ' ').trim()}](haus-page:${id})`;
-/** A page's text without the block of page `id` (a page deleted from inside it). */
-export const dropPageLink = (markdown: string, id: string): string =>
-  markdown.replace(new RegExp(`^\\[[^\\]\\n]*\\]\\(haus-page:${id}\\)[ \\t]*(?:\\n|$)`, 'gm'), '').replace(/\n{3,}/g, '\n\n').trim();
 /** The ids of the pages a page's text holds as blocks. */
 export const linkedPageIds = (markdown: string): Set<string> => new Set([...markdown.matchAll(/\(haus-page:([\w-]+)\)/g)].map((m) => m[1]));
 

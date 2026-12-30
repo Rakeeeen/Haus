@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crashOf, isNoise, pageOf } from '@/domain/crash';
+import { isOldBuild, crashOf, isNoise, pageOf } from '@/domain/crash';
 
 describe('what is told when something breaks (SPEC 15.10)', () => {
   it('takes out names, addresses and ids', () => {
@@ -24,5 +24,12 @@ describe('what is told when something breaks (SPEC 15.10)', () => {
     expect(crashOf(refused, '#/finance', 'Money write')!.message).toBe('Money write — Error: Missing or insufficient permissions. [permission-denied]');
     expect(pageOf('#/')).toBe('home');
     expect(pageOf('#/s/Ab12')).toBe('s/:id');
+  });
+});
+
+describe('a page from before the last publish', () => {
+  it('is told apart from something that broke', () => {
+    expect(isOldBuild(new TypeError('Failed to fetch dynamically imported module: https://x/assets/a.js'))).toBe(true);
+    expect(isOldBuild(new TypeError('Cannot read properties of undefined'))).toBe(false);
   });
 });

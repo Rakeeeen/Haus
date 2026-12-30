@@ -27,12 +27,12 @@ const FIREBASE = 'rakeeen-home';
 const URL_MCP = `https://${PROJECT}.vercel.app/mcp`;
 const FOOD_KEY_FILE = path.join(ROOT, 'mcp', 'food-key.txt');
 const WORKER_URL = 'https://haus-worker.hamed-rakeeen.workers.dev';
-/** Nine that read, thirteen that write. */
-const TOOLS = 22;
+/** Nine that read, thirty-two that write. */
+const TOOLS = 41;
 
 /** Everything the online server imports, laid out as in the repository (report/data.js reads finance.json by path). */
 const FILES = [
-  ...['about', 'cairo', 'firestore', 'format', 'http', 'libraryTools', 'moneyTools', 'protocol', 'report', 'reportInput', 'schema', 'source', 'tools', 'view', 'workTools', 'write'].map((name) => `mcp/src/${name}.js`),
+  ...['about', 'cairo', 'firestore', 'format', 'http', 'libraryTools', 'moneyTools', 'protocol', 'report', 'reportInput', 'schema', 'source', 'tools', 'view', 'workTools', 'write', 'writeDaily', 'writeKit', 'writeNotes', 'writeWork'].map((name) => `mcp/src/${name}.js`),
   'src/constants/finance.json',
   'src/constants/dayRules.json',
 ];

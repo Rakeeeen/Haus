@@ -89,3 +89,7 @@ export function findPages(pages: readonly Page[], query: string, projectId: stri
 export function projectChoices(projects: ReadonlyArray<{ id: string; name: string }>): Array<{ value: string; label: string }> {
   return [{ value: '', label: tr('No project') }, ...projects.map((p) => ({ value: p.id, label: p.name }))];
 }
+
+/** A page's text without the block of page `id` (a page deleted from inside it). */
+export const dropPageLink = (markdown: string, id: string): string =>
+  markdown.replace(new RegExp(`^\\[[^\\]\\n]*\\]\\(haus-page:${id}\\)[ \\t]*(?:\\n|$)`, 'gm'), '').replace(/\n{3,}/g, '\n\n').trim();

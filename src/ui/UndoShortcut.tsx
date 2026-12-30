@@ -3,7 +3,8 @@ import { AnimatePresence } from 'framer-motion';
 import { NOTICE_MS, redoLast, undoLast, useUndoNotice } from '@/lib/undoStack';
 import { SwingIn, Toast } from '@/ui/Toast';
 
-const UndoMark = lazy(() => import('@/ui/UndoMark').then((m) => ({ default: m.UndoMark })));
+// A drawing: if it can't be fetched the card says what was undone without it, and nothing falls over.
+const UndoMark = lazy(() => import('@/ui/UndoMark').then((m) => ({ default: m.UndoMark })).catch(() => ({ default: (() => null) as React.FC<{ redo: boolean }> })));
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 /** How the shortcut is written on this computer. */

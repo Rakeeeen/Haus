@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
-import { dropPageLink, linkedPageIds, PageLink } from '@/features/work/components/pageLinkNode';
+import { linkedPageIds, PageLink } from '@/features/work/components/pageLinkNode';
+import { dropPageLink } from '@/domain/work/pages';
 
 const editorWith = (markdown: string, titles: Record<string, string> = {}) => new Editor({
   extensions: [StarterKit, Markdown, PageLink.configure({ now: () => ({ titleOf: (id: string) => titles[id] ?? null, iconOf: () => '', open: () => {}, create: () => 'new' }) })],

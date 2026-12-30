@@ -5,8 +5,8 @@ import { SPRING } from '@/ui/springPose';
 /**
  * The small card that rises at the bottom for a moment: an icon (hand-drawn, with its own little motion), a heading, what it is
  * about, and — where there is one — a button. A thin line along its foot runs down with the time it has left. The caller puts it
- * in an AnimatePresence and keys it, so a new one replaces the old. `corner` is for news that comes by itself (a
- * notification): on a wide screen it stands in the corner, on a phone above the place the others take, so neither covers one.
+ * in an AnimatePresence and keys it, so a new one replaces the old. `raised` stands it just above that place, for one that
+ * comes while another is already there.
  */
 export const Toast: React.FC<{
   icon: React.ReactNode;
@@ -14,7 +14,7 @@ export const Toast: React.FC<{
   text: string;
   /** A second, quieter line. */
   note?: string;
-  corner?: boolean;
+  raised?: boolean;
   /** While the pointer or focus is on it, and after. */
   onHold?: () => void;
   onRelease?: () => void;
@@ -27,8 +27,8 @@ export const Toast: React.FC<{
   ms?: number;
   /** A line that fills over `ms` while `on` (keys being held), and empties when let go. */
   fill?: { on: boolean; ms: number };
-}> = ({ icon, caption, text, note, corner = false, onHold, onRelease, dim = false, action, dismiss, ms, fill }) => (
-  <div className={`fixed inset-x-0 z-[10001] flex justify-center px-4 pointer-events-none ${corner ? 'bottom-[calc(max(24px,env(safe-area-inset-bottom))+88px)] sm:bottom-6 sm:justify-end sm:px-6' : 'bottom-[max(24px,env(safe-area-inset-bottom))]'}`}>
+}> = ({ icon, caption, text, note, raised = false, onHold, onRelease, dim = false, action, dismiss, ms, fill }) => (
+  <div className={`fixed inset-x-0 z-[10001] flex justify-center px-4 pointer-events-none ${raised ? 'bottom-[calc(max(24px,env(safe-area-inset-bottom))+88px)]' : 'bottom-[max(24px,env(safe-area-inset-bottom))]'}`}>
     <motion.div
       role="status"
       onPointerEnter={onHold}

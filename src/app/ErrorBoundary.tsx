@@ -1,6 +1,8 @@
 import React from 'react';
 import { CrashScreen } from '@/app/CrashScreen';
 import { reportCrash } from '@/data/reportCrash';
+import { isOldBuild } from '@/domain/crash';
+import { Spinner } from '@/ui/Spinner';
 
 interface State {
   error: unknown;
@@ -43,6 +45,8 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     const { error, reloading } = this.state;
     if (error === null) return this.props.children;
+    // After a publish it is only an old page being brought up to date: nothing broke, so nothing is said to have.
+    if (reloading && isOldBuild(error)) return <div className="min-h-screen bg-paper grid place-items-center"><Spinner tone="ink" /></div>;
     return <CrashScreen reloading={reloading} details={error instanceof Error ? error.message : String(error)} />;
   }
 }

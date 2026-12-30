@@ -101,6 +101,7 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       if (body.error?.status === 'NOT_FOUND') return false;
       throw new Error(body.error?.message || `Firestore ${response.status}`);
     },
+    remove: (path) => call(`/${path}`, { method: 'DELETE' }),
     /** Writes a whole document. */
     set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
   };
