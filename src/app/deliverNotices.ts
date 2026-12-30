@@ -1,5 +1,6 @@
 import { claimRing } from '@/data/ringClaim';
 import type { Notice } from '@/domain/notices';
+import { ringsAsMoney } from '@/domain/rings';
 import { noticeState, tell } from '@/lib/noticeStore';
 import { playNotice } from '@/lib/sound';
 import { bannerState, showSystemBanner } from '@/lib/systemNotify';
@@ -17,7 +18,7 @@ async function ring(fresh: readonly Notice[]) {
   const taken = await Promise.all(fresh.map((n) => claimRing(n.key)));
   const mine = fresh.filter((_, i) => taken[i]);
   if (!mine.length) return;
-  playNotice();
+  playNotice(ringsAsMoney(mine));
   mine.slice(0, 3).forEach((n) => showSystemBanner(n.title, n.body));
 }
 

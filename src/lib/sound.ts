@@ -1,10 +1,12 @@
 import taskDoneUrl from '@/assets/sounds/task-done.wav';
 import noticeUrl from '@/assets/sounds/notice.m4a';
+import moneyUrl from '@/assets/sounds/money.m4a';
 import { noticeState } from '@/lib/noticeStore';
 
 /**
- * Haus's two sounds: the small, warm rising chime a finished task makes (scripts/sound/build_task_done.py) and the soft guitar
- * of a notification (scripts/sound/build_guitar.py, `guitar-1`, as .m4a). Both play at a modest volume, so they confirm and never
+ * Haus's three sounds: the small, warm rising chime a finished task makes (scripts/sound/build_task_done.py), the soft guitar
+ * of a notification (scripts/sound/build_guitar.py, `guitar-1`, as .m4a) and, for money and subscriptions, two soft keys of a
+ * grand piano in a large hall (scripts/sound/build_piano.py). All play at a modest volume, so they confirm and never
  * startle. Each is fetched and decoded once, at the first press on the page, and played from memory after that, so it is
  * heard with the press that made it (an <audio> copy per play went back for the file, and was late). A browser allows sound
  * only after a click or a key; failing to play (no audio, a page not yet touched) is silent.
@@ -13,7 +15,7 @@ import { noticeState } from '@/lib/noticeStore';
  * and when WebKit froze the hidden Mac app's page under it, it came back dead: no sound again until Haus was restarted.
  */
 const VOLUME = 0.5;
-/** How long the audio stays awake after a sound, well past the longer of the two. */
+/** How long the audio stays awake after a sound, well past the longest of them. */
 const AWAKE_MS = 10_000;
 let audio: AudioContext | null = null;
 const decoded = new Map<string, Promise<AudioBuffer>>();
@@ -71,17 +73,18 @@ function makeAhead(): void {
 if (window.requestIdleCallback) window.requestIdleCallback(makeAhead, { timeout: 5000 });
 else window.setTimeout(makeAhead, 2000);
 
-/** The first press or key opens the audio and readies both sounds, before either is needed; once is enough. */
+/** The first press or key opens the audio and readies the sounds, before either is needed; once is enough. */
 const WARMING = ['pointerdown', 'click', 'keydown'] as const;
 function warm(): void {
   for (const type of WARMING) window.removeEventListener(type, warm, { capture: true });
   try {
     const context = open();
-    for (const url of [taskDoneUrl, noticeUrl]) void load(context, url).catch(() => { /* tried again when played */ });
+    for (const url of [taskDoneUrl, noticeUrl, moneyUrl]) void load(context, url).catch(() => { /* tried again when played */ });
   } catch { /* no audio */ }
 }
 // `click` as well as `pointerdown`: a phone lets sound start from the finger lifting, not from it landing.
 for (const type of WARMING) window.addEventListener(type, warm, { capture: true, passive: true });
 
 export const playTaskDone = (): void => play(taskDoneUrl);
-export const playNotice = (): void => { if (!noticeState().muted) play(noticeUrl); };
+/** `money`: the piano instead of the guitar. */
+export const playNotice = (money = false): void => { if (!noticeState().muted) play(money ? moneyUrl : noticeUrl); };

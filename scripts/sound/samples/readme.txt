@@ -17,3 +17,15 @@ http://freepats.zenvoid.org/Guitar/acoustic-guitar.html
 
 Published under the terms of Creative Commons CC0 public domain dedication:
 https://creativecommons.org/publicdomain/zero/1.0/
+
+
+The money notification (build_piano.py)
+---------------------------------------
+
+piano-F-sharp-3.flac, piano-F-sharp-4.flac: Salamander Grand Piano V3 (a Yamaha C5) by Alexander Holm, the softest-touch
+layer v3 of F#3 and F#4, cut to 5.5 s. CC BY 3.0: https://github.com/sfzinstruments/SalamanderGrandPiano
+
+hall-covered-slip.flac: an impulse response of No. 3 Covered Slip, Chatham Historic Dockyard, from the Sonic Palimpsest
+project (University of Kent), its first 3.6 s. CC BY 4.0: https://research.kent.ac.uk/sonic-palimpsest/impulse-responses/
+
+Both ask to be credited: public/credits.txt carries the credit with the app.

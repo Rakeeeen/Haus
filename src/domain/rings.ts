@@ -1,3 +1,9 @@
+import type { NoticeKind } from '@/domain/notices';
+
+/** Money and subscriptions sound as the piano; everything else as the guitar (SPEC 11.2). */
+export const ringsAsMoney = (notices: readonly { kind: NoticeKind }[]): boolean =>
+  notices.some((n) => n.kind === 'money' || n.kind === 'subscriptions');
+
 /**
  * Which device sounds for a thing that happened: the first to ask for it, so the same notice never rings on the Mac and
  * then on the phone (SPEC 11.7). Every device still lists it in its bell.

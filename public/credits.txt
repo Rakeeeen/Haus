@@ -1,0 +1,11 @@
+Recordings used in Haus's sounds
+
+Money and subscriptions notification
+- Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  https://github.com/sfzinstruments/SalamanderGrandPiano — two keys, trimmed, one shifted a semitone, mixed with the echo below.
+- Sonic Palimpsest impulse responses (University of Kent): Chatham Historic Dockyard, No. 3 Covered Slip, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/)
+  https://research.kent.ac.uk/sonic-palimpsest/impulse-responses/ — trimmed and laid on the piano.
+
+Notification
+- Spanish classical guitar from FreePats (http://freepats.zenvoid.org), CC0.

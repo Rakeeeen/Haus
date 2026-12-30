@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { takeRing } from '@/domain/rings';
+import { ringsAsMoney, takeRing } from '@/domain/rings';
 
 const MIN = 60_000;
 const now = 1_000 * MIN;
@@ -24,5 +24,14 @@ describe('one device rings (SPEC 11.7)', () => {
   it('forgets what is two days old', () => {
     const old = takeRing({}, 'focus:a', 'mac', now)!;
     expect(Object.keys(takeRing(old, 'focus:b', 'mac', now + 3 * 24 * 60 * MIN)!)).toEqual(['focus:b']);
+  });
+});
+
+describe('ringsAsMoney', () => {
+  it('takes the piano when anything in the batch is money or a subscription', () => {
+    expect(ringsAsMoney([{ kind: 'money' }])).toBe(true);
+    expect(ringsAsMoney([{ kind: 'water' }, { kind: 'subscriptions' }])).toBe(true);
+    expect(ringsAsMoney([{ kind: 'focus' }, { kind: 'tasks' }, { kind: 'water' }])).toBe(false);
+    expect(ringsAsMoney([])).toBe(false);
   });
 });
