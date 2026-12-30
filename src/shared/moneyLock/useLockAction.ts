@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { AppTooOld } from '@/data/deviceKey';
+import { AppTooOld, Cancelled } from '@/data/deviceKey';
 import { openMoney } from '@/data/moneyLock';
+import { reportCrash } from '@/data/reportCrash';
 import { lockState, type MoneyLock } from '@/domain/moneyLock';
 import { tr } from '@/lib/i18n';
 
@@ -16,6 +17,9 @@ export function useLockAction() {
       await step();
     } catch (failure) {
       console.warn('Money lock:', failure);
+      // Told in its own words, a refusal too: «it didn’t work» with no reason can't be mended.
+      const why = failure instanceof Error ? failure.message : String(failure);
+      reportCrash(new Error(failure instanceof Cancelled ? `the device refused: ${why}` : why), 'Money lock');
       setError(failure instanceof AppTooOld ? tr('Update the Haus app to open your money here.') : tr('That didn’t work. Try again.'));
     } finally {
       setBusy(false);

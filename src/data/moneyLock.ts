@@ -20,7 +20,8 @@ async function ask<T>(action: string, body: object = {}): Promise<T> {
   const token = await auth.currentUser?.getIdToken();
   if (!WORKER_URL || !token) throw new Error('No Worker');
   const response = await fetch(`${WORKER_URL.replace(/\/+$/, '')}/lock/${action}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!response.ok) throw new Error(`Lock ${response.status}`);
+  // With the server's own word for why, so a report of it says which check refused.
+  if (!response.ok) throw new Error(`Lock ${action} ${response.status}: ${(await response.json().catch(() => ({})) as { error?: string }).error ?? ''}`);
   return await response.json() as T;
 }
 
@@ -91,7 +92,10 @@ export function useThisDevice(lock: MoneyLock): ThisDevice {
 type Use = 'open' | 'change';
 const waiting: Partial<Record<Use, { challenge: Promise<string>; at: number }>> = {};
 
-/** Fetched ahead, so the fingerprint is asked straight from the press (Safari wants that). */
+/**
+ * Fetched ahead, so the fingerprint is asked straight from the press: Safari may refuse to show Face ID once the press has
+ * had to wait for the server. So there is always one ready for the next press.
+ */
 export function prepareChallenge(use: Use = 'open'): Promise<string> {
   let ready = waiting[use];
   if (!ready || Date.now() - ready.at > CHALLENGE_KEPT_MS) {
@@ -102,7 +106,22 @@ export function prepareChallenge(use: Use = 'open'): Promise<string> {
   return ready.challenge;
 }
 
-const takeChallenge = async (use: Use = 'open') => { const challenge = await prepareChallenge(use); delete waiting[use]; return challenge; };
+/** Gets the next one ready; a failure is met again, and said, at the press. */
+const readyNext = (use: Use) => { void prepareChallenge(use).catch(() => { /* asked again at the press */ }); };
+
+const takeChallenge = async (use: Use = 'open') => {
+  const challenge = await prepareChallenge(use);
+  delete waiting[use];
+  readyNext(use);
+  return challenge;
+};
+
+// Back to the screen after a while: what was ready may have run out.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') (Object.keys(waiting) as Use[]).forEach(readyNext);
+  });
+}
 
 /** Hands the Worker a signature; the money then reads again. */
 export async function sendOpening(signed: Signed): Promise<void> {

@@ -29,6 +29,7 @@ const mac = (command: string, args?: Record<string, unknown>) => desktopCall<Mac
 const name = () => deviceName(navigator.userAgent, isDesktopApp());
 const challengeBytes = (challenge: string) => new TextEncoder().encode(challenge);
 
+/** The finger said no, or the device would not ask; its message is the device's own word for it. */
 export class Cancelled extends Error {}
 /** An app too old to hold a key: it has to update before it can open locked money. */
 export class AppTooOld extends Error {}
@@ -65,7 +66,7 @@ export async function newKey(user: { uid: string; email: string | null }, challe
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
       timeout: 60_000,
     },
-  }).catch((error) => { throw (error as { name?: string }).name === 'NotAllowedError' ? new Cancelled() : error; }) as PublicKeyCredential;
+  }).catch((error) => { throw (error as { name?: string }).name === 'NotAllowedError' ? new Cancelled((error as Error).message) : error; }) as PublicKeyCredential;
   const response = credential.response as AuthenticatorAttestationResponse;
   const publicKey = response.getPublicKey();
   if (!publicKey) throw new Error('No public key');
@@ -90,7 +91,7 @@ export async function signWith(ids: readonly string[], challenge: string, reason
       userVerification: 'required',
       timeout: 60_000,
     },
-  }).catch((error) => { throw (error as { name?: string }).name === 'NotAllowedError' ? new Cancelled() : error; }) as PublicKeyCredential;
+  }).catch((error) => { throw (error as { name?: string }).name === 'NotAllowedError' ? new Cancelled((error as Error).message) : error; }) as PublicKeyCredential;
   const response = credential.response as AuthenticatorAssertionResponse;
   return {
     id: toBase64Url(credential.rawId), challenge,
