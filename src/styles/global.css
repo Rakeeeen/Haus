@@ -96,15 +96,8 @@
     --pomo-focus: var(--ink);
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
-    /* Focus's candle: wax is its own colour in both themes, a little dimmer at night. */
-    --wax-light: #FBF4E1;
-    --wax: #EBDCB6;
-    --wax-shade: #C4AB7C;
-    --wax-pool: #D9C18F;
-    --wax-drip: #F2E5C4;
-    --candle-dish: #6E6A63;
-    --candle-dish-deep: #3B3935;
-    --candle-dish-lip: #9A958C;
+    /* The one warm thing on Focus's drawn candle (ui/CandleFace), a little dimmer at night. */
+    --flame: #E0A24A;
     /* ui/springPose.ts's SPRING, sampled so CSS can run the same physics. */
     --spring: linear(0, 0.079, 0.252, 0.45, 0.633, 0.782, 0.892, 0.966, 1.009, 1.031, 1.038, 1.037, 1.03, 1.023, 1.016, 1.01, 1.005, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1);
     --spring-duration: 0.8s;
@@ -143,14 +136,7 @@
     --pomo-focus: var(--ink);
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
-    --wax-light: #EFE5CB;
-    --wax: #D5C49B;
-    --wax-shade: #92805B;
-    --wax-pool: #BFA876;
-    --wax-drip: #DFD0AA;
-    --candle-dish: #44423E;
-    --candle-dish-deep: #262523;
-    --candle-dish-lip: #6B675F;
+    --flame: #C98A35;
     --grain-page: url('./textures/grain-page-dark.png');
     --grain-title: url('./textures/grain-title-on-dark.png');
     --silver-high: #F6F6F6;
@@ -840,38 +826,14 @@ html[data-light] :is(.sketch-float, .hourglass-tremble, .bowl-slosh) { animation
 html[data-light] :is(.page-frame, .tab-bar) { transition: color 0.3s ease, background-color 0.3s ease; }
 
 
-/* Focus's candle (ui/CandleFace). Whatever moves (flame, glow, smoke, climbing wax) is a box of its own, so no frame of it
-   redraws the wax. */
-.candle-flame { transform-origin: 50% 100%; animation: candle-flicker 2.3s ease-in-out infinite; }
-.candle-core { transform-origin: 50% 100%; transform-box: fill-box; animation: candle-core 1.3s ease-in-out infinite; }
-.candle-glow {
-  background: radial-gradient(closest-side, rgb(255 170 60 / 0.34), rgb(255 150 40 / 0.12) 55%, transparent);
-  animation: candle-glow 3.1s ease-in-out infinite;
-}
-.candle-smoke { animation: candle-smoke 3.6s ease-out infinite; opacity: 0; }
+/* Focus's candle (ui/CandleFace): the wax climbing back into it, each bead a box of its own. */
 .candle-rise { animation: candle-rise 2.4s cubic-bezier(0.4, 0, 0.7, 1) infinite; opacity: 0; }
-@keyframes candle-flicker {
-  0%, 100% { transform: scale(1, 1) skewX(0deg); }
-  18% { transform: scale(0.95, 1.07) skewX(-2.5deg); }
-  37% { transform: scale(1.03, 0.95) skewX(1deg); }
-  61% { transform: scale(0.97, 1.04) skewX(2.5deg); }
-  83% { transform: scale(1.02, 0.98) skewX(-1deg); }
-}
-@keyframes candle-core { 0%, 100% { transform: scale(1); } 45% { transform: scale(0.92, 1.1); } 70% { transform: scale(1.05, 0.93); } }
-@keyframes candle-glow { 0%, 100% { opacity: 1; } 30% { opacity: 0.82; } 65% { opacity: 0.94; } }
-@keyframes candle-smoke {
-  0% { transform: translateY(12%); opacity: 0; }
-  25% { opacity: 0.6; }
-  100% { transform: translateY(-30%); opacity: 0; }
-}
 @keyframes candle-rise {
   0% { transform: translateY(0); opacity: 0; }
   15%, 80% { opacity: 1; }
   100% { transform: translateY(-100%); opacity: 0; }
 }
-html[data-light] :is(.candle-flame, .candle-core, .candle-glow, .candle-smoke, .candle-rise) { animation: none !important; }
-html[data-light] .candle-smoke, html[data-light] .candle-rise { display: none; }
+html[data-light] .candle-rise { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .candle-smoke, .candle-rise { display: none; }
-  .candle-flame, .candle-core, .candle-glow { animation: none !important; }
+  .candle-rise { display: none; }
 }

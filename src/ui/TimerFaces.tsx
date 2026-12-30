@@ -80,11 +80,11 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
           </div>
           {digits}
         </div>,
-        <div key="candle" className={look.face}>
+        <div key="candle" className={`${look.face} text-ink`}>
           <div className={`shrink-0 ${look.near}`}>
             {/* Its place is held while its code comes, so nothing beside it moves. */}
-            <Suspense fallback={<div style={{ height: `calc(${look.glass[at]} * 1.3)`, width: `calc(${look.glass[at]} * 0.87)` }} />}>
-              <CandleFace {...candle} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} size={`calc(${look.glass[at]} * 1.3)`} />
+            <Suspense fallback={<div style={{ height: `calc(${look.glass[at]} * 1.15)`, width: `calc(${look.glass[at]} * 1.07)` }} />}>
+              <CandleFace {...candle} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} color={color} size={`calc(${look.glass[at]} * 1.15)`} />
             </Suspense>
           </div>
           {digits}

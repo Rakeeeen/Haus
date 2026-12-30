@@ -39,6 +39,8 @@ def icon(draw, width, **parts):
     return {'still': drawn(draw, width), 'parts': {name: drawn(part, width) for name, part in parts.items()}}
 
 
+CANDLE_PARTS = ('wax', 'top', 'drip_a', 'drip_b', 'flame', 'rays', 'smoke', 'drop')
+
 ICONS = {
     'focus': icon(sections.focus, 54, hand=sections.focus_hand),
     'finance': icon(sections.finance, 54, note=sections.finance_note),
@@ -52,6 +54,7 @@ ICONS = {
     'lock': icon(sections.lock, 46),
     'fingerprint': icon(sections.fingerprint, 40),
     'hourglass': icon(sections.hourglass, 24),
+    'candle': icon(sections.candle, 24, **{name: getattr(sections, f'candle_{name}') for name in CANDLE_PARTS}),
     'undo': icon(sections.undo, 66),
     'redo': icon(sections.redo, 66),
     'oops': icon(sections.oops, 40),
