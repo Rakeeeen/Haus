@@ -25,7 +25,7 @@ export async function recordCrash({ store, slack, ownerEmail, appUrl }, input, n
   };
   await store.set(path, report);
   if (tell && slack && ownerEmail) {
-    await slack.dm(ownerEmail, () => `⚠️ حاجة وقعت في هاوس (${report.device || 'السيرفر'}${report.page ? `، صفحة ${report.page}` : ''}):\n${message}\nالتفاصيل: ${appUrl}#/ ← الإعدادات ← هذا التطبيق`, { now })
+    await slack.dm(ownerEmail, () => `⚠️ حاجة وقعت في هاوس (${report.device || 'السيرفر'}${report.page ? `، صفحة ${report.page}` : ''}):\n${message}\nالتفاصيل: ${appUrl}#/ ← الإعدادات ← التطبيق`, { now })
       .catch((error) => console.warn('Crash not told:', error.message));
   }
   return { status: 200, body: { count: report.count } };

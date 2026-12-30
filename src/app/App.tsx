@@ -28,7 +28,6 @@ import { DesktopSettings } from '@/app/DesktopSettings';
 import { QuitHold } from '@/app/QuitHold';
 import { hasOverlayTitleBar, isDesktopApp, extraWindowTab } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
-import { NewKeyAsk } from '@/shared/moneyLock/NewKeyAsk';
 import { TabBar } from '@/app/TabBar';
 import { useNav } from '@/app/useNav';
 import { Notifier } from '@/app/Notifier';
@@ -41,7 +40,7 @@ import { useHistorySwipe } from '@/ui/useHistorySwipe';
 import { EdgeBack } from '@/ui/EdgeBack';
 import { HistorySwipeArrow } from '@/ui/HistorySwipeArrow';
 import { SharedArea } from '@/app/SharedArea';
-import { preloadPages, SettingsDialog, Snow } from '@/app/pages';
+import { NewKeyAsk, preloadPages, SettingsDialog, Snow } from '@/app/pages';
 import { useSettingsSection } from '@/lib/settingsDialog';
 import { SignedInRoutes } from '@/app/SignedInRoutes';
 import '@/styles/global.css';
@@ -139,7 +138,7 @@ const AppRoutes: React.FC = () => {
 
       <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />
       {role === 'owner' && <DeviceCodeBanner user={user} />}
-      {role === 'owner' && <NewKeyAsk />}
+      {role === 'owner' && <Suspense fallback={null}><NewKeyAsk /></Suspense>}
       {role === 'owner' && <GuestCodeBanner />}
       {role === 'guest' && <GuestEntered uid={user.uid} name={firstName} />}
       {role === 'guest' && <GuestReporter uid={user.uid} name={firstName} />}

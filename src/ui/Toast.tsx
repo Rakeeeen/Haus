@@ -33,7 +33,8 @@ export const Toast: React.FC<{
       <span className="shrink-0 grid place-items-center w-12 h-12 rounded-md bg-ink/5">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink-mute">{caption}</span>
-        <span dir="auto" className={`block font-sans-main text-[16px] font-semibold leading-snug truncate ${dim ? 'text-ink-mute' : ''}`}>{text}</span>
+        {/* A question (there is a no to it) is read whole; a passing word keeps to its line. */}
+        <span dir="auto" className={`block font-sans-main text-[16px] font-semibold leading-snug ${dismiss ? '' : 'truncate'} ${dim ? 'text-ink-mute' : ''}`}>{text}</span>
       </span>
       {dismiss && (
         <button type="button" onClick={dismiss.onClick} className="shrink-0 rounded-md px-2 py-2 font-mono-main text-[12px] font-bold uppercase tracking-[0.18em] text-ink-mute hover:text-ink transition-colors cursor-pointer">

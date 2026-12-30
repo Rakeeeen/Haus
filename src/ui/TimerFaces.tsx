@@ -1,10 +1,12 @@
-import React from 'react';
-import { CandleFace } from '@/ui/CandleFace';
+import React, { lazy, Suspense } from 'react';
 import { FocusCarousel } from '@/ui/FocusCarousel';
 import { HourglassFace } from '@/ui/HourglassFace';
 import { PixelClock } from '@/ui/PixelClock';
 import { PixelDigits } from '@/ui/PixelDigits';
 import { useMediaQuery } from '@/ui/useElementHeight';
+
+// Fetched when a timer is first on screen, not with the page's first load.
+const CandleFace = lazy(() => import('@/ui/CandleFace').then((m) => ({ default: m.CandleFace })));
 
 /** What a running timer shows, worked out by whoever owns it. */
 export interface TimerReading {
@@ -80,7 +82,10 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
         </div>,
         <div key="candle" className={look.face}>
           <div className={`shrink-0 ${look.near}`}>
-            <CandleFace {...candle} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} size={`calc(${look.glass[at]} * 1.3)`} />
+            {/* Its place is held while its code comes, so nothing beside it moves. */}
+            <Suspense fallback={<div style={{ height: `calc(${look.glass[at]} * 1.3)`, width: `calc(${look.glass[at]} * 0.87)` }} />}>
+              <CandleFace {...candle} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} size={`calc(${look.glass[at]} * 1.3)`} />
+            </Suspense>
           </div>
           {digits}
         </div>,
