@@ -9,6 +9,10 @@
  */
 import React from 'react';
 import * as drawn from '@/ui/plainIcons.data';
+import { inkHint } from '@/ui/inkHint';
+
+/** The plain icons' ink, in canvas units (scripts/illustrations/build.py). */
+const INK = 84;
 
 export const ICON_STROKE_WIDTH = 2;
 export const ICON_STROKE_LINECAP = 'round' as const;
@@ -21,7 +25,7 @@ interface IconProps {
 
 function createIcon(paths: readonly string[], displayName: string) {
   const Icon: React.FC<IconProps> = ({ size = 24, className }) => (
-    <svg width={size} height={size} viewBox="0 0 1000 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <svg width={size} height={size} viewBox="0 0 1000 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={`sketch-ink ${className ?? ''}`} style={{ '--ink-hint': `${inkHint(size, INK)}px` } as React.CSSProperties}>
       {paths.map((d, i) => <path key={i} d={d} />) /* audit-disable-line index-key -- a drawing's strokes never move */}
     </svg>
   );

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { boilSpeed, joinBoil } from '@/ui/boilClock';
+import { inkHint } from '@/ui/inkHint';
 import type { Layers } from '@/ui/sketchIcons.data';
 
 /**
@@ -14,7 +15,7 @@ const Sketch: React.FC<{ layers: Layers }> = ({ layers }) => (
       <React.Fragment key={i}>
         <g fill="var(--icon-paper)">{paper.map((d, j) => <path key={j} d={d} />)}</g>
         {lit && <g fill="var(--icon-lit)">{lit.map((d, j) => <path key={j} d={d} />)}</g>}
-        <g fill="currentColor">{ink.map((d, j) => <path key={j} d={d} />)}</g>
+        <g fill="currentColor" className="sketch-ink">{ink.map((d, j) => <path key={j} d={d} />)}</g>
       </React.Fragment>
     ))}
   </>
@@ -42,9 +43,13 @@ export const Boil: React.FC<{ frames: readonly Layers[]; cycle?: number; paused?
   );
 };
 
+/** The drawings' usual ink, in canvas units (ui/inkHint). */
+const INK = 50;
+
 /** `viewBox` crops the 1000-unit canvas to what is drawn, for an icon that is tall and thin. */
 export const SketchSvg: React.FC<{ size: number | string; viewBox?: string; className?: string; children: React.ReactNode }> = ({ size, viewBox = '0 0 1000 1000', className, children }) => (
-  <svg width={viewBox === '0 0 1000 1000' ? size : '100%'} height={size} viewBox={viewBox} className={className} aria-hidden="true" overflow="visible">
+  <svg width={viewBox === '0 0 1000 1000' ? size : '100%'} height={size} viewBox={viewBox} className={className} aria-hidden="true" overflow="visible"
+    style={{ '--ink-hint': `${inkHint(size, INK)}px` } as React.CSSProperties}>
     {children}
   </svg>
 );

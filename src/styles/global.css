@@ -571,6 +571,11 @@ html[data-own-pointer] .custom-cursor-wrapper { opacity: 1; }
    the attributes are absent and the first redraw simply stays, so an icon is never empty. */
 /* Edges drawn exactly, not snapped or softened — the icons are thin lines at small sizes. */
 .sketch-boil path { shape-rendering: geometricPrecision; }
+/* A screen without Retina can't draw a line much thinner than two of its pixels: it smears into a broken grey. There a
+   small drawing's ink is thickened by what its size needs (ui/Sketch `inkHint`); a Retina screen draws it as drawn. */
+@media (max-resolution: 1.5dppx) {
+  .sketch-ink { stroke: currentColor; stroke-width: var(--ink-hint, 0); stroke-linejoin: round; }
+}
 .sketch-boil { visibility: hidden; }
 .sketch-boil[data-f="0"] { visibility: visible; }
 html[data-boil-a] .sketch-boil[data-t="a"],
