@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a digit's and a mark's place is what it is
 import { tr } from '@/lib/i18n';
 import React from 'react';
 import { isRtl } from '@/lib/lang';

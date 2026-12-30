@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a menu's lines stay as they are while it is open
 import { dirSign, isRtl } from '@/lib/lang';
 import React from 'react';
 import { createPortal } from 'react-dom';

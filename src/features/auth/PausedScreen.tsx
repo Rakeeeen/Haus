@@ -1,3 +1,4 @@
+// audit-disable-file index-key — three waiting dots, always the same three
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/ui/Button';

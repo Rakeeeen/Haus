@@ -47,9 +47,9 @@ export function useTaskEditor(author: string, authorPhoto: string | null = null)
     for (const project of projects) for (const [key, who] of Object.entries(project.memberProfiles)) if (!byKey.has(key)) byKey.set(key, { key, name: who.name, photoUrl: who.photoUrl });
     return (task: Task) => task.assigneeUids.flatMap((key) => {
       const known = byKey.get(key);
-      if (known) return [{ name: known.name, photoUrl: known.photoUrl ?? null }];
+      if (known) return [{ key, name: known.name, photoUrl: known.photoUrl ?? null }];
       // A guest knows themself (and a task's first person by name), not the owner or the other guests.
-      if (role !== 'owner' && key === guestUid) return [{ name: author, photoUrl: authorPhoto }];
+      if (role !== 'owner' && key === guestUid) return [{ key, name: author, photoUrl: authorPhoto }];
       return [];
     });
   }, [assignees, projects, role, guestUid, author, authorPhoto]);

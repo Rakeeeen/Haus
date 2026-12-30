@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a bar is its place along the time axis
 import React, { useRef } from 'react';
 import { isRtl } from '@/lib/lang';
 import { useElementWidth } from '@/ui/useElementHeight';

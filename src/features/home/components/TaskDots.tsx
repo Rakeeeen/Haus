@@ -1,3 +1,4 @@
+// audit-disable-file index-key — dots are counted, not told apart
 import { tr } from '@/lib/i18n';
 import React from 'react';
 import type { TaskProgress } from '@/domain/work/progress';

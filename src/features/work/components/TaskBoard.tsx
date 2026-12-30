@@ -1,3 +1,4 @@
+import type { Person } from '@/domain/work/people';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors,
@@ -17,7 +18,6 @@ import type { DayBlocks } from '@/shared/work/useDayBlocks';
 import type { BlockPlace } from '@/domain/work/blocks';
 import { tr, shownName } from '@/lib/i18n';
 
-interface Person { name: string; photoUrl: string | null }
 /** Everyone a task is for. */
 export type PersonOf = (task: Task) => Person[];
 

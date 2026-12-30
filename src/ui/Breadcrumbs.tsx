@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a crumb is its depth in the path
 import React from 'react';
 import { IconArrowLeft as ArrowLeft, IconChevronRight as ChevronRight } from '@/ui/icons';
 import { tr } from '@/lib/i18n';

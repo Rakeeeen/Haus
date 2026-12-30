@@ -60,7 +60,7 @@ export const TaskTable: React.FC<{
           </span>
           <span className="hidden md:flex items-center gap-2">
             <StatusPicker status={task.status} editable={!!onSetStatus && canEdit(task)} onPick={(next) => onSetStatus?.(task, next)} />
-            {(personOf?.(task) ?? []).slice(0, 2).map((p, i) => <Avatar key={i} name={p.name} photoUrl={p.photoUrl} size={20} />)}
+            {(personOf?.(task) ?? []).slice(0, 2).map((p) => <Avatar key={p.key} name={p.name} photoUrl={p.photoUrl} size={20} />)}
           </span>
           <span className={`hidden md:block font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date) || '—'}</span>
           <span className="hidden md:block"><PriorityChip priority={task.priority} /></span>

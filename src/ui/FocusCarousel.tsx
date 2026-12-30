@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a page is its place in the carousel
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, PanInfo, useMotionValue, useMotionValueEvent } from 'framer-motion';
 

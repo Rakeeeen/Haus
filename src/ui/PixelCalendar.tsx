@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a digit's place is what it is
 import React from 'react';
 import { DM } from '@/ui/TimerComponents';
 import { squaresPath } from '@/ui/pixelStyle';

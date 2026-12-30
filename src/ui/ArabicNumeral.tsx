@@ -1,3 +1,4 @@
+// audit-disable-file index-key — a digit's place is what it is
 import React, { useEffect, useId, useState } from 'react';
 import { NUMERAL_FONT, NUMERAL_RISE, numeralStarts, numeralWidth, starPoints } from '@/ui/arabicNumerals';
 

@@ -134,9 +134,9 @@ export const GoldTab: React.FC<{
           <p className={`${captionLabel} mb-4`}>{tr('Spot / gram')}</p>
           {prices ? (
             <div className="space-y-3">
-              {([[caratLabel(24), prices.price24], [caratLabel(21), prices.price21]] as const).map(([k, value]) => (
-                <div key={k} className="flex justify-between items-baseline">
-                  <span className="font-mono-main text-xs font-bold text-ink-mute">{k}</span>
+              {([[caratLabel(24), prices.price24], [caratLabel(21), prices.price21]] as const).map(([carat, value]) => (
+                <div key={carat} className="flex justify-between items-baseline">
+                  <span className="font-mono-main text-xs font-bold text-ink-mute">{carat}</span>
                   <AnimatedValue value={value} className="font-mono-main text-xl font-black" />
                 </div>
               ))}
