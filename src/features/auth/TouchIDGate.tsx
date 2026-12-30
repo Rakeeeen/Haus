@@ -8,7 +8,7 @@ import { Button } from '@/ui/Button';
 import { Boil, SketchSvg } from '@/ui/Sketch';
 import { Spinner } from '@/ui/Spinner';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
-import { ThemeButton } from '@/ui/ThemeButton';
+import { CornerChoices } from '@/features/auth/components/CornerChoices';
 import { tr } from '@/lib/i18n';
 
 const TITLE: Record<GateStage, string> = {
@@ -26,7 +26,7 @@ export const TouchIDGate: React.FC<{ user: AuthUser; onCleared: () => void }> = 
     <AuthScreen
       title={TITLE[stage]}
       gap="mb-10"
-      corner={<ThemeButton tone="ghost" />}
+      corner={<CornerChoices />}
       // The hand-drawn fingerprint; its line boils while Touch ID is being asked for.
       mark={<SketchSvg size={52}><Boil frames={FINGERPRINT_ICON.frames} paused={!(asking || busy)} /></SketchSvg>}
     >
