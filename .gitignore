@@ -54,7 +54,6 @@ mcp/access-key.txt
 mcp/food-key.txt
 mcp/.deploy/
 mcp/.rules-previous
-mcp/.bot-backup/
 mcp/node_modules/
 
 # The repository is public: notes, docs and machine setup stay on this machine. Only what runs Haus is uploaded.
