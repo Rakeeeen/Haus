@@ -28,9 +28,10 @@ export const TabStrip: React.FC<{
 }> = ({ tabs, active, canBack, canForward, onSelect, onMove, onTear, onClose, onNew, onStep, onMenu, trailing, titleBar = false }) => {
   const startDrag = useTabDrag(onMove, onTear);
   return (
-  // The same room at the sides as the page under it, so both stand in one column; as a title bar it never takes less than
-  // the window's buttons need.
-  <div data-tauri-drag-region className={`pt-3 pb-2 ${titleBar ? 'px-20' : 'px-6 md:px-12 lg:px-20'}`}>
+  // The same room at the sides as the page under it, so both stand in one column. As a title bar it never takes less than
+  // the window's buttons need: they are at the left whatever the language (they end 66 px in), and in Arabic the picture
+  // stands at that end, so the left keeps more (`pl`, not `ps`) for a page read across the whole width.
+  <div data-tauri-drag-region className={`pt-3 pb-2 ${titleBar ? 'pl-28 pr-20' : 'px-6 md:px-12 lg:px-20'}`}>
     <div data-tauri-drag-region className="max-w-page mx-auto flex items-center gap-1 h-8">
       <button type="button" className={`${ICON_BUTTON} -ms-2`} disabled={!canBack} onClick={() => onStep(-1)} aria-label={tr('Back')} data-tip={tr('Back')}>
         <IconArrowLeft size={14} className="rtl:-scale-x-100" />
