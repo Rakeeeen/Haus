@@ -73,7 +73,7 @@ export const TasksCardBody: React.FC<{
   <div className="flex-1 flex flex-col justify-between">
     <BigCardHeader title={tr('TASKS')} drawing={TASKS_ICON} icon={(size) => <TasksVector size={size} />} />
 
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mb-auto">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mt-auto">
       <div className="flex flex-col gap-3 min-w-0 flex-1">
         {today.length > 0 ? (
           <>

@@ -35,7 +35,7 @@ const HOME_DIGITS_HEIGHT = 'clamp(56px, 5.4vw, 72px)';
 
 /** Under the title: Egypt's clock and the others, side by side on a screen, one over the other on a phone. */
 const MAIN_ROW = 'flex flex-wrap items-end justify-between gap-x-8 gap-y-8 mt-6 '
-  + 'max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-start max-sm:flex-1 max-sm:gap-y-4 max-sm:mt-4';
+  + 'max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch max-sm:justify-end max-sm:flex-1 max-sm:gap-y-4 max-sm:mt-4';
 
 const LabeledClock: React.FC<{ id: ClockId }> = ({ id }) => {
   const { label, timeZone } = WORLD_CLOCKS[id];

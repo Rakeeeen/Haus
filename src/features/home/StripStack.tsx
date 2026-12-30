@@ -11,6 +11,7 @@ import { useRestingScroll } from '@/features/home/useRestingScroll';
 import { bodyScale, settledHeight, stripSizes } from '@/features/home/stripSizes';
 import { stripWait } from '@/features/home/stripMotion';
 import { useDoubleTap } from '@/features/home/useDoubleTap';
+import { useOnceOrTwice } from '@/features/home/useOnceOrTwice';
 import { useArrowKeys } from '@/ui/useArrowKeys';
 import { useEnterKey } from '@/ui/useEnterKey';
 import { useWindowHeight } from '@/ui/useElementHeight';
@@ -59,6 +60,12 @@ export const StripStack: React.FC<{
     onPick(card.id);
   };
   const isSecondTap = useDoubleTap();
+  const onceOrTwice = useOnceOrTwice();
+  // On a phone the open Water and Focus cards have no buttons: one press goes to their page, two do their thing.
+  const pressOpen = (card: SectionCard, e: React.MouseEvent) => {
+    if (wide || (card.id !== 'water' && card.id !== 'pomodoro')) onShow(card);
+    else onceOrTwice(card.id, () => onShow(card), () => onDouble(card, e));
+  };
   // The side answers as a strip does: a press goes at once, a second one soon after does the card's own thing.
   const side = (card: SectionCard, e: React.MouseEvent) => (isSecondTap(card.id) ? onDouble(card, e) : jump(card));
   /** One section up or down from the open one; the ends stay put. */
@@ -81,7 +88,7 @@ export const StripStack: React.FC<{
         const fold = { hidden: zen.zenActive && index < openAt, grown: zen.zenActive, switching, wait: stripWait(index, openAt) };
         return (
           <div key={card.id} className="contents" onClickCapture={(e) => { if (!open) picked(card.id, e); }}>
-            <Strip id={card.id} title={card.title} open={open} fold={fold} size={size} onPress={() => (open ? onShow(card) : onPick(card.id))}>
+            <Strip id={card.id} title={card.title} open={open} fold={fold} size={size} onPress={(e) => (open ? pressOpen(card, e) : onPick(card.id))}>
               {open ? body(card.id) : <StripFace card={card} {...figures} />}
             </Strip>
           </div>

@@ -47,7 +47,7 @@ export interface StripSize { rest: number; hover: number; press: number; openHei
 export const Strip: React.FC<{
   id: CardId; title: string; open: boolean; fold: Fold; size: StripSize;
   /** Closed: chosen. Open: on to its page. */
-  onPress: () => void;
+  onPress: (e: React.MouseEvent) => void;
   children: React.ReactNode;
 }> = ({ id, title, open, fold, size, onPress, children }) => {
   const { hidden, grown, switching, wait } = fold;
@@ -67,10 +67,10 @@ export const Strip: React.FC<{
       animate={{ height, marginBottom: hidden ? 0 : grown && open ? FOOT : STRIP_GAP, opacity: hidden ? 0 : 1, y: hidden ? 24 : 0, borderWidth: hidden ? 0 : 1 }}
       transition={folding ? { ...FOLD, delay, opacity: { duration: 0.4, delay: delay + 0.1 } } : SWAP}
       onClick={onPress}
-      onKeyDown={(e) => { if (!open && e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); onPress(); } }}
+      onKeyDown={(e) => { if (!open && e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); onPress(e as unknown as React.MouseEvent); } }}
       onMouseEnter={() => setTouch('hover')} onMouseLeave={() => setTouch(null)}
       onPointerDown={() => setTouch('press')} onPointerUp={() => setTouch('hover')}
-      className={`${SHAPE} ${open ? OPEN : CLOSED} ${hidden ? 'pointer-events-none' : ''}`}
+      className={`touch-manipulation ${SHAPE} ${open ? OPEN : CLOSED} ${hidden ? 'pointer-events-none' : ''}`}
     >
       <AnimatePresence initial={false}>
         {open ? <Body key="body" height={size.openHeight} scale={size.scale} folding={folding}>{children}</Body> : <Face key="face" height={closed}>{children}</Face>}

@@ -44,7 +44,7 @@ export const FocusCardBody: React.FC<{
         </div>
 
         {/* Middle — the countdown beside the pixel clock, swipeable to the hourglass */}
-        <div className="flex-1 flex items-center justify-center w-full">
+        <div className="flex-1 flex items-center max-sm:items-end justify-center w-full">
           <TimerFaces
             size="card"
             color={accent}
@@ -69,7 +69,7 @@ export const FocusCardBody: React.FC<{
     <div className="flex-1 flex flex-col justify-between">
       <BigCardHeader title={tr('YOUR FOCUS')} drawing={FOCUS_ICON} icon={(size) => <FocusVector size={size} paused={false} />} />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 max-sm:my-auto max-sm:flex-col max-sm:items-center max-sm:gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 max-sm:mt-auto max-sm:flex-col max-sm:items-center max-sm:gap-3">
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="font-mono-main text-5xl sm:text-7xl lg:text-8xl font-black text-ink leading-none numeral-box">
             {byLang(focusMinutes > 0 ? focusHours : '0', spoken.lead)}
@@ -84,7 +84,7 @@ export const FocusCardBody: React.FC<{
               disabled={fridayLocked}
               aria-disabled={nightLocked && !fridayLocked ? true : undefined}
               data-tip={fridayLocked ? tr('Include today from the Water page first') : nightLocked ? tr('Reopens at Fajr') : undefined}
-              className="shrink-0"
+              className="shrink-0 max-sm:!hidden"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
                 <polygon points="2,1 9,5 2,9" />
@@ -93,6 +93,12 @@ export const FocusCardBody: React.FC<{
             </Button>
           )}
         </NightOpen>
+        {/* A phone has no button (two presses on the card start it), so why it won't, when it won't, is said in words. */}
+        {(fridayLocked || nightLocked) && (
+          <span className="sm:hidden font-sans-main text-[14px] font-bold text-ink-mute text-center">
+            {fridayLocked ? tr('Include today from the Water page first') : tr('Reopens at Fajr')}
+          </span>
+        )}
       </div>
     </div>
   );

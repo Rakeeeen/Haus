@@ -28,9 +28,10 @@ export const WaterCardBody: React.FC<{
   <div className="flex-1 flex flex-col justify-between">
     <BigCardHeader title={tr('WATER')} drawing={BOWL_ICON} icon={(size) => <BowlIcon size={size} fillLevel={fillLevel} />} />
 
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:flex-1 max-sm:justify-start">
-      {/* A phone's card is tall: the count stands alone in the middle of it, and says enough without a caption. */}
-      <div className="flex max-sm:flex-1 max-sm:items-center max-sm:justify-center">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:flex-1 max-sm:justify-end">
+      {/* A phone's card is tall: the count stands at its foot and says enough without a caption. No button there: two
+          presses on the card add the glass. */}
+      <div className="flex max-sm:justify-center">
         {closedText ? (
           <WaterBowl glasses={glasses} goal={goal} label={closedText} style={{ width: phone ? 'min(68vw, 280px)' : 'clamp(200px, 22vw, 300px)' }} />
         ) : (
@@ -41,7 +42,7 @@ export const WaterCardBody: React.FC<{
       {closedText || full ? (
         <span className="font-sans-main text-sm font-bold text-ink-mute max-sm:text-center">{closedText ?? tr('All {n} glasses done', { n: goal })}</span>
       ) : (
-        <Button onClick={onAddGlass} className="max-sm:w-full max-sm:justify-center">
+        <Button onClick={onAddGlass} className="max-sm:!hidden">
           <Plus size={18} />
           {tr('Add Glass')}
         </Button>

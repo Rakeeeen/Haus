@@ -11,20 +11,18 @@ import { tr } from '@/lib/i18n';
 const dayName = (key: string) => new Date(key).toLocaleDateString(locale('en-GB'), { weekday: 'long' });
 
 /**
- * Focus is closed between Isha and Fajr, but not for good: pressing a closed Start asks first, and a yes opens the focus system
+ * Focus is closed between Isha and Fajr, but not for good: asking to start it then asks first, and a yes opens the focus system
  * for the rest of the night. Nothing starts — the session, the task and the rest are picked and started as in the day. What is
- * focused counts on the day that closed, as a late glass of water does. A screen gives its closed button the `ask` it is handed.
+ * focused counts on the day that closed, as a late glass of water does. `ask` puts the question; `dialog` is to be drawn.
  */
-export const NightOpen: React.FC<{ children: (ask: () => void) => React.ReactNode }> = ({ children }) => {
+export function useNightAsk(): { ask: () => void; dialog: React.ReactNode } {
   const { openNight } = usePomodoro();
   const { times } = usePrayer();
   const [dayKey, setDayKey] = useState<string | null>(null);
   const close = () => setDayKey(null);
-
-  return (
-    // `contents`: no box of its own in a row of buttons. The click stops here so a dialog opened from inside a card isn't a press on it.
-    <span className="contents" onClick={(e) => e.stopPropagation()}>
-      {children(() => setDayKey(closedFocusDayKey(currentDayRole(), times)))}
+  return {
+    ask: () => setDayKey(closedFocusDayKey(currentDayRole(), times)),
+    dialog: (
       <AppModal
         isOpen={dayKey !== null}
         onClose={close}
@@ -36,6 +34,18 @@ export const NightOpen: React.FC<{ children: (ask: () => void) => React.ReactNod
           onConfirm: () => { openNight(); close(); },
         }}
       />
+    ),
+  };
+}
+
+/** A screen's closed button, handed the `ask` to press. */
+export const NightOpen: React.FC<{ children: (ask: () => void) => React.ReactNode }> = ({ children }) => {
+  const { ask, dialog } = useNightAsk();
+  return (
+    // `contents`: no box of its own in a row of buttons. The click stops here so a dialog opened from inside a card isn't a press on it.
+    <span className="contents" onClick={(e) => e.stopPropagation()}>
+      {children(ask)}
+      {dialog}
     </span>
   );
 };
