@@ -2,6 +2,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setDataScope } from '@/data/dataScope';
+import { pendingSessions } from '@/data/pendingSessions';
 import { PomodoroProvider, usePomodoro } from '@/data/usePomodoro';
 
 // Firestore's synced values, replaced by a plain in-memory store: each key is a value any hook can read and write.
@@ -363,5 +365,45 @@ describe('a session of under a minute (SPEC 6.4)', () => {
     expect(store.get('pomodoro_sessions') ?? 0).toBe(0);
     expect(store.get('pomodoro_logs') ?? []).toEqual([]);
     expect([view.result.current.mode, view.result.current.running, view.result.current.timeLeft]).toEqual(['focus', false, 25 * 60]);
+  });
+});
+
+describe('a session finished with no network (SPEC 6.17)', () => {
+  const online = (on: boolean) => Object.defineProperty(navigator, 'onLine', { value: on, configurable: true });
+  beforeEach(() => { localStorage.clear(); setDataScope({ kind: 'owner' }); });
+  afterEach(() => { online(true); setDataScope({ kind: 'none' }); });
+
+  it('shows at once, waits whole on the device, and is saved once when the network is back', async () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    tick(5 * 60);
+    online(false);
+    act(() => result.current.saveProgress());
+
+    expect(result.current.sessions).toBe(1);
+    expect(store.get('pomodoro_sessions')).toBeUndefined();
+    expect(pendingSessions()).toHaveLength(1);
+
+    online(true);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(store.get('pomodoro_sessions')).toBe(1);
+    expect((store.get('pomodoro_logs') as unknown[])).toHaveLength(1);
+    expect(pendingSessions()).toHaveLength(0);
+    expect(result.current.sessions).toBe(1);
+  });
+
+  it('is not counted again if another device saved it meanwhile', async () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    tick(5 * 60);
+    online(false);
+    act(() => result.current.saveProgress());
+    const [waiting] = pendingSessions();
+    store.set('pomodoro_logs', [waiting.entry]);
+    store.set('pomodoro_sessions', 1);
+    online(true);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(store.get('pomodoro_sessions')).toBe(1);
+    expect(pendingSessions()).toHaveLength(0);
   });
 });

@@ -1,10 +1,15 @@
 import { locale } from '@/lib/lang';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { currentDayRole, scopedDoc } from '@/data/dataScope';
+import { forgetPending, keepForLater, pendingSessions, usePendingSessions } from '@/data/pendingSessions';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
+import { usePrayer } from '@/data/usePrayer';
 import { updateValuesTogether } from '@/data/valuesTransaction';
 import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
-import { addTaskTime, type TaskTime } from '@/domain/focus/taskTime';
-import { recordSession, sessionSavedOnce, type FinishedSession, type FocusCheckpoint, type FocusLogEntry, type FocusNotification } from '@/domain/focus/session';
+import { focusDayKey } from '@/domain/dayRules';
+import { withPending } from '@/domain/focus/pending';
+import type { TaskTime } from '@/domain/focus/taskTime';
+import { sessionSavedOnce, type FinishedSession, type FocusCheckpoint, type FocusLogEntry, type FocusNotification } from '@/domain/focus/session';
 import { weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 /** The time of day as a focus log line shows it. */
@@ -27,9 +32,10 @@ export function finishedSession(
 
 /**
  * Saves a finished session in one step on the server and moves the timer to `next`. Every open device may try; only the
- * first one saves. Resolves to whether this one did. `pressed`: a person ended it; `past`: its day has already closed.
+ * first one saves. Resolves to whether this one did. `pressed`: a person ended it; `past`: its day has already closed;
+ * `keepTimer`: the timer has moved on since, and is left as it is.
  */
-export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint | null, how: { pressed?: boolean; past?: boolean } = {}): Promise<boolean> {
+export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint | null, how: { pressed?: boolean; past?: boolean; keepTimer?: boolean } = {}): Promise<boolean> {
   const keys = ['pomodoro_checkpoint', 'pomodoro_sessions', 'pomodoro_logs', 'pomodoro_week', 'pomodoro_history', 'focus_notification', 'focus_task_time'];
   return updateValuesTogether(keys, (saved) => {
     const written = sessionSavedOnce({
@@ -39,7 +45,7 @@ export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint 
       taskTime: saved.focus_task_time as TaskTime | undefined,
     }, session, POMODORO_WEEKLY_MOCK, next, how);
     return written && {
-      pomodoro_checkpoint: written.checkpoint, pomodoro_logs: written.logs,
+      ...(how.keepTimer ? {} : { pomodoro_checkpoint: written.checkpoint }), pomodoro_logs: written.logs,
       ...('history' in written ? { pomodoro_history: written.history } : { pomodoro_sessions: written.sessions, pomodoro_week: written.week }),
       focus_notification: written.notification, focus_task_time: written.taskTime,
     };
@@ -49,25 +55,54 @@ export function saveSessionOnce(session: FinishedSession, next: FocusCheckpoint 
 /** All the focus ever spent on each task. */
 export const useTaskFocusTime = () => useFirebaseSync<TaskTime>('focus_task_time', {})[0];
 
+let sending = false;
+
+/** Saves the sessions that waited, each once; one that can't be saved yet stays for the next time. */
+async function sendPending(today: string): Promise<void> {
+  if (sending || !scopedDoc('pomodoro_logs') || navigator.onLine === false) return;
+  sending = true;
+  try {
+    for (const session of pendingSessions()) {
+      await saveSessionOnce(session, null, { pressed: true, past: session.entry.day !== today, keepTimer: true });
+      forgetPending(session);
+    }
+  } catch (error) {
+    console.warn('A session is still waiting to be saved:', error);
+  } finally {
+    sending = false;
+  }
+}
+
 /** What finished focus sessions are written to: today's count and log, the week, the time per task, and the note the notifications read. */
 export function useFocusRecord() {
-  const [sessions, setSessions] = useFirebaseSync<number>('pomodoro_sessions', 0);
+  const [savedSessions] = useFirebaseSync<number>('pomodoro_sessions', 0);
   const [rawWeekStats, setWeekStats] = useFirebaseSync<FocusWeekDay[]>('pomodoro_week', POMODORO_WEEKLY_MOCK);
-  const [logs, setLogs] = useFirebaseSync<FocusLogEntry[]>('pomodoro_logs', []);
+  const [savedLogs] = useFirebaseSync<FocusLogEntry[]>('pomodoro_logs', []);
   const [history] = useFirebaseSync<Record<string, FocusDayStats & { logs?: FocusLogEntry[] }>>('pomodoro_history', {});
-  const [, setTaskTime] = useFirebaseSync<TaskTime>('focus_task_time', {});
   const [, setNotification] = useFirebaseSync<FocusNotification | null>('focus_notification', null);
+  const pending = usePendingSessions();
+  const { times } = usePrayer();
+  const today = focusDayKey(currentDayRole(), times);
 
-  /** A session finished by a press: the same writes as `saveSessionOnce`, one value at a time, so it works offline. */
-  const record = useCallback(({ dayIndex, entry, notification }: FinishedSession) => {
-    setSessions((s) => s + 1);
-    setLogs((l) => [entry, ...l]);
-    void setNotification(notification);
-    setWeekStats((week) => recordSession(weekOrSeed(week, POMODORO_WEEKLY_MOCK), dayIndex, entry.duration));
-    if (entry.taskId) setTaskTime((all) => addTaskTime(all, entry.taskId, entry.duration, new Date(notification.at)));
-  }, [setSessions, setLogs, setWeekStats, setTaskTime, setNotification]);
+  useEffect(() => {
+    const send = () => void sendPending(today);
+    send();
+    window.addEventListener('online', send);
+    return () => window.removeEventListener('online', send);
+  }, [today, pending.length]);
+
+  /** A session finished by a press with the server out of reach: kept whole, and saved once when it can be. */
+  const record = useCallback((session: FinishedSession) => {
+    keepForLater(session);
+    void setNotification(session.notification);
+  }, [setNotification]);
+
+  const shown = useMemo(
+    () => withPending({ sessions: savedSessions, logs: savedLogs, week: weekOrSeed(rawWeekStats, POMODORO_WEEKLY_MOCK) }, pending, today),
+    [savedSessions, savedLogs, rawWeekStats, pending, today],
+  );
 
   return {
-    sessions, weekStats: weekOrSeed(rawWeekStats, POMODORO_WEEKLY_MOCK), setWeekStats, logs, history, record, setNotification,
+    sessions: shown.sessions, weekStats: shown.week, setWeekStats, logs: shown.logs, history, record, setNotification,
   };
 }

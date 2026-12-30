@@ -3,9 +3,9 @@ import { stillMotion, useLight } from '@/lib/performanceMode';
 
 /**
  * Moves what is inside a box a frame at a time, by handing `draw` the box and the time in seconds (the same clock for every
- * box, so what is drawn from it stays together). Script, not a CSS animation, on purpose: in the Mac app a CSS animation
- * lost most of its frames whenever the page drew for any other reason (a scroll, a hover), measured at 30 a second against
- * 120 for this.
+ * box, so what is drawn from it stays together). Script rather than CSS animations: the beats are his own, each its own
+ * length, and the heart, the drops and the trace must stay on the same one. (It also held up where CSS animations once
+ * dropped frames, in the old WebKit app.)
  *
  * It runs only while the box is on screen, and not at all for a device running light or someone who asked for less motion.
  * `draw` must stay the same function while what it draws is the same (module level, or memoised).
