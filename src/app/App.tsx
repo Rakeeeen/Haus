@@ -28,6 +28,7 @@ import { DesktopSettings } from '@/app/DesktopSettings';
 import { QuitHold } from '@/app/QuitHold';
 import { hasOverlayTitleBar, isDesktopApp, extraWindowTab } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
+import { NewKeyAsk } from '@/shared/moneyLock/NewKeyAsk';
 import { TabBar } from '@/app/TabBar';
 import { useNav } from '@/app/useNav';
 import { Notifier } from '@/app/Notifier';
@@ -138,6 +139,7 @@ const AppRoutes: React.FC = () => {
 
       <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />
       {role === 'owner' && <DeviceCodeBanner user={user} />}
+      {role === 'owner' && <NewKeyAsk />}
       {role === 'owner' && <GuestCodeBanner />}
       {role === 'guest' && <GuestEntered uid={user.uid} name={firstName} />}
       {role === 'guest' && <GuestReporter uid={user.uid} name={firstName} />}

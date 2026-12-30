@@ -8,10 +8,11 @@ import { Button } from '@/ui/Button';
 import { TextInput } from '@/ui/Form';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { GmailRow } from '@/features/settings/components/GmailRow';
+import { MoneyLockRows } from '@/features/settings/components/MoneyLockRows';
 import { tr } from '@/lib/i18n';
 
 /** Who is signed in: the name Haus uses, the Gmail account that opens it, and logging out. */
-export const AccountSection: React.FC<{ name: string; email: string; photoUrl: string | null }> = ({ name, email, photoUrl }) => {
+export const AccountSection: React.FC<{ name: string; email: string; photoUrl: string | null; isOwner: boolean }> = ({ name, email, photoUrl, isOwner }) => {
   const [draft, setDraft] = useState(name);
   const [asking, setAsking] = useState(false);
   const timer = usePomodoro();
@@ -46,6 +47,8 @@ export const AccountSection: React.FC<{ name: string; email: string; photoUrl: s
           <Button tone="danger" size="sm" onClick={leave}>{tr('Log out')}</Button>
         </SettingRow>
       </SettingGroup>
+
+      {isOwner && <MoneyLockRows />}
 
       <AppModal isOpen={asking} onClose={() => setAsking(false)} title={tr('Timer is running')}
         confirm={{ message: tr('You have an active Pomodoro session. Logging out will stop your timer and unsaved progress will be lost.'), confirmText: tr('Log out'), cancelText: tr('Stay'), onConfirm: () => { setAsking(false); void signOutUser(); } }} />

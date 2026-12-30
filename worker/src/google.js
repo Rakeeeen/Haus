@@ -24,7 +24,7 @@ export async function serviceToken(key, scopes, now = Date.now(), fetchImpl = fe
 }
 
 /**
- * Who a Firebase ID token says is asking: its uid and e-mail, once its signature, project and dates check out. Null for
+ * Who a Firebase ID token says is asking: its uid, e-mail and when that sign-in was made, once its signature, project and dates check out. Null for
  * anything else.
  */
 export async function verifyIdToken(token, projectId, now = Date.now(), fetchImpl = fetch) {
@@ -39,7 +39,7 @@ export async function verifyIdToken(token, projectId, now = Date.now(), fetchImp
     if (!jwk) return null;
     const key = await crypto.subtle.importKey('jwk', jwk, RS256, false, ['verify']);
     const ok = await crypto.subtle.verify(RS256.name, key, fromBase64Url(signature), new TextEncoder().encode(`${head}.${claims}`));
-    return ok && body.email_verified ? { uid: body.sub, email: String(body.email).toLowerCase() } : null;
+    return ok && body.email_verified ? { uid: body.sub, email: String(body.email).toLowerCase(), authTime: body.auth_time } : null;
   } catch {
     return null;
   }

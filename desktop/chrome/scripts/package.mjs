@@ -55,6 +55,11 @@ for (const file of ['package.json', 'build/haus.node', ...fs.readdirSync(path.jo
   fs.mkdirSync(path.dirname(path.join(inside, file)), { recursive: true });
   fs.copyFileSync(path.join(HERE, file), path.join(inside, file));
 }
+// The money key's program goes where macOS looks for an app's helpers, and is signed before the app around it.
+const helper = path.join(CONTENTS, 'Helpers', 'Haus');
+fs.mkdirSync(path.dirname(helper), { recursive: true });
+run('/usr/bin/ditto', [path.join(HERE, 'build', 'key', 'Haus'), helper]);
+run('/usr/bin/codesign', ['--force', '--sign', '-', helper]);
 run('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', APP]);
 run('/usr/bin/codesign', ['--verify', '--deep', '--strict', APP]);
 console.log(`built ${APP} (${version})`);

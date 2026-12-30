@@ -87,6 +87,11 @@ export function reopenSharedDocs(): void {
   entries.forEach((entry, key) => { if (!key.startsWith('query:')) entry.reopen(); });
 }
 
+/** Opens again every listener that was refused (a lock that has since been opened): one that fails says nothing more. */
+export function reopenRefused(): void {
+  entries.forEach((entry) => { if (entry.last && 'error' in entry.last) entry.reopen(); });
+}
+
 const stopped: Array<() => void> = [];
 /** Runs `fn` whenever every listener is closed. */
 export function onStopAllSharedDocs(fn: () => void): void { stopped.push(fn); }

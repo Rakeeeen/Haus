@@ -1,20 +1,6 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-
-function bufferToBase64url(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let str = '';
-  for (const b of bytes) str += String.fromCharCode(b);
-  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-}
-
-function base64urlToBuffer(base64url: string): ArrayBuffer {
-  const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes.buffer;
-}
+import { fromBase64Url, toBase64Url } from '@/lib/base64url';
 
 // Credentials are keyed by hostname — localhost and haus.rakeeeen.com register separately
 function hostKey(): string {
@@ -53,7 +39,7 @@ export async function registerTouchID(userId: string, userEmail: string): Promis
     },
   }) as PublicKeyCredential;
 
-  const credentialId = bufferToBase64url(credential.rawId);
+  const credentialId = toBase64Url(credential.rawId);
   const host = hostKey();
 
   const ref = doc(db, 'biometric_credentials', userId);
@@ -77,7 +63,7 @@ export async function verifyTouchID(credentialIds: string[]): Promise<VerifyResu
       publicKey: {
         challenge,
         allowCredentials: credentialIds.map(id => ({
-          id: base64urlToBuffer(id),
+          id: fromBase64Url(id),
           type: 'public-key' as const,
           transports: ['internal'] as AuthenticatorTransport[],
         })),

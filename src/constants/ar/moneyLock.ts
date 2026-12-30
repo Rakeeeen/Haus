@@ -1,0 +1,22 @@
+/** The money's lock (SPEC 3.7). */
+export const MONEY_LOCK = {
+  'Money is locked': 'الفلوس مقفولة',
+  'Your fingerprint opens it, and Haus’s server checks it.': 'بتتفتح ببصمتك، وسيرفر هاوس هو اللي بيتأكد منها.',
+  'Open with fingerprint': 'افتح بالبصمة',
+  'This device has no key to your money yet.': 'الجهاز ده لسه ملوش مفتاح للفلوس.',
+  'Register this device': 'سجّل الجهاز ده',
+  'Now say yes from a device that can already open it: a card shows there, and in Settings → Account.': 'دلوقتي وافق من جهاز بيفتحها: هيظهرلك فيه كارت، وكمان في الإعدادات ← الحساب.',
+  'That didn’t work. Try again.': 'مانفعتش. جرّب تاني.',
+  'Update the Haus app to open your money here.': 'حدّث تطبيق هاوس عشان تفتح الفلوس من هنا.',
+  'open your money': 'يفتح فلوسك',
+  'Money lock': 'قفل الفلوس',
+  'Lock money behind your fingerprint': 'اقفل الفلوس ببصمتك',
+  'Haus’s server asks for it before it gives the money to any device.': 'سيرفر هاوس بيطلبها قبل ما يدّي الفلوس لأي جهاز.',
+  'Turn the money lock on?': 'تشغّل قفل الفلوس؟',
+  'Money will open only on devices you register. This one is registered now; add each other one from its Money page. Lose them all, and the lock can only be undone from the Firebase console.': 'بعدها الفلوس مش هتفتح غير على أجهزة إنت مسجّلها. الجهاز ده هيتسجل دلوقتي، وكل جهاز تاني بتضيفه من صفحة الفلوس عليه. ولو ضاعوا كلهم، القفل مابيتشالش غير من لوحة Firebase.',
+  'Turn it on': 'شغّله',
+  'added {date}': 'اتضاف {date}',
+  'Asks to open the money': 'عايز يفتح الفلوس',
+  'A new device wants to open your money': 'جهاز جديد عايز يفتح فلوسك',
+  'Say yes only if it is yours and you have just registered it.': 'اسمح بس لو ده جهازك ولسه مسجّله حالاً.',
+} as const;

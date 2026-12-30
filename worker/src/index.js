@@ -1,5 +1,5 @@
 // Haus's Worker (Cloudflare, free plan): the one thing that runs when no computer of Hamed's is on. The app asks it to tell
-// Slack about a task (POST /task, with the person's Firebase ID token); every minute it keeps the calendar blocks fresh,
+// Slack about a task (POST /task, with the person's Firebase ID token) and to open the money's lock (POST /lock/…); every minute it keeps the calendar blocks fresh,
 // closes the day when its time has come, brings in the watch's figures, and at nine it tells of late tasks.
 // Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
@@ -10,6 +10,7 @@ import { serviceToken, verifyIdToken } from './google.js';
 import { healthApi, healthToken, syncHealth } from './health.js';
 import { egyptHijriDay } from './hijri.js';
 import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
+import { moneyLockRequest } from './moneyLock.js';
 import { slack } from './slack.js';
 import rules from '@/constants/dayRules.json';
 
@@ -51,6 +52,14 @@ async function dependencies(env) {
 const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
 const reply = (status, body, origin) => new Response(body ? JSON.stringify(body) : null, { status, headers: { 'Content-Type': 'application/json', ...corsFor(origin) } });
 
+/** The money's lock (moneyLock.js): Hamed's alone, asked with his own token. */
+async function lock(env, who, path, input, origin) {
+  if (who.uid !== env.OWNER_UID) return reply(403, null, origin);
+  const deps = await dependencies(env);
+  const answer = await moneyLockRequest({ store: deps.store, secret: env.FIREBASE_SERVICE_ACCOUNT, origins: ORIGINS }, who, path.slice('/lock/'.length), input ?? {});
+  return reply(answer.status, answer.body, origin);
+}
+
 /** Claude's writes, from the MCP server: his food and fasting at /food, the rest at /write. */
 async function claude(request, env, path) {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
@@ -70,11 +79,12 @@ export default {
     if (!ORIGINS.test(origin)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return reply(204, null, origin);
     // A public date, the same for everyone: no token asked.
-    if (request.method === 'GET' && new URL(request.url).pathname === '/hijri') return reply(200, { day: await egyptHijriDay() }, origin);
-    if (request.method !== 'POST' || new URL(request.url).pathname !== '/task') return reply(404, null, origin);
+    if (request.method === 'GET' && pathname === '/hijri') return reply(200, { day: await egyptHijriDay() }, origin);
+    if (request.method !== 'POST' || (pathname !== '/task' && !pathname.startsWith('/lock/'))) return reply(404, null, origin);
     const who = await verifyIdToken((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT);
     if (!who) return reply(401, null, origin);
     const event = await request.json().catch(() => null);
+    if (pathname.startsWith('/lock/')) return lock(env, who, pathname, event, origin);
     if (!event || typeof event.taskId !== 'string' || !/^[\w-]{1,64}$/.test(event.taskId)) return reply(400, null, origin);
     const deps = await dependencies(env);
     if (!(await isAllowed(deps, who))) return reply(403, null, origin);

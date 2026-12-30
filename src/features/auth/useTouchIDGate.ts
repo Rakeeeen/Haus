@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AuthUser } from '@/data/auth';
 import { requestDeviceCode, verifyDeviceCode } from '@/data/deviceAuth';
+import { Cancelled, keysHere } from '@/data/deviceKey';
+import { moneyLockAvailable, prepareChallenge, readMoneyLock, sendOpening, signForMoney } from '@/data/moneyLock';
 import { getStoredCredentialIds, isBiometricSupported, registerTouchID, verifyTouchID } from '@/data/webauthn';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
@@ -19,6 +21,17 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
   const [codeInput, setCodeInput] = useState('');
   // The Mac app asks macOS for Touch ID itself (an app's web view has no passkeys): nothing to register, ask at once.
   const desktop = isDesktopApp();
+  // With the money locked and a key for it here, the one fingerprint opens both (SPEC 3.7).
+  const moneyKeys = useRef<string[]>([]);
+
+  useEffect(() => {
+    if (!moneyLockAvailable()) return;
+    void readMoneyLock().then(async (lock) => {
+      if (!lock.keys.length) return;
+      moneyKeys.current = await keysHere(lock.keys, true);
+      if (moneyKeys.current.length) await prepareChallenge();
+    }).catch((error) => console.warn('Money lock not read:', error));
+  }, [user.uid]);
 
   useEffect(() => {
     async function init() {
@@ -64,7 +77,22 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
     }
   });
 
+  /** True once the money's key has let them in (or they said no to it): the ordinary check is not asked too. */
+  const byMoneyKey = async (): Promise<boolean> => {
+    if (!moneyKeys.current.length) return false;
+    try {
+      const signed = await signForMoney(moneyKeys.current, tr('open Haus'));
+      onCleared();
+      void sendOpening(signed).catch((error) => console.warn('Money not opened:', error));
+      return true;
+    } catch (error) {
+      if (error instanceof Cancelled) { setErrorMsg(tr('Not recognised. Try again.')); return true; }
+      return false; // no network, or the key is gone: the screen still opens by the ordinary check
+    }
+  };
+
   const verify = () => busyWith(async () => {
+    if (await byMoneyKey()) return;
     if (desktop) {
       const ok = await desktopCall<boolean>('touch_id', { reason: tr('open Haus') }).catch(() => false);
       if (ok) onCleared();

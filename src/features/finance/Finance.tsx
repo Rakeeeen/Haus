@@ -21,6 +21,9 @@ import { SmsTab } from '@/features/finance/components/SmsTab';
 import { MoneyMoveModal } from '@/features/finance/components/MoneyMoveModal';
 import { AssignModal } from '@/features/finance/components/AssignModal';
 import { PrivacyToggle } from '@/features/finance/components/PrivacyToggle';
+import { MoneyLocked } from '@/features/finance/components/MoneyLocked';
+import { useMoneyLock } from '@/data/moneyLock';
+import { lockState } from '@/domain/moneyLock';
 import { tr } from '@/lib/i18n';
 import { useFinanceSheets } from '@/features/finance/useFinanceSheets';
 
@@ -48,6 +51,9 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
   useEffect(() => { document.title = `${NAME} — ${tr('Finance')}`; }, []);
 
   const free = freeMoneyOf(banks, buckets);
+  // Shut only on the server's own word: a copy of the lock kept here may be old, and offline the copy of the money serves.
+  const { lock, checked } = useMoneyLock();
+  const locked = checked && lockState(lock) === 'locked';
 
   const thndrEntries = thndr ?? [];
   const { handleMoveU, dismissSms, assignU, saveDebtU, setDebtsU, setSubscriptionsU, setGoldU, removeLogU, saveThndrU, saveBucketU, dropBucketU } =
@@ -60,13 +66,14 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Finance') }]}
         title={tr('Finances')}
         navigate={navigate}
-        trailing={<PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
-        aside={<Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}
+        trailing={!locked && <PrivacyToggle privateMode={privacyMode} onToggle={() => setPrivacyMode((p) => !p)} />}
+        aside={!locked && <Tabs layoutId="financeTab" ruled value={tab} onChange={setTab} options={TAB_OPTIONS.map((o) => (o.value === 'sms' ? { ...o, badge: inbox.items.length } : o))} className="md:mb-1" />}
         className="max-w-page mb-6"
       />
 
       <div className="w-full max-w-page mx-auto">
-        {tab === 'overview' && (
+        {locked && <MoneyLocked lock={lock} />}
+        {!locked && tab === 'overview' && (
           <OverviewTab
             banks={banks}
             buckets={buckets}
@@ -85,7 +92,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             onEditThndr={sheets.openThndr}
           />
         )}
-        {tab === 'sms' && (
+        {!locked && tab === 'sms' && (
           <SmsTab
             previews={inbox.items.map((item) => previewSms(item, banks, logs ?? []))}
             banks={banks}
@@ -97,16 +104,16 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             onDismiss={dismissSms}
           />
         )}
-        {tab === 'gold' && (
+        {!locked && tab === 'gold' && (
           <GoldTab gold={gold ?? []} setGold={setGoldU} prices={goldPrices} privacyMode={privacyMode} />
         )}
-        {tab === 'subscriptions' && (
+        {!locked && tab === 'subscriptions' && (
           <SubscriptionsTab
             subscriptions={subscriptions ?? []} setSubscriptions={setSubscriptionsU}
             salary={salary ?? MONTHLY_SALARY_EGP} setSalary={setSalary} privacyMode={privacyMode}
           />
         )}
-        {tab === 'debts' && (
+        {!locked && tab === 'debts' && (
           <DebtsTab
             debts={debts ?? []}
             setDebts={setDebtsU}
@@ -115,7 +122,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
             onAdd={sheets.addDebt}
           />
         )}
-        {tab === 'logs' && <LogsTab logs={logs ?? []} removeLog={removeLogU} />}
+        {!locked && tab === 'logs' && <LogsTab logs={logs ?? []} removeLog={removeLogU} />}
       </div>
 
       <DebtModal

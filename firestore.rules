@@ -83,11 +83,34 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(keys);
     }
 
+    // ── The money's lock ─────────────────────────────────────────────────────────────
+    // Hamed may lock his money behind his devices' fingerprints. The Worker keeps the lock (worker/src/moneyLock.js, the
+    // only writer): the public keys, and until when each sign-in (`auth_time`) that signed with one may see the money. A
+    // stolen Google password signs in afresh and finds it shut. No lock, or no keys in it: open, as before.
+    function lockPath() {
+      return /databases/$(database)/documents/money_lock/$(request.auth.uid);
+    }
+
+    function moneyOpen() {
+      return !exists(lockPath())
+        || get(lockPath()).data.keys.size() == 0
+        || request.time < get(lockPath()).data.open.get(string(request.auth.token.auth_time), timestamp.value(0));
+    }
+
+    function isMoney(key) {
+      return key.matches('finance_.*');
+    }
+
+    match /money_lock/{uid} {
+      allow read: if isOwnerSelf(uid);
+    }
+
     // ── The owner's dashboard (water, focus, finance …) ──────────────────────────────
     // Exactly what useFirebaseSync and the bot write: { value, updatedAt }. Guests never touch it.
     match /dashboard/{key} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwner() && (!isMoney(key) || moneyOpen());
       allow create, update: if isOwner()
+        && (!isMoney(key) || moneyOpen())
         && onlyKeys(['value', 'updatedAt'])
         && request.resource.data.updatedAt is string;
     }
@@ -96,7 +119,7 @@ service cloud.firestore {
     // His iPhone's Shortcut can't sign in, so it sends the key Haus shows him (dashboard/sms_key). All that key can do is add
     // one message, and only one holding the words a bank uses for a movement of money, so a one-time code can't get in.
     match /sms_inbox/{id} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwner() && moneyOpen();
       allow create: if onlyKeys(['text', 'key'])
         && request.resource.data.text is string
         && request.resource.data.text.size() < 1000

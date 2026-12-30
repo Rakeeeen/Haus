@@ -19,7 +19,7 @@ export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean
   const sections = sectionsFor(isOwner);
   const current = sections.find((s) => s.id === section) ?? sections[0];
   const view: Record<SectionId, React.ReactNode> = {
-    account: <AccountSection name={person.name} email={person.google} photoUrl={person.photoUrl} />,
+    account: <AccountSection name={person.name} email={person.google} photoUrl={person.photoUrl} isOwner={isOwner} />,
     look: <LookSection />,
     notifications: <NotificationsSection isOwner={isOwner} />,
     guests: <GuestsSection />,

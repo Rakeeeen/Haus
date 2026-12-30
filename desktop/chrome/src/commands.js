@@ -7,6 +7,7 @@ const { getSettings, setSettings } = require('./settings');
 const { createTabWindow } = require('./window');
 const { readTab } = require('./tornTab');
 const { pendingUpdate, installUpdate } = require('./updater');
+const moneyKey = require('./moneyKey');
 
 const commands = {
   pending_update: () => pendingUpdate(),
@@ -24,6 +25,9 @@ const commands = {
   },
   start_google_sign_in: () => signIn(),
   touch_id: ({ reason }) => native.touchId(String(reason ?? '')),
+  money_key: () => moneyKey.current(),
+  money_key_new: ({ challenge, reason }) => moneyKey.make(String(challenge ?? ''), String(reason ?? '')),
+  money_sign: ({ challenge, reason }) => moneyKey.sign(String(challenge ?? ''), String(reason ?? '')),
   close: (args, window) => { window?.close(); },
   start_drag: () => { native.startDrag(); },
   toggle_zoom: (args, window) => { if (window?.isMaximized()) window.unmaximize(); else window?.maximize(); },

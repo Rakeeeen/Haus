@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds native/*.mm into build/haus.node. With --test: build/haus-test.node, which also has what the self-test needs.
+# Builds native/*.mm into build/haus.node and native/money-key.swift into build/key/Haus. With --test: build/haus-test.node, which also has what the self-test needs.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
 node_include="$(node -p 'require("path").resolve(process.execPath, "../../include/node")')"
@@ -12,3 +12,6 @@ clang++ -std=c++17 -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=13.0 -bundle 
   -DNAPI_VERSION=8 -DNODE_GYP_MODULE_NAME=haus $flags -I "$node_include" \
   -framework Cocoa -framework LocalAuthentication -framework UserNotifications -framework Carbon \
   "$here"/native/*.mm -o "$out"
+# The key to the money is Swift (CryptoKit's Secure Enclave), and runs as a small program of its own.
+mkdir -p "$here/build/key"
+swiftc -O -target arm64-apple-macos13.0 "$here/native/money-key.swift" -o "$here/build/key/Haus"
