@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ringsAsMoney, takeRing } from '@/domain/rings';
+import { ringSound, takeRing } from '@/domain/rings';
 
 const MIN = 60_000;
 const now = 1_000 * MIN;
@@ -27,11 +27,13 @@ describe('one device rings (SPEC 11.7)', () => {
   });
 });
 
-describe('ringsAsMoney', () => {
-  it('takes the piano when anything in the batch is money or a subscription', () => {
-    expect(ringsAsMoney([{ kind: 'money' }])).toBe(true);
-    expect(ringsAsMoney([{ kind: 'water' }, { kind: 'subscriptions' }])).toBe(true);
-    expect(ringsAsMoney([{ kind: 'focus' }, { kind: 'tasks' }, { kind: 'water' }])).toBe(false);
-    expect(ringsAsMoney([])).toBe(false);
+describe('ringSound', () => {
+  it('gives money the piano, the focus timer the clock and the rest the guitar', () => {
+    expect(ringSound([{ kind: 'money' }])).toBe('money');
+    expect(ringSound([{ kind: 'water' }, { kind: 'subscriptions' }])).toBe('money');
+    expect(ringSound([{ kind: 'focus' }, { kind: 'money' }])).toBe('money');
+    expect(ringSound([{ kind: 'tasks' }, { kind: 'focus' }])).toBe('focus');
+    expect(ringSound([{ kind: 'water' }, { kind: 'tasks' }])).toBe('plain');
+    expect(ringSound([])).toBe('plain');
   });
 });

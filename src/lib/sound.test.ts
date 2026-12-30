@@ -41,4 +41,23 @@ describe('Haus’s sounds', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(audio.context.suspend).toHaveBeenCalledTimes(1);
   });
+
+  it('sounds in an app nobody has pressed yet, where audio is allowed without it', async () => {
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: false } });
+    const { playNotice } = await import('@/lib/sound');
+    playNotice();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(audio.voices).toHaveLength(1);
+  });
+
+  it('drops a sound a browser will not let out, instead of playing it at the next press', async () => {
+    let allow = () => {};
+    audio.context.resume.mockImplementation(() => new Promise<void>((done) => { allow = done; }));
+    const { playNotice } = await import('@/lib/sound');
+    playNotice();
+    await vi.advanceTimersByTimeAsync(5000);
+    allow();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(audio.voices).toHaveLength(0);
+  });
 });

@@ -7,5 +7,8 @@ Money and subscriptions notification
   (https://creativecommons.org/licenses/by/4.0/)
   https://research.kent.ac.uk/sonic-palimpsest/impulse-responses/ — trimmed and laid on the piano.
 
+Focus timer notification
+- Vibraphone from the Versilian Community Sample Library (https://github.com/sgossner/VCSL), CC0.
+
 Notification
 - Spanish classical guitar from FreePats (http://freepats.zenvoid.org), CC0.

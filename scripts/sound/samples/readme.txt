@@ -29,3 +29,10 @@ hall-covered-slip.flac: an impulse response of No. 3 Covered Slip, Chatham Histo
 project (University of Kent), its first 3.6 s. CC BY 4.0: https://research.kent.ac.uk/sonic-palimpsest/impulse-responses/
 
 Both ask to be credited: public/credits.txt carries the credit with the app.
+
+
+The focus timer notification (build_clock.py)
+---------------------------------------------
+
+vibraphone-G3.flac: Versilian Community Sample Library, Vibraphone, soft mallets, G3 (v1, rr1), cut to 6 s. CC0:
+https://github.com/sgossner/VCSL

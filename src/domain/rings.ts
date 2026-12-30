@@ -1,8 +1,11 @@
 import type { NoticeKind } from '@/domain/notices';
 
-/** Money and subscriptions sound as the piano; everything else as the guitar (SPEC 11.2). */
-export const ringsAsMoney = (notices: readonly { kind: NoticeKind }[]): boolean =>
-  notices.some((n) => n.kind === 'money' || n.kind === 'subscriptions');
+export type RingSound = 'money' | 'focus' | 'plain';
+
+/** Money and subscriptions sound as the piano, the focus timer as a clock's ding-dong, everything else as the guitar
+ * (SPEC 11.2). News arriving together sounds once, as the first of those it holds. */
+export const ringSound = (notices: readonly { kind: NoticeKind }[]): RingSound =>
+  notices.some((n) => n.kind === 'money' || n.kind === 'subscriptions') ? 'money' : notices.some((n) => n.kind === 'focus') ? 'focus' : 'plain';
 
 /**
  * Which device sounds for a thing that happened: the first to ask for it, so the same notice never rings on the Mac and

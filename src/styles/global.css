@@ -96,8 +96,10 @@
     --pomo-focus: var(--ink);
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
-    /* The one warm thing on Focus's drawn candle (ui/CandleFace), a little dimmer at night. */
+    /* The warm things on Focus's candle (ui/CandleFace): flame, its bright heart and the wick's ember; dimmer at night. */
     --flame: #E0A24A;
+    --flame-core: #FFE7AE;
+    --ember: #FF7A1A;
     /* ui/springPose.ts's SPRING, sampled so CSS can run the same physics. */
     --spring: linear(0, 0.079, 0.252, 0.45, 0.633, 0.782, 0.892, 0.966, 1.009, 1.031, 1.038, 1.037, 1.03, 1.023, 1.016, 1.01, 1.005, 1.002, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1);
     --spring-duration: 0.8s;
@@ -137,6 +139,7 @@
     --pomo-break: var(--ink-faded);
     --pomo-overtime: var(--rust);
     --flame: #C98A35;
+    --flame-core: #F2D38F;
     --grain-page: url('./textures/grain-page-dark.png');
     --grain-title: url('./textures/grain-title-on-dark.png');
     --silver-high: #F6F6F6;
@@ -828,14 +831,18 @@ html[data-light] :is(.sketch-float, .hourglass-tremble, .bowl-slosh) { animation
 html[data-light] :is(.page-frame, .tab-bar) { transition: color 0.3s ease, background-color 0.3s ease; }
 
 
-/* Focus's candle (ui/CandleFace): the wax climbing back into it, each bead a box of its own. */
-.candle-rise { animation: candle-rise 2.4s cubic-bezier(0.4, 0, 0.7, 1) infinite; opacity: 0; }
-@keyframes candle-rise {
-  0% { transform: translateY(0); opacity: 0; }
-  15%, 80% { opacity: 1; }
-  100% { transform: translateY(-100%); opacity: 0; }
-}
-html[data-light] .candle-rise { display: none; }
+/* Focus's candle (ui/CandleFace). The flame sways while its two tongues lick at their own times, so it never visibly
+   repeats; smoke rises from a paused one. Each is a box of its own: no frame of it redraws the wax or the digits. */
+.candle-flame { transform-origin: 50% 100%; animation: candle-sway 2.9s ease-in-out infinite; }
+.candle-tongue, .candle-core { transform-origin: 50% 100%; transform-box: fill-box; animation: candle-lick 1.13s ease-in-out infinite; }
+.candle-core { animation-duration: 0.71s; animation-direction: reverse; }
+.candle-smoke { animation: candle-smoke 2.8s ease-out infinite; opacity: 0; }
+@keyframes candle-sway { 0%, 100% { transform: skewX(0deg); } 22% { transform: skewX(-4deg); } 47% { transform: skewX(1.5deg); } 71% { transform: skewX(4deg); } }
+@keyframes candle-lick { 0%, 100% { transform: scale(1, 1); } 27% { transform: scale(0.93, 1.1); } 52% { transform: scale(1.06, 0.93); } 78% { transform: scale(0.96, 1.05); } }
+@keyframes candle-smoke { 0% { transform: translateY(18%); opacity: 0; } 30% { opacity: 0.7; } 100% { transform: translateY(-30%); opacity: 0; } }
+html[data-light] :is(.candle-flame, .candle-tongue, .candle-core) { animation: none !important; }
+html[data-light] .candle-smoke { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .candle-rise { display: none; }
+  .candle-flame, .candle-tongue, .candle-core { animation: none !important; }
+  .candle-smoke { display: none; }
 }

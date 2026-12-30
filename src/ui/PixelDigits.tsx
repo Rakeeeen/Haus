@@ -4,14 +4,11 @@ import { pixelGap, UNLIT_OPACITY } from '@/ui/pixelStyle';
 import { drawsNumerals, numeralWidth, widestNumeral } from '@/ui/arabicNumerals';
 import { ArabicNumeral, NumeralStar } from '@/ui/ArabicNumeral';
 
-/**
- * The timer's `MM:SS` in square pixels: the DM digit bitmaps (TimerComponents). Arabic draws its own digits in the same
- * boxes (`ArabicNumeral`), with stars for the colon.
- */
-export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; maxWidth?: string; height?: string; flush?: boolean }> = ({
-  mm, ss, color = 'var(--ink)', maxWidth = 'min(88vw, 480px)', height, flush = false,
-}) => {
-  const cell = 15;
+const CELL = 15;
+
+/** Where each digit of `MM:SS` stands, in the drawing's units. `free`: sized by its width, not pinned by its height. */
+function layout(mm: string, ss: string, free: boolean) {
+  const cell = CELL;
   const gap = pixelGap(cell);
   const step = cell + gap;
   const digitW = 4 * step - gap;
@@ -27,7 +24,7 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
   // A face sized by its width (the running timer) would grow and shrink with its digits' widths every second. So it keeps
   // room for the widest digits and is pinned at its stars: the minutes end against them, the seconds start after them, and
   // only the outer edges move. A face sized by its height (a strip's clock) is the same size whatever its width, and stays close.
-  const steady = drawn && !height;
+  const steady = drawn && free;
   const widest = widestNumeral(digitH);
   const mmWidth = mmChars.reduce((sum, ch) => sum + widthOf(ch), 0);
   const mmStart = steady ? mmChars.length * widest - mmWidth : 0;
@@ -38,6 +35,20 @@ export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; max
   const xSS = xColon + step * (drawn ? 1.8 : 1.6);
   const ssPositions = [xSS, xSS + widthOf(ssChars[0]) + between];
   const totalW = steady ? xSS + 2 * widest : ssPositions[1] + widthOf(ssChars[1]);
+  return { cell, step, digitH, drawn, widthOf, mmChars, ssChars, xPositions, xColon, ssPositions, totalW };
+}
+
+/** The whole width of the drawing as it stands, padding and all: what is set beside it takes its share by this. */
+export const digitsBoxWidth = (mm: string, ss: string): number => layout(mm, ss, true).totalW + CELL * 2;
+
+/**
+ * The timer's `MM:SS` in square pixels: the DM digit bitmaps (TimerComponents). Arabic draws its own digits in the same
+ * boxes (`ArabicNumeral`), with stars for the colon.
+ */
+export const PixelDigits: React.FC<{ mm: string; ss: string; color?: string; maxWidth?: string; height?: string; flush?: boolean }> = ({
+  mm, ss, color = 'var(--ink)', maxWidth = 'min(88vw, 480px)', height, flush = false,
+}) => {
+  const { cell, step, digitH, drawn, widthOf, mmChars, ssChars, xPositions, xColon, ssPositions, totalW } = layout(mm, ss, !height);
   // The padding is breathing room for the big faces; `flush` drops it so the first
   // pixel column sits exactly on the svg's left edge, for aligning against text.
   const pad = flush ? 0 : cell;
