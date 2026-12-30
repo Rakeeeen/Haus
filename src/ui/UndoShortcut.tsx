@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { NOTICE_MS, redoLast, undoLast, useUndoNotice } from '@/lib/undoStack';
-import { Boil, SketchSvg } from '@/ui/Sketch';
-import { REDO_ICON, UNDO_ICON } from '@/ui/sketchIcons.data';
 import { SwingIn, Toast } from '@/ui/Toast';
+
+const UndoMark = lazy(() => import('@/ui/UndoMark').then((m) => ({ default: m.UndoMark })));
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 /** How the shortcut is written on this computer. */
@@ -48,7 +48,8 @@ export const UndoShortcut: React.FC = () => {
           icon={(
             <SwingIn from={notice.kind === 'undo' ? -55 : 55}>
               <span className={notice.dim ? 'opacity-45' : ''}>
-                <SketchSvg size={30}><Boil frames={(notice.kind === 'undo' ? UNDO_ICON : REDO_ICON).frames} /></SketchSvg>
+                {/* Its place is held while the drawing comes, the first time only. */}
+                <Suspense fallback={<span className="block w-[30px] h-[30px]" />}><UndoMark redo={notice.kind !== 'undo'} /></Suspense>
               </span>
             </SwingIn>
           )}
