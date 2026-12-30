@@ -72,7 +72,12 @@ function server(store = memoryStore()) {
     const c = await challenge(who, now);
     return ask(who, 'open', { id: dev.key.id, challenge: c, proof: await dev.open(c, options) }, now);
   };
-  return { store, ask, challenge, enroll, open };
+  /** A change signed for now by `dev`, as the app sends it. */
+  const change = async (who, dev, action, input = {}, now = NOW) => {
+    const c = (await ask(who, 'challenge', { use: 'change' }, now)).body.challenge;
+    return ask(who, action, { ...input, signed: { id: dev.key.id, challenge: c, proof: await dev.open(c) } }, now);
+  };
+  return { store, ask, challenge, enroll, open, change };
 }
 
 describe('the money lock (SPEC 3.7)', () => {
@@ -103,8 +108,54 @@ describe('the money lock (SPEC 3.7)', () => {
     expect((await s.ask(thief, 'answer', { id: 'laptop', approve: true })).status).toBe(403);
     expect((await s.ask(thief, 'off', {})).status).toBe(403);
 
-    expect((await s.ask(mine, 'answer', { id: 'laptop', approve: true })).status).toBe(200);
+    expect((await s.change(mine, phone, 'answer', { id: 'laptop', approve: true })).status).toBe(200);
     expect((await s.open(thief, other)).status).toBe(200);
+  });
+
+  it('keeps even an open session’s new device waiting', async () => {
+    const s = server();
+    await s.enroll(mine, await device('phone'));
+    expect((await s.enroll(mine, await device('laptop'))).body).toEqual({ state: 'pending' });
+  });
+
+  it('changes nothing on the word of an opening made earlier: it asks for the finger again', async () => {
+    const s = server();
+    const phone = await device('phone');
+    await s.enroll(mine, phone);
+    await s.enroll(mine, await device('laptop'));
+    expect((await s.open(mine, phone)).status).toBe(200);
+    for (const [action, input] of [['off', {}], ['remove', { id: 'phone' }], ['answer', { id: 'laptop', approve: true }]]) {
+      expect((await s.ask(mine, action, input)).status).toBe(403);
+    }
+    // A signature given to open the money is not one given to change the lock.
+    const c = await s.challenge(mine);
+    expect((await s.ask(mine, 'off', { signed: { id: 'phone', challenge: c, proof: await phone.open(c) } })).status).toBe(403);
+    expect((await s.change(mine, await device('phone'), 'off')).status).toBe(403); // somebody else's finger
+    expect(s.store.read().keys).toHaveLength(1);
+    // Saying no to the new device needs no finger.
+    expect((await s.ask(mine, 'answer', { id: 'laptop', approve: false })).status).toBe(200);
+  });
+
+  it('takes a device’s old key back after the lock was off, so no second one is made', async () => {
+    const s = server();
+    const phone = await device('phone');
+    await s.enroll(mine, phone);
+    await s.change(mine, phone, 'off');
+    expect(s.store.read().known.map((k) => k.id)).toEqual(['phone']);
+    const c = await s.challenge(mine);
+    const again = await s.ask(mine, 'enroll', { ...phone.key, challenge: c, proof: await phone.open(c) });
+    expect(again.body.state).toBe('open');
+  });
+
+  it('forgets a removed key', async () => {
+    const s = server();
+    const phone = await device('phone');
+    const laptop = await device('laptop');
+    await s.enroll(mine, phone);
+    await s.enroll(mine, laptop);
+    await s.change(mine, phone, 'answer', { id: 'laptop', approve: true });
+    expect((await s.change(mine, phone, 'remove', { id: 'laptop' })).status).toBe(200);
+    expect((await s.open(mine, laptop)).status).toBe(403);
   });
 
   it('refuses what was not signed by the person, on this site, for this challenge', async () => {
@@ -120,24 +171,25 @@ describe('the money lock (SPEC 3.7)', () => {
 
     const old = await s.challenge(mine, NOW);
     const late = await s.ask(mine, 'open', { id: 'phone', challenge: old, proof: await phone.open(old) }, NOW + 11 * 60_000);
-    expect(late.status).toBe(400);
+    expect(late.status).toBe(403);
     const theirs = await s.challenge(mine);
-    expect((await s.ask(thief, 'open', { id: 'phone', challenge: theirs, proof: await phone.open(theirs) })).status).toBe(400);
+    expect((await s.ask(thief, 'open', { id: 'phone', challenge: theirs, proof: await phone.open(theirs) })).status).toBe(403);
   });
 
-  it('ends a session’s opening after a day, and turns off only when open', async () => {
+  it('ends a session’s opening after a day, and goes off for a finger given now', async () => {
     const s = server();
     const phone = await device('phone');
     await s.enroll(mine, phone);
-    expect((await s.ask(mine, 'off', {}, NOW + OPEN_FOR_MS + 1)).status).toBe(403);
-    expect((await s.ask(mine, 'off', {})).status).toBe(200);
-    expect(s.store.read()).toEqual({ keys: [], pending: [], open: {} });
+    expect((await s.ask(mine, 'answer', { id: 'x', approve: false }, NOW + OPEN_FOR_MS + 1)).status).toBe(403);
+    expect((await s.change(mine, phone, 'off', {}, NOW + OPEN_FOR_MS + 1)).status).toBe(200);
+    expect(s.store.read()).toMatchObject({ keys: [], pending: [], open: {} });
   });
 
   it('never removes the last key', async () => {
     const s = server();
-    await s.enroll(mine, await device('phone'));
-    expect((await s.ask(mine, 'remove', { id: 'phone' })).status).toBe(409);
+    const phone = await device('phone');
+    await s.enroll(mine, phone);
+    expect((await s.change(mine, phone, 'remove', { id: 'phone' })).status).toBe(409);
   });
 
   it('reads a DER signature whose numbers are short or padded', () => {

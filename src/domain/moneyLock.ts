@@ -8,6 +8,8 @@ export interface MoneyKey {
   kind: 'passkey' | 'mac';
   /** The website a passkey belongs to; empty for the Mac app's key. */
   rpId: string;
+  /** The half anyone may see: what its signatures are checked against. */
+  publicKey: string;
   name: string;
   addedAt: string;
 }
@@ -17,9 +19,11 @@ export interface MoneyLock {
   keys: MoneyKey[];
   pending: MoneyKey[];
   openUntil: number;
+  /** Passkeys that opened it before it was turned off: a device uses its own again. */
+  known: MoneyKey[];
 }
 
-export const NO_LOCK: MoneyLock = { keys: [], pending: [], openUntil: 0 };
+export const NO_LOCK: MoneyLock = { keys: [], pending: [], openUntil: 0, known: [] };
 
 export type LockState = 'off' | 'open' | 'locked';
 

@@ -2,8 +2,11 @@
 // (a passkey in a browser, a Secure Enclave key in the Mac app); here only the public half is kept. Signing a challenge of
 // ours opens the money for that sign-in (`auth_time`) for a day: firestore.rules reads `money_lock/{uid}.open` and lets
 // nothing of the money through otherwise. A stolen Google password signs in as a new session, which holds no key.
+// Changing the lock (a new device let in, one removed, the lock off) takes a fingerprint given for that change: an
+// opening made earlier is not enough, or whoever holds an unlocked phone could switch the lock off.
 //
-// money_lock/{uid} = { keys: [...], pending: [...], open: { "<auth_time>": until } }. Only this Worker writes it.
+// money_lock/{uid} = { keys: [...], pending: [...], open: { "<auth_time>": until }, known: [...] }. Only this Worker writes
+// it. `known`: the public halves of the keys held when the lock was turned off, so a device uses its key again.
 
 export const OPEN_FOR_MS = 24 * 3600_000;
 const CHALLENGE_FOR_MS = 10 * 60_000;
@@ -20,18 +23,18 @@ async function mac(secret, text) {
   return toBase64Url(await crypto.subtle.sign('HMAC', key, bytes(text)));
 }
 
-/** Something only we could have made, for this person's sign-in, good for a few minutes. Nothing is stored. */
-async function makeChallenge(secret, who, now = Date.now()) {
-  const body = toBase64Url(bytes(JSON.stringify({ u: who.uid, a: who.authTime, e: now + CHALLENGE_FOR_MS, n: toBase64Url(crypto.getRandomValues(new Uint8Array(16))) })));
+/** Something only we could have made, for this person's sign-in and this use, good for a few minutes. Nothing is stored. */
+async function makeChallenge(secret, who, use, now = Date.now()) {
+  const body = toBase64Url(bytes(JSON.stringify({ u: who.uid, a: who.authTime, p: use, e: now + CHALLENGE_FOR_MS, n: toBase64Url(crypto.getRandomValues(new Uint8Array(16))) })));
   return `${body}.${await mac(secret, body)}`;
 }
 
-async function isOurChallenge(secret, who, challenge, now) {
+async function isOurChallenge(secret, who, challenge, use, now) {
   const [body, seal] = String(challenge).split('.');
   if (!seal || !same(bytes(await mac(secret, body)), bytes(seal))) return false;
   try {
     const said = JSON.parse(new TextDecoder().decode(fromBase64Url(body)));
-    return said.u === who.uid && said.a === who.authTime && said.e > now;
+    return said.u === who.uid && said.a === who.authTime && said.p === use && said.e > now;
   } catch {
     return false;
   }
@@ -86,18 +89,19 @@ async function proves(key, challenge, proof, origins) {
   }
 }
 
-/** Whether a new key may be taken in: it reads as a P-256 key, and it was made (or has signed) for our challenge. */
+/** Whether a key may be taken in: it reads as a P-256 key, and it was made for our challenge, or has signed it. */
 async function isNewKey(key, challenge, proof, origins) {
   try {
     await importKey(key.publicKey);
-    if (key.kind === 'mac') return await proves(key, challenge, proof, origins);
+    // A device that made its key before (the lock was off since) signs with it instead of making another.
+    if (key.kind === 'mac' || proof.signature) return await proves(key, challenge, proof, origins);
     return !!clientData(proof, 'webauthn.create', challenge, key.rpId, origins) && !!(await authData(proof, key.rpId));
   } catch {
     return false;
   }
 }
 
-const read = (fields) => ({ keys: fields?.keys ?? [], pending: fields?.pending ?? [], open: fields?.open ?? {} });
+const read = (fields) => ({ keys: fields?.keys ?? [], pending: fields?.pending ?? [], open: fields?.open ?? {}, known: fields?.known ?? [] });
 const isOpen = (lock, who, now) => Date.parse(lock.open[String(who.authTime)] ?? '') > now;
 
 /** Reads the lock, lets `change` answer and say what it becomes, and writes it back only if nothing else did meanwhile. */
@@ -108,7 +112,7 @@ async function update(store, uid, change) {
     const { status, body, next } = change(read(fields));
     if (!next) return { status, body };
     const open = Object.fromEntries(Object.entries(next.open).map(([session, until]) => [session, new Date(until)]));
-    if (await store.commit([{ path, fields: { keys: next.keys, pending: next.pending, open }, updateTime }])) return { status, body };
+    if (await store.commit([{ path, fields: { keys: next.keys, pending: next.pending, open, known: next.known }, updateTime }])) return { status, body };
   }
   return { status: 409, body: { error: 'busy' } };
 }
@@ -130,36 +134,53 @@ const newKey = (input, now) => ({
   addedAt: new Date(now).toISOString(),
 });
 
+/** Whether `signed` is a key of the lock answering, just now, a challenge made for `use`. */
+async function signedBy({ store, secret, origins }, who, signed, use, now) {
+  if (!(await isOurChallenge(secret, who, signed.challenge, use, now))) return null;
+  const { fields } = await store.getAt(`money_lock/${who.uid}`);
+  const key = read(fields).keys.find((k) => k.id === signed.id);
+  return key && (await proves(key, signed.challenge, signed.proof ?? {}, origins)) ? key : null;
+}
+
+/** A device's key taken in: the first one locks the money; any later one waits for a yes. */
+async function enroll({ store, secret, origins }, who, input, now) {
+  const key = newKey(input, now);
+  if (!key.id || !(await isOurChallenge(secret, who, input.challenge, 'open', now)) || !(await isNewKey(key, input.challenge, input.proof ?? {}, origins))) return no(400, 'not proven');
+  return update(store, who.uid, (lock) => {
+    if (lock.keys.some((k) => k.id === key.id)) return no(409, 'already there');
+    if (!lock.keys.length) return opened({ ...lock, keys: [key], pending: [] }, who, now);
+    const pending = [...lock.pending.filter((k) => k.id !== key.id), key].slice(-3);
+    return { status: 200, body: { state: 'pending' }, next: { ...lock, pending } };
+  });
+}
+
 /**
  * The owner's requests (`who` is already checked to be him). The first key locks the money; after that a new one waits
- * until a device already open says yes, so a stolen session can't add its own.
+ * until a key already in says yes, so a stolen session can't add its own.
  */
-export async function moneyLockRequest({ store, secret, origins }, who, action, input = {}, now = Date.now()) {
-  if (action === 'challenge') return { status: 200, body: { challenge: await makeChallenge(secret, who, now) } };
-
-  if (action === 'enroll') {
-    const key = newKey(input, now);
-    if (!key.id || !(await isOurChallenge(secret, who, input.challenge, now)) || !(await isNewKey(key, input.challenge, input.proof ?? {}, origins))) return no(400, 'not proven');
-    return update(store, who.uid, (lock) => {
-      if (lock.keys.some((k) => k.id === key.id)) return no(409, 'already there');
-      if (!lock.keys.length) return opened({ ...lock, keys: [key], pending: [] }, who, now);
-      if (isOpen(lock, who, now)) return lock.keys.length >= MOST_KEYS ? no(409, 'too many') : opened({ ...lock, keys: [...lock.keys, key] }, who, now);
-      const pending = [...lock.pending.filter((k) => k.id !== key.id), key].slice(-3);
-      return { status: 200, body: { state: 'pending' }, next: { ...lock, pending } };
-    });
-  }
+export async function moneyLockRequest(ctx, who, action, input = {}, now = Date.now()) {
+  const { store, secret } = ctx;
+  if (action === 'challenge') return { status: 200, body: { challenge: await makeChallenge(secret, who, input.use === 'change' ? 'change' : 'open', now) } };
+  if (action === 'enroll') return enroll(ctx, who, input, now);
 
   if (action === 'open') {
-    if (!(await isOurChallenge(secret, who, input.challenge, now))) return no(400, 'stale challenge');
-    const { fields } = await store.getAt(`money_lock/${who.uid}`);
-    const key = read(fields).keys.find((k) => k.id === input.id);
-    if (!key || !(await proves(key, input.challenge, input.proof ?? {}, origins))) return no(403, 'not proven');
+    const key = await signedBy(ctx, who, input, 'open', now);
+    if (!key) return no(403, 'not proven');
     return update(store, who.uid, (lock) => (lock.keys.some((k) => k.id === key.id) ? opened(lock, who, now) : no(403, 'not proven')));
   }
 
-  // Everything else changes the lock itself: only from a session that has opened it.
-  return update(store, who.uid, (lock) => (isOpen(lock, who, now) ? change(lock, action, input) : no(403, 'locked')));
+  // Saying no to a new device harms nothing: an open session is enough.
+  if (action === 'answer' && input.approve !== true) {
+    return update(store, who.uid, (lock) => (isOpen(lock, who, now) ? change(lock, action, input) : no(403, 'locked')));
+  }
+  // Every other change is signed for, now, by a key that is in.
+  const key = await signedBy(ctx, who, input.signed ?? {}, 'change', now);
+  if (!key) return no(403, 'not proven');
+  return update(store, who.uid, (lock) => (lock.keys.some((k) => k.id === key.id) ? change(lock, action, input) : no(403, 'not proven')));
 }
+
+/** The passkeys to remember when the lock goes off, newest last. */
+const remembered = (lock) => [...new Map([...lock.known, ...lock.keys].filter((k) => k.kind === 'passkey').map((k) => [k.id, k])).values()].slice(-MOST_KEYS);
 
 /** A new device's answer, a key removed, or the lock switched off. */
 function change(lock, action, input) {
@@ -173,8 +194,8 @@ function change(lock, action, input) {
   if (action === 'remove') {
     const keys = lock.keys.filter((k) => k.id !== input.id);
     // The last key gone would leave the money locked with nothing to open it: that is what `off` is for.
-    return keys.length ? done({ ...lock, keys }) : no(409, 'last key');
+    return keys.length ? done({ ...lock, keys, known: lock.known.filter((k) => k.id !== input.id) }) : no(409, 'last key');
   }
-  if (action === 'off') return done({ keys: [], pending: [], open: {} });
+  if (action === 'off') return done({ keys: [], pending: [], open: {}, known: remembered(lock) });
   return no(404, 'no such thing');
 }

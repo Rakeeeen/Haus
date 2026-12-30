@@ -25,7 +25,7 @@ export function useLockAction() {
   return { busy, error, run };
 }
 
-/** Changes to the lock are taken only from a device that has opened it: the fingerprint first, if it is shut. */
+/** What needs only an open session (saying no to a new device): the fingerprint first, if it is shut. */
 export async function openThen(lock: MoneyLock, act: () => Promise<unknown>): Promise<void> {
   if (lockState(lock) === 'locked' && !(await openMoney(lock, tr('open your money')))) throw new Error('No key here');
   await act();

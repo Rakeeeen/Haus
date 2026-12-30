@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { addThisDevice, answerDevice, moneyLockAvailable, removeDevice, unlockForGood, useMoneyLock } from '@/data/moneyLock';
+import React, { useEffect, useState } from 'react';
+import { addThisDevice, letIn, moneyLockAvailable, prepareChallenge, removeDevice, turnAway, unlockForGood, useMoneyLock } from '@/data/moneyLock';
 import { lockState, type MoneyKey } from '@/domain/moneyLock';
 import { openThen, useLockAction } from '@/shared/moneyLock/useLockAction';
+import { byFace } from '@/shared/account/biometric';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
@@ -16,27 +17,30 @@ export const MoneyLockRows: React.FC = () => {
   const { lock } = useMoneyLock();
   const { busy, error, run } = useLockAction();
   const [asking, setAsking] = useState(false);
-  if (!moneyLockAvailable()) return null;
   const on = lockState(lock) !== 'off';
+  // Ready before the press, so the fingerprint is asked straight from it.
+  useEffect(() => { if (moneyLockAvailable()) void prepareChallenge(on ? 'change' : 'open').catch(() => { /* asked again at the press */ }); }, [on]);
+  if (!moneyLockAvailable()) return null;
+  const label = byFace(tr('Lock money behind Face ID'), tr('Lock money behind your fingerprint'));
 
   return (
     <SettingGroup title={tr('Money lock')}>
-      <SettingRow label={tr('Lock money behind your fingerprint')} hint={error || tr('Haus’s server asks for it before it gives the money to any device.')}>
-        <Switch on={on} disabled={busy} label={tr('Lock money behind your fingerprint')}
-          onChange={(next) => (next ? setAsking(true) : void run(() => openThen(lock, unlockForGood)))} />
+      <SettingRow label={label} hint={error || tr('Haus’s server asks for it before it gives the money to any device.')}>
+        <Switch on={on} disabled={busy} label={label}
+          onChange={(next) => (next ? setAsking(true) : void run(() => unlockForGood(lock)))} />
       </SettingRow>
       {lock.keys.map((key) => (
         <SettingRow key={key.id} nested label={key.name} hint={added(key)}>
           {lock.keys.length > 1 && (
-            <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => openThen(lock, () => removeDevice(key.id)))}>{tr('Remove')}</Button>
+            <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => removeDevice(lock, key.id))}>{tr('Remove')}</Button>
           )}
         </SettingRow>
       ))}
       {lock.pending.map((key) => (
         <SettingRow key={key.id} nested label={key.name} hint={tr('Asks to open the money')}>
           <div className="flex gap-2">
-            <Button size="sm" disabled={busy} onClick={() => void run(() => openThen(lock, () => answerDevice(key.id, true)))}>{tr('Allow')}</Button>
-            <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => openThen(lock, () => answerDevice(key.id, false)))}>{tr('Decline')}</Button>
+            <Button size="sm" disabled={busy} onClick={() => void run(() => letIn(lock, key.id))}>{tr('Allow')}</Button>
+            <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => openThen(lock, () => turnAway(key.id)))}>{tr('Decline')}</Button>
           </div>
         </SettingRow>
       ))}
@@ -45,7 +49,7 @@ export const MoneyLockRows: React.FC = () => {
           message: tr('Money will open only on devices you register. This one is registered now; add each other one from its Money page. Lose them all, and the lock can only be undone from the Firebase console.'),
           confirmText: tr('Turn it on'),
           cancelText: tr('Cancel'),
-          onConfirm: () => { setAsking(false); void run(addThisDevice); },
+          onConfirm: () => { setAsking(false); void run(() => addThisDevice(lock)); },
         }} />
     </SettingGroup>
   );

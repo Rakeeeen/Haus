@@ -6,6 +6,7 @@ import { AppSection } from '@/features/settings/components/AppSection';
 import { GuestsSection } from '@/features/settings/components/GuestsSection';
 import { LookSection } from '@/features/settings/components/LookSection';
 import { NotificationsSection } from '@/features/settings/components/NotificationsSection';
+import { SecuritySection } from '@/features/settings/components/SecuritySection';
 import { ShortcutsSection } from '@/features/settings/components/ShortcutsSection';
 import { sectionsFor, type SectionId } from '@/features/settings/sections';
 import { closeSettings } from '@/lib/settingsDialog';
@@ -20,6 +21,7 @@ export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean
   const current = sections.find((s) => s.id === section) ?? sections[0];
   const view: Record<SectionId, React.ReactNode> = {
     account: <AccountSection name={person.name} email={person.google} photoUrl={person.photoUrl} isOwner={isOwner} />,
+    security: <SecuritySection email={person.google} isOwner={isOwner} />,
     look: <LookSection />,
     notifications: <NotificationsSection isOwner={isOwner} />,
     guests: <GuestsSection />,

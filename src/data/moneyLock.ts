@@ -3,9 +3,12 @@
 import { useEffect, useState } from 'react';
 import { doc, getDoc, Timestamp, type DocumentData } from 'firebase/firestore';
 import { auth, db } from '@/data/firebase';
-import { keysHere, newKey, rememberKey, signWith, type Signed } from '@/data/deviceKey';
+import { forgetKey, keysHere, myKeyId, newKey, rememberKey, signWith, type NewKey, type Signed } from '@/data/deviceKey';
 import { reopenRefused, watchDoc } from '@/data/sharedDoc';
-import { NO_LOCK, type MoneyLock } from '@/domain/moneyLock';
+import { NO_LOCK, type MoneyKey, type MoneyLock } from '@/domain/moneyLock';
+import { deviceName } from '@/domain/deviceName';
+import { isDesktopApp } from '@/lib/desktopShell';
+import { tr } from '@/lib/i18n';
 
 const WORKER_URL = import.meta.env.VITE_WORKER_URL as string | undefined;
 /** A challenge is good for ten minutes; one older than this is asked for again. */
@@ -26,7 +29,7 @@ const session = async (): Promise<string> => String((await auth.currentUser?.get
 
 const lockOf = (data: DocumentData | undefined, signedIn: string): MoneyLock => {
   const until = data?.open?.[signedIn] as Timestamp | undefined;
-  return { keys: data?.keys ?? [], pending: data?.pending ?? [], openUntil: until?.toMillis() ?? 0 };
+  return { keys: data?.keys ?? [], pending: data?.pending ?? [], openUntil: until?.toMillis() ?? 0, known: data?.known ?? [] };
 };
 
 const lockDoc = () => doc(db, 'money_lock', auth.currentUser!.uid);
@@ -67,19 +70,22 @@ export function useMoneyLock(enabled = true): { lock: MoneyLock; checked: boolea
   return state;
 }
 
-let waiting: { challenge: Promise<string>; at: number } | null = null;
+/** What a signature is for: opening the money, or changing the lock. One given for the first can't do the second. */
+type Use = 'open' | 'change';
+const waiting: Partial<Record<Use, { challenge: Promise<string>; at: number }>> = {};
 
 /** Fetched ahead, so the fingerprint is asked straight from the press (Safari wants that). */
-export function prepareChallenge(): Promise<string> {
-  if (!waiting || Date.now() - waiting.at > CHALLENGE_KEPT_MS) {
-    const challenge = ask<{ challenge: string }>('challenge').then((answer) => answer.challenge);
-    waiting = { challenge, at: Date.now() };
-    challenge.catch(() => { waiting = null; });
+export function prepareChallenge(use: Use = 'open'): Promise<string> {
+  let ready = waiting[use];
+  if (!ready || Date.now() - ready.at > CHALLENGE_KEPT_MS) {
+    const challenge = ask<{ challenge: string }>('challenge', { use }).then((answer) => answer.challenge);
+    ready = waiting[use] = { challenge, at: Date.now() };
+    challenge.catch(() => { delete waiting[use]; });
   }
-  return waiting.challenge;
+  return ready.challenge;
 }
 
-const takeChallenge = async () => { const challenge = await prepareChallenge(); waiting = null; return challenge; };
+const takeChallenge = async (use: Use = 'open') => { const challenge = await prepareChallenge(use); delete waiting[use]; return challenge; };
 
 /** Hands the Worker a signature; the money then reads again. */
 export async function sendOpening(signed: Signed): Promise<void> {
@@ -99,16 +105,50 @@ export async function openMoney(lock: MoneyLock, reason: string): Promise<boolea
   return true;
 }
 
-/** Makes this device's key. The first one locks the money; a later one from a locked session waits for a yes. */
-export async function addThisDevice(): Promise<'open' | 'pending'> {
-  const user = auth.currentUser!;
-  const key = await newKey(user, await takeChallenge());
-  const { state } = await ask<{ state: 'open' | 'pending' }>('enroll', key);
-  rememberKey(key.id);
-  if (state === 'open') reopenRefused();
-  return state;
+/** The passkey this device had before the lock went off, signing again: no second one is made. */
+async function sameKeyAgain(old: MoneyKey): Promise<NewKey> {
+  // A passkey's prompt takes no words of ours.
+  const signed = await signForMoney([old.id], '');
+  return { ...signed, kind: 'passkey', publicKey: old.publicKey, rpId: old.rpId, name: deviceName(navigator.userAgent, isDesktopApp()) };
 }
 
-export const answerDevice = (id: string, approve: boolean): Promise<unknown> => ask('answer', { id, approve });
-export const removeDevice = (id: string): Promise<unknown> => ask('remove', { id });
-export const unlockForGood = (): Promise<unknown> => ask('off');
+/**
+ * Lets this device in: with the key it remembers making, wherever the lock has it, else with a new one. The first key locks
+ * the money; a later one waits for a yes.
+ */
+export async function addThisDevice(lock: MoneyLock): Promise<'open' | 'pending'> {
+  const mine = await myKeyId();
+  if (lock.pending.some((k) => k.id === mine)) return 'pending';
+  try {
+    if (lock.keys.some((k) => k.id === mine)) {
+      await sendOpening(await signForMoney([mine!], tr('open your money')));
+      return 'open';
+    }
+    const old = lock.known.find((k) => k.id === mine && k.rpId === window.location.hostname);
+    const key = old ? await sameKeyAgain(old) : await newKey(auth.currentUser!, await takeChallenge());
+    const { state } = await ask<{ state: 'open' | 'pending' }>('enroll', key);
+    rememberKey(key.id);
+    if (state === 'open') reopenRefused();
+    return state;
+  } catch (error) {
+    if (mine) forgetKey();
+    throw error;
+  }
+}
+
+/** A change to the lock, signed for by the finger now: an opening made earlier is not enough (SPEC 3.7). */
+async function change(lock: MoneyLock, action: string, body: object = {}): Promise<void> {
+  const ids = await keysHere(lock.keys);
+  if (!ids.length) throw new Error('No key here');
+  const signed = await signWith(ids, await takeChallenge('change'), tr('change your money lock'));
+  await ask(action, { ...body, signed });
+  rememberKey(signed.id);
+}
+
+export const letIn = (lock: MoneyLock, id: string): Promise<void> => change(lock, 'answer', { id, approve: true });
+export const turnAway = (id: string): Promise<unknown> => ask('answer', { id, approve: false });
+export const removeDevice = (lock: MoneyLock, id: string): Promise<void> => change(lock, 'remove', { id });
+export async function unlockForGood(lock: MoneyLock): Promise<void> {
+  await change(lock, 'off');
+  reopenRefused();
+}

@@ -6,8 +6,11 @@ import { moneyLockAvailable, prepareChallenge, readMoneyLock, sendOpening, signF
 import { getStoredCredentialIds, isBiometricSupported, registerTouchID, verifyTouchID } from '@/data/webauthn';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 import { tr } from '@/lib/i18n';
+import { byFace } from '@/shared/account/biometric';
 
 export type GateStage = 'checking' | 'register' | 'verify' | 'get_code' | 'enter_code' | 'error';
+
+const notRecognised = () => byFace(tr('Face ID didn’t recognise you. Try again.'), tr('Not recognised. Try again.'));
 
 /**
  * The fingerprint gate's steps: ask for the fingerprint (or register this device's first), or, on a device with none, get a code
@@ -40,7 +43,7 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
         return;
       }
       if (!isBiometricSupported()) {
-        setErrorMsg(tr('This browser does not support Touch ID.'));
+        setErrorMsg(byFace(tr('This browser does not support Face ID.'), tr('This browser does not support Touch ID.')));
         setStage('error');
         return;
       }
@@ -73,7 +76,7 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
       onCleared();
     } catch (e) {
       const cancelled = (e as { name?: string })?.name === 'NotAllowedError';
-      setErrorMsg(cancelled ? tr('Cancelled. Try again.') : tr('Registration failed. Make sure Touch ID is enabled.'));
+      setErrorMsg(cancelled ? tr('Cancelled. Try again.') : byFace(tr('Registration failed. Make sure Face ID is on.'), tr('Registration failed. Make sure Touch ID is enabled.')));
     }
   });
 
@@ -86,7 +89,7 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
       void sendOpening(signed).catch((error) => console.warn('Money not opened:', error));
       return true;
     } catch (error) {
-      if (error instanceof Cancelled) { setErrorMsg(tr('Not recognised. Try again.')); return true; }
+      if (error instanceof Cancelled) { setErrorMsg(notRecognised()); return true; }
       return false; // no network, or the key is gone: the screen still opens by the ordinary check
     }
   };
@@ -96,7 +99,7 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
     if (desktop) {
       const ok = await desktopCall<boolean>('touch_id', { reason: tr('open Haus') }).catch(() => false);
       if (ok) onCleared();
-      else setErrorMsg(tr('Not recognised. Try again.'));
+      else setErrorMsg(notRecognised());
       return;
     }
     const result = await verifyTouchID(credentialIds);
@@ -105,7 +108,7 @@ export function useTouchIDGate(user: AuthUser, onCleared: () => void) {
       // No credential for this domain — switch to register mode
       setCredentialIds([]);
       setStage('register');
-    } else setErrorMsg(tr('Wrong fingerprint. Try again.'));
+    } else setErrorMsg(byFace(notRecognised(), tr('Wrong fingerprint. Try again.')));
   });
 
   const askForCode = () => { setStage('get_code'); setErrorMsg(''); };

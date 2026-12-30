@@ -1,24 +1,16 @@
 import React, { useState } from 'react';
-import { signOutUser, updateName } from '@/data/auth';
-import { usePomodoro } from '@/data/usePomodoro';
+import { updateName } from '@/data/auth';
 import { sharpPhoto } from '@/domain/googlePhoto';
-import { AppModal } from '@/ui/AppModal';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { TextInput } from '@/ui/Form';
-import { SettingGroup, SettingRow } from '@/ui/SettingRow';
-import { GmailRow } from '@/features/settings/components/GmailRow';
-import { MoneyLockRows } from '@/features/settings/components/MoneyLockRows';
+import { SettingGroup } from '@/ui/SettingRow';
 import { PrayerPlaceRow } from '@/features/settings/components/PrayerPlaceRow';
 import { tr } from '@/lib/i18n';
 
-/** Who is signed in: the name Haus uses, the Gmail account that opens it, and logging out. */
+/** Who is signed in, the name Haus uses, and where its prayer times are for. */
 export const AccountSection: React.FC<{ name: string; email: string; photoUrl: string | null; isOwner: boolean }> = ({ name, email, photoUrl, isOwner }) => {
   const [draft, setDraft] = useState(name);
-  const [asking, setAsking] = useState(false);
-  const timer = usePomodoro();
-  // Signing out stops a running focus session, so it asks first.
-  const leave = () => (timer.running ? setAsking(true) : void signOutUser());
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const next = draft.trim();
@@ -42,18 +34,7 @@ export const AccountSection: React.FC<{ name: string; email: string; photoUrl: s
         </form>
       </SettingGroup>
 
-      <SettingGroup title={tr('Signing in')}>
-        <GmailRow email={email} />
-        <SettingRow label={tr('Log out')} hint={tr('From this device only.')}>
-          <Button tone="danger" size="sm" onClick={leave}>{tr('Log out')}</Button>
-        </SettingRow>
-      </SettingGroup>
-
       {isOwner && <PrayerPlaceRow />}
-      {isOwner && <MoneyLockRows />}
-
-      <AppModal isOpen={asking} onClose={() => setAsking(false)} title={tr('Timer is running')}
-        confirm={{ message: tr('You have an active Pomodoro session. Logging out will stop your timer and unsaved progress will be lost.'), confirmText: tr('Log out'), cancelText: tr('Stay'), onConfirm: () => { setAsking(false); void signOutUser(); } }} />
     </div>
   );
 };

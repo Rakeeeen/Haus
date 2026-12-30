@@ -6,13 +6,14 @@ import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { useTouchIDGate, type GateStage } from '@/features/auth/useTouchIDGate';
 import { Button } from '@/ui/Button';
 import { BiometricMark } from '@/shared/account/BiometricMark';
+import { byFace } from '@/shared/account/biometric';
 import { Spinner } from '@/ui/Spinner';
 import { CornerChoices } from '@/features/auth/components/CornerChoices';
 import { tr } from '@/lib/i18n';
 import { CodeInput } from '@/ui/Form';
 
 const TITLE: Record<GateStage, string> = {
-  checking: tr('CHECKING…'), register: tr('REGISTER TOUCH ID'), verify: tr('TOUCH ID REQUIRED'),
+  checking: tr('CHECKING…'), register: byFace(tr('REGISTER FACE ID'), tr('REGISTER TOUCH ID')), verify: byFace(tr('FACE ID REQUIRED'), tr('TOUCH ID REQUIRED')),
   get_code: tr('GET ACCESS CODE'), enter_code: tr('ENTER CODE'), error: tr('ACCESS DENIED'),
 };
 const NOTE = 'text-[12px] font-mono-main text-ink-mute leading-relaxed';

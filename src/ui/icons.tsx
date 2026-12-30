@@ -46,6 +46,7 @@ export const IconSystem = createIcon(drawn.System, 'System');
 export const IconBell = createIcon(drawn.Bell, 'Bell');
 export const IconBellFilled = createIcon(drawn.BellFilled, 'BellFilled');
 export const IconWaterDrop = createIcon(drawn.WaterDrop, 'WaterDrop');
+export const IconLock = createIcon(drawn.Lock, 'Lock');
 export const IconPerson = createIcon(drawn.Person, 'Person');
 export const IconPeople = createIcon(drawn.People, 'People');
 export const IconKeyboard = createIcon(drawn.Keyboard, 'Keyboard');

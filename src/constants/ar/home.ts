@@ -58,6 +58,8 @@ export const HOME = {
   // Touch ID
   'This browser does not support Touch ID.': 'المتصفح ده مبيدعمش البصمة.', 'Failed to connect. Check your connection.': 'معرفناش نتصل. شوف النت.',
   'Cancelled. Try again.': 'اتلغى. جرّب تاني.', 'Registration failed. Make sure Touch ID is enabled.': 'البصمة متسجلتش. اتأكد إن Touch ID شغال.',
+  'REGISTER FACE ID': 'سجّل Face ID', 'FACE ID REQUIRED': 'محتاجين Face ID', 'This browser does not support Face ID.': 'المتصفح ده مبيدعمش Face ID.',
+  'Registration failed. Make sure Face ID is on.': 'التسجيل مانفعش. اتأكد إن Face ID شغال.', 'Face ID didn’t recognise you. Try again.': 'Face ID متعرفش عليك. جرّب تاني.',
   'open Haus': 'افتح هاوس', 'Not recognised. Try again.': 'البصمة متعرفتش. جرّب تاني.', 'Wrong fingerprint. Try again.': 'البصمة غلط. جرّب تاني.',
   'Failed to request code. Check your connection.': 'معرفناش نطلب الكود. شوف النت.', 'Wrong or expired code. Try again.': 'الكود غلط أو وقته خلص. جرّب تاني.',
   'REGISTER TOUCH ID': 'سجّل البصمة', 'TOUCH ID REQUIRED': 'محتاجين بصمتك', 'GET ACCESS CODE': 'اطلب كود دخول', 'ENTER CODE': 'اكتب الكود', 'ACCESS DENIED': 'الدخول مرفوض',

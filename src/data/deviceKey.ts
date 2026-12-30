@@ -98,5 +98,13 @@ export async function signWith(ids: readonly string[], challenge: string, reason
   };
 }
 
-/** Remembers which passkey is this browser's, so it is the one offered next time. */
+/** Remembers which passkey is this browser's, so it is the one offered next time, and used again instead of a new one. */
 export const rememberKey = (id: string): void => { if (!isDesktopApp()) window.localStorage.setItem(MINE, id); };
+/** For one that wouldn't sign: it may be gone from the device, so the next registering makes a new one in its place. */
+export const forgetKey = (): void => window.localStorage.removeItem(MINE);
+
+/** The id of the key this very device made, if it remembers one. */
+export async function myKeyId(): Promise<string | null> {
+  if (!isDesktopApp()) return window.localStorage.getItem(MINE);
+  return (await mac('money_key').catch(() => null /* an older app holds no key */))?.id ?? null;
+}

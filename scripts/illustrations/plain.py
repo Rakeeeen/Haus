@@ -335,6 +335,13 @@ def Smile(h):
     _dots(h, [(372, 390), (628, 390)], 54)
 
 
+def Lock(h):
+    h.box(210, 450, 790, 880, r=90)
+    h.stroke([(320, 445), (318, 300), (390, 170), (500, 134), (610, 170), (682, 300), (680, 445)])
+    h.dot(500, 632, 58)
+    h.line((500, 640), (501, 742))
+
+
 # A drawing's place here seeds its wobble: the ones drawn later go last, so the others keep theirs.
-LATER = ['Branch']
+LATER = ['Branch', 'Lock']
 NAMES = [n for n in dir() if n[:1].isupper() and n != 'LATER' and n not in LATER] + LATER

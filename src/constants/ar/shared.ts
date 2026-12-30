@@ -49,6 +49,7 @@ export const SHARED = {
   'Gmail account': 'حساب Gmail', Change: 'غيّره', 'Change it from the website.': 'تغييره من الموقع.',
   'That is the account you are already using.': 'ده الحساب اللي انت داخل بيه أصلًا.', 'That Gmail already has its own Haus account.': 'الإيميل ده ليه حساب لوحده في هاوس.',
   'It could not be changed. Your old account still opens Haus.': 'معرفناش نغيّره. حسابك القديم لسه بيفتح هاوس.',
+  'Security': 'الأمان', 'Who can open Haus and your money.': 'مين يقدر يفتح هاوس وفلوسك.',
   'Who you are in Haus.': 'انت مين في هاوس.', 'How Haus looks and what it speaks.': 'شكل هاوس ولغته.', 'What Haus tells you on this device, and how.': 'هاوس يقولك إيه على الجهاز ده، وإزاي.',
   'Who else may come in.': 'مين تاني يقدر يدخل.', 'Haus on this computer or phone.': 'هاوس على الجهاز ده.', 'The keys that save a trip.': 'أزرار بتختصر المشوار.',
   'Your name': 'اسمك', 'Signing in': 'الدخول', 'From this device only.': 'من الجهاز ده بس.', 'The Mac app': 'تطبيق الماك',
