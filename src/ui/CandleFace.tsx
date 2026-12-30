@@ -28,8 +28,8 @@ const Layer: React.FC<{ className: string; x: number; y: number; width: number; 
 );
 
 /**
- * Focus's candle: one ink line. Whole, it is exactly as tall as the numbers, flame and all; shorter, it keeps to their
- * middle. It burns down and runs over the session, its drips going back up as it gathers itself in overtime
+ * Focus's candle: one ink line. Whole, it is exactly as tall as the numbers, flame and all; it shortens from the top, its
+ * plate never leaving their line (nothing but the wax moves). It burns down and runs over the session, its drips going back up as it gathers itself in overtime
  * (domain/focus/candle says how much stands), and a thread of smoke stands over it while paused. It fills the width it is
  * given; `color` is the line's (the timer's accent).
  */
@@ -37,10 +37,8 @@ export const CandleFace: React.FC<{ wax: number; lit: boolean; smoking: boolean;
   const burned = 1 - wax;
   const crown = inBreak ? CROWN.wick : CROWN.flame;
   const top = BASE - STUB - (BASE - STUB - crown) * wax;
-  // Half of what has gone from above it: what is left stands in the middle of the numbers.
-  const down = -(top - crown) / 2;
   return (
-    <div aria-hidden className="relative w-full" style={{ aspectRatio: `${CANDLE_BOX.width} / ${CANDLE_BOX.height}`, color, transform: `translateY(${percent(down, CANDLE_BOX.height)})` }}>
+    <div aria-hidden className="relative w-full" style={{ aspectRatio: `${CANDLE_BOX.width} / ${CANDLE_BOX.height}`, color }}>
       <svg viewBox={`${CANDLE_BOX.x} ${CANDLE_BOX.y} ${CANDLE_BOX.width} ${CANDLE_BOX.height}`} className="absolute inset-0 w-full h-full overflow-visible" fill="none">
         <path d={`M 8 ${BASE} V ${top + 2} C 12 ${top - 4} 18 ${top + 2} 23 ${top + 2} C 29 ${top + 2} 32 ${top - 1} 36 ${top + 4} V ${BASE}`} {...line} />
         {/* The pool sunk in the top. */}
