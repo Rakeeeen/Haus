@@ -42,6 +42,9 @@ export function scrollForCard(at: number, count: number, page: Page): number {
   const { top, rest, open, windowHeight } = page;
   if (at <= 0) return 0;
   const card = top + at * (rest + STRIP_GAP);
-  const to = at < count - 1 ? card + open / 2 - windowHeight / 2 : maxScroll(count, page);
-  return Math.max(0, Math.round(to));
+  const end = maxScroll(count, page);
+  if (at >= count - 1) return end;
+  // Never past the page's end: a tall window has less to scroll than a card's middle asks for, and the slide there
+  // (followScroll) would be taken back in one jump when the real scroll stopped short.
+  return Math.max(0, Math.min(end, Math.round(card + open / 2 - windowHeight / 2)));
 }

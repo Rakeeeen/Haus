@@ -41,3 +41,12 @@ describe('the height the strips hold under the date', () => {
     expect(settledHeight(1, { rest: 68, open: 660 })).toBe(670);
   });
 });
+
+describe('on a tall screen', () => {
+  // A 32-inch window: the page is barely taller than it, so a middle card's "middle of the window" is past the page's end.
+  const page = { top: 130, rest: 68, open: 660, below: 200, windowHeight: 1360 };
+
+  it('never asks the page to scroll further than it goes: the slide would jump back at its end', () => {
+    for (let at = 0; at < 8; at += 1) expect(scrollForCard(at, 8, page)).toBeLessThanOrEqual(maxScroll(8, page));
+  });
+});
