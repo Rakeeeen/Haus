@@ -138,6 +138,20 @@ def fingerprint(h):
     h.line((500, 520), (502, 640))
 
 
+def face_id(h):
+    """What an iPhone shows for Face ID, in the same hand: four corners round a face."""
+    h.disc(500, 500, 280)
+    h.disc(500, 520, 130, lit=True)
+    corner = [(132, 340), (134, 232), (164, 166), (232, 134), (340, 132)]
+    for flip_x in (False, True):
+        for flip_y in (False, True):
+            h.stroke([(1000 - x if flip_x else x, 1000 - y if flip_y else y) for x, y in corner])
+    for x in (356, 644):
+        h.line((x, 362), (x + 2, 446), width=h.width * 1.15)
+    h.stroke([(516, 372), (514, 500), (506, 556), (452, 564)])
+    h.stroke([(368, 668), (424, 716), (500, 734), (576, 716), (632, 668)])
+
+
 def hourglass(h):
     """The focus face: a standing hourglass in its frame. The app draws the sand inside the two chambers."""
     h.tremor = 0.4

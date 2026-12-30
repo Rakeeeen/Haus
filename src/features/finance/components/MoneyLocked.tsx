@@ -4,9 +4,8 @@ import { addThisDevice, openMoney, prepareChallenge } from '@/data/moneyLock';
 import type { MoneyLock } from '@/domain/moneyLock';
 import { useLockAction } from '@/shared/moneyLock/useLockAction';
 import { Button } from '@/ui/Button';
-import { Boil, SketchSvg } from '@/ui/Sketch';
 import { Spinner } from '@/ui/Spinner';
-import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
+import { BiometricMark } from '@/shared/account/BiometricMark';
 import { tr } from '@/lib/i18n';
 
 /** What the money page shows while the lock is shut: the fingerprint, or making this device's key. */
@@ -27,7 +26,7 @@ export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
 
   return (
     <div className="card max-w-md mx-auto flex flex-col items-center gap-4 p-8 text-center">
-      <SketchSvg size={52}><Boil frames={FINGERPRINT_ICON.frames} paused={!busy} /></SketchSvg>
+      <BiometricMark asking={busy} />
       <h2 className="text-[20px] font-black text-ink">{tr('Money is locked')}</h2>
       <p className="text-[14px] text-ink-mute">
         {asked ? tr('Now say yes from a device that can already open it: a card shows there, and in Settings → Account.')

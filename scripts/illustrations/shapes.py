@@ -51,6 +51,7 @@ ICONS = {
     'cheer': icon(sections.cheer, 54),
     'lock': icon(sections.lock, 46),
     'fingerprint': icon(sections.fingerprint, 40),
+    'faceid': icon(sections.face_id, 40),
     'hourglass': icon(sections.hourglass, 24),
     'undo': icon(sections.undo, 66),
     'redo': icon(sections.redo, 66),

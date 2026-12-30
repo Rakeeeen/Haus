@@ -5,9 +5,8 @@ import { AuthError } from '@/features/auth/components/AuthError';
 import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { useTouchIDGate, type GateStage } from '@/features/auth/useTouchIDGate';
 import { Button } from '@/ui/Button';
-import { Boil, SketchSvg } from '@/ui/Sketch';
+import { BiometricMark } from '@/shared/account/BiometricMark';
 import { Spinner } from '@/ui/Spinner';
-import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
 import { CornerChoices } from '@/features/auth/components/CornerChoices';
 import { tr } from '@/lib/i18n';
 import { CodeInput } from '@/ui/Form';
@@ -28,8 +27,8 @@ export const TouchIDGate: React.FC<{ user: AuthUser; onCleared: () => void }> = 
       title={TITLE[stage]}
       gap="mb-10"
       corner={<CornerChoices />}
-      // The hand-drawn fingerprint; its line boils while Touch ID is being asked for.
-      mark={<SketchSvg size={52}><Boil frames={FINGERPRINT_ICON.frames} paused={!(asking || busy)} /></SketchSvg>}
+      // Its line boils while the device is being asked.
+      mark={<BiometricMark asking={asking || busy} />}
     >
       <AuthError message={errorMsg} />
 
