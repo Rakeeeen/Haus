@@ -26,7 +26,11 @@ export interface TimerReading {
   overtime: boolean;
 }
 
-/** `page` is the Focus page's clock, side by side at every width; `full` the same once it has the page; `card` the one inside Home's card, larger on a phone to balance the stacked digits. */
+/**
+ * `page` is the Focus page's clock, side by side at every width; `full` the same once it has the page; `card` the one inside
+ * Home's card, larger on a phone to balance the stacked digits. `standing`: the candle's width on a phone where the faces
+ * stand over the digits (null where they stand beside them).
+ */
 const SIZES = {
   page: {
     // Close: the Arabic digits keep room for their widest (PixelDigits), so part of the space beside the dial is theirs already.
@@ -38,6 +42,7 @@ const SIZES = {
     dial: { wide: '128px', phone: '76px' },
     glass: { wide: '136px', phone: '84px' },
     candle: 'w-[224px] sm:w-[370px]',
+    standing: null,
   },
   /** The page given over to the clock. */
   full: {
@@ -47,6 +52,7 @@ const SIZES = {
     dial: { wide: '176px', phone: '136px' },
     glass: { wide: '188px', phone: '144px' },
     candle: 'w-[268px] sm:w-[486px]',
+    standing: '108px',
   },
   card: {
     face: 'w-full flex items-center justify-center max-sm:flex-col gap-4 sm:gap-0',
@@ -55,6 +61,7 @@ const SIZES = {
     dial: { wide: 'clamp(84px, 14vw, 128px)', phone: '148px' },
     glass: { wide: 'clamp(104px, 14vw, 140px)', phone: '156px' },
     candle: 'w-full max-w-[366px]',
+    standing: '116px',
   },
 };
 
@@ -66,6 +73,13 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
   const digits = <div className={look.digits}><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>;
+  const standing = at === 'phone' ? look.standing : null;
+  const candleFace = (
+    // Its place is held while its code comes, so nothing beside it moves.
+    <Suspense fallback={<div style={{ aspectRatio: `${CANDLE_BOX.width} / ${CANDLE_BOX.height}` }} />}>
+      <CandleFace wax={candle.wax} lit={candle.lit} inBreak={mode === 'break'} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} color={color} />
+    </Suspense>
+  );
 
   return (
     <FocusCarousel
@@ -84,17 +98,19 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
           </div>
           {digits}
         </div>,
-        // The candle and its numbers share one row and one scale, standing on the same line.
+        // Beside its numbers, the candle shares their row and their scale; on a phone it stands over them, like the others.
         <div key="candle" className={`${look.face} text-ink`}>
-          <div className={`flex items-end ${look.candle}`}>
-            <div style={{ flex: `${CANDLE_BOX.width} 1 0` }}>
-              {/* Its place is held while its code comes, so nothing beside it moves. */}
-              <Suspense fallback={<div style={{ aspectRatio: `${CANDLE_BOX.width} / ${CANDLE_BOX.height}` }} />}>
-                <CandleFace wax={candle.wax} lit={candle.lit} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} color={color} />
-              </Suspense>
+          {standing ? (
+            <>
+              <div className="shrink-0" style={{ width: standing }}>{candleFace}</div>
+              {digits}
+            </>
+          ) : (
+            <div className={`flex items-end ${look.candle}`}>
+              <div style={{ flex: `${CANDLE_BOX.width} 1 0` }}>{candleFace}</div>
+              <div style={{ flex: `${digitsBoxWidth(mm, ss)} 1 0` }}><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
             </div>
-            <div style={{ flex: `${digitsBoxWidth(mm, ss)} 1 0` }}><PixelDigits mm={mm} ss={ss} color={color} maxWidth="100%" /></div>
-          </div>
+          )}
         </div>,
       ]}
     />
