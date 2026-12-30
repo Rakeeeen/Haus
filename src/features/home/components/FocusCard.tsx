@@ -1,6 +1,5 @@
 import { FOCUS_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
-import { CardFoot } from '@/features/home/components/CardFoot';
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { hourglassSand } from '@/domain/focus/hourglass';
@@ -36,11 +35,8 @@ export const FocusCardBody: React.FC<{
     const elapsed = overtime ? totalSecs + overtimeSeconds : totalSecs - timeLeft;
     return (
       <div className="flex-1 flex flex-col justify-between">
-        {/* Top — status strip; a phone's card is named like the others above it. Pressing the card goes to Focus. */}
-        <div className="sm:hidden">
-          <BigCardHeader title={tr('YOUR FOCUS')} drawing={FOCUS_ICON} icon={(size) => <FocusVector size={size} paused={paused} />} />
-        </div>
-        <div className="flex justify-between items-start max-sm:justify-center max-sm:mt-4">
+        {/* Top — status strip, mirrors idle header. Paused gets its own dimmed label; pressing the card goes to Focus. */}
+        <div className="flex justify-between items-start">
           <span className="font-mono-main text-[10px] font-bold tracking-[0.25em] uppercase"
             style={{ color: accent, opacity: paused ? 0.4 : 1 }}>
             ● {overtime ? tr('OVERTIME') : paused ? tr('PAUSED') : mode === 'break' ? tr('BREAK') : tr('FOCUS')}
@@ -62,7 +58,7 @@ export const FocusCardBody: React.FC<{
             }}
           />
         </div>
-        <CardFoot label={tr('Open Focus')} />
+
       </div>
     );
   }
@@ -73,8 +69,8 @@ export const FocusCardBody: React.FC<{
     <div className="flex-1 flex flex-col justify-between">
       <BigCardHeader title={tr('YOUR FOCUS')} drawing={FOCUS_ICON} icon={(size) => <FocusVector size={size} paused={false} />} />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 max-sm:flex-1 max-sm:flex-col max-sm:flex-nowrap max-sm:items-stretch">
-        <div className="flex flex-wrap items-baseline gap-2 max-sm:flex-1 max-sm:content-center max-sm:justify-center">
+      <div className="flex flex-wrap items-center justify-between gap-4 max-sm:my-auto max-sm:flex-col max-sm:items-center max-sm:gap-8">
+        <div className="flex flex-wrap items-baseline gap-2">
           <span className="font-mono-main text-5xl sm:text-7xl lg:text-8xl font-black text-ink leading-none numeral-box">
             {byLang(focusMinutes > 0 ? focusHours : '0', spoken.lead)}
           </span>
@@ -88,7 +84,7 @@ export const FocusCardBody: React.FC<{
               disabled={fridayLocked}
               aria-disabled={nightLocked && !fridayLocked ? true : undefined}
               data-tip={fridayLocked ? tr('Include today from the Water page first') : nightLocked ? tr('Reopens at Fajr') : undefined}
-              className="shrink-0 max-sm:justify-center"
+              className="shrink-0"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
                 <polygon points="2,1 9,5 2,9" />

@@ -1,6 +1,5 @@
 import { FINANCE_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
-import { CardFoot } from '@/features/home/components/CardFoot';
 import React from 'react';
 import { formatAmount } from '@/domain/finance/money';
 import { MaskedValue } from '@/ui/MaskedValue';
@@ -12,7 +11,7 @@ export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhys
   <div className="flex-1 flex flex-col justify-between">
     <BigCardHeader title={tr('FINANCE')} drawing={FINANCE_ICON} icon={(size) => <FinanceVector size={size} />} />
 
-    <div className="flex items-end gap-4 max-sm:flex-1 max-sm:items-center max-sm:justify-center">
+    <div className="flex items-end gap-4 max-sm:justify-center">
       <div className="flex items-baseline gap-2">
         {totalPhysical > 0 ? (
           <MaskedValue align="start-center-phone" className="text-4xl sm:text-5xl lg:text-6xl leading-none numeral-box">
@@ -26,6 +25,5 @@ export const FinanceCardBody: React.FC<{ totalPhysical: number }> = ({ totalPhys
         )}
       </div>
     </div>
-    <CardFoot label={tr('Open Finance')} />
   </div>
 );

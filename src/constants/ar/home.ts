@@ -34,7 +34,6 @@ export const HOME = {
   'Remove {email}': 'شيل {email}', Remove: 'شيل', 'No guests yet.': 'لسه مفيش ضيوف.',
   'Google email': 'إيميل جوجل', 'Copy the link to send them': 'انسخ اللينك وابعتهولهم', "Guest's Google email": 'إيميل جوجل بتاع الضيف', Invite: 'اعزم',
   // Mac app
-  'Open Finance': 'افتح الفلوس', 'Open Health': 'افتح الصحة', 'Open Focus': 'افتح التركيز', 'All pages': 'كل الصفحات',
   'Haus for Mac': 'هاوس على الماك',
   // pause
   'Pause Haus for everyone?': 'توقّف هاوس عند كل الضيوف؟',
