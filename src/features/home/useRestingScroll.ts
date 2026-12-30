@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { followScroll } from '@/features/home/followScroll';
 import { FOLD, pageWait, SWAP } from '@/features/home/stripMotion';
 import { maxScroll, scrollForCard, STRIP_GAP, type stripSizes } from '@/features/home/stripSizes';
@@ -19,6 +19,13 @@ function restingPlace(stack: HTMLElement | null, { openAt, count, wide, sizes, w
   if (!wide) return openAt <= 0 ? 0 : Math.min(maxScroll(count, page), top + (openAt - 1) * (sizes.rest + STRIP_GAP));
   return scrollForCard(openAt, count, page);
 }
+
+/** Left this long without a touch, a page scrolled away from its open card goes back to it (wide screens). */
+export const SETTLE_AFTER_MS = 30_000;
+const ACTIVITY = ['wheel', 'pointerdown', 'pointermove', 'keydown', 'touchstart', 'scroll'] as const;
+
+/** Writing something, or answering a dialog: nothing is moved under him. */
+const busy = (): boolean => !!document.querySelector('[role="dialog"]') || !!document.activeElement?.closest('input, textarea, [contenteditable="true"]');
 
 /** Brings the page to the open card, however it came to be open. The first time it is simply there. */
 export function useRestingScroll(stack: RefObject<HTMLElement | null>, resting: Resting): void {
@@ -51,4 +58,30 @@ export function useRestingScroll(stack: RefObject<HTMLElement | null>, resting: 
     const frame = requestAnimationFrame(() => { placed.current = true; window.scrollTo({ top: to, behavior: 'instant' }); });
     return () => cancelAnimationFrame(frame);
   }, [zenActive, openAt, windowHeight]);
+
+  // Scrolled away and left alone: back to where the open card rests (SPEC 4.9). The grown card has its own way back.
+  const latest = useRef(resting);
+  latest.current = resting;
+  useEffect(() => {
+    if (zenActive || openAt < 0 || !resting.wide) return undefined;
+    let timer = 0;
+    let stop = () => {};
+    const settle = () => {
+      if (busy()) { wait(); return; }
+      const to = restingPlace(stack.current, latest.current);
+      if (Math.abs(window.scrollY - to) > 8) stop = followScroll(stack.current, to, SWAP);
+    };
+    function wait() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_AFTER_MS);
+    }
+    // Its own slide scrolls once, at the end; that is no touch of his, and finds the page already there.
+    for (const type of ACTIVITY) window.addEventListener(type, wait, { capture: true, passive: true });
+    wait();
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+      for (const type of ACTIVITY) window.removeEventListener(type, wait, { capture: true });
+    };
+  }, [zenActive, openAt, resting.wide]);
 }

@@ -3,11 +3,11 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCardSelection } from '@/features/home/useCardSelection';
 import { useNow } from '@/ui/useNow';
-import { useZenMode } from '@/features/home/useZenMode';
+import { forgetLeftCard, useZenMode } from '@/features/home/useZenMode';
 
 const at = (minutes: number) => new Date(new Date('2026-11-09T10:00:00').getTime() + minutes * 60_000);
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(0)); });
+beforeEach(() => { forgetLeftCard(); vi.useFakeTimers(); vi.setSystemTime(at(0)); });
 afterEach(() => vi.useRealTimers());
 
 describe('useCardSelection', () => {
@@ -95,5 +95,24 @@ describe('useNow', () => {
     expect(result.current).toBe(first);
     act(() => { vi.advanceTimersByTime(3000); });
     expect(result.current).not.toBe(first);
+  });
+});
+
+describe('useZenMode, away from Home (SPEC 4.9)', () => {
+  const open = (now: Date) => renderHook((p: { now: Date }) => useZenMode({ cardId: 'time', focusActive: false, now: p.now }), { initialProps: { now } });
+
+  it('counts the wait to grow again while Home is away', () => {
+    const first = open(at(0));
+    if (!first.result.current.zenActive) { act(() => { vi.setSystemTime(at(5)); }); first.rerender({ now: at(5) }); }
+    act(() => first.result.current.exitZen());
+    first.unmount();
+
+    act(() => { vi.setSystemTime(Date.now() + 60_000); });
+    const soon = open(new Date());
+    expect(soon.result.current.zenActive).toBe(false);
+    soon.unmount();
+
+    act(() => { vi.setSystemTime(Date.now() + 3 * 60_000); });
+    expect(open(new Date()).result.current.zenActive).toBe(true);
   });
 });
