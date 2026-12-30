@@ -794,6 +794,10 @@ html[lang='ar'] body { --fade: var(--paper); }
 @media (min-width: 1024px) { .page-frame, .tab-bar { --wide-page: calc(100vw - 10rem); } }
 .page-frame, .tab-bar { transition: --container-page 0.5s cubic-bezier(0.23, 1, 0.32, 1), color 0.3s ease, background-color 0.3s ease; }
 :root:has(.page-frame[data-wide]) .tab-bar { --container-page: var(--wide-page); }
+/* The Mac app's window buttons are at the left whatever the language, ending 66 px in, so this is left and right on
+   purpose: in Arabic the strip's last thing, the picture, stands at that end, and on a page read across the whole width
+   it needs more than the page's own margin. */
+.title-bar { padding-left: 7rem; padding-right: 5rem; }
 @media (prefers-reduced-motion: reduce) { .page-frame, .tab-bar { transition: color 0.3s ease, background-color 0.3s ease; } }
 
 /* === Snow (ui/snow) === Pixel flakes over the grain, behind everything. Winter's decoration, turned off by the ❄ in Home's
