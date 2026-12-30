@@ -28,7 +28,6 @@ import { DesktopSettings } from '@/app/DesktopSettings';
 import { QuitHold } from '@/app/QuitHold';
 import { hasOverlayTitleBar, isDesktopApp, extraWindowTab } from '@/lib/desktopShell';
 import { DeviceCodeBanner } from '@/features/auth/DeviceCodeBanner';
-import { TabBar } from '@/app/TabBar';
 import { useNav } from '@/app/useNav';
 import { Notifier } from '@/app/Notifier';
 import { NoticeFloat } from '@/shared/notices/NoticeFloat';
@@ -45,6 +44,8 @@ import { useSettingsSection } from '@/lib/settingsDialog';
 import { SignedInRoutes } from '@/app/SignedInRoutes';
 import '@/styles/global.css';
 
+// The Mac app's tabs: the website never shows them, so it never downloads them.
+const TabBar = React.lazy(() => import('@/app/TabBar').then((m) => ({ default: m.TabBar })));
 const AppRoutes: React.FC = () => {
   usePressHold();
   const snowing = useSnow();
@@ -123,7 +124,8 @@ const AppRoutes: React.FC = () => {
     <div className="min-h-screen overflow-x-clip">
       {/* Snow is Home's: leaving it, or turning it off, lets what is in the air run out (ui/snow). */}
       {snowSeason() && !light && <Suspense fallback={null}><Snow on={snowing && currentPage === 'home'} /></Suspense>}
-      {isDesktopApp() && <TabBar name={person.name} photoUrl={person.photoUrl} navigate={nav} />}
+      {/* Its room is held while it comes, so the page under it doesn't jump. */}
+      {isDesktopApp() && <Suspense fallback={<div className="h-13" />}><TabBar name={person.name} photoUrl={person.photoUrl} navigate={nav} /></Suspense>}
       <UndoShortcut />
       {currentPage !== 'home' && <EdgeBack />}
       <DailyResetManager />

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { openTab } from '@/domain/tabs';
 import { newTabId, setTabs } from '@/lib/tabsStore';
-import { openInNewTab } from '@/app/TabBar';
+import { openInNewTab } from '@/app/openInNewTab';
 import { openSettings } from '@/lib/settingsDialog';
 
 /**
