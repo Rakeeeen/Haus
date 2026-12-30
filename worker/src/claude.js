@@ -4,7 +4,7 @@
 import { cairoDay, cairoWall } from './taskRules.js';
 import { bad } from './claude/common.js';
 import { setBlock } from './claude/blocks.js';
-import { body, water } from './claude/daily.js';
+import { body, device, water } from './claude/daily.js';
 import { guest, pause } from './claude/guests.js';
 import { forgetFood, goals, inbody, removeEaten, removeFigure } from './claude/health.js';
 import { noteAdd, noteAppend, noteDelete, noteUpdate } from './claude/notes.js';
@@ -25,7 +25,7 @@ export async function claudeRequest(deps, input, now = new Date()) {
     note_add: on(noteAdd), note_append: on(noteAppend), note_update: on(noteUpdate), note_delete: on(noteDelete),
     restore: on(restore),
     goals: on(goals), eaten_remove: () => removeEaten(store, input, now, deps.fetch), food_remove: on(forgetFood), figure_remove: on(removeFigure), inbody: on(inbody),
-    guest: on(guest), pause: on(pause),
+    guest: on(guest), pause: on(pause), device: on(device),
     water: () => water(deps, input, now, cairoWall(now)),
     weight: () => body(store, 'health_weights', 'kg', input, now, today),
     waist: () => body(store, 'health_waist', 'cm', input, now, today),

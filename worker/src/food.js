@@ -8,8 +8,8 @@ const PRAYERS = 'https://api.aladhan.com/v1/timings?latitude=31.0379&longitude=3
 const FALLBACK_FAJR = '04:30';
 /** Fasting answers kept, as the app keeps them. */
 const DAYS_KEPT = 3;
-/** A write that found the value changed under it is tried again from the new one. */
-const TRIES = 4;
+/** A write that found the value changed under it is tried again from the new one; several asked at once take turns. */
+const TRIES = 12;
 
 const cairo = (now) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -44,6 +44,7 @@ async function update(store, key, fallback, change, now) {
     const value = change(fields?.value ?? fallback);
     if (await store.setIf(path, { value, updatedAt: now.toISOString() }, updateTime)) return value;
     if (attempt === TRIES) throw new Error('It kept changing while being written: try again');
+    await new Promise((done) => setTimeout(done, Math.random() * 40 * attempt));
   }
 }
 

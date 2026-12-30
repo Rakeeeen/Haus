@@ -102,6 +102,17 @@ export function firestore(projectId, token, fetchImpl = fetch) {
       throw new Error(body.error?.message || `Firestore ${response.status}`);
     },
     remove: (path) => call(`/${path}`, { method: 'DELETE' }),
+    /**
+     * Writes one key inside a map of a document (`keys` leads to it) and nothing else, so two writes of different keys at once
+     * both stand. `undefined` takes the key out. `alongside` are whole top fields written with it.
+     */
+    async setKey(path, keys, value, alongside = {}) {
+      const quoted = keys.map((key) => (/^[A-Za-z_]\w*$/.test(key) ? key : `\`${key.replace(/[`\\]/g, '\\$&')}\``)).join('.');
+      const nested = value === undefined ? {} : keys.slice(1).reduceRight((inner, key) => ({ [key]: inner }), value);
+      const fields = { ...alongside, ...(value === undefined ? {} : { [keys[0]]: nested }) };
+      const mask = [quoted, ...Object.keys(alongside)].map((field) => `updateMask.fieldPaths=${encodeURIComponent(field)}`).join('&');
+      await call(`/${path}?${mask}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(fields) }) });
+    },
     /** Writes a whole document. */
     set: (path, object) => call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(object) }) }),
   };

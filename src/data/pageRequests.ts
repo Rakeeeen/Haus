@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { watchQuery } from '@/data/sharedDoc';
 import type { AuthUser } from '@/data/auth';
@@ -34,6 +36,6 @@ export function usePageRequests(enabled = true) {
       (snap) => setRequests(snap.docs.map((d) => ({ ...(d.data() as Omit<PageRequest, 'uid'>), uid: d.id })).sort((a, b) => b.at.localeCompare(a.at))),
       failed);
   }, [enabled]);
-  const dismiss = useCallback((uid: string) => void deleteDoc(doc(db, COL, uid)).catch(failed), []);
+  const dismiss = useCallback((uid: string) => void deleteToTrash({ kind: 'request', name: requests.find((r) => r.uid === uid)?.name ?? '', label: tr('Removed {name}', { name: tr('a request') }), paths: [`${COL}/${uid}`] }).catch(failed), [requests]);
   return { requests, dismiss };
 }

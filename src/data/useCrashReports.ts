@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { watchQuery } from '@/data/sharedDoc';
 
@@ -23,6 +25,10 @@ export function useCrashReports(): { reports: CrashReport[]; clear: (id: string)
     (snap) => setReports(snap.docs.map((d) => ({ ...(d.data() as Omit<CrashReport, 'id'>), id: d.id })).sort((a, b) => String(b.last).localeCompare(String(a.last)))),
     (error) => console.warn('Crash reports listen error:', error),
   ), []);
-  const clear = (id: string) => { void deleteDoc(doc(db, COL, id)).catch((error) => console.warn('Not cleared:', error)); };
+  const clear = (id: string) => {
+    const name = reports.find((report) => report.id === id)?.message.slice(0, 60) ?? '';
+    void deleteToTrash({ kind: 'crash', name, label: tr('Removed {name}', { name: tr('a failure report') }), paths: [`${COL}/${id}`] })
+      .catch((error) => console.warn('Not cleared:', error));
+  };
   return { reports, clear };
 }

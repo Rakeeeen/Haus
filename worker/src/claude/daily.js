@@ -2,9 +2,10 @@
 import { setDayWater, waterHistoryKey } from '@/domain/dailyHistory';
 import { isFriday } from '@/domain/day';
 import { byDate } from '@/domain/health/byDate';
+import { WISH_KEYS } from '@/domain/deviceWishes';
 import { addToDay, WATER_GOAL_KEY, waterGoalOf } from '@/domain/water';
 import { dayTally, waterPhase } from '@/domain/waterDay';
-import { TRIES, bad, dayString, ok } from './common.js';
+import { TRIES, bad, changeValue, dayString, giveWay, ok } from './common.js';
 import { cairoDay } from '../taskRules.js';
 
 /** Glasses added or taken back, on the day they belong to, the way the Water page counts them. */
@@ -32,6 +33,7 @@ export async function water(deps, input, now, wall) {
     ].map(([key, value]) => ({ path: `dashboard/${key}`, fields: { value, updatedAt: now.toISOString() }, updateTime: docs[keys.indexOf(key)].updateTime }));
     if (await deps.store.commit(writes)) return ok({ day: phase.dayKey, glasses: after, goal });
     if (attempt === TRIES) return bad('The count kept changing while being written: try again');
+    await giveWay(attempt);
   }
 }
 
@@ -46,6 +48,19 @@ export async function body(store, key, figure, input, now, today) {
     const next = byDate(fields?.value ?? [], { date, [figure]: value });
     if (await store.commit([{ path, fields: { value: next, updatedAt: now.toISOString() }, updateTime }])) return ok({ date, [figure]: value });
     if (attempt === TRIES) return bad('It kept changing while being written: try again');
+    await giveWay(attempt);
   }
 }
 
+
+/** What each of his devices should set: kept with when it was asked, and done once by each (domain/deviceWishes). */
+export async function device(store, input, now) {
+  const allowed = { theme: ['light', 'dark', 'system'], language: ['ar', 'en'], motion: ['full', 'light', 'auto'] };
+  const given = WISH_KEYS.filter((key) => input[key] !== undefined);
+  if (!given.length || given.some((key) => (allowed[key] ? !allowed[key].includes(input[key]) : typeof input[key] !== 'boolean'))) {
+    return bad('theme is light, dark or system; language ar or en; motion full, light or auto; the rest true or false');
+  }
+  const at = now.toISOString();
+  const written = await changeValue(store, 'device_wishes', (saved) => ({ ...saved, ...Object.fromEntries(given.map((key) => [key, { to: input[key], at }])) }), at);
+  return written ? ok({ set: given, note: 'Each device does it when Haus is open on it' }) : bad('It kept changing while being written: try again');
+}

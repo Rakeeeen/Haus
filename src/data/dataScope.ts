@@ -19,6 +19,9 @@ export function setDataScope(next: DataScope) {
   scope = next;
 }
 
+/** Whether the one signed in is Hamed (the trash is his alone). */
+export const isOwnerScope = (): boolean => scope.kind === 'owner';
+
 /** Whose day rules apply: a guest's day closes at midnight, Hamed's follows the prayer times (domain/dayRules.ts). */
 export function currentDayRole(): DayRole {
   return scope.kind === 'guest' ? 'guest' : 'owner';

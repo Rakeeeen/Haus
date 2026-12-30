@@ -85,7 +85,7 @@ export async function projectDelete(store, input, now) {
     ...deleted.map((t) => kept(t, 'work_tasks')), ...sprints.filter((s) => s.projectId === project.id).map((s) => kept(s, 'work_sprints')),
     ...notes.filter((n) => n.projectId === project.id).map((n) => kept(n, 'work_notes')),
   ];
-  const restoreId = await discard(store, `project “${project.name}”`, { docs, changed: unlinked.map((t) => kept(t, 'work_tasks')) }, now);
+  const restoreId = await discard(store, { kind: 'project', name: project.name }, { docs, changed: unlinked.map((t) => kept(t, 'work_tasks')) }, now);
   for (const task of unlinked) {
     const projectIds = task.projectIds.filter((p) => p !== project.id);
     const viewerUids = viewersOf(task, projects.filter((p) => projectIds.includes(p.id)));

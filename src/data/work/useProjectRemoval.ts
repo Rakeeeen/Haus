@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { forgetTrash, keepInTrash } from '@/data/trash';
 import { collection, doc, getDoc, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { markDeleted } from '@/data/deltaSync';
@@ -29,7 +30,15 @@ interface Taken {
  * its client record; a task that is in another project too stays there. ⌘Z puts every one of them back as it was.
  */
 export function useProjectRemoval({ tasksRef, projectsRef, sprintsRef }: Source) {
-  const takeOut = useCallback(async ({ project, deleted, unlinked, sprints, notes }: Taken) => {
+  const takeOut = useCallback(async (taken: Taken) => {
+    const { project, client, deleted, unlinked, sprints, notes } = taken;
+    const bare = <T extends { id: string }>(path: string, { id, ...fields }: T) => ({ path: `${path}/${id}`, fields: fields as Record<string, unknown> });
+    await keepInTrash({
+      kind: 'project', name: project.name,
+      docs: [bare(PROJECTS, project), ...(client ? [{ path: `${PRIVATES}/${project.id}`, fields: client }] : []), ...deleted.map((t) => bare(TASKS, t)),
+        ...sprints.map((s) => bare(SPRINTS, s)), ...notes.map((n) => ({ path: `${NOTES}/${n.id}`, fields: n.data }))],
+      changed: unlinked.map((t) => bare(TASKS, t)),
+    });
     const batch = writeBatch(db);
     const updatedAt = new Date().toISOString();
     deleted.forEach((task) => batch.delete(doc(db, TASKS, task.id)));
@@ -63,6 +72,7 @@ export function useProjectRemoval({ tasksRef, projectsRef, sprintsRef }: Source)
     sprints.forEach(({ id: sprintId, ...sprint }) => batch.set(doc(db, SPRINTS, sprintId), clean({ ...sprint, updatedAt })));
     notes.forEach((note) => batch.set(doc(db, NOTES, note.id), { ...note.data, updatedAt }));
     await batch.commit();
+    forgetTrash(`${PROJECTS}/${project.id}`);
   }, []);
 
   const removeProject = useCallback(async (id: string) => {

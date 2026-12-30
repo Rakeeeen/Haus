@@ -27,8 +27,8 @@ const FIREBASE = 'rakeeen-home';
 const URL_MCP = `https://${PROJECT}.vercel.app/mcp`;
 const FOOD_KEY_FILE = path.join(ROOT, 'mcp', 'food-key.txt');
 const WORKER_URL = 'https://haus-worker.hamed-rakeeen.workers.dev';
-/** Nine that read, thirty-two that write. */
-const TOOLS = 41;
+/** Nine that read, thirty-three that write. */
+const TOOLS = 42;
 
 /** Everything the online server imports, laid out as in the repository (report/data.js reads finance.json by path). */
 const FILES = [

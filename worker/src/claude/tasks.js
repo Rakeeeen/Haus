@@ -2,7 +2,7 @@
 import { viewersOf } from '@/domain/work/sharing';
 import { blankTask, moveToStatus, nextTaskNo } from '@/domain/work/taskRecord';
 import { setBlock } from './blocks.js';
-import { PRIORITIES, STATUSES, bad, byId, dayString, line, newId, ok, peopleFor, projectFor } from './common.js';
+import { PRIORITIES, STATUSES, bad, byId, changeValue, dayString, line, newId, ok, peopleFor, projectFor } from './common.js';
 import { discard } from './trash.js';
 
 /** The plain fields of a task a request may set, checked; null when one of them is not acceptable. */
@@ -44,12 +44,23 @@ async function links(store, input, task) {
   return { patch };
 }
 
+/**
+ * The next task number, taken in turn: tasks asked for at the same moment must not share one. The app numbers its own from
+ * the tasks it has, so the count starts from whichever is higher.
+ */
+async function takeNumber(store, now) {
+  const tasks = await store.list('work_tasks');
+  const highest = nextTaskNo(tasks.map((t) => ({ no: t.no ?? 0 }))) - 1;
+  let taken = 0;
+  const written = await changeValue(store, 'claude_task_no', (last) => { taken = Math.max(highest, last ?? 0) + 1; return taken; }, now.toISOString());
+  return written ? taken : highest + 1;
+}
+
 export async function taskAdd(store, input, now, today) {
   const fields = plainFields(input);
   if (!fields?.title) return bad('A task needs a title; dates are YYYY-MM-DD, priority low, medium or high');
-  const tasks = await store.list('work_tasks');
   const id = newId();
-  const blank = blankTask(nextTaskNo(tasks.map((t) => ({ no: t.no ?? 0 }))), today, now);
+  const blank = blankTask(await takeNumber(store, now), today, now);
   const { patch, error } = await links(store, input, blank);
   if (error) return bad(error);
   const task = { ...blank, ...fields, ...patch };
@@ -76,7 +87,7 @@ export async function taskDelete(store, input, now) {
   const { id, ...fields } = task;
   const comments = await store.list(`work_tasks/${id}/comments`);
   const docs = [{ path: `work_tasks/${id}`, fields }, ...comments.map(({ id: c, ...rest }) => ({ path: `work_tasks/${id}/comments/${c}`, fields: rest }))];
-  return ok({ deleted: task.title, restore: await discard(store, `task “${task.title}”`, { docs }, now) });
+  return ok({ deleted: task.title, restore: await discard(store, { kind: 'task', name: task.title }, { docs }, now) });
 }
 
 export async function taskComment(store, input, now) {

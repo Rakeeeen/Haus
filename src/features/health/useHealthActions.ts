@@ -1,7 +1,8 @@
 import { useHealthDay } from '@/data/useHealth';
 import { entryOf, removeFood, saveFood } from '@/domain/health/foods';
 import { usualMeal } from '@/domain/health/meals';
-import { addEntries, copiedMeal, removeEntry, replaceEntry, writtenAgain } from '@/domain/health/log';
+import { addEntries, copiedMeal, monthKeyOf, removeEntry, replaceEntry, writtenAgain } from '@/domain/health/log';
+import { keepItem } from '@/data/trash';
 import type { Entry, Food, Meal, MonthLog } from '@/domain/health/types';
 import { tr } from '@/lib/i18n';
 import { pushUndo, valueStep } from '@/lib/undoStack';
@@ -23,7 +24,10 @@ export function useHealthActions(day: string, today: string) {
     health.setFoods((foods) => saveFood(foods, { ...food, last: amount }));
   };
 
-  const remove = (entry: Entry) => edit(tr('Removed {name}', { name: entry.name }), (month) => removeEntry(month, day, entry.id));
+  const remove = (entry: Entry) => {
+    edit(tr('Removed {name}', { name: entry.name }), (month) => removeEntry(month, day, entry.id));
+    keepItem('eaten', entry.name, { path: `dashboard/${monthKeyOf(day)}`, keys: [day, 'items'], value: { ...entry } });
+  };
 
   const copy = (meal: Meal) => {
     const entries = copiedMeal(health.yesterday, meal, newId);
@@ -45,6 +49,7 @@ export function useHealthActions(day: string, today: string) {
   const dropFood = (food: Food) => {
     const next = removeFood(health.foods, food.id);
     health.setFoods(() => next);
+    keepItem('food', food.name, { path: 'dashboard/health_foods', keys: [], value: { ...food } });
     pushUndo({ label: tr('Removed {name}', { name: food.name }), undo: valueStep(health.setFoods, next, health.foods) });
   };
 

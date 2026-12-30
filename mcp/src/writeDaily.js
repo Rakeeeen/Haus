@@ -25,6 +25,10 @@ export const healthTools = (tool) => [
   tool('haus_log_inbody', 'inbody', 'Keeps an InBody result.', object({ date: DAY, kg: number('Weight'), bmi: number('BMI'), fatPercent: number('Body fat %'), muscleKg: number('Muscle'), visceral: number('Visceral fat level') }, ['date', 'kg'])),
 ];
 
+export const deviceTools = (tool) => [
+  tool('haus_set_device', 'device', 'Sets how Haus looks and tells on all his devices: theme, language, motion (full/light), sounds, snow, and which notices show (focus, water, tasks, money, subscriptions). Each device does it when open.', object({ theme: oneOf(['light', 'dark', 'system']), language: oneOf(['ar', 'en']), motion: oneOf(['full', 'light', 'auto']), sound: flag('Notice sounds'), snow: flag('The winter snow on Home'), focus: flag('Focus notices'), water: flag('Water notices'), tasks: flag('Task notices'), money: flag('Money notices'), subscriptions: flag('Subscription notices') }, [])),
+];
+
 export const guestTools = (tool) => [
   tool('haus_guest', 'guest', 'Invites a guest by e-mail, or switches one off (active: false, cut off at once) or back on. Only as he says.', object({ email: text('Their Google e-mail'), name: text('Their name'), active: flag('false to switch off') }, ['email']), { destructive: true }),
   tool('haus_pause_guests', 'pause', 'Stops Haus’s screens for every guest with a message, or brings them back.', object({ paused: flag('Paused or not'), message: text('What they are told') }, ['paused']), { destructive: true }),

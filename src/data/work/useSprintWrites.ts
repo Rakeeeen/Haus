@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
-import { collection, deleteDoc, doc, setDoc, writeBatch } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection, doc, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-import { markDeleted } from '@/data/deltaSync';
 import { isAdminOf } from '@/domain/work/sharing';
 import { isOpen } from '@/domain/work/tasks';
-import { canStart, followingDates, followingSprint, newSprint, sprintProgress, tasksOfSprint, type SprintFields } from '@/domain/work/sprints';
+import { canStart, followingDates, followingSprint, newSprint, sprintProgress, sprintTitle, tasksOfSprint, type SprintFields } from '@/domain/work/sprints';
 import type { Project, Sprint, Task } from '@/domain/work/types';
 import { SPRINTS, TASKS, clean, type CloseSprint, type Ref } from '@/data/work/contract';
 
@@ -62,11 +63,11 @@ export function useSprintWrites({ uid, tasksRef, projectsRef, sprintsRef }: Sour
   }, [projectOf, movable, moveBody, sprintsRef, tasksRef]);
 
   const removeSprint = useCallback(async (sprint: Sprint) => {
-    const batch = writeBatch(db);
-    for (const task of movable(sprint)) batch.set(doc(db, TASKS, task.id), moveBody(null), { merge: true });
-    await batch.commit();
-    await deleteDoc(doc(db, SPRINTS, sprint.id));
-    void markDeleted(SPRINTS, sprint.id);
+    const name = sprintTitle(sprint);
+    await deleteToTrash({
+      kind: 'sprint', name, label: tr('Deleted “{title}”', { title: name }), paths: [`${SPRINTS}/${sprint.id}`],
+      changes: movable(sprint).map((task) => ({ path: `${TASKS}/${task.id}`, patch: moveBody(null) })),
+    });
   }, [movable, moveBody]);
 
   return { canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint };

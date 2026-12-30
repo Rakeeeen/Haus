@@ -1,4 +1,5 @@
 import { tr } from '@/lib/i18n';
+import { bringBackLatest, forgetTrash, keepInTrash } from '@/data/trash';
 import { useCallback, useEffect, useRef } from 'react';
 import { collection, deleteDoc, doc, getDocFromServer, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
@@ -192,7 +193,11 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     await deleteDoc(doc(db, TASKS, id));
     void markDeleted(TASKS, id);
     if (!gone) return;
-    if (options?.remember !== false) writeLog(rememberDeleted(readLog(), gone));
+    if (options?.remember !== false) {
+      writeLog(rememberDeleted(readLog(), gone));
+      const { id: _, ...fields } = gone;
+      if (!uid) void keepInTrash({ kind: 'task', name: gone.title || tr('Untitled'), docs: [{ path: `${TASKS}/${id}`, fields }] });
+    }
     note('task_deleted', deletedText(gone.title), id);
     if (options?.record !== false) pushUndo({ label: tr('Deleted “{title}”', { title: gone.title || tr('Untitled') }), undo: stepsRef.current.addStep(gone) });
   }, [note, readLog, writeLog]);
@@ -207,6 +212,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
   const addStep = useCallback((task: Task): Step => async () => {
     const id = await makeTask(broughtBack(task), task.id);
     writeLog(forgetDeleted(readLog(), task.id));
+    if (!uid) forgetTrash(`${TASKS}/${task.id}`);
     return stepsRef.current.removeStep(id);
   }, [makeTask, readLog, writeLog]);
   stepsRef.current = { removeStep, addStep };
@@ -214,6 +220,9 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
   // After a reload the pile of what can be undone is empty, but a task deleted before still can be brought back (kept on this device).
   useEffect(() => {
     setUndoFallback(async () => {
+      // The trash holds everything deleted; the device's own list is what a guest has, and what was deleted before there was one.
+      const kept = uid ? null : await bringBackLatest();
+      if (kept) return kept;
       const entry = restorableDeleted(readLog())[0];
       if (!entry) return null;
       await addStep(entry.task)();

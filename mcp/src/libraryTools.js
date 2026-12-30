@@ -6,7 +6,7 @@ import { MAX_ROWS, cap, matches, number, object, safeId, text } from './schema.j
  * What the raw-records tool may open. The collections of sign-in (fingerprints, device and guest codes, approvals) and
  * the bot's own mail records are deliberately not here.
  */
-const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_sprints', 'work_notes', 'claude_trash', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
+const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_sprints', 'work_notes', 'trash', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
 
 // audit-disable-line fn-size — the tools declared one after another, each read on its own
 export function libraryTools(source) {

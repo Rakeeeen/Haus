@@ -8,6 +8,7 @@ import { LookSection } from '@/features/settings/components/LookSection';
 import { NotificationsSection } from '@/features/settings/components/NotificationsSection';
 import { SecuritySection } from '@/features/settings/components/SecuritySection';
 import { ShortcutsSection } from '@/features/settings/components/ShortcutsSection';
+import { TrashSection } from '@/features/settings/components/TrashSection';
 import { sectionsFor, type SectionId } from '@/features/settings/sections';
 import { closeSettings } from '@/lib/settingsDialog';
 import { Button } from '@/ui/Button';
@@ -27,6 +28,7 @@ export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean
     guests: <GuestsSection />,
     app: <AppSection isOwner={isOwner} />,
     shortcuts: <ShortcutsSection />,
+    trash: <TrashSection />,
   };
   return (
     <AppModal isOpen={section !== null} onClose={closeSettings} maxWidth="max-w-4xl" raw bare>

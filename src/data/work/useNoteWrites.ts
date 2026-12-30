@@ -1,7 +1,8 @@
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
 import { useCallback, useMemo } from 'react';
-import { arrayUnion, collection, deleteDoc, doc, setDoc, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collection, doc, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-import { markDeleted } from '@/data/deltaSync';
 import { blankNote, canDeleteNote as mayDeleteNote, canEditNote as mayEditNote, canRequestEdit as mayRequestEdit, noteAuthorKey, noteTitle, requestId, type NoteViewer } from '@/domain/work/notes';
 import { viewersOfNote } from '@/domain/work/sharing';
 import type { Note, NoteEditRequest, Project } from '@/domain/work/types';
@@ -36,9 +37,9 @@ export function useNoteWrites({ uid, guestName, projectsRef, notesRef }: Source)
     await setDoc(doc(db, NOTES, id), clean(body), { merge: true });
   }, [uid]);
 
-  const removeNote = useCallback(async (id: string) => {
-    await deleteDoc(doc(db, NOTES, id));
-    void markDeleted(NOTES, id);
+  const removeNote = useCallback(async (id: string, title = '') => {
+    const name = title || tr('Untitled');
+    await deleteToTrash({ kind: 'note', name, label: tr('Deleted “{title}”', { title: name }), paths: [`${NOTES}/${id}`] });
   }, []);
 
   const requestEdit = useCallback(async (target: Note) => {

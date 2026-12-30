@@ -3,6 +3,7 @@ import { byDate } from '@/domain/health/byDate';
 import { WATER_GOAL_KEY } from '@/domain/water';
 import { foodDayNow } from '../food.js';
 import { bad, changeValue, dayString, line, ok, same } from './common.js';
+import { keepItem } from './trash.js';
 
 const within = (value, least, most) => (typeof value === 'number' && value >= least && value <= most ? value : null);
 const busy = () => bad('It kept changing while being written: try again');
@@ -31,7 +32,9 @@ export async function removeEaten(store, input, now, fetchImpl) {
     removed = at < 0 ? null : items[at];
     return removed ? { ...saved, [day]: { ...saved[day], items: items.filter((_, i) => i !== at) } } : saved ?? {};
   }, now.toISOString());
-  return removed ? ok({ day, removed }) : bad('Nothing by that name on that day');
+  if (!removed) return bad('Nothing by that name on that day');
+  await keepItem(store, { kind: 'eaten', name: removed.name }, { path: `dashboard/health_month_${day.slice(0, 4)}_${day.slice(5, 7)}`, keys: [day, 'items'], value: removed }, now);
+  return ok({ day, removed });
 }
 
 export async function forgetFood(store, input, now) {
@@ -41,7 +44,9 @@ export async function forgetFood(store, input, now) {
     removed = foods.find((food) => same(food.name, name)) ?? null;
     return foods.filter((food) => food !== removed);
   }, now.toISOString());
-  return removed ? ok({ removed }) : bad('No saved food by that name');
+  if (!removed) return bad('No saved food by that name');
+  await keepItem(store, { kind: 'food', name: removed.name }, { path: 'dashboard/health_foods', keys: [], value: removed }, now);
+  return ok({ removed });
 }
 
 /** Takes off the weighing or the waist of a date. */
@@ -54,7 +59,9 @@ export async function removeFigure(store, input, now) {
     removed = list.find((entry) => entry.date === date) ?? null;
     return list.filter((entry) => entry !== removed);
   }, now.toISOString());
-  return removed ? ok({ removed }) : bad('Nothing on that date');
+  if (!removed) return bad('Nothing on that date');
+  await keepItem(store, { kind: 'figure', name: date }, { path: `dashboard/${key}`, keys: [], value: removed }, now);
+  return ok({ removed });
 }
 
 export async function inbody(store, input, now) {

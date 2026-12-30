@@ -52,7 +52,7 @@ export const SHARED = {
   'Security': 'الأمان', 'Who can open Haus and your money.': 'مين يقدر يفتح هاوس وفلوسك.',
   'Who you are in Haus.': 'انت مين في هاوس.', 'How Haus looks and what it speaks.': 'شكل هاوس ولغته.', 'What Haus tells you on this device, and how.': 'هاوس يقولك إيه على الجهاز ده، وإزاي.',
   'Who else may come in.': 'مين تاني يقدر يدخل.', 'Haus on this computer or phone.': 'هاوس على الجهاز ده.', 'The keys that save a trip.': 'أزرار بتختصر المشوار.',
-  'Your name': 'اسمك', 'Signing in': 'الدخول', 'From this device only.': 'من الجهاز ده بس.', 'The Mac app': 'تطبيق الماك',
+  'Your name': 'اسمك', 'Deleted a comment': 'مسحت كومنت', 'a failure report': 'تقرير عطل', 'a request': 'طلب', 'Signing in': 'الدخول', 'From this device only.': 'من الجهاز ده بس.', 'The Mac app': 'تطبيق الماك',
   Guests: 'الضيوف', Account: 'الحساب', 'Look and language': 'الشكل واللغة', 'This app': 'التطبيق', Shortcuts: 'الاختصارات', Name: 'الاسم', 
   Save: 'احفظ', 
   Theme: 'الشكل', Language: 'اللغة', Snow: 'التلج', 

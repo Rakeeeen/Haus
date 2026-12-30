@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection, doc, onSnapshot, orderBy, query, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { logActivity } from '@/data/activityLog';
 import { metered } from '@/data/readMeter';
@@ -87,8 +89,9 @@ export function useComments(taskId: string | null) {
   }, [taskId]);
 
   const remove = useCallback(async (id: string) => {
-    if (taskId) await deleteDoc(doc(db, TASKS, taskId, 'comments', id));
-  }, [taskId]);
+    const name = comments.find((c) => c.id === id)?.text.slice(0, 60) ?? '';
+    if (taskId) await deleteToTrash({ kind: 'comment', name, label: tr('Deleted a comment'), paths: [`${TASKS}/${taskId}/comments/${id}`] });
+  }, [taskId, comments]);
 
   return { comments, add, remove };
 }

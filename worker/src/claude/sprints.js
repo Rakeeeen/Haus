@@ -62,7 +62,7 @@ export async function sprintDelete(store, input, now) {
   if (!sprint) return bad('Give the id of a sprint that exists');
   const inIt = (await store.list('work_tasks')).filter((t) => t.sprintId === sprint.id);
   const { id, ...fields } = sprint;
-  const restoreId = await discard(store, `sprint ${sprint.name || sprint.no}`, { docs: [{ path: `work_sprints/${id}`, fields }], changed: inIt.map(({ id: taskId, ...t }) => ({ path: `work_tasks/${taskId}`, fields: t })) }, now);
+  const restoreId = await discard(store, { kind: 'sprint', name: sprint.name || String(sprint.no) }, { docs: [{ path: `work_sprints/${id}`, fields }], changed: inIt.map(({ id: taskId, ...t }) => ({ path: `work_tasks/${taskId}`, fields: t })) }, now);
   for (const task of inIt) await store.merge(`work_tasks/${task.id}`, { sprintId: null, updatedAt: now.toISOString(), updatedByUid: null });
   return ok({ deleted: sprint.name || sprint.no, restore: restoreId });
 }

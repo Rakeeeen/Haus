@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { collection, deleteDoc, doc, FirestoreError, onSnapshot, orderBy, query, runTransaction, setDoc } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection, doc, FirestoreError, onSnapshot, orderBy, query, runTransaction, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { metered } from '@/data/readMeter';
 import type { CommentAnchor } from '@/domain/work/commentAnchor';
@@ -49,8 +51,9 @@ export function usePageComments(pageId: string) {
   }, [pageId]);
 
   const remove = useCallback(async (id: string) => {
-    await deleteDoc(doc(db, 'work_notes', pageId, 'comments', id));
-  }, [pageId]);
+    const name = comments.find((c) => c.id === id)?.text.slice(0, 60) ?? '';
+    await deleteToTrash({ kind: 'comment', name, label: tr('Deleted a comment'), paths: [`work_notes/${pageId}/comments/${id}`] });
+  }, [pageId, comments]);
 
   return { comments, add, remove };
 }

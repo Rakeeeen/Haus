@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
-import { collection, doc, setDoc, writeBatch } from 'firebase/firestore';
+import { deleteToTrash } from '@/data/trash';
+import { tr } from '@/lib/i18n';
+import { collection, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-import { markDeleted } from '@/data/deltaSync';
-import { blankPage, descendantsOf } from '@/domain/work/pages';
+import { blankPage, descendantsOf, pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
 import { NOTES, type Ref } from '@/data/work/contract';
 
@@ -29,13 +30,16 @@ export function usePageWrites(pagesRef: Ref<Page[]>) {
   }, []);
 
   /** Deletes a page and every page inside it, in one go. */
-  const removePage = useCallback(async (id: string) => {
-    const ids = [id, ...descendantsOf(pagesRef.current, id).map((p) => p.id)];
-    const batch = writeBatch(db);
-    for (const each of ids) batch.delete(doc(db, NOTES, each));
-    await batch.commit();
-    for (const each of ids) void markDeleted(NOTES, each);
-  }, []);
+  /** A page goes with the pages inside it; `parent` is the page it sat in, with its block taken out. */
+  const removePage = useCallback(async (id: string, parent?: { id: string; markdown: string }) => {
+    const page = pagesRef.current.find((p) => p.id === id);
+    const name = page ? pageTitle(page) : tr('Untitled');
+    await deleteToTrash({
+      kind: 'page', name, label: tr('Deleted “{title}”', { title: name }),
+      paths: [id, ...descendantsOf(pagesRef.current, id).map((p) => p.id)].map((each) => `${NOTES}/${each}`),
+      changes: parent ? [{ path: `${NOTES}/${parent.id}`, patch: { markdown: parent.markdown, updatedAt: new Date().toISOString() } }] : [],
+    });
+  }, [pagesRef]);
 
   return { addPage, updatePage, removePage };
 }

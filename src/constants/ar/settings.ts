@@ -34,3 +34,11 @@ export const PRAYER_PLACE = {
   'The day’s rhythm follows them: the water, the night, the focus.': 'إيقاع اليوم ماشي عليها: المية والليل والتركيز.',
   'The device didn’t say where it is. Pick a city.': 'الجهاز ماقالش هو فين. اختار مدينة.',
 } as const;
+
+/** The trash (SPEC 15.12). */
+export const TRASH = {
+  'Trash': 'السلة', 'What was deleted, to bring back.': 'اللي اتمسح، عشان ترجّعه.', 'The trash is empty': 'السلة فاضية',
+  'What you delete stays here for {days} days.': 'اللي تمسحه بيفضل هنا {days} يوم.', 'Bring back': 'رجّعه',
+  'Guest': 'ضيف', 'Request': 'طلب', 'Failure report': 'تقرير عطل', 'A page’s old text': 'كلام صفحة قبل ما يتغير',
+  'Eaten': 'أكل', 'Saved food': 'أكل محفوظ', 'Measurement': 'قياس',
+} as const;

@@ -2,8 +2,9 @@
 export const STATUSES = ['todo', 'doing', 'hold', 'done', 'dropped'];
 export const PRIORITIES = ['low', 'medium', 'high'];
 export const PROJECT_STATUSES = ['active', 'planning', 'maintenance', 'paused', 'done'];
-/** A write that found the value changed under it is tried again from the new one. */
-export const TRIES = 4;
+/** A write that found the value changed under it is tried again from the new one; several asked at once take turns. */
+export const TRIES = 12;
+export const giveWay = (attempt) => new Promise((done) => setTimeout(done, Math.random() * 40 * attempt));
 
 export const ok = (body) => ({ status: 200, body });
 export const bad = (error) => ({ status: 400, body: { error } });
@@ -45,6 +46,7 @@ export async function changeValue(store, key, change, at) {
     const { fields, updateTime } = await store.getAt(path);
     const next = change(fields?.value);
     if (await store.commit([{ path, fields: { value: next, updatedAt: at }, updateTime }])) return true;
+    await giveWay(attempt);
   }
   return false;
 }

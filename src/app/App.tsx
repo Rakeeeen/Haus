@@ -32,6 +32,7 @@ import { useNav } from '@/app/useNav';
 import { Notifier } from '@/app/Notifier';
 import { NoticeFloat } from '@/shared/notices/NoticeFloat';
 import { useSettingsShortcut } from '@/app/useSettingsShortcut';
+import { useDeviceWishes } from '@/app/useDeviceWishes';
 import { snowSeason, useSnow } from '@/lib/snowChoice';
 import { usePressHold } from '@/ui/usePressHold';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
@@ -70,6 +71,7 @@ const AppRoutes: React.FC = () => {
 
   // Once someone is in and the first screen is up, the other pages' code is fetched in the background.
   const signedInAs = user ? role : 'none';
+  useDeviceWishes(signedInAs === 'owner');
   useEffect(() => { if (signedInAs === 'owner' || signedInAs === 'guest') preloadPages(signedInAs === 'owner'); }, [signedInAs]);
 
   if (!user) {

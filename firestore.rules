@@ -103,7 +103,13 @@ service cloud.firestore {
 
     // What broke in Haus, written by the Worker alone (worker/src/crash.js); Hamed reads and clears it.
     match /crash_reports/{id} {
-      allow read, delete: if isOwner();
+      allow read, delete, create: if isOwner();
+    }
+
+    // What was deleted, kept a month to be brought back (data/trash.ts, and Claude's through the Worker). Hamed's alone;
+    // nothing of the money is ever put in it, which would be readable with the money's lock shut.
+    match /trash/{id} {
+      allow read, write: if isOwner();
     }
 
     match /money_lock/{uid} {
@@ -437,7 +443,7 @@ service cloud.firestore {
     // Someone sent a page's link who is not on it asks to be: one request a person (their latest), which Hamed answers.
     match /page_requests/{uid} {
       allow read, delete: if isOwner() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow create, update: if isOwner() || signedIn() && request.auth.uid == uid
         && onlyKeys(['code', 'email', 'name', 'at'])
         && request.resource.data.code is string && request.resource.data.code.size() <= 12
         && request.resource.data.email == myEmail()
@@ -455,6 +461,8 @@ service cloud.firestore {
       // take their own back. Hamed reads, writes and removes any.
       match /comments/{commentId} {
         allow read: if isOwner() || invitedTo(get(notePath(id)).data);
+        // Hamed writes any back (a comment he deleted and brought back is its writer's).
+        allow create: if isOwner();
         allow create: if (isOwner() || roleOnPage(get(notePath(id)).data) in ['comment', 'edit'])
           && onlyKeys(['author', 'authorEmail', 'text', 'at', 'quote', 'prefix', 'photoUrl'])
           // Their Google picture's link, if they have one.

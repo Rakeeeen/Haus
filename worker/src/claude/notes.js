@@ -1,7 +1,7 @@
 // Claude's writes to notes and pages: writing, changing, moving and deleting.
 import { descendantsOf, dropPageLink, isPage } from '@/domain/work/pages';
 import { viewersOfNote } from '@/domain/work/sharing';
-import { bad, byId, line, newId, ok, projectFor } from './common.js';
+import { TRIES, bad, byId, giveWay, line, newId, ok, projectFor } from './common.js';
 import { discard } from './trash.js';
 
 /** The project a request names, with who reads a note there; `{ error }` for one that isn't. */
@@ -34,9 +34,15 @@ export async function noteAppend(store, input, now) {
   const text = line(input.text, 100_000);
   const note = await byId(store, 'work_notes', input.id);
   if (!note || !text) return bad('Give the id of a note or page that exists, and the text');
-  const markdown = note.markdown ? `${note.markdown.replace(/\s+$/, '')}\n\n${text}` : text;
-  await store.merge(`work_notes/${note.id}`, { markdown, updatedAt: now.toISOString() });
-  return ok({ id: note.id });
+  const path = `work_notes/${note.id}`;
+  // Written only over what was read: two additions asked at once must both be there.
+  for (let attempt = 1; attempt <= TRIES; attempt += 1) {
+    const { fields, updateTime } = await store.getAt(path);
+    const markdown = fields.markdown ? `${fields.markdown.replace(/\s+$/, '')}\n\n${text}` : text;
+    if (await store.commit([{ path, fields: { ...fields, markdown, updatedAt: now.toISOString() }, updateTime }])) return ok({ id: note.id });
+    await giveWay(attempt);
+  }
+  return bad('It kept changing while being written: try again');
 }
 
 /** A new title, text (replacing what is there: the old is kept to bring back), project or parent page. */
@@ -58,7 +64,7 @@ export async function noteUpdate(store, input, now) {
     patch.parentId = parent?.id ?? null;
   }
   const { id, ...before } = note;
-  const restore = input.text !== undefined ? await discard(store, `the text of “${note.title}”`, { docs: [], changed: [{ path: `work_notes/${id}`, fields: before }] }, now) : null;
+  const restore = input.text !== undefined ? await discard(store, { kind: 'text', name: note.title }, { docs: [], changed: [{ path: `work_notes/${id}`, fields: before }] }, now) : null;
   await store.merge(`work_notes/${id}`, { ...patch, updatedAt: now.toISOString() });
   return ok({ id, changed: Object.keys(patch), ...(restore ? { restore } : {}) });
 }
@@ -72,7 +78,7 @@ export async function noteDelete(store, input, now) {
   const docs = gone.map(({ id, ...fields }) => ({ path: `work_notes/${id}`, fields }));
   const parent = note.parentId ? pages.find((p) => p.id === note.parentId) : null;
   const changed = parent ? [{ path: `work_notes/${parent.id}`, fields: Object.fromEntries(Object.entries(parent).filter(([k]) => k !== 'id')) }] : [];
-  const restoreId = await discard(store, `“${note.title || 'a note'}”`, { docs, changed }, now);
+  const restoreId = await discard(store, { kind: isPage(note) ? 'page' : 'note', name: note.title }, { docs, changed }, now);
   if (parent) await store.merge(`work_notes/${parent.id}`, { markdown: dropPageLink(parent.markdown ?? '', note.id), updatedAt: now.toISOString() });
   return ok({ deleted: note.title, pages: gone.length, restore: restoreId });
 }

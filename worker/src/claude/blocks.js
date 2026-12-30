@@ -1,6 +1,6 @@
 // Putting a task in one of its day's calendar blocks, as the task's own window does (domain/work/blocks).
-import { blockPickingDay, blocksOn, toCalendar, toLinks, withTaskBlock } from '@/domain/work/blocks';
-import { bad, byId, changeValue, dayString, ok, same } from './common.js';
+import { blockPickingDay, blocksOn, toCalendar, withTaskBlock } from '@/domain/work/blocks';
+import { bad, byId, dayString, ok, same } from './common.js';
 import { cairoWall } from '../taskRules.js';
 
 /** A block's time as Cairo's clock reads it, so the app's local-time rules give its day here too. */
@@ -26,6 +26,8 @@ export async function setBlock(store, { id, block: wanted, day }, now) {
   const blocks = blocksOn(toCalendar(calendar?.value).blocks.map((b) => ({ ...inCairo(b), realStart: b.start })), on);
   const chosen = wanted ? pick(blocks, wanted) : { block: null };
   if (chosen.error) return bad(chosen.error);
-  const written = await changeValue(store, 'block_links', (value) => withTaskBlock(toLinks(value), task.id, chosen.block, wall), now.toISOString());
-  return written ? ok({ id: task.id, block: chosen.block?.title ?? null, day: on }) : bad('It kept changing while being written: try again');
+  // Only this task's own entry is written: links asked for at the same moment must not write over each other.
+  const link = withTaskBlock({ tasks: {} }, task.id, chosen.block, wall).tasks[task.id];
+  await store.setKey('dashboard/block_links', ['value', 'tasks', task.id], link, { updatedAt: now.toISOString() });
+  return ok({ id: task.id, block: chosen.block?.title ?? null, day: on });
 }

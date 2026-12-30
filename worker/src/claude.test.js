@@ -12,6 +12,12 @@ function pretend(docs = {}) {
     list: async (collection) => Object.entries(docs).filter(([p]) => p.startsWith(`${collection}/`)).map(([p, d]) => ({ id: p.split('/')[1], ...d })),
     set: async (path, value) => put(path, value),
     merge: async (path, fields) => { if (!(path in docs)) return false; put(path, { ...docs[path], ...fields }); return true; },
+    setKey: async (path, keys, value, alongside) => {
+      const root = structuredClone(docs[path] ?? {});
+      const parent = keys.slice(0, -1).reduce((at, key) => (at[key] ??= {}), root);
+      if (value === undefined) delete parent[keys.at(-1)]; else parent[keys.at(-1)] = value;
+      put(path, { ...root, ...alongside });
+    },
     commit: async (writes) => {
       if (writes.some((w) => w.updateTime !== at(w.path))) return false;
       writes.forEach((w) => put(w.path, w.fields));
@@ -82,7 +88,7 @@ describe('what Claude may write (SPEC 1.6): everything but money', () => {
   });
 
   it('deletes keeping a copy, marks it for devices, and brings it back', async () => {
-    const { docs, deps } = pretend({ 'work_tasks/a': { no: 1, title: 'x' }, 'work_tasks/a/comments/c': { text: 'hi' } });
+    const { docs, deps } = pretend({ 'work_tasks/a': { no: 1, title: 'x', updatedAt: 'before' }, 'work_tasks/a/comments/c': { text: 'hi' } });
     deps.store.list = async (collection) => Object.entries(docs).filter(([p]) => p.startsWith(`${collection}/`) && p.split('/').length === collection.split('/').length + 1).map(([p, d]) => ({ id: p.split('/').pop(), ...d }));
     deps.store.remove = async (path) => { delete docs[path]; };
     const gone = await ask(deps, { action: 'task_delete', id: 'a' });

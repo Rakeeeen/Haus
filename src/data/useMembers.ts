@@ -1,6 +1,7 @@
 import { tr } from '@/lib/i18n';
+import { deleteToTrash } from '@/data/trash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { watchQuery } from '@/data/sharedDoc';
 import { guestStatus, isValidEmail, normalizeEmail, type GuestStatus, type Invitation } from '@/domain/access';
@@ -80,7 +81,8 @@ export function useGuests(enabled = true, withStatus = false) {
   }, []);
 
   const remove = useCallback(async (email: string) => {
-    await deleteDoc(doc(db, COL, normalizeEmail(email)));
+    const name = normalizeEmail(email);
+    await deleteToTrash({ kind: 'guest', name, label: tr('Removed {name}', { name }), paths: [`${COL}/${name}`] });
   }, []);
 
   return { guests, statuses, error, invite, setActive, remove };

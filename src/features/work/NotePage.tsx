@@ -88,7 +88,7 @@ export const NotePage: React.FC<{ navigate: (to: string, replace?: boolean) => v
         isOpen={deleting}
         onClose={() => setDeleting(false)}
         title={tr('Delete note')}
-        confirm={{ message: tr('Sure? Delete'), confirmText: tr('Delete note'), onConfirm: () => void removeNote(note.id).then(() => navigate('work/notes', true)), variant: 'warning' }}
+        confirm={{ message: tr('Sure? Delete'), confirmText: tr('Delete note'), onConfirm: () => void removeNote(note.id, note.title).then(() => navigate('work/notes', true)), variant: 'warning' }}
       />
     </DocFrame>
   );
