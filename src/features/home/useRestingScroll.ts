@@ -21,7 +21,7 @@ function restingPlace(stack: HTMLElement | null, { openAt, count, wide, sizes, w
 }
 
 /** Left this long without a touch, a page scrolled away from its open card goes back to it (wide screens). */
-export const SETTLE_AFTER_MS = 30_000;
+const SETTLE_AFTER_MS = 30_000;
 const ACTIVITY = ['wheel', 'pointerdown', 'pointermove', 'keydown', 'touchstart', 'scroll'] as const;
 
 /** Writing something, or answering a dialog: nothing is moved under him. */

@@ -3,6 +3,7 @@ import { BigCardHeader } from '@/features/home/components/BigCardTitle';
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { hourglassSand } from '@/domain/focus/hourglass';
+import { candleAt } from '@/domain/focus/candle';
 import { TimerFaces } from '@/ui/TimerFaces';
 import { FocusVector } from '@/features/home/components/visuals';
 import { byLang, tr } from '@/lib/i18n';
@@ -31,6 +32,7 @@ export const FocusCardBody: React.FC<{
   const accent = overtime ? 'var(--pomo-overtime)' : mode === 'break' ? 'var(--pomo-break)' : 'var(--pomo-focus)';
 
   if (running || overtime || paused) {
+    const elapsed = overtime ? totalSecs + overtimeSeconds : totalSecs - timeLeft;
     return (
       <div className="flex-1 flex flex-col justify-between">
         {/* Top — status strip, mirrors idle header. Paused gets its own dimmed label; pressing the card goes to Focus. */}
@@ -48,9 +50,10 @@ export const FocusCardBody: React.FC<{
             color={accent}
             reading={{
               seconds: overtime ? overtimeSeconds : timeLeft,
-              elapsed: overtime ? totalSecs + overtimeSeconds : totalSecs - timeLeft,
+              elapsed,
               total: totalSecs,
               sand: hourglassSand(timeLeft, totalSecs, mode, overtime),
+              candle: candleAt({ elapsed, total: totalSecs, mode, running, overtime }),
               mode, running, overtime,
             }}
           />

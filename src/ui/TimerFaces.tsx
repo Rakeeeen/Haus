@@ -1,4 +1,5 @@
 import React from 'react';
+import { CandleFace } from '@/ui/CandleFace';
 import { FocusCarousel } from '@/ui/FocusCarousel';
 import { HourglassFace } from '@/ui/HourglassFace';
 import { PixelClock } from '@/ui/PixelClock';
@@ -15,6 +16,8 @@ export interface TimerReading {
   total: number;
   /** How much of the hourglass's sand is in each chamber, 0–1. */
   sand: { upper: number; lower: number };
+  /** How much of the candle stands, and what it is doing. */
+  candle: { wax: number; lit: boolean; gathering: boolean };
   mode: 'focus' | 'break';
   running: boolean;
   overtime: boolean;
@@ -49,9 +52,9 @@ const SIZES = {
   },
 };
 
-/** Two faces of the same clock — the pixel dial and the hourglass — each beside the digits, swiped between. */
+/** Three faces of the same clock — the pixel dial, the hourglass and the candle — each beside the digits, swiped between. */
 export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: keyof typeof SIZES }> = ({ reading, color, size }) => {
-  const { seconds, elapsed, total, sand, mode, running, overtime } = reading;
+  const { seconds, elapsed, total, sand, candle, mode, running, overtime } = reading;
   const look = SIZES[size];
   const at = useMediaQuery('(max-width: 639px)') ? 'phone' : 'wide';
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -72,6 +75,12 @@ export const TimerFaces: React.FC<{ reading: TimerReading; color: string; size: 
         <div key="hourglass" className={`${look.face} text-ink`}>
           <div className={`shrink-0 ${look.near}`}>
             <HourglassFace {...sand} mode={mode} running={running} overtime={overtime} color={color} size={look.glass[at]} />
+          </div>
+          {digits}
+        </div>,
+        <div key="candle" className={look.face}>
+          <div className={`shrink-0 ${look.near}`}>
+            <CandleFace {...candle} smoking={!candle.lit && !candle.gathering && elapsed > 0 && mode === 'focus'} size={`calc(${look.glass[at]} * 1.3)`} />
           </div>
           {digits}
         </div>,
