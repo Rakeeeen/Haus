@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { boilSpeed, joinBoil } from '@/ui/boilClock';
 import { inkHint } from '@/ui/inkHint';
+import { fetchRedraws, useRedraws } from '@/ui/redraws';
 import type { Layers } from '@/ui/sketchIcons.data';
 
 /**
@@ -30,11 +31,17 @@ const Sketch: React.FC<{ layers: Layers }> = ({ layers }) => (
 export const Boil: React.FC<{ frames: readonly Layers[]; cycle?: number; paused?: boolean }> = ({
   frames, cycle = 0.75, paused = false,
 }) => {
-  useEffect(() => (paused ? undefined : joinBoil()), [paused]);
-  const speed = paused ? undefined : boilSpeed(cycle);
+  const redraws = useRedraws(frames);
+  useEffect(() => {
+    if (paused) return undefined;
+    fetchRedraws();
+    return joinBoil();
+  }, [paused]);
+  // With one drawing there is nothing to turn through: it is left showing.
+  const speed = paused || redraws.length === 1 ? undefined : boilSpeed(cycle);
   return (
     <g className="sketch-boil-set">
-      {frames.map((layers, i) => (
+      {redraws.map((layers, i) => (
         <g key={i} className="sketch-boil" data-f={i} data-t={speed}>
           <Sketch layers={layers} />
         </g>
