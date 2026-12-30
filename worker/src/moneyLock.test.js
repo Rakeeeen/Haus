@@ -15,9 +15,9 @@ function memoryStore() {
   return {
     read: () => doc,
     async getAt() { return { fields: doc, updateTime: doc ? String(version) : null }; },
-    async setIf(_path, value, updateTime) {
+    async commit([{ fields, updateTime }]) {
       if (updateTime !== (doc ? String(version) : null)) return false;
-      doc = JSON.parse(JSON.stringify(value));
+      doc = JSON.parse(JSON.stringify(fields));
       version += 1;
       return true;
     },

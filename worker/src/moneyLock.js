@@ -108,7 +108,7 @@ async function update(store, uid, change) {
     const { status, body, next } = change(read(fields));
     if (!next) return { status, body };
     const open = Object.fromEntries(Object.entries(next.open).map(([session, until]) => [session, new Date(until)]));
-    if (await store.setIf(path, { keys: next.keys, pending: next.pending, open }, updateTime)) return { status, body };
+    if (await store.commit([{ path, fields: { keys: next.keys, pending: next.pending, open }, updateTime }])) return { status, body };
   }
   return { status: 409, body: { error: 'busy' } };
 }

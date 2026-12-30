@@ -12,16 +12,17 @@ import { tr } from '@/lib/i18n';
 /** What the money page shows while the lock is shut: the fingerprint, or making this device's key. */
 export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
   const { busy, error, run } = useLockAction();
-  /** Whether this device holds a key; null until it has been asked. */
-  const [has, setHas] = useState<boolean | null>(null);
+  /** Whether this device holds a key, and whether it has used it here; null until it has been asked. */
+  const [here, setHere] = useState<{ has: boolean; sure: boolean } | null>(null);
   const [asked, setAsked] = useState(false);
 
   useEffect(() => {
     void prepareChallenge().catch(() => {});
-    void keysHere(lock.keys).then((ids) => setHas(ids.length > 0));
+    void Promise.all([keysHere(lock.keys), keysHere(lock.keys, true)]).then(([any, known]) => setHere({ has: any.length > 0, sure: known.length > 0 }));
   }, [lock.keys]);
 
-  const open = () => void run(async () => { if (!(await openMoney(lock, tr('open your money')))) setHas(false); });
+  const has = here?.has ?? false;
+  const open = () => void run(async () => { if (!(await openMoney(lock, tr('open your money')))) setHere({ has: false, sure: false }); });
   const register = () => void run(async () => { if ((await addThisDevice()) === 'pending') setAsked(true); });
 
   return (
@@ -30,16 +31,16 @@ export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
       <h2 className="text-[20px] font-black text-ink">{tr('Money is locked')}</h2>
       <p className="text-[14px] text-ink-mute">
         {asked ? tr('Now say yes from a device that can already open it: a card shows there, and in Settings → Account.')
-          : has === false ? tr('This device has no key to your money yet.') : tr('Your fingerprint opens it, and Haus’s server checks it.')}
+          : here && !has ? tr('This device has no key to your money yet.') : tr('Your fingerprint opens it, and Haus’s server checks it.')}
       </p>
       {error && <p role="alert" className="text-[14px] text-rust">{error}</p>}
-      {!asked && has !== null && (
+      {!asked && here && (
         <Button className="w-full" disabled={busy} onClick={has ? open : register}>
           {busy ? <Spinner /> : has ? tr('Open with fingerprint') : tr('Register this device')}
         </Button>
       )}
-      {/* A passkey synced here may not be this device's after all: it can still be given one of its own. */}
-      {!asked && has && error && <Button tone="ghost" size="sm" disabled={busy} onClick={register}>{tr('Register this device')}</Button>}
+      {/* A passkey of this website may have synced here, or not: until it has opened here, the other way is offered too. */}
+      {!asked && here && has && (!here.sure || error) && <Button tone="ghost" size="sm" disabled={busy} onClick={register}>{tr('Register this device')}</Button>}
     </div>
   );
 };
