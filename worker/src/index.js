@@ -7,6 +7,7 @@ import { firestore } from './firestore.js';
 import { claudeRequest } from './claude.js';
 import { closeDays } from './dayClose.js';
 import { recordCrash } from './crash.js';
+import { goldPrices } from './gold.js';
 import { foodRequest, hasFoodKey } from './food.js';
 import { serviceToken, verifyIdToken } from './google.js';
 import { healthApi, healthToken, syncHealth } from './health.js';
@@ -15,6 +16,7 @@ import { isAllowed, syncCalendar, taskEvent, tellOverdue } from './jobs.js';
 import { moneyLockRequest } from './moneyLock.js';
 import { slack } from './slack.js';
 import rules from '@/constants/dayRules.json';
+import { placeOf, PRAYER_PLACE_KEY } from '@/domain/prayerPlace';
 
 const SCOPES = ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/calendar.readonly'];
 const ORIGINS = /^(https:\/\/haus\.rakeeeen\.com|http:\/\/localhost(:\d+)?)$/;
@@ -29,9 +31,10 @@ async function dependencies(env) {
     return (await response.json()).items ?? [];
   };
   const store = firestore(env.FIREBASE_PROJECT, token);
-  /** The app's prayer times, for `date` ("YYYY-MM-DD"). */
+  /** The app's prayer times, for `date` ("YYYY-MM-DD"), where Hamed said he is. */
   const prayer = async (date) => {
-    const { latitude, longitude, method } = rules.prayer;
+    const { latitude, longitude } = placeOf((await store.get(`dashboard/${PRAYER_PLACE_KEY}`))?.value);
+    const { method } = rules.prayer;
     const day = date.split('-').reverse().join('-');
     const response = await fetch(`https://api.aladhan.com/v1/timings/${day}?latitude=${latitude}&longitude=${longitude}&method=${method}`);
     const body = await response.json();
@@ -82,9 +85,14 @@ export default {
     if (request.method === 'OPTIONS') return reply(204, null, origin);
     // A public date, the same for everyone: no token asked.
     if (request.method === 'GET' && pathname === '/hijri') return reply(200, { day: await egyptHijriDay() }, origin);
-    if (request.method !== 'POST' || (pathname !== '/task' && pathname !== '/crash' && !pathname.startsWith('/lock/'))) return reply(404, null, origin);
+    if (request.method !== 'POST' || (!['/task', '/crash', '/gold'].includes(pathname) && !pathname.startsWith('/lock/'))) return reply(404, null, origin);
     const who = await verifyIdToken((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT);
     if (!who) return reply(401, null, origin);
+    if (pathname === '/gold') {
+      if (who.uid !== env.OWNER_UID) return reply(403, null, origin);
+      const answer = await goldPrices(env.GOLD_API_KEY);
+      return reply(answer.status, answer.body, origin);
+    }
     const event = await request.json().catch(() => null);
     if (pathname.startsWith('/lock/')) return lock(env, who, pathname, event, origin);
     if (pathname === '/crash') {

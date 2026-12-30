@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stopAllSharedDocs } from '@/data/sharedDoc';
 import { resetPrayerStoreForTests, usePrayer } from '@/data/usePrayer';
+
+vi.mock('@/data/firebase', () => ({ db: {} }));
+
+/** How the kept times are stamped for today in Cairo, the place until one is picked. */
+const todayInCairo = () => `${new Date().toDateString()}@30.04,31.24`;
 
 const timings = { Fajr: '04:30', Sunrise: '06:00', Dhuhr: '11:55', Asr: '14:50', Maghrib: '17:20', Isha: '18:45' };
 const reply = { code: 200, data: { timings, date: { hijri: { day: '9', year: '1448', month: { ar: 'جمادى الأولى', number: 5 } } } } };
@@ -11,6 +17,7 @@ beforeEach(() => {
   localStorage.clear();
   fetchMock = vi.fn().mockResolvedValue({ json: async () => reply });
   vi.stubGlobal('fetch', fetchMock);
+  stopAllSharedDocs();
   resetPrayerStoreForTests();
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -28,7 +35,7 @@ describe('usePrayer', () => {
 
   it('shows what was saved at once, and does not fetch again the same day', async () => {
     localStorage.setItem('prayer_times', JSON.stringify(timings));
-    localStorage.setItem('prayer_fetched_on', new Date().toDateString());
+    localStorage.setItem('prayer_fetched_on', todayInCairo());
     resetPrayerStoreForTests();
     const { result } = renderHook(() => usePrayer());
     expect(result.current.times).toEqual(timings);
@@ -54,5 +61,13 @@ describe('usePrayer', () => {
     const { result } = renderHook(() => usePrayer());
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.times).toEqual({ Fajr: '04:00' });
+  });
+
+  it('asks for the picked city', async () => {
+    localStorage.setItem('prayer_place', JSON.stringify({ id: 'luxor' }));
+    resetPrayerStoreForTests();
+    renderHook(() => usePrayer());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock.mock.calls[0][0]).toContain('latitude=25.69&longitude=32.64');
   });
 });

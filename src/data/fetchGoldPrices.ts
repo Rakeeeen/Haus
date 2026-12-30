@@ -1,18 +1,17 @@
+import { auth } from '@/data/firebase';
 import type { GoldPrices } from '@/domain/finance/insights';
 
-const TIMEOUT_MS = 8_000;
+const WORKER_URL = import.meta.env.VITE_WORKER_URL as string | undefined;
+const TIMEOUT_MS = 10_000;
 
 /**
- * Today's gold spot prices per gram in EGP, straight from goldapi.io. Throws when the request
- * fails or the answer has no prices — callers keep the prices they already have.
+ * Today's gold spot prices per gram in EGP, asked of the Worker (it holds goldapi's key). Throws when there are none to
+ * be had — callers keep the prices they already have.
  */
 export async function fetchGoldPrices(): Promise<GoldPrices> {
-  const response = await fetch('https://www.goldapi.io/api/XAU/EGP', {
-    headers: { 'x-access-token': import.meta.env.VITE_GOLD_API_KEY || '', 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`goldapi answered ${response.status}`);
-  const data = await response.json();
-  if (!data.price_gram_24k || !data.price_gram_21k) throw new Error('goldapi answered without prices');
-  return { price24: Math.round(data.price_gram_24k), price21: Math.round(data.price_gram_21k) };
+  const token = await auth.currentUser?.getIdToken();
+  if (!WORKER_URL || !token) throw new Error('No Worker to ask');
+  const response = await fetch(`${WORKER_URL.replace(/\/+$/, '')}/gold`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!response.ok) throw new Error(`Gold price ${response.status}`);
+  return await response.json() as GoldPrices;
 }

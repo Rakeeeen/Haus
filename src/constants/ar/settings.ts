@@ -20,3 +20,12 @@ export const MONEY_LOCK = {
   'A new device wants to open your money': 'جهاز جديد عايز يفتح فلوسك',
   'Say yes only if it is yours and you have just registered it.': 'اسمح بس لو ده جهازك ولسه مسجّله حالاً.',
 } as const;
+
+/** Where the prayer times are for (SPEC 2.1). */
+export const PRAYER_PLACE = {
+  'Prayer times': 'مواقيت الصلاة',
+  'Where they are for': 'لأنهي مكان',
+  'Where I am now': 'مكاني دلوقتي',
+  'The day’s rhythm follows them: the water, the night, the focus.': 'إيقاع اليوم ماشي عليها: المية والليل والتركيز.',
+  'The device didn’t say where it is. Pick a city.': 'الجهاز ماقالش هو فين. اختار مدينة.',
+} as const;

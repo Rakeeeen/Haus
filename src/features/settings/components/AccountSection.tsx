@@ -9,6 +9,7 @@ import { TextInput } from '@/ui/Form';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { GmailRow } from '@/features/settings/components/GmailRow';
 import { MoneyLockRows } from '@/features/settings/components/MoneyLockRows';
+import { PrayerPlaceRow } from '@/features/settings/components/PrayerPlaceRow';
 import { tr } from '@/lib/i18n';
 
 /** Who is signed in: the name Haus uses, the Gmail account that opens it, and logging out. */
@@ -48,6 +49,7 @@ export const AccountSection: React.FC<{ name: string; email: string; photoUrl: s
         </SettingRow>
       </SettingGroup>
 
+      {isOwner && <PrayerPlaceRow />}
       {isOwner && <MoneyLockRows />}
 
       <AppModal isOpen={asking} onClose={() => setAsking(false)} title={tr('Timer is running')}

@@ -1,8 +1,11 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import rules from '@/constants/dayRules.json';
+import { storageKey } from '@/data/dataScope';
+import { useFirebaseSync } from '@/data/useFirebaseSync';
 import type { PrayerTimes } from '@/domain/devotion/prayer';
+import { placeOf, PRAYER_PLACE_KEY, type PrayerPlace } from '@/domain/prayerPlace';
 
-/** Today's prayer times, from the Aladhan API (Cairo coordinates, method 5), kept in localStorage between visits. */
+/** Today's prayer times for the chosen place, from the Aladhan API (method 5), kept in localStorage between visits. */
 export interface PrayerData {
   times: PrayerTimes;
   /** The first answer for today has not arrived yet (what is shown is yesterday's, or nothing). */
@@ -13,11 +16,20 @@ const TIMES_KEY = 'prayer_times';
 const FETCHED_ON_KEY = 'prayer_fetched_on';
 const API = 'https://api.aladhan.com/v1/timings';
 /** Shared with the Worker, which closes the day by the same times. */
-const { latitude, longitude, method } = rules.prayer;
+const { method } = rules.prayer;
 /** While anything is listening, how often to check whether the date has changed and the times need fetching again. */
 const NEW_DAY_CHECK_MS = 30 * 60_000;
 
-const today = () => new Date().toDateString();
+function savedPlace(): PrayerPlace | null {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(PRAYER_PLACE_KEY)) ?? 'null') as PrayerPlace | null;
+  } catch {
+    return null;
+  }
+}
+let place = placeOf(typeof localStorage === 'undefined' ? null : savedPlace());
+/** What the times kept are of: the day, and the place. */
+const stamp = () => `${new Date().toDateString()}@${place.latitude},${place.longitude}`;
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -33,7 +45,7 @@ function readStored(): PrayerData {
   if (typeof localStorage === 'undefined') return { times: {}, loading: true };
   return {
     times: readJson<PrayerTimes>(TIMES_KEY, {}),
-    loading: localStorage.getItem(FETCHED_ON_KEY) !== today(),
+    loading: localStorage.getItem(FETCHED_ON_KEY) !== stamp(),
   };
 }
 
@@ -57,15 +69,16 @@ function publish(next: PrayerData) {
 async function load(): Promise<void> {
   if (store.fetching) return;
   store.fetching = true;
+  const asked = stamp();
   try {
     const d = new Date();
     const date = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-    const response = await fetch(`${API}/${date}?latitude=${latitude}&longitude=${longitude}&method=${method}`);
+    const response = await fetch(`${API}/${date}?latitude=${place.latitude}&longitude=${place.longitude}&method=${method}`);
     const body = await response.json();
     if (body.code !== 200) return;
     const { timings } = body.data;
     localStorage.setItem(TIMES_KEY, JSON.stringify(timings));
-    localStorage.setItem(FETCHED_ON_KEY, today());
+    localStorage.setItem(FETCHED_ON_KEY, asked);
     publish({ times: timings, loading: false });
   } catch (error) {
     console.error('Failed to fetch prayer times', error);
@@ -73,13 +86,23 @@ async function load(): Promise<void> {
     store.fetching = false;
     if (store.snapshot.loading) publish({ ...store.snapshot, loading: false });
   }
+  // The place was changed while this was on its way.
+  if (asked !== stamp()) void load();
+}
+
+const stale = () => localStorage.getItem(FETCHED_ON_KEY) !== stamp();
+
+function moveTo(latitude: number, longitude: number): void {
+  if (latitude === place.latitude && longitude === place.longitude) return;
+  place = { latitude, longitude };
+  if (store.listeners.size && stale()) void load();
 }
 
 function subscribe(listener: () => void): () => void {
   store.listeners.add(listener);
   if (store.listeners.size === 1) {
-    if (store.snapshot.loading || localStorage.getItem(FETCHED_ON_KEY) !== today()) void load();
-    store.timer = setInterval(() => { if (localStorage.getItem(FETCHED_ON_KEY) !== today()) void load(); }, NEW_DAY_CHECK_MS);
+    if (store.snapshot.loading || stale()) void load();
+    store.timer = setInterval(() => { if (stale()) void load(); }, NEW_DAY_CHECK_MS);
   }
   return () => {
     store.listeners.delete(listener);
@@ -92,11 +115,15 @@ function subscribe(listener: () => void): () => void {
 
 /** Today's prayer times (the same value everywhere; see above). */
 export function usePrayer(): PrayerData {
+  const [saved] = useFirebaseSync<PrayerPlace | null>(PRAYER_PLACE_KEY, null);
+  const { latitude, longitude } = placeOf(saved);
+  useEffect(() => moveTo(latitude, longitude), [latitude, longitude]);
   return useSyncExternalStore(subscribe, () => store.snapshot);
 }
 
 /** Forgets what was loaded and starts again from localStorage — for tests. */
 export function resetPrayerStoreForTests(): void {
+  place = placeOf(savedPlace());
   store.snapshot = readStored();
   store.fetching = false;
   if (store.timer) clearInterval(store.timer);

@@ -3,8 +3,6 @@
   "focusTargetHours": 10,
   "calendarDayStartsAtHour": 4,
   "prayer": {
-    "latitude": 31.0379,
-    "longitude": 31.3815,
     "method": 5
   }
 }
