@@ -6,6 +6,7 @@ import { reportCrash } from '@/data/reportCrash';
 import { replayHeld, WATER_COUNTS } from '@/domain/heldChange';
 import { WATER_GOAL_KEY, waterGoalOf } from '@/domain/water';
 import { same } from '@/domain/mergeChange';
+import { sameKind, wrongKind } from '@/domain/storedKind';
 import { withoutUndefined } from '@/domain/withoutUndefined';
 
 /**
@@ -155,7 +156,10 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
 
     confirmed = true;
     const steps = heldSteps(key);
-    if (steps.length) {
+    // A change waiting is never applied over a saved value of another kind: both stay as they are.
+    if (steps.length && saved && !sameKind(saved.value, steps[0].before)) {
+      reportCrash(new Error(wrongKind(key, saved.value, steps[0].before)), 'Change kept waiting');
+    } else if (steps.length) {
       const most = WATER_COUNTS.includes(key) ? waterGoalOf(readLocal(WATER_GOAL_KEY)) : undefined;
       const next = replayHeld(steps, saved ? saved.value : steps[0].before, most);
       dropHeld(key);
@@ -191,6 +195,8 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
       entry.watch();
       if (ref && typeof navigator !== 'undefined' && navigator.onLine === false) entry.forgetServer();
       const before = state.value === undefined ? fallback : state.value;
+      // What is saved isn't what this name holds: writing would destroy it (docs/QUALITY.md, 7).
+      if (!sameKind(before, fallback)) return reportCrash(new Error(wrongKind(key, before, fallback)), 'Write refused');
       const after = typeof next === 'function' ? (next as Op)(before) : next;
       if (!ref) { await write(after); return; }
       if (confirmed) {

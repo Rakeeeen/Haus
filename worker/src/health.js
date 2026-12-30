@@ -110,7 +110,9 @@ const cairoHour = (at) => String(Number(new Intl.DateTimeFormat('en-GB', { timeZ
  * a slow average that Haus falls back on when the watch has not been heard from.
  */
 async function heartbeat(api, now) {
-  const points = (await api('heart-rate/dataPoints?pageSize=60')).dataPoints ?? [];
+  // A sample with no rate or no time is not a sample: stored, it would show as "NaN" on the health page.
+  const points = ((await api('heart-rate/dataPoints?pageSize=60')).dataPoints ?? [])
+    .filter((p) => Number(p.heartRate?.beatsPerMinute) > 0 && p.heartRate?.sampleTime?.physicalTime);
   if (!points.length) return undefined;
   const trend = await lastHour(api, now).catch((error) => (console.error(error.message), undefined));
   const rates = points.map((p) => Number(p.heartRate.beatsPerMinute));

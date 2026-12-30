@@ -1,7 +1,8 @@
+import { useMemo } from 'react';
 import { byDate } from '@/domain/health/byDate';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { dayOf, monthKeyOf, shiftDay, streakOf } from '@/domain/health/log';
-import type { InBody, Watch, Weight } from '@/domain/health/watch';
+import { readWatch, type InBody, type Watch, type Weight } from '@/domain/health/watch';
 import { DEFAULT_GOALS, DEFAULT_SETTINGS, type DoneDays, type Food, type HealthSettings, type MonthLog } from '@/domain/health/types';
 
 const NO_MONTH: MonthLog = {};
@@ -18,7 +19,10 @@ const NO_WAIST: Waist[] = [];
 
 /** A day's figure put in its place in a list kept oldest first; one of the same day is replaced. */
 /** What the watch last said. It is written from outside the app (the sync), never here. */
-export const useWatch = (enabled = true) => useFirebaseSync<Watch | null>('health_watch', null, enabled)[0];
+export function useWatch(enabled = true): Watch | null {
+  const [saved] = useFirebaseSync<Watch | null>('health_watch', null, enabled);
+  return useMemo(() => readWatch(saved), [saved]);
+}
 
 const NO_WATER: Record<string, number> = {};
 

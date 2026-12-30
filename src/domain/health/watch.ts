@@ -23,3 +23,9 @@ export interface Weight { date: string; kg: number; source?: string }
 
 /** One InBody result. */
 export interface InBody { date: string; kg: number; bmi?: number; fatPercent?: number; muscleKg?: number; visceral?: number }
+
+/** The watch's document as the screens may use it: its two lists are always there, whatever was saved. */
+export function readWatch(saved: Watch | null): Watch | null {
+  if (!saved || typeof saved !== 'object') return null;
+  return { ...saved, nights: Array.isArray(saved.nights) ? saved.nights : [], days: saved.days ?? {} };
+}

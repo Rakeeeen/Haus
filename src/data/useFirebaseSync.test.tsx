@@ -224,4 +224,21 @@ describe('useFirebaseSync', () => {
     await act(async () => { await result.current[1](4); });
     expect(setDoc).toHaveBeenCalledTimes(1);
   });
+
+  it('neither shows nor writes over a saved value of another kind (QUALITY 7)', async () => {
+    const { result } = renderHook(() => useFirebaseSync<number[]>('debts', []));
+    act(() => pushSnapshot(server({ precious: true }, '2026-11-09T10:00:00.000Z')));
+    expect(result.current[0]).toEqual([]);
+    await act(async () => { await result.current[1]((list) => [...list, 1]); });
+    await act(async () => { await result.current[1]([2]); });
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it('keeps a waiting change back when the server holds another kind', async () => {
+    const { result } = renderHook(() => useFirebaseSync<number>('glasses', 0));
+    await act(async () => { await result.current[1]((v) => v + 1); });
+    act(() => pushSnapshot(server(['not', 'a', 'figure'], '2026-11-09T10:00:00.000Z')));
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(result.current[0]).toBe(0);
+  });
 });

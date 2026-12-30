@@ -50,6 +50,14 @@ describe('the watch sync', () => {
     expect(store.set).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves out a heart sample with no rate', async () => {
+    const api = google();
+    const broken = { dataPoints: [{ heartRate: { sampleTime: { physicalTime: '2026-03-02T10:01:00Z' } } }, ...answers['heart-rate'].dataPoints] };
+    const store = database();
+    await syncHealth({ store, api: async (path) => (path.startsWith('heart-rate/dataPoints?') ? broken : api(path)) }, at('05'));
+    expect(store.docs['dashboard/health_watch'].value.heart).toMatchObject({ bpm: 72, at: '2026-03-02T10:00:00Z' });
+  });
+
   it('keeps what it had for a part Google refuses', async () => {
     const store = database({ nights: [], days: { '2026-03-01': { steps: 900 } }, resting: 58 });
     vi.spyOn(console, 'error').mockImplementation(() => {});

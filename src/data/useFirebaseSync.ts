@@ -1,6 +1,8 @@
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { isCurrent, syncedValue } from '@/data/syncedValue';
 import { scopedDoc } from '@/data/dataScope';
+import { reportCrash } from '@/data/reportCrash';
+import { sameKind, wrongKind } from '@/domain/storedKind';
 
 /**
  * A value that lives in Firestore (the signed-in person's own `dashboard/{key}`) and in localStorage, as `[value, setValue, ready]`.
@@ -10,6 +12,7 @@ import { scopedDoc } from '@/data/dataScope';
  * - `setValue` (also in the `prev => next` form) changes the screen at once. Before `ready` the write is held and applied to
  *   the server's value (`data/syncedValue.ts`), so a device with an old copy can't wipe what another one saved.
  * - Prefer `prev => next` for anything counted or added to. (And `setValue` keeps one identity across renders on purpose.)
+ * - A saved value of another kind than `initialValue` is neither shown (the initial one is) nor written over, and is reported.
  * - `enabled: false` (a value this person has no business with) neither listens nor reads: it stays the local copy.
  */
 export function useFirebaseSync<T>(key: string, initialValue: T, enabled = true) {
@@ -25,7 +28,12 @@ export function useFirebaseSync<T>(key: string, initialValue: T, enabled = true)
     }
   }, [key]);
 
-  return [state.value === undefined ? initial.current : (state.value as T), setValue, state.ready] as const;
+  const readable = sameKind(state.value, initial.current);
+  useEffect(() => {
+    if (!readable) reportCrash(new Error(wrongKind(key, state.value, initial.current)), 'Saved value not shown');
+  }, [key, readable, state.value]);
+
+  return [state.value === undefined || !readable ? initial.current : (state.value as T), setValue, state.ready] as const;
 }
 
 /** Whether `key`'s value is the server's this moment (see `isCurrent`). */
