@@ -18,7 +18,7 @@ export function preloadWhenIdle(loaders: ReadonlyArray<() => Promise<unknown>>, 
   const next = () => {
     const load = queue.shift();
     if (!load) return;
-    idle(() => { load().catch(() => undefined).finally(next); });
+    idle(() => { load().catch(() => undefined /* only a head start: fetched again when needed */).finally(next); });
   };
   next();
 }

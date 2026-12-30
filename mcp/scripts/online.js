@@ -102,11 +102,12 @@ const vercel = (args, options = {}) => execFileSync('npx', [...CLI, ...args], { 
 
 async function ask(key, method, params) {
   const response = await fetch(URL_MCP, {
+    signal: AbortSignal.timeout(30_000),
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });
-  return { status: response.status, body: await response.json().catch(() => null) };
+  return { status: response.status, body: await response.json().catch(() => null /* not JSON: the status says enough */) };
 }
 
 async function checkOnline(key) {

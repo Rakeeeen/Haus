@@ -92,7 +92,7 @@ export function useTabBar() {
       if (!opened) return;
       dropTab((t) => closeTab(t, id));
       navigate(pathOf(activeTab(tabsState().tabs)), { replace: true });
-    }).catch(() => {});
+    }).catch(() => { /* an app without this: the tabs stay as the page has them */ });
   }, [navigate]);
 
   const front = activeTab(tabs);

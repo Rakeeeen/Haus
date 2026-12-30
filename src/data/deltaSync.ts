@@ -51,7 +51,7 @@ export function syncCollection(
     try {
       const [docs, deleted] = await Promise.all([
         getDocsFromCache(collection(db, name)),
-        getDocsFromCache(collection(db, deletedName)).catch(() => null),
+        getDocsFromCache(collection(db, deletedName)).catch(() => null /* nothing kept here yet */),
       ]);
       note(deleted?.docs ?? []);
       held = docs.docs.filter(alive);

@@ -42,7 +42,7 @@ export async function keysHere(keys: readonly MoneyKey[], knownOnly = false): Pr
     const mine = window.localStorage.getItem(MINE);
     return knownOnly && !mine ? [] : passkeysFor(keys, window.location.hostname, mine);
   }
-  const mine = await mac('money_key').catch(() => null);
+  const mine = await mac('money_key').catch(() => null /* an older app holds no key */);
   return keys.filter((k) => k.kind === 'mac' && k.id === mine?.id).map((k) => k.id);
 }
 

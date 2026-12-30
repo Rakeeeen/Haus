@@ -74,7 +74,7 @@ async function run(from: UndoEntry[], to: UndoEntry[], kind: 'undo' | 'redo'): P
 /** Undoes the last thing done. Says what it undid (or that it couldn't, or that there was nothing). */
 export async function undoLast(): Promise<boolean> {
   if (undone.length) return run(undone, redone, 'undo');
-  const brought = await fallback?.().catch(() => null);
+  const brought = await fallback?.().catch(() => null /* nothing to bring back */);
   if (brought) { say('undo', tr('Brought back'), brought); return true; }
   say('undo', tr('Undo'), tr('Nothing to undo yet'), true);
   return false;

@@ -82,6 +82,7 @@ function report() {
   if (counting) {
     console.table({ ...bySent, ALL: [...sent.values()].reduce((a, b) => a + b, 0) });
   } else {
+    // audit-disable-line console-log — this is the answer to typing hausReads() in the console
     console.log("Documents sent (billed reads) are counted on the network: localStorage.hausMeter = '1', then reload.");
   }
   return { listeners, sent: counting ? bySent : 'off' };

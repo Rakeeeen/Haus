@@ -48,5 +48,5 @@ export function onDesktopEvent<T>(name: string, listener: (detail: T) => void): 
 /** Closes the Mac app's window (it waits in the Dock); nothing in a browser, whose own ⌘W does that. */
 export function closeWindow(): void {
   const shell = tauri() as unknown as { window?: { getCurrentWindow?: () => { close: () => Promise<void> } } } | undefined;
-  void shell?.window?.getCurrentWindow?.().close().catch(() => {});
+  void shell?.window?.getCurrentWindow?.().close().catch(() => { /* already closing */ });
 }

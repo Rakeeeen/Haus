@@ -48,6 +48,7 @@ async function refreshToken() {
   });
 
   const res = await fetch('https://oauth2.googleapis.com/token', {
+    signal: AbortSignal.timeout(30_000),
     method: 'POST',
     body: new URLSearchParams({ code, client_id: client.client_id, client_secret: client.client_secret, redirect_uri: REDIRECT, grant_type: 'authorization_code', code_verifier: verifier }),
   });

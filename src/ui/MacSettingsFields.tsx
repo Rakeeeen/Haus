@@ -15,7 +15,7 @@ const ON_OFF = [{ value: 'on', label: tr('On') }, { value: 'off', label: tr('Off
 /** The Mac app's own settings, each saved as it is changed. */
 export function MacSettingsFields() {
   const [settings, setSettings] = useState<DesktopSettingsValue | null>(null);
-  useEffect(() => { desktopCall<DesktopSettingsValue>('get_settings').then(setSettings).catch(() => {}); }, []);
+  useEffect(() => { desktopCall<DesktopSettingsValue>('get_settings').then(setSettings).catch(() => { /* an older app: the fields stay hidden */ }); }, []);
 
   const change = (patch: Partial<DesktopSettingsValue>) => {
     if (!settings) return;

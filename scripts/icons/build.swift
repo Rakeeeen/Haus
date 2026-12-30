@@ -7,6 +7,7 @@
 //   public/favicon-light.png, favicon-dark.png, favicon.png   128 px, the mark filling the tab icon (dark ink / light grey)
 //   public/apple-touch-icon.png, icon-192.png, icon-512.png   the iPhone and installed-app tiles: white mark on black
 //   desktop/icons/app-icon.png, icon.icns, 128x128@2x.png     the Mac app's Dock icon, inside Apple's icon grid
+// audit-disable-file swift-force — a build script: a step that fails must stop it, and the crash names the step
 import AppKit
 
 let root = FileManager.default.currentDirectoryPath
@@ -81,5 +82,9 @@ icns.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
 icns.arguments = ["-c", "icns", iconset, "-o", "\(root)/desktop/icons/icon.icns"]
 try! icns.run()
 icns.waitUntilExit()
+guard icns.terminationStatus == 0 else {
+  fputs("iconutil failed (\(icns.terminationStatus))\n", stderr)
+  exit(1)
+}
 print("wrote desktop/icons/icon.icns")
 

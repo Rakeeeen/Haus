@@ -42,7 +42,7 @@ function ask(): void {
       shift = found;
       listeners.forEach((listener) => listener());
     })
-    .catch(() => {}); // no answer: the last one learned, or the calculated date, stands
+    .catch(() => { /* no answer: the last one learned, or the calculated date, stands */ });
 }
 
 /**

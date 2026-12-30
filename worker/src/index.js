@@ -21,12 +21,15 @@ import { placeOf, PRAYER_PLACE_KEY } from '@/domain/prayerPlace';
 const SCOPES = ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/calendar.readonly'];
 const ORIGINS = /^(https:\/\/haus\.rakeeeen\.com|http:\/\/localhost(:\d+)?)$/;
 
+/** How long another service may take before the job gives up and tries at its next turn. */
+const TIMEOUT_MS = 10_000;
+
 async function dependencies(env) {
   const key = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await serviceToken(key, SCOPES);
   const events = async ({ timeMin, timeMax }) => {
     const query = new URLSearchParams({ timeMin, timeMax, singleEvents: 'true', orderBy: 'startTime', maxResults: '250' });
-    const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(env.CALENDAR_ID)}/events?${query}`, { headers: { Authorization: `Bearer ${token}` } });
+    const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(env.CALENDAR_ID)}/events?${query}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) throw new Error(`Calendar ${response.status}`);
     return (await response.json()).items ?? [];
   };
@@ -36,7 +39,7 @@ async function dependencies(env) {
     const { latitude, longitude } = placeOf((await store.get(`dashboard/${PRAYER_PLACE_KEY}`))?.value);
     const { method } = rules.prayer;
     const day = date.split('-').reverse().join('-');
-    const response = await fetch(`https://api.aladhan.com/v1/timings/${day}?latitude=${latitude}&longitude=${longitude}&method=${method}`);
+    const response = await fetch(`https://api.aladhan.com/v1/timings/${day}?latitude=${latitude}&longitude=${longitude}&method=${method}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     const body = await response.json();
     if (body.code !== 200) throw new Error(`Prayer times ${response.status}`);
     return body.data.timings;

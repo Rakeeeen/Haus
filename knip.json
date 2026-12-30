@@ -1,16 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "scripts/**/*.mjs",
+    "desktop/chrome/src/{main,preload}.js",
+    "desktop/chrome/scripts/*.{js,mjs}",
+    "worker/health-signin.mjs",
     "worker/src/index.js",
     "mcp/src/server.js",
     "mcp/src/http.js",
-    "mcp/scripts/*.js"
+    "mcp/scripts/*.js",
+    "src/app/main.tsx",
+    "scripts/**/*.mjs"
   ],
-  "ignoreDependencies": [
-    "firebase-admin"
-  ],
-  "ignoreBinaries": [
-    "pbcopy"
-  ]
+  "ignoreDependencies": ["electron", "firebase-admin"],
+  "ignoreBinaries": ["pbcopy"]
 }

@@ -34,6 +34,6 @@ export const declineBanners = (): void => keep('off');
 /** Shown only while Haus isn't what the person is looking at: in front of them, its own card is enough. */
 export function showSystemBanner(title: string, body: string): void {
   if (bannerState() !== 'on' || (!document.hidden && document.hasFocus())) return;
-  if (isDesktopApp()) { void desktopCall('notify', { title, body }).catch(() => {}); return; }
+  if (isDesktopApp()) { void desktopCall('notify', { title, body }).catch(() => { /* Haus's own card has said it */ }); return; }
   new Notification(title, { body, icon: '/icon-192.png', silent: true });
 }

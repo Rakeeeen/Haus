@@ -11,7 +11,8 @@ import Foundation
 import LocalAuthentication
 
 func say(_ answer: [String: Any]) -> Never {
-  FileHandle.standardOutput.write(try! JSONSerialization.data(withJSONObject: answer))
+  guard let data = try? JSONSerialization.data(withJSONObject: answer) else { exit(1) }
+  FileHandle.standardOutput.write(data)
   exit(0)
 }
 

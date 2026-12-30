@@ -12,7 +12,7 @@ export function useAppUpdate() {
 
   useEffect(() => {
     if (!isDesktopApp()) return undefined;
-    desktopCall<{ version: string } | null>('pending_update').then((found) => { if (found) setVersion(found.version); }).catch(() => {});
+    desktopCall<{ version: string } | null>('pending_update').then((found) => { if (found) setVersion(found.version); }).catch(() => { /* an older app has no such question */ });
     return onDesktopEvent<{ version: string }>('update', (found) => setVersion(found.version));
   }, []);
 

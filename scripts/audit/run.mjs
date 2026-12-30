@@ -79,7 +79,7 @@ const settle = async (page) => {
   await page.evaluate(() => document.fonts.ready);
   // The page is held see-through until its fonts are in (lib/holdForFonts.ts): wait for it to be let go and drawn.
   await page.waitForFunction(() => !document.documentElement.classList.contains('fonts-pending')
-    && document.body.innerText.trim().length > 20, null, { timeout: 15000 }).catch(() => {});
+    && document.body.innerText.trim().length > 20, null, { timeout: 15000 }).catch(() => { /* a screen with little text is shot as it is */ });
   await page.waitForTimeout(2500);
 };
 

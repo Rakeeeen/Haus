@@ -38,7 +38,7 @@ export function useTaskMenu(work: Work | null, open?: (task: Task) => void) {
       // A new day replaces an end date that would now come before it.
       setDate: (date) => quietly(work.updateTask(task.id, { date, endDate: null })),
       duplicate: () => quietly(work.addTask({ ...asNewTask(task), title: tr('{title} (copy)', { title: task.title }), status: 'todo', doneAt: null })),
-      copyTitle: () => { void navigator.clipboard?.writeText(task.title).catch(() => {}); },
+      copyTitle: () => { void navigator.clipboard?.writeText(task.title).catch(() => { /* refused: nothing was copied */ }); },
       remove: () => work.deleteTaskWithUndo(task),
     });
   }, [shown, work, open]);

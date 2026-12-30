@@ -17,8 +17,8 @@ export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
   const [asked, setAsked] = useState(false);
 
   useEffect(() => {
-    void prepareChallenge().catch(() => {});
-    void Promise.all([keysHere(lock.keys), keysHere(lock.keys, true)]).then(([any, known]) => setHere({ has: any.length > 0, sure: known.length > 0 }));
+    void prepareChallenge().catch(() => { /* asked again at the press */ });
+    void Promise.all([keysHere(lock.keys), keysHere(lock.keys, true)]).then(([held, used]) => setHere({ has: held.length > 0, sure: used.length > 0 }));
   }, [lock.keys]);
 
   const has = here?.has ?? false;

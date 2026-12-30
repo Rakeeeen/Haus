@@ -7,11 +7,11 @@ const MARK_PAGE = "window.__hausPageSwipe = true; document.documentElement.setAt
 function tellPage(window, name, detail) {
   if (!window || window.isDestroyed()) return;
   const event = `new CustomEvent(${JSON.stringify(`haus:${name}`)}, { detail: ${JSON.stringify(detail)} })`;
-  window.webContents.executeJavaScript(`window.dispatchEvent(${event})`).catch(() => {});
+  window.webContents.executeJavaScript(`window.dispatchEvent(${event})`).catch(() => { /* loading or closing: nobody to tell */ });
 }
 
 function markPage(window) {
-  window.webContents.executeJavaScript(MARK_PAGE).catch(() => {});
+  window.webContents.executeJavaScript(MARK_PAGE).catch(() => { /* gone before it loaded */ });
 }
 
 module.exports = { tellPage, markPage };

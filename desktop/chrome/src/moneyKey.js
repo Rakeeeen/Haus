@@ -32,7 +32,7 @@ function keeper(file, ask) {
     async make(challenge, reason) {
       const old = kept();
       if (old) {
-        const signed = await ask(['sign', reason, challenge, old.blob]).catch(() => null);
+        const signed = await ask(['sign', reason, challenge, old.blob]).catch(() => null /* the Enclave can't use it any more: a new one below */);
         if (signed?.cancelled) return signed;
         if (signed) return { id: old.id, publicKey: old.publicKey, signature: signed.signature };
       }
