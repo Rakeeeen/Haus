@@ -26,7 +26,7 @@ export const MealCard: React.FC<{
       <h3 className="text-[20px] font-bold leading-none flex-1">{mealName(meal)}</h3>
       {items.length > 0 && <span className="font-mono-main text-2xl font-black leading-none numeral-box">{count(kcalOf(items))}</span>}
     </header>
-    <AutoHeight>
+    <AutoHeight when={day}>
       <motion.div key={day} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="flex flex-col gap-3">
         <ul className="flex flex-col divide-y divide-ink/10">
           <AnimatePresence initial={false}>
