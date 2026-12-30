@@ -12,9 +12,16 @@ export function breakMinutesFor(focusGainedMinutes: number): number {
   return Math.max(1, Math.round(focusGainedMinutes * 0.2));
 }
 
+/**
+ * The name of something that happened to a session. Every open Haus counts the timer and announces what it sees, so the
+ * name comes from the event itself, never from who noticed it: said by three of them, it is still one notification.
+ */
+export const focusEventId = (type: FocusNotification['type'], sessionId: string | undefined): string =>
+  (sessionId ? `${type}:${sessionId}` : crypto.randomUUID());
+
 /** What happened in a focus session, for the notifications to say. */
 export interface FocusNotification {
-  /** Unique per event, so each is said once. */
+  /** One per event (`focusEventId`), so each is said once. */
   id: string;
   type: 'focus_timer_up' | 'focus_complete' | 'break_complete';
   /** The session's goal, in minutes. */

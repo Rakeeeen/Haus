@@ -10,7 +10,7 @@ import { useFocusFinish } from '@/data/useFocusFinish';
 import { useFocusPlan } from '@/data/useFocusPlan';
 import { useNightPass } from '@/data/useNightPass';
 import { packageOf, type PackageId } from '@/domain/focus/packages';
-import { idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusLogEntry, type FocusNotification, type TimerState } from '@/domain/focus/session';
+import { focusEventId, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusLogEntry, type FocusNotification, type TimerState } from '@/domain/focus/session';
 import { type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 interface PomodoroContextType {
@@ -102,7 +102,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // ── Saying what happened ──────────────────────────────────────────────────────────────────────────────
   const notifyFocus = useCallback((type: FocusNotification['type'], overtimeSeconds = 0, focusedMinutes?: number) => {
     void setNotification({
-      id: crypto.randomUUID(), type, focusMinutes: focusDuration, overtimeSeconds, at: new Date().toISOString(),
+      id: focusEventId(type, sessionId.current), type, focusMinutes: focusDuration, overtimeSeconds, at: new Date().toISOString(),
       // Firestore refuses `undefined`, so the field is only there when there is a number.
       ...(focusedMinutes === undefined ? {} : { focusedMinutes }),
     });

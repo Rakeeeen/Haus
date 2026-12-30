@@ -179,6 +179,27 @@ describe('the focus timer', () => {
   });
 });
 
+describe('several devices counting one session (SPEC 11.7)', () => {
+  /** The ids of every announcement written, in order. */
+  const announced = (writes: ReadonlyArray<unknown[]>, type: string) =>
+    writes.flatMap(([key, value]) => (key === 'focus_notification' && (value as { type: string }).type === type ? [(value as { id: string }).id] : []));
+
+  it('say the time is up, and the break over, as one event each', async () => {
+    const writes = vi.spyOn(store, 'set');
+    const mac = setup();
+    act(() => mac.result.current.start());
+    setup(); // the phone, finding the session under way
+    tick(1500);
+    expect(announced(writes.mock.calls, 'focus_timer_up').length).toBe(2);
+    expect(new Set(announced(writes.mock.calls, 'focus_timer_up')).size).toBe(1);
+
+    await act(async () => { mac.result.current.startBreak(); });
+    tick(400);
+    expect(announced(writes.mock.calls, 'break_complete').length).toBeGreaterThan(1);
+    expect(new Set(announced(writes.mock.calls, 'break_complete')).size).toBe(1);
+  });
+});
+
 describe('a timer changed elsewhere', () => {
   it('is adopted: another device starting a session starts it here', () => {
     store.set('pomodoro_checkpoint', { timeLeft: 900, overtime: 0, isOvertime: false, running: true, mode: 'focus', writtenBy: 'the-bot' });

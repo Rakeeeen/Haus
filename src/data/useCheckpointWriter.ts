@@ -27,7 +27,8 @@ export function useCheckpointWriter({ plan, sessionId, breakLength, liveTimer }:
   const snapshot = useCallback((state: TimerState): FocusCheckpoint => {
     lastWrite.current = Date.now();
     const length = state.mode === 'break' ? { breakMinutes: state.breakMinutes ?? breakLength.current } : {};
-    const id = state.mode === 'focus' && sessionId.current ? { id: sessionId.current } : {};
+    // The session's id stays with its break too: what is announced about either is named after it (focusEventId).
+    const id = sessionId.current ? { id: sessionId.current } : {};
     return { ...state, ...length, ...plan.current, ...id, writtenBy: instanceId.current, at: lastWrite.current };
   }, [plan, sessionId, breakLength]);
   const writeCheckpoint = useCallback((state: TimerState = liveTimer.current) => {

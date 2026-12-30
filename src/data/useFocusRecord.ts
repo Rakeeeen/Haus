@@ -9,7 +9,7 @@ import { POMODORO_WEEKLY_MOCK } from '@/constants/mockData';
 import { focusDayKey } from '@/domain/dayRules';
 import { withPending } from '@/domain/focus/pending';
 import type { TaskTime } from '@/domain/focus/taskTime';
-import { sessionSavedOnce, type FinishedSession, type FocusCheckpoint, type FocusLogEntry, type FocusNotification } from '@/domain/focus/session';
+import { focusEventId, sessionSavedOnce, type FinishedSession, type FocusCheckpoint, type FocusLogEntry, type FocusNotification } from '@/domain/focus/session';
 import { weekOrSeed, type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
 
 /** The time of day as a focus log line shows it. */
@@ -26,7 +26,7 @@ export function finishedSession(
     dayIndex,
     // Firestore refuses `undefined`, so the task and the id are only there when there is one.
     entry: { day, time: clockTime(at), duration: minutes, ...(taskId ? { taskId } : {}), ...(id ? { id } : {}) },
-    notification: { id: crypto.randomUUID(), type: 'focus_complete', focusMinutes, overtimeSeconds, focusedMinutes: minutes, at: at.toISOString() },
+    notification: { id: focusEventId('focus_complete', id), type: 'focus_complete', focusMinutes, overtimeSeconds, focusedMinutes: minutes, at: at.toISOString() },
   };
 }
 
