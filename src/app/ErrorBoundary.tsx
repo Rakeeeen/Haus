@@ -1,5 +1,6 @@
 import React from 'react';
 import { CrashScreen } from '@/app/CrashScreen';
+import { reportCrash } from '@/data/reportCrash';
 
 interface State {
   error: unknown;
@@ -33,6 +34,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   componentDidCatch(error: unknown, info: unknown) {
     console.error('[ErrorBoundary]', error, info);
+    reportCrash(error, 'The screen crashed');
     if (!mayReload()) return;
     this.setState({ reloading: true });
     setTimeout(() => window.location.reload(), 1200);

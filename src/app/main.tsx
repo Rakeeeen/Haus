@@ -6,6 +6,7 @@ import { DesktopSignIn } from '@/features/auth/DesktopSignIn'
 import { DesktopSignedIn } from '@/features/auth/DesktopSignedIn'
 import { desktopSignInRequest, googleReturn, signedInNotice } from '@/domain/desktopSignIn'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
+import { catchCrashes } from '@/app/catchCrashes'
 import { CustomCursor } from '@/ui/CustomCursor'
 import { applyStoredTheme } from '@/lib/theme'
 import { applyStoredLang } from '@/lib/lang'
@@ -13,6 +14,7 @@ import { applyPerformance } from '@/lib/performanceMode'
 import { followOtherWindows } from '@/lib/otherWindows'
 import { holdForFonts } from '@/lib/holdForFonts'
 
+catchCrashes()
 // Before the first paint, so a refresh on any page keeps the theme (only Home used to apply it).
 applyStoredTheme()
 applyStoredLang()

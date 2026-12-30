@@ -3,7 +3,7 @@ export const SHARED = {
   // pickers and lists
   Week: 'أسبوع', Month: 'شهر', Year: 'سنة',
   'Type to find…': 'اكتب اللي بتدوّر عليه…', 'Find in the list': 'دوّر في القايمة', 'Nothing matches.': 'ملقيناش حاجة.',
-  All: 'الكل', '{n} chosen': '{n} متختارين', Clear: 'فضّي', None: 'ولا حاجة',
+  All: 'الكل', '{n} chosen': '{n} متختارين', Clear: 'فضّي', 'What broke': 'اللي وقع', '{n} times': '{n} مرة', None: 'ولا حاجة',
   Search: 'دوّر', 'Clear search': 'فضّي البحث',
   'Previous month': 'الشهر اللي فات', 'Next month': 'الشهر الجاي', Yesterday: 'امبارح', Today: 'النهاردة', Tomorrow: 'بكرة', 'Your growth': 'مشوارك', 'Aim for tomorrow': 'هدف بكرة', 'No date': 'من غير تاريخ',
   Sa: 'س', Su: 'ح', Mo: 'ن', Tu: 'ث', We: 'ر', Th: 'خ', Fr: 'ج',

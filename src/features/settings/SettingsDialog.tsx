@@ -23,7 +23,7 @@ export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean
     look: <LookSection />,
     notifications: <NotificationsSection isOwner={isOwner} />,
     guests: <GuestsSection />,
-    app: <AppSection />,
+    app: <AppSection isOwner={isOwner} />,
     shortcuts: <ShortcutsSection />,
   };
   return (

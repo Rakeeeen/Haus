@@ -101,6 +101,11 @@ service cloud.firestore {
       return key.matches('finance_.*');
     }
 
+    // What broke in Haus, written by the Worker alone (worker/src/crash.js); Hamed reads and clears it.
+    match /crash_reports/{id} {
+      allow read, delete: if isOwner();
+    }
+
     match /money_lock/{uid} {
       allow read: if isOwnerSelf(uid);
     }

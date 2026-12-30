@@ -2,7 +2,8 @@
 // is a passkey; the Mac app has none, so it keeps a key in the Secure Enclave (desktop/chrome/native/key.swift). Both
 // sign the Worker's challenge; only the public half and the signatures travel.
 import { toBase64Url, fromBase64Url } from '@/lib/base64url';
-import { deviceName, passkeysFor, type MoneyKey } from '@/domain/moneyLock';
+import { deviceName } from '@/domain/deviceName';
+import { passkeysFor, type MoneyKey } from '@/domain/moneyLock';
 import { desktopCall, isDesktopApp } from '@/lib/desktopShell';
 
 const MINE = 'money_key_id';

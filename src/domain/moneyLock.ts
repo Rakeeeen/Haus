@@ -36,12 +36,3 @@ export function passkeysFor(keys: readonly MoneyKey[], host: string, mine: strin
   const here = keys.filter((k) => k.kind === 'passkey' && k.rpId === host).map((k) => k.id);
   return mine && here.includes(mine) ? [mine] : here;
 }
-
-/** What a device is called in the list of those that open the money. */
-export function deviceName(userAgent: string, macApp: boolean): string {
-  if (macApp) return 'Mac · Haus';
-  const system = /iPhone/.test(userAgent) ? 'iPhone' : /iPad/.test(userAgent) ? 'iPad' : /Android/.test(userAgent) ? 'Android'
-    : /Macintosh/.test(userAgent) ? 'Mac' : /Windows/.test(userAgent) ? 'Windows' : 'Linux';
-  const browser = /Edg\//.test(userAgent) ? 'Edge' : /Chrome|CriOS/.test(userAgent) ? 'Chrome' : /Firefox|FxiOS/.test(userAgent) ? 'Firefox' : 'Safari';
-  return `${system} · ${browser}`;
-}

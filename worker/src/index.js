@@ -1,10 +1,12 @@
 // Haus's Worker (Cloudflare, free plan): the one thing that runs when no computer of Hamed's is on. The app asks it to tell
-// Slack about a task (POST /task, with the person's Firebase ID token) and to open the money's lock (POST /lock/…); every minute it keeps the calendar blocks fresh,
+// Slack about a task (POST /task, with the person's Firebase ID token), to open the money's lock (POST /lock/…) and to note
+// what broke (POST /crash); every minute it keeps the calendar blocks fresh,
 // closes the day when its time has come, brings in the watch's figures, and at nine it tells of late tasks.
 // Secrets are set in Cloudflare, never in this repository (see worker/README.md).
 import { firestore } from './firestore.js';
 import { claudeRequest } from './claude.js';
 import { closeDays } from './dayClose.js';
+import { recordCrash } from './crash.js';
 import { foodRequest, hasFoodKey } from './food.js';
 import { serviceToken, verifyIdToken } from './google.js';
 import { healthApi, healthToken, syncHealth } from './health.js';
@@ -80,11 +82,17 @@ export default {
     if (request.method === 'OPTIONS') return reply(204, null, origin);
     // A public date, the same for everyone: no token asked.
     if (request.method === 'GET' && pathname === '/hijri') return reply(200, { day: await egyptHijriDay() }, origin);
-    if (request.method !== 'POST' || (pathname !== '/task' && !pathname.startsWith('/lock/'))) return reply(404, null, origin);
+    if (request.method !== 'POST' || (pathname !== '/task' && pathname !== '/crash' && !pathname.startsWith('/lock/'))) return reply(404, null, origin);
     const who = await verifyIdToken((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env.FIREBASE_PROJECT);
     if (!who) return reply(401, null, origin);
     const event = await request.json().catch(() => null);
     if (pathname.startsWith('/lock/')) return lock(env, who, pathname, event, origin);
+    if (pathname === '/crash') {
+      const deps = await dependencies(env);
+      if (!(await isAllowed(deps, who))) return reply(403, null, origin);
+      const answer = await recordCrash(deps, event);
+      return reply(answer.status, answer.body, origin);
+    }
     if (!event || typeof event.taskId !== 'string' || !/^[\w-]{1,64}$/.test(event.taskId)) return reply(400, null, origin);
     const deps = await dependencies(env);
     if (!(await isAllowed(deps, who))) return reply(403, null, origin);
@@ -96,6 +104,9 @@ export default {
     // The watch joins once Hamed has signed in to Google Health (health-signin.mjs).
     const watch = env.GOOGLE_HEALTH_REFRESH_TOKEN ? [healthToken(env).then((token) => syncHealth({ store: deps.store, api: healthApi(token) }))] : [];
     const results = await Promise.allSettled([syncCalendar(deps), tellOverdue(deps), closeDays(deps), ...watch]);
-    results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason?.message ?? r.reason));
+    const failed = results.filter((r) => r.status === 'rejected').map((r) => String(r.reason?.message ?? r.reason));
+    failed.forEach((message) => console.error(message));
+    // One a run: each costs a few of the free plan's requests, and the next minute brings the rest.
+    if (failed.length) await recordCrash(deps, { message: failed[0], device: 'Worker' }).catch((error) => console.error(error.message));
   },
 };

@@ -2,6 +2,7 @@ import { setDoc, type DocumentReference, type DocumentSnapshot } from 'firebase/
 import { onStopAllSharedDocs, reopenSharedDocs, watchDoc } from '@/data/sharedDoc';
 import { scopedDoc, storageKey, writeStored } from '@/data/dataScope';
 import { dropHeld, heldKeys, heldSteps, hold } from '@/data/heldStore';
+import { reportCrash } from '@/data/reportCrash';
 import { replayHeld, WATER_COUNTS } from '@/domain/heldChange';
 import { WATER_GOAL_KEY, waterGoalOf } from '@/domain/water';
 import { same } from '@/domain/mergeChange';
@@ -125,6 +126,7 @@ function createEntry(key: string, ref: DocumentReference | null): Entry {
       exists = true;
     } catch (error) {
       console.error('Firestore Sync Error:', error);
+      reportCrash(error, `Write of ${key} failed`);
     }
   };
 

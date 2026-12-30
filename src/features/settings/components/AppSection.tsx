@@ -4,9 +4,10 @@ import { MacSettingsFields } from '@/ui/MacSettingsFields';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { IconSystem } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
+import { CrashRows } from '@/features/settings/components/CrashRows';
 
 /** The Mac app's own settings inside it; in a browser, how to keep Haus at hand. The Mac app isn't offered (SPEC 0.4). */
-export const AppSection: React.FC = () => (
+export const AppSection: React.FC<{ isOwner: boolean }> = ({ isOwner }) => (
   <div className="flex flex-col gap-4">
     {isDesktopApp() ? (
       <SettingGroup title={tr('The Mac app')}><div className="p-4"><MacSettingsFields /></div></SettingGroup>
@@ -15,5 +16,6 @@ export const AppSection: React.FC = () => (
         <SettingRow icon={<IconSystem size={16} />} label={tr('Haus in the browser')} hint={tr('Add it to your home screen from the browser’s share menu.')} />
       </SettingGroup>
     )}
+    {isOwner && <CrashRows />}
   </div>
 );

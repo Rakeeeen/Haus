@@ -1,5 +1,6 @@
 import { arrayRemove, arrayUnion, increment, writeBatch, type WriteBatch } from 'firebase/firestore';
 import { db } from '@/data/firebase';
+import { reportCrash } from '@/data/reportCrash';
 import { scopedDoc } from '@/data/dataScope';
 import type { MoneyChange } from '@/domain/finance/change';
 import { logDocOf, OLD_LOG_DOC } from '@/domain/finance/logBook';
@@ -33,5 +34,5 @@ export function writeMoney(change: MoneyChange, direction: 1 | -1, also?: (batch
   if (direction < 0 && change.logs.length) merge(OLD_LOG_DOC, arrayRemove(...change.logs));
 
   also?.(batch);
-  batch.commit().catch((error) => console.error('Money write failed:', error));
+  batch.commit().catch((error) => { console.error('Money write failed:', error); reportCrash(error, 'Money write failed'); });
 }
