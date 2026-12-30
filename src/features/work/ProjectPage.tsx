@@ -11,6 +11,8 @@ import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { PriorityChip, ProjectStatusChip, shortDate } from '@/features/work/components/chips';
+import { useTaskFocusTime } from '@/data/useFocusRecord';
+import { durationLabel, minutesOnTasks } from '@/domain/focus/taskTime';
 import { sortNotes } from '@/domain/work/notes';
 import { ProjectModal } from '@/features/work/components/ProjectModal';
 import { NoteRow } from '@/features/work/Notes';
@@ -40,6 +42,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
   const { onContextMenu, menu } = useTaskMenu(work, (task) => editor.open({ kind: 'edit', task }));
 
   const project = projects.find((p) => p.id === id) ?? null;
+  const focusTime = useTaskFocusTime();
   const mine = useMemo(() => tasks.filter((t) => t.projectId === id), [tasks, id]);
   const client = id ? privates[id]?.client ?? null : null;
 
@@ -63,6 +66,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
   }
 
   const counts = countTasks(mine);
+  const worked = minutesOnTasks(focusTime, mine);
   const openNew = (status: Task['status'] = 'todo') => editor.open({ kind: 'new', defaults: { projectId: project.id, status, date: dayKey(new Date()) } });
 
   return (
@@ -76,12 +80,13 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
       </>}
     >
       <div className="card flex flex-col gap-6">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-5">
           <Property label={tr('Status')}><ProjectStatusChip status={project.status} /></Property>
           <Property label={tr('Priority')}>{project.priority ? <PriorityChip priority={project.priority} /> : '—'}</Property>
           {role === 'owner' && <Property label={tr('Client')}><span dir="auto">{client ?? '—'}</span></Property>}
           <Property label={tr('Lead')}><span dir="auto">{shownName(project.lead ?? '—')}</span></Property>
           <Property label={tr('Date')}>{shortDate(project.date) || '—'}</Property>
+          <Property label={tr('Time worked')}>{worked ? durationLabel(worked) : '—'}</Property>
         </div>
         <div>
           <ProgressBar value={progressOf(mine)} showValue />

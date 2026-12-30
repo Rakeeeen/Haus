@@ -10,6 +10,8 @@ import { useFocusFinish } from '@/data/useFocusFinish';
 import { useFocusPlan } from '@/data/useFocusPlan';
 import { useNightPass } from '@/data/useNightPass';
 import { useTimerState } from '@/data/useTimerState';
+import { FocusedTaskContext } from '@/data/focusedTask';
+import { focusedTask } from '@/domain/focus/focused';
 import type { PomodoroContextType } from '@/data/pomodoroContext';
 import { packageOf, type PackageId } from '@/domain/focus/packages';
 import { focusEventId, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusNotification, type TimerState } from '@/domain/focus/session';
@@ -172,7 +174,12 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     pkg.id, taskId, hydrated, nightOpen, openNight, choosePackage, setTask, endForTask, startOnTask, setWeekStats, start, pause, goIdle, startBreak, startNewSession, saveProgress,
   ]);
 
-  return <PomodoroContext.Provider value={value}>{children}</PomodoroContext.Provider>;
+  const focused = focusedTask({ mode, running, isOvertime, timeLeft, fullSeconds: focusDuration * 60, taskId });
+  return (
+    <PomodoroContext.Provider value={value}>
+      <FocusedTaskContext.Provider value={focused}>{children}</FocusedTaskContext.Provider>
+    </PomodoroContext.Provider>
+  );
 };
 
 /** The timer if a provider is above, else null — for a screen that only offers to start one. */

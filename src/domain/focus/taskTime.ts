@@ -18,6 +18,10 @@ export function addTaskTime(all: TaskTime, taskId: string | undefined, minutes: 
   return { ...all, [taskId]: { minutes: before.minutes + minutes, sessions: before.sessions + 1, days } };
 }
 
+/** All the minutes spent on these tasks: a project's, from its tasks'. */
+export const minutesOnTasks = (all: TaskTime, tasks: ReadonlyArray<{ id: string }>): number =>
+  tasks.reduce((sum, task) => sum + (all[task.id]?.minutes ?? 0), 0);
+
 /** Minutes of focus, short: "2h 15m". */
 export function durationLabel(total: number): string {
   const hours = Math.floor(total / 60);

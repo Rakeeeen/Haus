@@ -17,6 +17,7 @@ import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
 import type { BlockPlace } from '@/domain/work/blocks';
 import { tr, shownName } from '@/lib/i18n';
+import { TaskTitle } from '@/shared/work/TaskTitle';
 
 /** Everyone a task is for. */
 export type PersonOf = (task: Task) => Person[];
@@ -42,7 +43,7 @@ const TaskCard: React.FC<{
         <span className="shrink-0 w-5 h-7 flex items-center">{editable && <DoneTick done={task.status === 'done'} onToggle={onToggleDone} />}</span>
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <p dir="auto" className={`font-sans-main text-[16px] font-bold leading-7 line-clamp-3 break-words text-start ${closed ? 'line-through text-ink-faint' : ''}`}>
-            {task.title || tr('Untitled')}
+            <TaskTitle task={task} />
           </p>
           {projectName && <span dir="auto" className="font-sans-main text-[14px] leading-6 text-ink-mute truncate text-start">{projectName}</span>}
         </div>

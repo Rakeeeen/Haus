@@ -8,6 +8,7 @@ import { Button, IconButton } from '@/ui/Button';
 import { IconArrowLeft as Left, IconChevronRight as Right } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
 import { Pressable } from '@/ui/Pressable';
+import { TaskTitle } from '@/shared/work/TaskTitle';
 
 const WEEKDAYS = [tr('Sat'), tr('Sun'), tr('Mon'), tr('Tue'), tr('Wed'), tr('Thu'), tr('Fri')];
 const SHOWN_PER_DAY = 3;
@@ -83,7 +84,7 @@ export const TaskCalendar: React.FC<{
                           task.status === 'done' ? 'bg-ink/6 text-ink-faint line-through' : task.status === 'dropped' ? 'bg-ink/6 text-ink-faint line-through' : task.status === 'doing' ? 'bg-[color-mix(in_srgb,var(--sepia-mark)_14%,transparent)] text-[var(--sepia-mark)]' : 'bg-ink/8 hover:bg-ink/14'
                         }`}
                       >
-                        {task.title || tr('Untitled')}
+                        <TaskTitle task={task} />
                       </Pressable>
                     ))}
                     {list.length > SHOWN_PER_DAY && <span className="font-mono-main text-[12px] text-ink-mute px-1">+{list.length - SHOWN_PER_DAY} {tr('more')}</span>}

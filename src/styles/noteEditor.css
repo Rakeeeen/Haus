@@ -102,8 +102,6 @@ html[lang='ar'] .note-editor :is(code, pre), html[lang='ar'] .note-link-input { 
 .note-editor .callout { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.1rem; border-radius: var(--radius-box); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .note-editor .callout-body { flex: 1; min-width: 0; }
 .note-editor .callout-body > div > * + * { margin-top: 0.4em; }
-/* The highlighter: the stroke itself is drawn behind the words (colors.ts), and again on every line they wrap onto. */
-.note-editor mark { background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; color: inherit; padding: 0.04em 0.3em; margin-inline: -0.16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .note-editor [data-text-color="purple"] { color: #6A2FD0; }
 .note-editor [data-text-color="gray"] { color: #6B6B6B; }
 .note-editor [data-text-color="brown"] { color: #85573B; }

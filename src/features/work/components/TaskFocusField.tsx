@@ -15,26 +15,26 @@ const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer
   const spent = useTaskFocusTime()[taskId];
   const { fridayLocked, nightLocked } = useFocusLock();
   const started = timer.running || timer.isOvertime || timer.mode === 'break' || timer.timeLeft < timer.focusDuration * 60;
-  const linked = started && timer.taskId === taskId;
-  const closedForNight = !started && nightLocked && !fridayLocked;
+  const closedForNight = nightLocked && !fridayLocked;
   const done = useWorkOptional()?.tasks.find((t) => t.id === taskId)?.status === 'done';
 
   return (
     <Field label={tr('Focus')}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-mono-main text-[14px] text-ink-mute">{taskTimeLabel(spent)}</span>
-        {!done && (
+        {/* Only a start: with a session already going, the task's time is all there is to say here. */}
+        {!done && !started && (
           <NightOpen>
             {(ask) => (
               <Button
                 tone="outline"
                 size="sm"
-                disabled={linked || (!started && fridayLocked)}
+                disabled={fridayLocked}
                 aria-disabled={closedForNight ? true : undefined}
-                data-tip={!started && fridayLocked ? tr('Include today from the Water page first') : closedForNight ? tr('Reopens at Fajr') : undefined}
+                data-tip={fridayLocked ? tr('Include today from the Water page first') : closedForNight ? tr('Reopens at Fajr') : undefined}
                 onClick={() => (closedForNight ? ask() : timer.startOnTask(taskId))}
               >
-                {linked ? tr('On the timer') : !started ? tr('Start focus') : timer.mode === 'break' ? tr('Use for the next session') : tr('Move the timer here')}
+                {tr('Start focus')}
               </Button>
             )}
           </NightOpen>
@@ -44,7 +44,7 @@ const FocusOnTask: React.FC<{ taskId: string; timer: Timer }> = ({ taskId, timer
   );
 };
 
-/** The focus spent on this task, and a way to start a session on it. Nothing where there is no timer. */
+/** The focus spent on this task, and a way to start a session on it when none is going. Nothing where there is no timer. */
 export const TaskFocusField: React.FC<{ taskId: string }> = ({ taskId }) => {
   const timer = usePomodoroOptional();
   return timer ? <FocusOnTask taskId={taskId} timer={timer} /> : null;

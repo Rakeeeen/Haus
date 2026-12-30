@@ -96,7 +96,7 @@ const values = {
   pomodoro_logs: [
     { time: '10:05 AM', duration: 25 }, { time: '9:35 AM', duration: 25, taskId: 'task-1' }, { time: '9:00 AM', duration: 35, taskId: 'task-2' }, { time: '8:10 AM', duration: 25, taskId: 'task-1' },
   ],
-  focus_task_time: { 'task-1': 60, 'task-2': 35 },
+  focus_task_time: { 'task-1': { minutes: 60, sessions: 2 }, 'task-2': { minutes: 35, sessions: 1 } },
   health_settings: { budget: 1750, steps: 10000 },
   health_done: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [day(-1 - i), true])),
   health_foods: [

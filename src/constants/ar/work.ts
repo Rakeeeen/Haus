@@ -38,8 +38,7 @@ export const WORK = {
   'Heading {n}': 'عنوان {n}', 'Block — {day}': 'البلوك — {day}',
   "Block — today's": 'البلوك — النهاردة', 'The calendar has no blocks that day yet.': 'الكالندر لسه مفيهوش بلوكات اليوم ده.', 'Blocks appear here once the bot has read your calendar.': 'البلوكات بتظهر هنا لما البوت يقرا الكالندر.', Block: 'البلوك', 'No block': 'من غير بلوك',
   '{n} tasks': '{n} تاسكات', 'Calendar last read': 'آخر قراية للكالندر', '. The calendar isn’t being read right now.': '. الكالندر مش بيتقري دلوقتي.', 'Mark as not done': 'رجّعها مفتوحة',
-  'On the timer': 'على التايمر', 'Start focus': 'ابدأ تركيز', 'Use for the next session': 'خليها للجلسة الجاية', 'Move the timer here': 'انقل التايمر هنا',
-  'Give the task a title': 'اكتب عنوان للتاسك', 'Task #{n}': 'تاسك #{n}', 'What needs doing?': 'إيه المطلوب؟', For: 'لمين', Description: 'التفاصيل', 'Details, links, notes…': 'تفاصيل، لينكات، ملاحظات…',
+  'Start focus': 'ابدأ تركيز', 'Time worked': 'اشتغلنا عليه', 'Give the task a title': 'اكتب عنوان للتاسك', 'Task #{n}': 'تاسك #{n}', 'What needs doing?': 'إيه المطلوب؟', For: 'لمين', Description: 'التفاصيل', 'Details, links, notes…': 'تفاصيل، لينكات، ملاحظات…',
   Comments: 'التعليقات', 'No comments yet.': 'لسه مفيش تعليقات.', 'Add a comment…': 'اكتب تعليق…', Post: 'ابعت', 'Add task': 'ضيف تاسك', 'Nothing here.': 'مفيش حاجة هنا.', Task: 'التاسك',
   Deleted: 'اتمسح', 'New update': 'تحديث جديد', 'Haus has a new version': 'فيه نسخة جديدة من Haus', 'Haus for Mac {version}': 'تطبيق هاوس {version}', 'Updating Haus…': 'بنحدّث هاوس…', 'The update didn’t install. Try again.': 'التحديث متسطبش. جرّب تاني.', 'Refresh the page to get it': 'اعمل refresh للصفحة عشان تاخده', Update: 'حدّث', Loading: 'بنحمّل',
   // sprints
