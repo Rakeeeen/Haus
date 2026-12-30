@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Organ } from '@/domain/health/body';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
+import { CardFoot } from '@/features/home/components/CardFoot';
 import { layoutFor, ROW } from '@/features/home/components/healthLayout';
 import { HealthVector } from '@/features/home/components/visuals';
 import type { HomeHealth } from '@/features/home/useHomeHealth';
@@ -28,7 +29,7 @@ export const HealthCardBody: React.FC<HomeHealth> = ({ rates, tip, fill, shares 
   return (
     <div className="flex-1 flex flex-col gap-4">
       <BigCardHeader title={tr('HEALTH')} drawing={HEALTH_ICON} icon={(size) => <HealthVector size={size} />} />
-      <div className="mt-auto">
+      <div className="mt-auto max-sm:mb-auto">
         {/* Laid out left to right in both languages: the heart's side and the vessels' ends are places on the drawing. */}
         <div ref={box} dir="ltr" className="relative w-full" style={{ aspectRatio: `${canvas.width} / ${canvas.height}` }}>
           <Vessels canvas={canvas} vessels={line.map(({ organ, curve, drops }) => ({ key: organ, curve, drops, share: shares[organ] }))} />
@@ -43,6 +44,7 @@ export const HealthCardBody: React.FC<HomeHealth> = ({ rates, tip, fill, shares 
           ))}
         </div>
       </div>
+      <CardFoot label={tr('Open Health')} />
     </div>
   );
 };

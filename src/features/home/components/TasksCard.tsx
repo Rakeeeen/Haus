@@ -1,5 +1,6 @@
 import { TASKS_ICON } from '@/ui/sketchIcons.data';
 import { BigCardHeader } from '@/features/home/components/BigCardTitle';
+import { CardFoot } from '@/features/home/components/CardFoot';
 import React from 'react';
 import { Chip } from '@/ui/Chip';
 import { Avatar } from '@/ui/Avatar';
@@ -73,7 +74,7 @@ export const TasksCardBody: React.FC<{
   <div className="flex-1 flex flex-col justify-between">
     <BigCardHeader title={tr('TASKS')} drawing={TASKS_ICON} icon={(size) => <TasksVector size={size} />} />
 
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:mb-auto">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 max-sm:flex-1 max-sm:justify-center max-sm:mt-4">
       <div className="flex flex-col gap-3 min-w-0 flex-1">
         {today.length > 0 ? (
           <>
@@ -93,5 +94,6 @@ export const TasksCardBody: React.FC<{
         )}
       </div>
     </div>
+    <CardFoot label={tr('All tasks')} />
   </div>
 );
