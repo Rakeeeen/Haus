@@ -4,6 +4,7 @@ import { shortDate } from '@/features/work/components/chips';
 import { Button } from '@/ui/Button';
 import { TextInput } from '@/ui/Form';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 /** A saved task's comments, and the line to add one. `run` is the editor's: it holds its busy state and shows what failed. */
 export const TaskComments: React.FC<{
@@ -28,7 +29,7 @@ export const TaskComments: React.FC<{
           <div key={c.id} className="rounded-box bg-ink/5 px-4 py-3">
             <div className="flex items-center justify-between gap-3 mb-1">
               <span className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute">{c.author} · {shortDate(c.at.slice(0, 10))}</span>
-              <button onClick={() => remove(c.id)} className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute hover:text-rust transition-colors">{tr('Delete')}</button>
+              <Pressable onClick={() => remove(c.id)} className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute hover:text-rust transition-colors">{tr('Delete')}</Pressable>
             </div>
             <p dir="auto" className="font-mono-main text-[14px] leading-relaxed whitespace-pre-wrap">{c.text}</p>
           </div>

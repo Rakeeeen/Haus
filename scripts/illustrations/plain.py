@@ -1,3 +1,4 @@
+# audit-disable-file file-size — drawings as data: one short function an icon
 """The plain icons (controls: play, plus, bold…) in the same hand: one ink line, no paper, read at 16 px. Laid out on a
 1000 canvas, a margin of about 100 all round. build.py writes them to src/ui/plainIcons.data.ts."""
 import math

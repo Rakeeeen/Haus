@@ -15,6 +15,7 @@ const SLOP = 4;
  * that moves with the pointer is written straight to the elements (no React render per move), and the page scrolls when the
  * pointer nears its top or foot.
  */
+// audit-disable-line fn-size — one drag, from press to release: its steps share the gesture
 export function followPointer(editor: Editor, overlay: Overlay, press: PointerEvent, held: { mode: 'marquee' | 'drag'; picked: number[] }, done: (moved: boolean) => void): void {
   // Where the press began, on the page (not the window), so it stays put while the page scrolls under it.
   const start = { x: press.clientX + window.scrollX, y: press.clientY + window.scrollY };

@@ -17,7 +17,7 @@ import { Chip } from '@/ui/Chip';
 import { DatePicker } from '@/ui/DatePicker';
 import { FilterMulti, FilterSelect } from '@/ui/FilterSelect';
 import { ProgressBar } from '@/ui/ProgressBar';
-import { DoneTick } from '@/features/work/components/DoneTick';
+import { DoneTick } from '@/ui/DoneTick';
 import { NewTaskButton } from '@/features/work/components/NewTaskButton';
 import { shortDate } from '@/features/work/components/chips';
 import { StatusPicker } from '@/features/work/components/StatusPicker';

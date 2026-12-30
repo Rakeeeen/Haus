@@ -11,7 +11,7 @@ import { AvatarStack } from '@/ui/AvatarStack';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
-import { DoneTick } from '@/features/work/components/DoneTick';
+import { DoneTick } from '@/ui/DoneTick';
 import { PriorityChip, shortDate } from '@/features/work/components/chips';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';

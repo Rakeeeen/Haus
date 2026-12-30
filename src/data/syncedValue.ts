@@ -95,6 +95,7 @@ function readLocal(key: string): unknown {
   }
 }
 
+// audit-disable-line fn-size — one value's life with the server: its steps share the held change and the confirmed state
 function createEntry(key: string, ref: DocumentReference | null): Entry {
   const localKey = storageKey(key);
   const stampKey = `${localKey}_updatedAt`;

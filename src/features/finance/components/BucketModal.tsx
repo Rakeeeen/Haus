@@ -8,6 +8,7 @@ import {
 import { BUCKET_VECTORS } from '@/features/finance/components/visuals';
 import { Field, ModalForm, TextInput } from '@/features/finance/components/forms';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 /** The drawings to choose from; the one picked has an ink ring. */
 const IconPicker: React.FC<{ value: BucketIcon; onChange: (icon: BucketIcon) => void }> = ({ value, onChange }) => (
@@ -16,7 +17,7 @@ const IconPicker: React.FC<{ value: BucketIcon; onChange: (icon: BucketIcon) => 
       const Vector = BUCKET_VECTORS[icon];
       const chosen = icon === value;
       return (
-        <button
+        <Pressable
           key={icon}
           type="button"
           role="radio"
@@ -26,7 +27,7 @@ const IconPicker: React.FC<{ value: BucketIcon; onChange: (icon: BucketIcon) => 
           className={`push cursor-pointer aspect-square rounded-2xl grid place-items-center border transition-colors ${chosen ? 'border-ink bg-ink/5' : 'border-transparent hover:bg-ink/5'}`}
         >
           <Vector balance={0} />
-        </button>
+        </Pressable>
       );
     })}
   </div>
@@ -37,9 +38,9 @@ const RemoveBucket: React.FC<{ balance: number; onRemove: () => void }> = ({ bal
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} className="self-start cursor-pointer font-sans-main text-[14px] text-rust hover:underline underline-offset-4">
+      <Pressable type="button" onClick={() => setAsking(true)} className="self-start cursor-pointer font-sans-main text-[14px] text-rust hover:underline underline-offset-4">
         {tr('Remove this bucket')}
-      </button>
+      </Pressable>
     );
   }
   return (

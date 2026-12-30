@@ -157,22 +157,24 @@ export async function moneyLockRequest({ store, secret, origins }, who, action, 
     return update(store, who.uid, (lock) => (lock.keys.some((k) => k.id === key.id) ? opened(lock, who, now) : no(403, 'not proven')));
   }
 
-  // Everything below changes the lock itself: only from a session that has opened it.
-  return update(store, who.uid, (lock) => {
-    if (!isOpen(lock, who, now)) return no(403, 'locked');
-    const done = (next) => ({ status: 200, body: { state: 'done' }, next });
-    if (action === 'answer') {
-      const asked = lock.pending.find((k) => k.id === input.id);
-      if (!asked) return no(404, 'nothing to answer');
-      const pending = lock.pending.filter((k) => k.id !== input.id);
-      return done({ ...lock, pending, keys: input.approve === true && lock.keys.length < MOST_KEYS ? [...lock.keys, asked] : lock.keys });
-    }
-    if (action === 'remove') {
-      const keys = lock.keys.filter((k) => k.id !== input.id);
-      // The last key gone would leave the money locked with nothing to open it: that is what `off` is for.
-      return keys.length ? done({ ...lock, keys }) : no(409, 'last key');
-    }
-    if (action === 'off') return done({ keys: [], pending: [], open: {} });
-    return no(404, 'no such thing');
-  });
+  // Everything else changes the lock itself: only from a session that has opened it.
+  return update(store, who.uid, (lock) => (isOpen(lock, who, now) ? change(lock, action, input) : no(403, 'locked')));
+}
+
+/** A new device's answer, a key removed, or the lock switched off. */
+function change(lock, action, input) {
+  const done = (next) => ({ status: 200, body: { state: 'done' }, next });
+  if (action === 'answer') {
+    const asked = lock.pending.find((k) => k.id === input.id);
+    if (!asked) return no(404, 'nothing to answer');
+    const pending = lock.pending.filter((k) => k.id !== input.id);
+    return done({ ...lock, pending, keys: input.approve === true && lock.keys.length < MOST_KEYS ? [...lock.keys, asked] : lock.keys });
+  }
+  if (action === 'remove') {
+    const keys = lock.keys.filter((k) => k.id !== input.id);
+    // The last key gone would leave the money locked with nothing to open it: that is what `off` is for.
+    return keys.length ? done({ ...lock, keys }) : no(409, 'last key');
+  }
+  if (action === 'off') return done({ keys: [], pending: [], open: {} });
+  return no(404, 'no such thing');
 }

@@ -6,7 +6,7 @@ import type { Task, TaskStatus } from '@/domain/work/types';
 import { Avatar } from '@/ui/Avatar';
 import type { PersonOf } from '@/features/work/components/TaskBoard';
 import { StatusPicker } from '@/features/work/components/StatusPicker';
-import { DoneTick } from '@/features/work/components/DoneTick';
+import { DoneTick } from '@/ui/DoneTick';
 import { PriorityChip, shortDate } from '@/features/work/components/chips';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { DayBlocks } from '@/shared/work/useDayBlocks';
@@ -14,6 +14,9 @@ import { tr } from '@/lib/i18n';
 import { EmptyLine } from '@/ui/EmptyLine';
 
 /** The tasks as rows: the tick, the title, and what each is about. Opens a task on click. */
+/** A wide screen's columns, said once for the head and each row. */
+const COLUMNS = 'md:grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px]';
+
 export const TaskTable: React.FC<{
   tasks: readonly Task[];
   /** One day's blocks: the rows go in their order and say which each is in. */
@@ -34,7 +37,7 @@ export const TaskTable: React.FC<{
   return (
     <AutoHeight>
     <div className="card !p-0 overflow-hidden">
-      <div className="hidden md:grid grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px] gap-4 px-5 py-3 border-b border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute">
+      <div className={`hidden md:grid ${COLUMNS} gap-4 px-5 py-3 border-b border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute`}>
         <span /> <span>{tr('Task')}</span> <span>{tr('Project')}</span> <span>{tr('Status')}</span> <span>{tr('Date')}</span> <span>{tr('Priority')}</span>
       </div>
       {rows.map((task) => {
@@ -44,7 +47,8 @@ export const TaskTable: React.FC<{
           key={task.id}
           onClick={() => onOpen(task)}
           onContextMenu={(e) => onContextMenu?.(e, task)}
-          className="grid grid-cols-[28px_minmax(0,1fr)] md:grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px] items-center gap-x-4 gap-y-1 px-5 py-3 border-b border-ink/6 cursor-pointer bg-paper-dark hover:bg-ink/4 transition-colors"
+          // audit-disable-line class-soup — a one-off: used here only
+          className={`grid grid-cols-[28px_minmax(0,1fr)] ${COLUMNS} items-center gap-x-4 gap-y-1 px-5 py-3 border-b border-ink/6 cursor-pointer bg-paper-dark hover:bg-ink/4 transition-colors`}
         >
           {canEdit(task) ? <DoneTick done={task.status === 'done'} onToggle={() => onToggleDone(task)} /> : <span />}
           <span className="flex items-center justify-between gap-2 min-w-0">

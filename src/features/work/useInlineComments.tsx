@@ -5,6 +5,7 @@ import type { PageComment } from '@/domain/work/pageShare';
 import { CommentPopover } from '@/features/work/components/comments/CommentPopover';
 import { PageDiscussion } from '@/features/work/components/comments/PageDiscussion';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 /** What the editor is given to show a page's comments and to start one. */
 export interface EditorComments {
@@ -70,14 +71,14 @@ export function useInlineComments(pageId: string, { me, canWrite, removesAll = f
         <section className="mt-12 pt-6 border-t border-ink/12 flex flex-col gap-3">
           <h2 className="font-sans-main text-[14px] font-semibold text-ink-mute">{tr('Comments on words that have changed')}</h2>
           {lost.map((thread) => (
-            <button
+            <Pressable
               key={thread.key} type="button" onClick={(e) => open(thread.key, e.currentTarget.getBoundingClientRect())}
               onMouseDown={(e) => e.stopPropagation()}
               className="text-start rounded-[8px] px-2 py-1.5 -mx-2 cursor-pointer transition-colors hover:bg-ink/6"
             >
               <span dir="auto" className="block font-sans-main text-[14px] text-ink-mute line-through truncate">{thread.quote}</span>
               <span dir="auto" className="block font-sans-main text-[16px] truncate">{thread.comments[0].text}</span>
-            </button>
+            </Pressable>
           ))}
         </section>
       )}

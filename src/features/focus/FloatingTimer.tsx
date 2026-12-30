@@ -5,6 +5,7 @@ import { formatTime } from '@/lib/format';
 import { PixelClock } from '@/ui/PixelClock';
 import { useMediaQuery } from '@/ui/useElementHeight';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 interface FloatingTimerProps {
   onNavigate: () => void;
@@ -31,8 +32,9 @@ export const FloatingTimer: React.FC<FloatingTimerProps> = ({ onNavigate }) => {
   if (isOnHome) return null;
 
   return (
-    <button
+    <Pressable
       onClick={onNavigate}
+      // audit-disable-line class-soup — a one-off: used here only
       className="fixed bottom-8 end-8 max-sm:end-2 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 flex items-center justify-center transition-opacity duration-200 hover:opacity-80 outline-none group bg-transparent rounded-full w-[170px] h-[170px] max-sm:w-[112px] max-sm:h-[112px] cursor-pointer shadow-none border-none"
       data-tip={tr('Return to Pomodoro')}
       aria-label={tr('Return to Pomodoro')}
@@ -50,6 +52,6 @@ export const FloatingTimer: React.FC<FloatingTimerProps> = ({ onNavigate }) => {
           {displayTime}
         </span>
       </div>
-    </button>
+    </Pressable>
   );
 };

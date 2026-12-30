@@ -25,6 +25,7 @@ function encode(value) {
 }
 export const encodeFields = (object) => Object.fromEntries(Object.entries(object).map(([k, v]) => [k, encode(v)]));
 
+// audit-disable-line fn-size — a REST client: one method per operation
 export function firestore(projectId, token, fetchImpl = fetch) {
   const root = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
   const call = async (path, init = {}) => {

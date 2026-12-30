@@ -17,6 +17,33 @@ const caller = (fetchImpl) => async (token, method, params, json = true) => {
 /** Notes why something didn't go, and answers false in its place. */
 const noted = (error) => (console.warn(error.message), false);
 
+const post = ({ call }, as, channel, text, thread) => call(as, 'chat.postMessage', { channel, text, unfurl_links: false, ...(thread ? { thread_ts: thread } : {}) });
+
+/** The team's way of writing: the day's date once, and what happens that day in its thread. Answers where to reply. */
+async function threadOfDay(to, as, chat, memo, now) {
+  const day = cairoDay(now);
+  const saved = await to.store.get(`slack_state/${memo}`);
+  if (saved?.day === day) return saved;
+  const dated = await post(to, as, chat, dayLabel(now));
+  const thread = { day, channel: dated.channel, ts: dated.ts };
+  await to.store.set(`slack_state/${memo}`, thread);
+  return thread;
+}
+
+async function inThread(to, as, chat, memo, text, now) {
+  const thread = await threadOfDay(to, as, chat, memo, now);
+  await post(to, as, thread.channel, text, thread.ts);
+  return true;
+}
+
+/** In Hamed's own chat with them, written as him. False for a message to himself, which only the app can make him hear. */
+async function asOwner(to, id, text, now) {
+  const { user_id: owner } = await to.call(to.userToken, 'auth.test', {});
+  if (owner === id) return false;
+  const { channel } = await to.call(to.userToken, 'conversations.open', { users: id });
+  return inThread(to, to.userToken, channel.id, `mine_${id}`, text, now);
+}
+
 /**
  * `emails` maps a person's Haus e-mail to the one they use on Slack, for those whose two differ. A person Slack doesn't know
  * is skipped with a note in the log, never an error for the rest. The log says of every private message whether it went, and
@@ -31,29 +58,7 @@ export function slack({ token, userToken, emails = {}, store, fetchImpl = fetch 
     if (!ids.has(known)) ids.set(known, call(token, 'users.lookupByEmail', { email: known }, false).then((b) => b.user.id).catch((error) => { console.warn(`${error.message} (${known})`); return null; }));
     return ids.get(known);
   };
-  const post = (as, channel, text, thread) => call(as, 'chat.postMessage', { channel, text, unfurl_links: false, ...(thread ? { thread_ts: thread } : {}) });
-  /** The team's way of writing: the day's date once, and what happens that day in its thread. Answers where to reply. */
-  const threadOfDay = async (as, chat, memo, now) => {
-    const day = cairoDay(now);
-    const saved = await store.get(`slack_state/${memo}`);
-    if (saved?.day === day) return saved;
-    const dated = await post(as, chat, dayLabel(now));
-    const thread = { day, channel: dated.channel, ts: dated.ts };
-    await store.set(`slack_state/${memo}`, thread);
-    return thread;
-  };
-  const inThread = async (as, chat, memo, text, now) => {
-    const thread = await threadOfDay(as, chat, memo, now);
-    await post(as, thread.channel, text, thread.ts);
-    return true;
-  };
-  /** In Hamed's own chat with them, written as him. False for a message to himself, which only the app can make him hear. */
-  const asOwner = async (id, text, now) => {
-    const { user_id: owner } = await call(userToken, 'auth.test', {});
-    if (owner === id) return false;
-    const { channel } = await call(userToken, 'conversations.open', { users: id });
-    return inThread(userToken, channel.id, `mine_${id}`, text, now);
-  };
+  const to = { call, store, userToken };
   return {
     /**
      * A private message to the person with this e-mail, under today's date; false (and a note in the log) when it can't be
@@ -64,15 +69,15 @@ export function slack({ token, userToken, emails = {}, store, fetchImpl = fetch 
       const id = await userId(email);
       if (!id) return false;
       const text = textFor(`<@${id}>`);
-      const mine = Boolean(fromOwner && userToken) && await asOwner(id, text, now).catch(noted);
-      if (!mine && !await inThread(token, id, `day_${id}`, text, now).catch(noted)) return false;
+      const mine = Boolean(fromOwner && userToken) && await asOwner(to, id, text, now).catch(noted);
+      if (!mine && !await inThread(to, token, id, `day_${id}`, text, now).catch(noted)) return false;
       console.info(`Slack DM sent to ${id} from ${mine ? 'the owner' : 'the app'}`);
       return true;
     },
     /** A line in a channel, under today's date as well, always from the app. */
     async post(channel, text, now = new Date()) {
-      const thread = await threadOfDay(token, channel, `day_${channel}`, now);
-      return post(token, thread.channel, text, thread.ts);
+      const thread = await threadOfDay(to, token, channel, `day_${channel}`, now);
+      return post(to, token, thread.channel, text, thread.ts);
     },
   };
 }

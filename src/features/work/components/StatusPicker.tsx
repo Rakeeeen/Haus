@@ -7,6 +7,7 @@ import type { TaskStatus } from '@/domain/work/types';
 import { TaskStatusChip } from '@/features/work/components/chips';
 import { useDismiss } from '@/ui/useDismiss';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 /**
  * A task's status right where it is listed: press it and pick another, without opening the task. When the person may not
@@ -38,7 +39,7 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
   if (!editable) return <TaskStatusChip status={status} />;
   return (
     <>
-      <button
+      <Pressable
         ref={button}
         type="button"
         aria-haspopup="listbox"
@@ -50,7 +51,7 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
         className="inline-flex rounded-full cursor-pointer hover:opacity-80 transition-opacity"
       >
         <TaskStatusChip status={status} />
-      </button>
+      </Pressable>
       {open && createPortal(
         <ul
           ref={list}
@@ -60,7 +61,7 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
         >
           {TASK_STATUSES.map((s) => (
             <li key={s.value} role="none">
-              <button
+              <Pressable
                 type="button"
                 role="option"
                 aria-selected={s.value === status}
@@ -69,7 +70,7 @@ export const StatusPicker: React.FC<{ status: TaskStatus; editable: boolean; onP
               >
                 <span aria-hidden className="w-4 shrink-0 text-center">{s.value === status ? '●' : '○'}</span>
                 {s.label}
-              </button>
+              </Pressable>
             </li>
           ))}
         </ul>,

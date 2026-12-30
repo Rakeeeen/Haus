@@ -1,3 +1,4 @@
+// audit-disable-file raw-element — Finance's own field primitives: this file is where they are made
 import React from 'react';
 import { Button } from '@/ui/Button';
 import { evalAmount, normalizeAmountText } from '@/domain/finance/money';

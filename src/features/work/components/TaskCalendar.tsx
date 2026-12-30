@@ -7,6 +7,7 @@ import { useMediaQuery } from '@/ui/useElementHeight';
 import { Button, IconButton } from '@/ui/Button';
 import { IconArrowLeft as Left, IconChevronRight as Right } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 const WEEKDAYS = [tr('Sat'), tr('Sun'), tr('Mon'), tr('Tue'), tr('Wed'), tr('Thu'), tr('Fri')];
 const SHOWN_PER_DAY = 3;
@@ -64,6 +65,7 @@ export const TaskCalendar: React.FC<{
                 <div
                   key={key}
                   onClick={() => (phone ? setChosen(key) : onAddOnDay(key))}
+                  // audit-disable-line class-soup — a one-off: used here only
                   className={`min-h-[52px] sm:min-h-[104px] p-1 sm:p-1.5 max-sm:flex max-sm:flex-col max-sm:items-center ${phone && key === chosen ? 'bg-ink/8' : ''} border-e border-ink/6 last:border-e-0 cursor-pointer hover:bg-ink/4 transition-colors ${inMonth ? '' : 'opacity-40'}`}
                 >
                   <div className={`font-mono-main text-[12px] mb-1.5 w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sepia text-white font-bold' : 'text-ink-mute'}`}>
@@ -72,7 +74,7 @@ export const TaskCalendar: React.FC<{
                   {phone ? <DayDots tasks={list} /> : (
                   <div className="flex flex-col gap-1">
                     {list.slice(0, SHOWN_PER_DAY).map((task) => (
-                      <button
+                      <Pressable
                         key={task.id}
                         onClick={(e) => { e.stopPropagation(); onOpen(task); }}
                         onContextMenu={(e) => onContextMenu?.(e, task)}
@@ -82,7 +84,7 @@ export const TaskCalendar: React.FC<{
                         }`}
                       >
                         {task.title || tr('Untitled')}
-                      </button>
+                      </Pressable>
                     ))}
                     {list.length > SHOWN_PER_DAY && <span className="font-mono-main text-[12px] text-ink-mute px-1">+{list.length - SHOWN_PER_DAY} {tr('more')}</span>}
                   </div>

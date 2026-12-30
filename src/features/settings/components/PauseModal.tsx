@@ -3,6 +3,7 @@ import { MAX_PAUSE_MESSAGE } from '@/domain/pause';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { tr } from '@/lib/i18n';
+import { TextInput } from '@/ui/Form';
 
 /** Asks before pausing Haus for every guest, and takes an optional line to show them. (Resuming needs no question.) */
 export const PauseModal: React.FC<{ isOpen: boolean; onClose: () => void; onPause: (message: string) => Promise<void> }> = ({ isOpen, onClose, onPause }) => {
@@ -22,14 +23,14 @@ export const PauseModal: React.FC<{ isOpen: boolean; onClose: () => void; onPaus
       <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-5">
         {tr('Every guest sees a resting page instead of the system until you switch it back on — then it opens for them by itself. Your own screen is not affected, and nothing is lost.')}
       </p>
-      <input
+      <TextInput
         dir="auto"
         value={message}
         maxLength={MAX_PAUSE_MESSAGE}
         onChange={(e) => setMessage(e.target.value)}
         placeholder={tr('A line for them (optional) — e.g. back at 9')}
         aria-label={tr('Message for guests')}
-        className="w-full font-mono-main outline-none bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-full px-5 py-3 text-[14px] mb-5"
+        className="text-[14px] mb-5"
       />
       {problem && <p className="font-mono-main text-[10px] text-rust mb-4 break-words">{problem}</p>}
       <div className="spring-group flex gap-3">

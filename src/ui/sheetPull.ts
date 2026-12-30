@@ -25,6 +25,7 @@ function scrolledBelowTop(target: Element, sheet: Element): boolean {
   return false;
 }
 
+// audit-disable-line fn-size — one pull on a sheet, from touch to release: its steps share the gesture
 export function attachSheetPull(sheet: HTMLElement, close: () => void): () => void {
   let from: { x: number; y: number; target: Element } | null = null;
   let pulling = false;

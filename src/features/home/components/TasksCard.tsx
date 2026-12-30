@@ -12,6 +12,7 @@ import { CheerVector, TasksVector } from '@/features/home/components/visuals';
 import { BlockMark } from '@/shared/work/BlockMark';
 import type { BlockPlace } from '@/domain/work/blocks';
 import { tr } from '@/lib/i18n';
+import { DoneTick } from '@/ui/DoneTick';
 
 type RowProps = {
   task: Task;
@@ -29,13 +30,7 @@ const TaskRow: React.FC<RowProps> = ({ task, projectName, peopleOf, onFinish, on
   const people = peopleOf(task);
   return (
     <div className="flex items-center gap-3 min-w-0 rounded-box bg-ink/5 px-3.5 py-2.5" onContextMenu={(e) => onContextMenu?.(e, task)}>
-      <button
-        type="button"
-        aria-label={tr('Mark as done')}
-        data-tip={tr('Done')}
-        onClick={(e) => { e.stopPropagation(); onFinish(task); }}
-        className="shrink-0 w-5 h-5 rounded-full border border-ink/30 hover:border-ink hover:bg-ink/10 transition-colors"
-      />
+      <DoneTick done={false} onToggle={() => onFinish(task)} />
       <span dir="auto" className="font-sans-main text-[16px] font-semibold truncate title-fit text-start min-w-0 flex-1">{task.title || tr('Untitled')}</span>
       <Chip tone={TASK_TONE[task.status]} className="shrink-0">{statusLabel(task.status)}</Chip>
       {people.length > 0 && (

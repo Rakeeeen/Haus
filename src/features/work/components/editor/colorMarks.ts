@@ -6,6 +6,7 @@ import { isNoteColor, markerStroke } from '@/features/work/components/editor/col
  * `<mark data-color="purple">…</mark>` and `<span data-text-color="blue">…</span>`. They wrap the other marks (their
  * priority), so bold or italic words inside them are still read back.
  */
+// audit-disable-line fn-size — one editor mark's declaration
 function colorMark({ name, tag, attribute, look, keys }: {
   name: 'highlight' | 'textColor';
   tag: 'mark' | 'span';

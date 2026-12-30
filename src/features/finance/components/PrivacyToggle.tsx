@@ -1,9 +1,10 @@
 import React from 'react';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 /** The PRIVATE / VISIBLE switch that hides or shows every amount on the Finance page. */
 export const PrivacyToggle: React.FC<{ privateMode: boolean; onToggle: () => void }> = ({ privateMode, onToggle }) => (
-  <button type="button" onClick={onToggle} className="flex items-center gap-2 select-none group cursor-pointer" data-tip={privateMode ? tr('Privacy on') : tr('Privacy off')}>
+  <Pressable type="button" onClick={onToggle} className="flex items-center gap-2 select-none group cursor-pointer" data-tip={privateMode ? tr('Privacy on') : tr('Privacy off')}>
     <span className="font-mono-main text-[10px] uppercase tracking-widest text-ink-mute group-hover:text-ink-mute transition-colors">
       {privateMode ? tr('PRIVATE') : tr('VISIBLE')}
     </span>
@@ -14,5 +15,5 @@ export const PrivacyToggle: React.FC<{ privateMode: boolean; onToggle: () => voi
         style={{ insetInlineStart: privateMode ? 'calc(100% - 0.875rem - 2px)' : '2px' }}
       />
     </div>
-  </button>
+  </Pressable>
 );

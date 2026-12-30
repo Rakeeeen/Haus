@@ -72,7 +72,7 @@ async function lock(env, who, path, input, origin) {
 async function claude(request, env, path) {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
   if (!(await hasFoodKey(request.headers.get('Authorization'), env.FOOD_KEY))) return new Response(null, { status: 401 });
-  const input = await request.json().catch(() => null);
+  const input = await request.json().catch(() => null /* not JSON: refused below */);
   const deps = await dependencies(env);
   const answer = path === '/food' ? await foodRequest(deps.store, input) : await claudeRequest(deps, input);
   return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json' } });
@@ -96,7 +96,7 @@ export default {
       const answer = await goldPrices(env.GOLD_API_KEY);
       return reply(answer.status, answer.body, origin);
     }
-    const event = await request.json().catch(() => null);
+    const event = await request.json().catch(() => null /* not JSON: refused below */);
     if (pathname.startsWith('/lock/')) return lock(env, who, pathname, event, origin);
     if (pathname === '/crash') {
       const deps = await dependencies(env);

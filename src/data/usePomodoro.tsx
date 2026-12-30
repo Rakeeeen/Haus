@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { isServerCurrent } from '@/data/useFirebaseSync';
 import { useCheckpointHeartbeat } from '@/data/useCheckpointHeartbeat';
 import { useEndForTask } from '@/data/useEndForTask';
@@ -9,52 +9,10 @@ import { useCheckpointAdoption } from '@/data/useCheckpointAdoption';
 import { useFocusFinish } from '@/data/useFocusFinish';
 import { useFocusPlan } from '@/data/useFocusPlan';
 import { useNightPass } from '@/data/useNightPass';
+import { useTimerState } from '@/data/useTimerState';
+import type { PomodoroContextType } from '@/data/pomodoroContext';
 import { packageOf, type PackageId } from '@/domain/focus/packages';
-import { focusEventId, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusLogEntry, type FocusNotification, type TimerState } from '@/domain/focus/session';
-import { type FocusDayStats, type FocusWeekDay } from '@/domain/focus/week';
-
-interface PomodoroContextType {
-  timeLeft: number;
-  overtime: number;
-  isOvertime: boolean;
-  running: boolean;
-  mode: 'focus' | 'break';
-  sessions: number;
-  weekStats: FocusWeekDay[];
-  logs: FocusLogEntry[];
-  history: Record<string, FocusDayStats & { logs?: FocusLogEntry[] }>;
-  todayIdx: number;
-  /** The day sessions count on now (a `toDateString()`). */
-  dayKey: string;
-  /** A session left running with everything closed, long ago: the minutes to ask about, or null. */
-  away: { counted: number; seen: number } | null;
-  answerAway: (wasFocusing: boolean) => void;
-  focusDuration: number;
-  breakDuration: number;
-  packageId: PackageId;
-  taskId: string | undefined;
-  /** The timer on screen is the saved one (the server has answered). */
-  hydrated: boolean;
-  /** Focus was opened on purpose in the night (Isha to Fajr), so sessions can start; they count on the day that closed. */
-  nightOpen: boolean;
-  openNight: () => void;
-  /** Picks how the next session runs; only while nothing is on the timer. */
-  choosePackage: (id: PackageId) => void;
-  /** Puts the session (running or about to) on a task, or on none. */
-  setTask: (taskId: string | undefined) => void;
-  /** The task on the timer was finished: its session ends into the break, and the task comes off. */
-  endForTask: () => void;
-  /** Starts a session on a task; if one is already on the timer, moves it to that task. */
-  startOnTask: (taskId: string) => void;
-  setWeekStats: (v: FocusWeekDay[]) => void;
-  start: () => void;
-  pause: () => void;
-  reset: () => void;
-  startBreak: () => void;
-  startNewSession: () => void;
-  skipBreak: () => void;
-  saveProgress: () => void;
-}
+import { focusEventId, idleTimer, minutesSoFar, minutesWithOvertime, newSessionTimer, type FocusNotification, type TimerState } from '@/domain/focus/session';
 
 const PomodoroContext = createContext<PomodoroContextType | null>(null);
 
@@ -68,29 +26,11 @@ const TICK_MS = 200;
 export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { plan, setPlan, pkg, taskId } = useFocusPlan();
   const focusDuration = pkg.focusMinutes;
-  const [breakDuration, setBreakMinutes] = useState(5);
-  const breakLength = useRef(breakDuration);
-  const setBreakDuration = useCallback((minutes: number) => { breakLength.current = minutes; setBreakMinutes(minutes); }, []);
-  const [timeLeft, setTimeLeft] = useState(focusDuration * 60);
-  const [running, setRunning] = useState(false);
-  const [mode, setMode] = useState<'focus' | 'break'>('focus');
-  const [overtime, setOvertime] = useState(0);
-  const [isOvertime, setIsOvertime] = useState(false);
-
+  const { timeLeft, running, mode, overtime, isOvertime, set, applyTimer, breakDuration, breakLength, setBreakDuration } = useTimerState(focusDuration);
   const { sessions, weekStats, setWeekStats, logs, history, record, setNotification } = useFocusRecord();
   const { nightOpen, openNight, dayIndex: todayIdx, dayKey } = useNightPass();
   /** The id of the session on the timer: its log line carries it, so it is written once. */
   const sessionId = useRef<string | undefined>(undefined);
-  /** Puts all five timer numbers at once. */
-  const applyTimer = useCallback((state: TimerState) => {
-    if (state.mode === 'break' && state.breakMinutes) setBreakDuration(state.breakMinutes);
-    setTimeLeft(state.timeLeft);
-    setOvertime(state.overtime);
-    setIsOvertime(state.isOvertime);
-    setMode(state.mode);
-    setRunning(state.running);
-  }, [setBreakDuration]);
-
   /** The timer as it is now, readable from timers and listeners without re-creating them on every tick. */
   const liveTimer = useRef<TimerState>({ timeLeft, overtime, isOvertime, running, mode });
   useEffect(() => { liveTimer.current = { timeLeft, overtime, isOvertime, running, mode }; }, [timeLeft, overtime, isOvertime, running, mode]);
@@ -127,17 +67,17 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const timer = setInterval(() => {
       const elapsed = Math.floor((Date.now() - (startedAt.current ?? Date.now())) / 1000);
       if (isOvertime) {
-        setOvertime(baseOvertime.current + elapsed);
+        set({ overtime: baseOvertime.current + elapsed });
         return;
       }
       const left = Math.max(0, baseTimeLeft.current - elapsed);
-      setTimeLeft(left);
+      set({ timeLeft: left });
       if (left > 0) return;
       if (mode === 'focus' && packageOf(plan.current.packageId).breakMinutes !== null) {
         endPackage();
       } else if (mode === 'focus') {
         // The "time's up" is said now; the full report waits for "Take a break", to include the overtime.
-        setIsOvertime(true);
+        set({ isOvertime: true });
         // A page just woken may be counting a session another device has already finished: it announces nothing.
         if (isServerCurrent('pomodoro_checkpoint')) notifyFocus('focus_timer_up');
       } else {
@@ -152,7 +92,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [running, mode, isOvertime, notifyFocus, focusDuration, setCheckpoint, applyTimer, endPackage, ending, plan]);
+  }, [running, mode, isOvertime, set, notifyFocus, focusDuration, setCheckpoint, applyTimer, endPackage, ending, plan]);
 
   useCheckpointHeartbeat(running, writeCheckpoint, lastWrite);
 
@@ -163,14 +103,14 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const state = liveTimer.current;
     const fresh = state.mode === 'focus' && !state.isOvertime && state.timeLeft === packageOf(plan.current.packageId).focusMinutes * 60;
     if (fresh) sessionId.current = crypto.randomUUID();
-    setRunning(true);
+    set({ running: true });
     writeCheckpoint({ ...state, running: true });
-  }, [writeCheckpoint, plan]);
+  }, [set, writeCheckpoint, plan]);
 
   const pause = useCallback(() => {
-    setRunning(false);
+    set({ running: false });
     writeCheckpoint({ ...liveTimer.current, running: false });
-  }, [writeCheckpoint]);
+  }, [set, writeCheckpoint]);
 
   const goIdle = useCallback(() => {
     dropAway();

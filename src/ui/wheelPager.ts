@@ -21,6 +21,7 @@ export interface WheelStep {
   released: { velocity: number } | null;
 }
 
+// audit-disable-line fn-size — one swipe on the trackpad: its steps share the gesture
 export function createWheelSwipes() {
   let phase: 'idle' | 'moving' | 'coasting' = 'idle';
   let last = 0;

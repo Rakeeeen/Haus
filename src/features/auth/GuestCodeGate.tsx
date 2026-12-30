@@ -8,6 +8,7 @@ import { CODE_LENGTH, firstNameOf, formatCode, normalizeCode } from '@/domain/ac
 import { Button } from '@/ui/Button';
 import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { tr } from '@/lib/i18n';
+import { CodeInput } from '@/ui/Form';
 
 type State = 'asking' | 'waiting' | 'wrong' | 'error';
 
@@ -81,7 +82,7 @@ export const GuestCodeGate: React.FC<{ user: AuthUser }> = ({ user }) => {
 
       <div className="flex flex-col gap-3">
         {/* Always left to right and plain digits, whatever language the keyboard is in. */}
-        <input
+        <CodeInput
           ref={field}
           value={formatCode(code)}
           onChange={(e) => onType(e.target.value)}
@@ -93,7 +94,7 @@ export const GuestCodeGate: React.FC<{ user: AuthUser }> = ({ user }) => {
           disabled={busy}
           placeholder="0000 0000"
           aria-label={tr('8-digit code')}
-          className="w-full text-center font-mono-main text-3xl font-black tracking-[0.2em] outline-none bg-ink/5 border border-ink/12 focus:border-ink text-ink rounded-box px-4 py-4 disabled:opacity-60"
+          className="tracking-[0.2em] bg-ink/5 border border-ink/12 text-ink px-4 py-4 disabled:opacity-60"
         />
         <p className="font-mono-main text-[10px] text-ink-mute h-4">{busy ? tr('Checking…') : ''}</p>
         <div className="spring-group flex gap-3">

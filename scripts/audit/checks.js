@@ -2,6 +2,7 @@
 // The ink of each text is measured with the canvas (the real glyph bounds of that string in that font), not guessed
 // from the line box, which is how Arabic descenders are found where the box clips them.
 /* eslint-disable */
+// audit-disable-line fn-size — runs inside the page (page.evaluate): it has to be one self-contained function
 export function auditPage() {
   const out = { clipped: [], truncated: [], offCentre: [], smallArabic: [], arabicTracking: [], offGrid: {}, sizes: {}, overflowX: 0 };
   const ctx = document.createElement('canvas').getContext('2d');

@@ -3,6 +3,7 @@ import { IconButton } from '@/ui/Button';
 import { IconArrowUp } from '@/ui/icons';
 import { useDismiss } from '@/ui/useDismiss';
 import { tr } from '@/lib/i18n';
+import { BareTextArea } from '@/ui/BareTextArea';
 
 /**
  * Where a comment is written: one rounded box that grows with the words, its send button inside, the same room on every side
@@ -32,11 +33,12 @@ export const CommentComposer: React.FC<{
         onSubmit={(e) => { e.preventDefault(); void send(); }}
         className="flex items-end gap-3 p-2 ps-5 rounded-[23px] bg-ink/5 border border-ink/12 transition-colors focus-within:border-ink/45"
       >
-        <textarea
+        <BareTextArea
           rows={1} dir="auto" autoFocus={autoFocus} value={text} aria-label={tr('Add a comment…')} placeholder={tr('Add a comment…')}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
-          className="block flex-1 min-w-0 min-h-7 max-h-32 py-0.5 px-0 resize-none bg-transparent outline-none [field-sizing:content] font-sans-main text-[15px] leading-6 text-ink placeholder:text-ink-faint"
+          // audit-disable-line class-soup — a one-off: used here only
+          className="block flex-1 min-w-0 min-h-7 max-h-32 py-0.5 px-0 overflow-y-auto [field-sizing:content] font-sans-main text-[15px] leading-6 text-ink placeholder:text-ink-faint"
         />
         <IconButton type="submit" tone="primary" size="sm" disabled={!text.trim()} aria-label={tr('Post')} data-tip={tr('Post')}><IconArrowUp size={16} /></IconButton>
       </form>

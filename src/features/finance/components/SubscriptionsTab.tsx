@@ -13,6 +13,7 @@ import { captionLabel } from '@/features/finance/components/labels';
 import { SubscriptionCard } from '@/features/finance/components/SubscriptionCard';
 import { SubscriptionModal } from '@/features/finance/components/SubscriptionModal';
 import { tr } from '@/lib/i18n';
+import { Pressable } from '@/ui/Pressable';
 
 const SUB_FILTERS: Array<{ value: SubFilter; label: string }> = [
   { value: 'day', label: tr('Due today') },
@@ -70,12 +71,12 @@ export const SubscriptionsTab: React.FC<{
               </p>
             </div>
             <p className="font-mono-main text-xs text-ink-mute">
-              <button
+              <Pressable
                 type="button" onClick={() => setSalaryOpen(true)} data-tip={tr('Change the salary')}
                 className="cursor-pointer hover:text-ink transition-colors"
               >
                 {formatEGP(salary)}
-              </button>{' '}
+              </Pressable>{' '}
               {tr('− Payit / mo')}
             </p>
           </div>

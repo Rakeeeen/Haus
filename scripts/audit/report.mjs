@@ -14,6 +14,7 @@ const uniq = (items, key) => {
 const flat = (results, field) => results.flatMap((r) => r[field].map((x) => ({ ...x, screen: r.screen, lang: r.lang, device: r.device, theme: r.theme })));
 const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
+// audit-disable-line fn-size — one HTML page, written from top to bottom
 export function writeReport(results, outDir) {
   const L = [];
   const by = (lang) => results.filter((r) => r.lang === lang);

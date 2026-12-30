@@ -6,6 +6,7 @@ import { useWheelToSide } from '@/ui/useWheelToSide';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
 import { tr } from '@/lib/i18n';
 import { EmptyLine } from '@/ui/EmptyLine';
+import { Pressable } from '@/ui/Pressable';
 
 const PX_PER_DAY = 3;
 const ROW_HEIGHT = 40;
@@ -49,14 +50,15 @@ export const ProjectTimeline: React.FC<ProjectViewProps> = ({ projects, tasksOf,
       <div className="flex" style={{ width: namesWidth + width, height }}>
         <div className="sticky start-0 z-20 shrink-0 bg-paper-dark border-e border-ink/10" style={{ width: namesWidth }}>
           {rows.map(({ project }, i) => (
-            <button
+            <Pressable
               key={project.id}
               type="button"
               onClick={() => onOpen(project.id)}
               dir="auto"
               style={{ position: 'absolute', top: HEADER_HEIGHT + i * rowHeight, height: rowHeight, width: namesWidth }}
+              // audit-disable-line class-soup — a one-off: used here only
               className="px-4 text-start font-sans-main text-[14px] max-sm:text-[14px] font-semibold leading-relaxed max-sm:leading-snug max-sm:px-3 truncate max-sm:whitespace-normal max-sm:break-words hover:underline"
-            >{project.name}</button>
+            >{project.name}</Pressable>
           ))}
         </div>
         <div className="relative shrink-0" style={{ width }}>

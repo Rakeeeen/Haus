@@ -14,6 +14,7 @@ import { isDeleted, planSync, type SyncRecord } from '@/domain/sync';
  *
  * Every document passed to `onDocs` is the whole list as it stands.
  */
+// audit-disable-line fn-size — one listener's life: its steps share what it has read; apart, they would pass it all around
 export function syncCollection(
   name: string,
   onDocs: (docs: QueryDocumentSnapshot[]) => void,

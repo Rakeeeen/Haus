@@ -25,6 +25,12 @@ TextInput.displayName = 'TextInput';
 
 type FieldProps = React.ComponentProps<typeof TextInput>;
 
+/** A short code typed to get in: large, centred, spaced out. The screens say the box around it. */
+export const CodeInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className = '', ...props }, ref) => (
+  <input ref={ref} {...props} className={`w-full text-center font-mono-main text-3xl font-black outline-none rounded-box focus:border-ink ${className}`} />
+));
+CodeInput.displayName = 'CodeInput';
+
 /**
  * A number typed on any keyboard: Arabic and Persian digits are taken as they are typed and turned into plain ones. Not
  * `type="number"`, which empties itself at an Arabic digit.

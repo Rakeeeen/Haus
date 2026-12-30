@@ -11,6 +11,7 @@ const READ_MS = 1000;
  * The scene on its canvas: it ticks only while there is something to do, and follows the pointer and the window. Returns how
  * to tell it whether it is `snowing` now, and how to take it all down.
  */
+// audit-disable-line fn-size — one animation: the loop and what it draws share its state
 function runSnow(sky: CanvasRenderingContext2D) {
   let scene: Scene | undefined;
   let snowing = false;

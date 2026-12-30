@@ -10,6 +10,7 @@ import { Spinner } from '@/ui/Spinner';
 import { FINGERPRINT_ICON } from '@/ui/sketchIcons.data';
 import { CornerChoices } from '@/features/auth/components/CornerChoices';
 import { tr } from '@/lib/i18n';
+import { CodeInput } from '@/ui/Form';
 
 const TITLE: Record<GateStage, string> = {
   checking: tr('CHECKING…'), register: tr('REGISTER TOUCH ID'), verify: tr('TOUCH ID REQUIRED'),
@@ -54,7 +55,7 @@ export const TouchIDGate: React.FC<{ user: AuthUser; onCleared: () => void }> = 
       {stage === 'enter_code' && (
         <>
           <p className={`${NOTE} mb-4`}>{tr('Enter the 6-digit code shown on your Mac.')}</p>
-          <input
+          <CodeInput
             type="text"
             inputMode="numeric"
             maxLength={6}
@@ -62,7 +63,7 @@ export const TouchIDGate: React.FC<{ user: AuthUser; onCleared: () => void }> = 
             onChange={(e) => setCodeInput(toLatinDigits(e.target.value).replace(/\D/g, ''))}
             aria-label={tr('Enter the 6-digit code shown on your Mac.')}
             placeholder="000000"
-            className="w-full border border-ink/14 focus:border-ink bg-transparent rounded-box text-center text-3xl font-black font-mono-main tracking-[0.3em] py-3 mb-4 outline-none"
+            className="border border-ink/14 bg-transparent tracking-[0.3em] py-3 mb-4"
           />
           <Button onClick={verifyCode} disabled={busy || codeInput.length < 6} className="w-full">{busy ? <Spinner /> : tr('VERIFY CODE')}</Button>
         </>

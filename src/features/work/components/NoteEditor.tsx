@@ -8,9 +8,9 @@ import { Placeholder } from '@tiptap/extensions';
 import { TableKit } from '@tiptap/extension-table';
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion';
 import { tr } from '@/lib/i18n';
-import { LIST_PANEL } from '@/ui/menuStyle';
 import { NOTE_BLOCKS, pageBlock, type NoteBlock } from '@/features/work/components/noteBlocks';
 import { NoteSelectionMenu } from '@/features/work/components/NoteSelectionMenu';
+import { SlashMenu, type SlashMenuState as Menu } from '@/features/work/components/editor/SlashMenu';
 import { LinkCard } from '@/features/work/components/editor/LinkCard';
 import { BlockCanvas } from '@/features/work/components/blocks/BlockCanvas';
 import { BlockPick } from '@/features/work/components/editor/blockPick';
@@ -33,11 +33,8 @@ import { Toggle, ToggleSummary } from '@/features/work/components/editor/toggleN
  * It is only for typing; where the text is kept and when it is saved is the page's job.
  */
 
-type SlashItem = NoteBlock;
-
 const MENU_W = 288;
 
-interface Menu { items: SlashItem[]; selected: number; left: number; top: number; command: (item: SlashItem) => void }
 
 /**
  * `editable` false shows the page as plain reading: no cursor, no menus. `pages` (on a page) adds pages inside it: "Page" in
@@ -58,7 +55,7 @@ export const NoteEditor: React.FC<{
   const [menu, setMenu] = useState<Menu | null>(null);
   // The suggestion plugin calls back from outside React; it reads the latest menu through this.
   const menuRef = useRef<Menu | null>(null);
-  const show = (props: SuggestionProps<SlashItem, SlashItem>, selected = 0) => {
+  const show = (props: SuggestionProps<NoteBlock, NoteBlock>, selected = 0) => {
     const rect = props.clientRect?.();
     const next = props.items.length && rect
       // The menu opens from the cursor towards the page's middle: on an Arabic page, from its right.
@@ -71,7 +68,7 @@ export const NoteEditor: React.FC<{
   const SlashCommand = useRef(Extension.create({
     name: 'slashCommand',
     addProseMirrorPlugins() {
-      return [Suggestion<SlashItem, SlashItem>({
+      return [Suggestion<NoteBlock, NoteBlock>({
         editor: this.editor,
         char: '/',
         items: ({ query }) => blocks.filter((i) => i.title.toLowerCase().includes(query.toLowerCase())),
@@ -168,32 +165,7 @@ export const NoteEditor: React.FC<{
       {editor && !editable && comments?.canWrite && <SelectionCommentButton editor={editor} comments={comments} />}
       {editor && <LinkCard editor={editor} editable={editable} />}
       {editor && <BlockCanvas editor={editor}><EditorContent editor={editor} /></BlockCanvas>}
-      {menu && (
-        <ul
-          ref={list}
-          role="listbox"
-          className={`fixed z-[10000] w-72 max-h-80 overflow-y-auto ${LIST_PANEL}`}
-          style={{ left: Math.max(8, Math.min(menu.left, window.innerWidth - MENU_W - 8)), top: menu.top }}
-        >
-          {menu.items.map((item, i) => (
-            <li key={item.title} role="option" aria-selected={i === menu.selected}>
-              <button
-                type="button"
-                onMouseDown={(e) => { e.preventDefault(); menu.command(item); }}
-                className={`w-full text-start px-3 py-2 rounded-[14px] transition-colors ${i === menu.selected ? 'bg-ink/10' : 'hover:bg-ink/6'}`}
-              >
-                <span className="flex items-center gap-3">
-                  <span className="shrink-0 grid place-items-center w-9 h-9 rounded-[10px] border border-ink/12 bg-paper"><item.Icon size={18} /></span>
-                  <span className="min-w-0">
-                    <span className="block font-sans-main text-[16px] font-semibold leading-6">{item.title}</span>
-                    <span className="block font-sans-main text-[14px] leading-5 text-ink-mute">{item.hint}</span>
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {menu && <SlashMenu ref={list} menu={menu} width={MENU_W} />}
     </div>
   );
 };
