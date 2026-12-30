@@ -29,6 +29,7 @@ import { BlockMark } from '@/shared/work/BlockMark';
 import { useHubTasks } from '@/shared/work/useHubTasks';
 import { tr } from '@/lib/i18n';
 import { SectionRule } from '@/ui/SectionRule';
+import { TaskTitle } from '@/shared/work/TaskTitle';
 
 const DAYS = [
   { value: 'all', label: tr('All') }, { value: 'today', label: tr('Today') }, { value: 'tomorrow', label: tr('Tomorrow') },
@@ -92,7 +93,7 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                 <div key={task.id} className="flex items-center gap-3 py-3 pe-3 border-t border-ink/8" onContextMenu={(e) => onContextMenu(e, task)}>
                   {canEditTask(task) ? <DoneTick done={task.status === 'done'} onToggle={() => toggleTaskDone(task)} /> : <span className="w-5 h-5 shrink-0" />}
                   <div className="min-w-0 flex-1 cursor-pointer" onClick={() => editor.open({ kind: 'edit', task })}>
-                    <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}>{task.title || tr('Untitled')}</p>
+                    <p dir="auto" className={`font-sans-main text-[16px] font-semibold leading-relaxed text-start truncate title-fit ${task.status === 'done' ? 'line-through text-ink-faint' : ''}`}><TaskTitle task={task} /></p>
                     {task.date && <p className="font-mono-main text-[12px] tracking-wider text-ink-mute">{shortDate(task.date)}</p>}
                   </div>
                   <AvatarStack people={editor.personOf(task)} size={22} className={editor.personOf(task).length < 2 ? 'max-sm:hidden' : ''} />

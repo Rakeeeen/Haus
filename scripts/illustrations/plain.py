@@ -342,6 +342,27 @@ def Lock(h):
     h.line((500, 640), (501, 742))
 
 
+def Pin(h):
+    h.line((350, 138), (650, 138))
+    h.line((418, 142), (402, 436))
+    h.line((582, 142), (598, 436))
+    h.stroke([(402, 436), (300, 520), (268, 626)])
+    h.stroke([(598, 436), (700, 520), (732, 626)])
+    h.line((268, 628), (732, 624))
+    h.line((500, 630), (503, 878))
+
+
+def PinOff(h):
+    Pin(h)
+    h.line((168, 170), (832, 836))
+
+
+def CloseSquare(h):
+    h.box(140, 140, 860, 860, r=150)
+    h.line((358, 358), (642, 642))
+    h.line((642, 358), (358, 642))
+
+
 # A drawing's place here seeds its wobble: the ones drawn later go last, so the others keep theirs.
-LATER = ['Branch', 'Lock']
+LATER = ['Branch', 'Lock', 'Pin', 'PinOff', 'CloseSquare']
 NAMES = [n for n in dir() if n[:1].isupper() and n != 'LATER' and n not in LATER] + LATER

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { addThisDevice, letIn, moneyLockAvailable, prepareChallenge, removeDevice, turnAway, unlockForGood, useMoneyLock } from '@/data/moneyLock';
+import { addThisDevice, letIn, moneyLockAvailable, prepareChallenge, removeDevice, turnAway, unlockForGood, useMoneyLock, useThisDevice } from '@/data/moneyLock';
 import { lockState, type MoneyKey } from '@/domain/moneyLock';
 import { openThen, useLockAction } from '@/shared/moneyLock/useLockAction';
 import { byFace } from '@/shared/account/biometric';
@@ -16,6 +16,8 @@ const added = (key: MoneyKey) => tr('added {date}', { date: new Date(key.addedAt
 export const MoneyLockRows: React.FC = () => {
   const { lock } = useMoneyLock();
   const { busy, error, run } = useLockAction();
+  const device = useThisDevice(lock);
+  const canSay = device.holds && !device.waiting;
   const [asking, setAsking] = useState(false);
   const on = lockState(lock) !== 'off';
   // Ready before the press, so the fingerprint is asked straight from it.
@@ -36,12 +38,16 @@ export const MoneyLockRows: React.FC = () => {
           )}
         </SettingRow>
       ))}
+      {/* Only a device whose key is in can say yes or no; on any other, the request says where to go (SPEC 3.7). */}
       {lock.pending.map((key) => (
-        <SettingRow key={key.id} nested label={key.name} hint={tr('Asks to open the money')}>
-          <div className="flex gap-2">
-            <Button size="sm" disabled={busy} onClick={() => void run(() => letIn(lock, key.id))}>{tr('Allow')}</Button>
-            <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => openThen(lock, () => turnAway(key.id)))}>{tr('Decline')}</Button>
-          </div>
+        <SettingRow key={key.id} nested label={key.name}
+          hint={canSay ? tr('Asks to open the money') : tr('Waiting for a yes from {device}', { device: lock.keys.map((k) => k.name).join('، ') })}>
+          {canSay && (
+            <div className="flex gap-2">
+              <Button size="sm" disabled={busy} onClick={() => void run(() => letIn(lock, key.id))}>{tr('Allow')}</Button>
+              <Button size="sm" tone="ghost" disabled={busy} onClick={() => void run(() => openThen(lock, () => turnAway(key.id)))}>{tr('Decline')}</Button>
+            </div>
+          )}
         </SettingRow>
       ))}
       <AppModal isOpen={asking} onClose={() => setAsking(false)} title={tr('Turn the money lock on?')}

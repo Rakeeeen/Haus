@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { TabStrip } from '@/ui/TabStrip';
 import { ContextMenu } from '@/ui/ContextMenu';
-import { tr } from '@/lib/i18n';
 import { useTabBar } from '@/app/useTabs';
+import { tabMenu } from '@/app/tabMenu';
 import { ProfileButton } from '@/shared/account/ProfileButton';
 import { hasOverlayTitleBar } from '@/lib/desktopShell';
 
@@ -27,11 +27,9 @@ export const TabBar: React.FC<{ name: string; photoUrl: string | null; navigate:
         onSelect={bar.select} onMove={bar.move} onTear={bar.tear} onClose={bar.close} onNew={() => bar.open('/')} onStep={bar.stepBy}
         onMenu={(id, x, y) => setMenu({ id, x, y })}
         trailing={<ProfileButton name={name} photoUrl={photoUrl} size={32} onClick={() => navigate('settings')} />} />
-      <ContextMenu at={menu && held ? menu : null} onClose={() => setMenu(null)} items={held ? [
-        { kind: 'item', label: held.pinned ? tr('Unpin tab') : tr('Pin tab'), onSelect: () => bar.pin(held.id) },
-        { kind: 'item', label: tr('Close tab'), disabled: bar.tabs.length === 1, onSelect: () => bar.close(held.id) },
-        { kind: 'item', label: tr('Close other tabs'), disabled: bar.tabs.length === 1, onSelect: () => bar.closeOthers(held.id) },
-      ] : []} />
+      <ContextMenu compact at={menu && held ? menu : null} onClose={() => setMenu(null)} items={held ? tabMenu({
+        pinned: held.pinned, only: bar.tabs.length === 1, pin: () => bar.pin(held.id), close: () => bar.close(held.id), closeOthers: () => bar.closeOthers(held.id),
+      }) : []} />
     </div>
   );
 };

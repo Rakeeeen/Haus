@@ -60,7 +60,7 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
     useFinanceUndo(finance, inbox);
 
   return (
-    <div className="min-h-screen text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main transition-colors duration-300">
+    <div className="min-h-screen flex flex-col text-ink py-6 md:py-12 px-6 md:px-12 lg:px-20 font-sans-main transition-colors duration-300">
 
       <PageHeader
         crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Finance') }]}
@@ -71,7 +71,8 @@ export const Finance: React.FC<FinanceProps> = ({ navigate }) => {
         className="max-w-page mb-6"
       />
 
-      <div className="w-full max-w-page mx-auto">
+      {/* Shut, the lock stands in the middle of the page. */}
+      <div className={`w-full max-w-page mx-auto ${locked ? 'flex-1 flex flex-col justify-center' : ''}`}>
         {locked && <MoneyLocked lock={lock} />}
         {!locked && tab === 'overview' && (
           <OverviewTab

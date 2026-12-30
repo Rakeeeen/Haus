@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { keysHere, myKeyId } from '@/data/deviceKey';
-import { addThisDevice, openMoney, prepareChallenge } from '@/data/moneyLock';
+import { keysHere } from '@/data/deviceKey';
+import { addThisDevice, openMoney, prepareChallenge, useThisDevice } from '@/data/moneyLock';
 import type { MoneyLock } from '@/domain/moneyLock';
 import { useLockAction } from '@/shared/moneyLock/useLockAction';
 import { Button } from '@/ui/Button';
@@ -12,21 +12,19 @@ import { tr } from '@/lib/i18n';
 /** What the money page shows while the lock is shut: the fingerprint, or making this device's key. */
 export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
   const { busy, error, run } = useLockAction();
-  /** Whether this device holds a key, and whether it has used it here; null until it has been asked. */
-  const [here, setHere] = useState<{ has: boolean; sure: boolean } | null>(null);
+  const device = useThisDevice(lock);
+  /** Whether this device has opened the money with its key before (a passkey that only synced here hasn't). */
+  const [sure, setSure] = useState(false);
   const [justAsked, setAsked] = useState(false);
-  const [mine, setMine] = useState<string | null>(null);
   // Asked a moment ago, or on an earlier visit: the key this device made is still waiting.
-  const asked = justAsked || lock.pending.some((k) => k.id === mine);
+  const asked = justAsked || device.waiting;
 
   useEffect(() => {
     void prepareChallenge().catch(() => { /* asked again at the press */ });
-    void Promise.all([keysHere(lock.keys), keysHere(lock.keys, true)]).then(([held, used]) => setHere({ has: held.length > 0, sure: used.length > 0 }));
-    void myKeyId().then(setMine);
+    void keysHere(lock.keys, true).then((used) => setSure(used.length > 0));
   }, [lock.keys]);
 
-  const has = here?.has ?? false;
-  const open = () => void run(async () => { if (!(await openMoney(lock, tr('open your money')))) setHere({ has: false, sure: false }); });
+  const open = () => void run(async () => { await openMoney(lock, tr('open your money')); });
   const register = () => void run(async () => { if ((await addThisDevice(lock)) === 'pending') setAsked(true); });
 
   return (
@@ -34,18 +32,18 @@ export const MoneyLocked: React.FC<{ lock: MoneyLock }> = ({ lock }) => {
       <BiometricMark asking={busy} />
       <h2 className="text-[20px] font-black text-ink">{tr('Money is locked')}</h2>
       <p className="text-[14px] text-ink-mute">
-        {asked ? tr('Now say yes from a device that can already open it: a card shows there, and in Settings → Security.')
-          : here && !has ? tr('This device has no key to your money yet.')
+        {asked ? tr('Now open Haus on {device} and say yes there (Settings → Security). This one can’t say yes to itself.', { device: lock.keys.map((k) => k.name).join('، ') })
+          : device.known && !device.holds ? tr('This device has no key to your money yet.')
             : byFace(tr('Face ID opens it, and Haus’s server checks it.'), tr('Your fingerprint opens it, and Haus’s server checks it.'))}
       </p>
       {error && <p role="alert" className="text-[14px] text-rust">{error}</p>}
-      {!asked && here && (
-        <Button className="w-full" disabled={busy} onClick={has ? open : register}>
-          {busy ? <Spinner /> : has ? byFace(tr('Open with Face ID'), tr('Open with fingerprint')) : tr('Register this device')}
+      {!asked && device.known && (
+        <Button className="w-full" disabled={busy} onClick={device.holds ? open : register}>
+          {busy ? <Spinner /> : device.holds ? byFace(tr('Open with Face ID'), tr('Open with fingerprint')) : tr('Register this device')}
         </Button>
       )}
       {/* A passkey of this website may have synced here, or not: until it has opened here, the other way is offered too. */}
-      {!asked && here && has && (!here.sure || error) && <Button tone="ghost" size="sm" disabled={busy} onClick={register}>{tr('Register this device')}</Button>}
+      {!asked && device.holds && (!sure || error) && <Button tone="ghost" size="sm" disabled={busy} onClick={register}>{tr('Register this device')}</Button>}
     </div>
   );
 };

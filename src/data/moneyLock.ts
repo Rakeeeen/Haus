@@ -70,6 +70,23 @@ export function useMoneyLock(enabled = true): { lock: MoneyLock; checked: boolea
   return state;
 }
 
+interface ThisDevice {
+  /** It has a key, or may have one synced to it, that could sign. */
+  holds: boolean;
+  /** The key this very device made is waiting to be let in: it can never say yes to itself. */
+  waiting: boolean;
+  known: boolean;
+}
+
+/** What this device is to the lock. */
+export function useThisDevice(lock: MoneyLock): ThisDevice {
+  const [state, setState] = useState<{ holds: boolean; mine: string | null; known: boolean }>({ holds: false, mine: null, known: false });
+  useEffect(() => {
+    void Promise.all([keysHere(lock.keys), myKeyId()]).then(([held, mine]) => setState({ holds: held.length > 0, mine, known: true }));
+  }, [lock.keys, lock.pending]);
+  return { holds: state.holds, known: state.known, waiting: lock.pending.some((k) => k.id === state.mine) };
+}
+
 /** What a signature is for: opening the money, or changing the lock. One given for the first can't do the second. */
 type Use = 'open' | 'change';
 const waiting: Partial<Record<Use, { challenge: Promise<string>; at: number }>> = {};

@@ -9,7 +9,7 @@ import { LIST_RULE, MENU_EXIT, MENU_PANEL, MENU_ROW, MENU_SPRING, MENU_TONE } fr
 
 /** What a context menu can hold. */
 export type MenuItem =
-  | { kind: 'item'; label: string; hint?: string; onSelect: () => void; danger?: boolean; disabled?: boolean }
+  | { kind: 'item'; label: string; icon?: React.FC<{ size?: number }>; hint?: string; onSelect: () => void; danger?: boolean; disabled?: boolean }
   /** A line that opens a list to pick one from (a status, a priority); `value` is what is picked now, shown on the line. */
   | { kind: 'submenu'; label: string; value?: string; options: ReadonlyArray<{ value: string; label: string; active?: boolean }>; onPick: (value: string) => void; disabled?: boolean }
   | { kind: 'separator' }
@@ -17,6 +17,7 @@ export type MenuItem =
   | { kind: 'note'; label: string };
 
 const WIDTH = 264;
+const COMPACT_WIDTH = 216;
 
 /** A list beside a line: a long one scrolls inside it, and a long name is cut, so it never covers the page. */
 const FLYOUT_BOX = 'flex flex-col gap-1 [&>*]:shrink-0 overflow-y-auto overscroll-contain max-h-[280px] rounded-[16px]';
@@ -37,11 +38,14 @@ export const ContextMenu: React.FC<{
   at: { x: number; y: number } | null;
   items: readonly MenuItem[];
   onClose: () => void;
-}> = ({ at, items, onClose }) => {
+  /** A short menu of short lines (a tab's): narrower, its lines closer. */
+  compact?: boolean;
+}> = ({ at, items, onClose, compact = false }) => {
   const { root, flyout, measure, measureFly, place, sub, subPlace, setSub, showSub, onKeyDown } = useContextMenu(at, items, onClose);
 
   const open = sub ? items[sub.index] : null;
-
+  const width = compact ? COMPACT_WIDTH : WIDTH;
+  const row = compact ? `${ROW} !py-2 !px-3` : ROW;
 
   const rows = items.map((item, i) => {
     if (item.kind === 'separator') return <div key={i} className={LIST_RULE} />;
@@ -77,10 +81,13 @@ export const ContextMenu: React.FC<{
         disabled={item.disabled}
         onMouseEnter={() => setSub(null)}
         onClick={() => { item.onSelect(); onClose(); }}
-        className={`${ROW} ${MENU_TONE[item.danger ? 'danger' : 'plain']}`}
+        className={`${row} ${MENU_TONE[item.danger ? 'danger' : 'plain']}`}
       >
-        <span>{item.label}</span>
-        {item.hint && <span className="text-ink-mute font-medium normal-case tracking-normal">{item.hint}</span>}
+        <span className="flex items-center gap-3">
+          {item.icon && <span aria-hidden className="grid w-4 shrink-0 place-items-center text-ink-mute"><item.icon size={16} /></span>}
+          {item.label}
+        </span>
+        {item.hint && <bdi dir="ltr" className="text-ink-mute font-medium normal-case tracking-normal">{item.hint}</bdi>}
       </button>
     );
   });
@@ -89,7 +96,7 @@ export const ContextMenu: React.FC<{
     <>
       {at && !place && (
         // Laid out out of sight first, to know its size and where it fits; then the real one drops in.
-        <div ref={measure} aria-hidden style={{ position: 'fixed', width: WIDTH, left: at.x, top: at.y, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
+        <div ref={measure} aria-hidden style={{ position: 'fixed', width, left: at.x, top: at.y, visibility: 'hidden', pointerEvents: 'none' }} className={PANEL}>
           <div className={ROWS}>{rows}</div>
         </div>
       )}
@@ -113,7 +120,7 @@ export const ContextMenu: React.FC<{
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={MENU_EXIT}
           transition={MENU_SPRING}
-          style={{ position: 'fixed', width: WIDTH, left: place.left, top: place.top, transformOrigin: `${place.originX}px ${place.originY}px` }}
+          style={{ position: 'fixed', width, left: place.left, top: place.top, transformOrigin: `${place.originX}px ${place.originY}px` }}
           className={`z-[10002] ${PANEL}`}
         >
           <div className={ROWS}>{rows}</div>
