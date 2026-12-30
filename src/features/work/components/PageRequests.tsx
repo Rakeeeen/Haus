@@ -6,6 +6,7 @@ import { pageTitle } from '@/domain/work/pages';
 import type { Page } from '@/domain/work/types';
 import { Button } from '@/ui/Button';
 import { SelectMenu } from '@/ui/SelectMenu';
+import { Avatar } from '@/ui/Avatar';
 import { PAGE_ROLES } from '@/features/work/components/pageRoles';
 import { tr } from '@/lib/i18n';
 
@@ -17,12 +18,15 @@ const Ask: React.FC<{ request: PageRequest; page: Page; onDone: () => void }> = 
     setBusy(true);
     try { await sharePage(page, request.email, role); onDone(); } finally { setBusy(false); }
   };
+  const who = request.name || request.email;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-ink/6 last:border-b-0">
-      <p dir="auto" className="font-sans-main text-[16px] min-w-0">
-        <bdi className="font-bold">{request.name || request.email}</bdi> <bdi dir="ltr" className="text-ink-mute text-[14px]">{request.email}</bdi> {tr('asks to see')} <span className="font-bold">“{pageTitle(page)}”</span>
-      </p>
-      <div className="spring-group flex items-center gap-2 shrink-0">
+    <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-ink/6 last:border-b-0">
+      <Avatar name={who} size={40} />
+      <div className="min-w-0 flex-1 font-sans-main">
+        <p dir="auto" className="text-[16px]"><bdi className="font-bold">{who}</bdi> {tr('asks to see')} <bdi className="font-bold">“{pageTitle(page)}”</bdi></p>
+        {request.name && <p className="break-all text-[14px] text-ink-mute text-start"><bdi dir="ltr">{request.email}</bdi></p>}
+      </div>
+      <div className="spring-group flex items-center gap-2 shrink-0 max-sm:w-full max-sm:justify-end">
         <div className="w-32"><SelectMenu ariaLabel={tr('What they may do')} value={role} options={[...PAGE_ROLES]} onChange={(next) => setRole(next as PageRole)} /></div>
         <Button size="sm" onClick={allow} disabled={busy}>{tr('Allow')}</Button>
         <Button size="sm" tone="outline" onClick={onDone} disabled={busy}>{tr('Decline')}</Button>

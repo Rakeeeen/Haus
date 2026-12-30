@@ -816,7 +816,9 @@ html.plain-paper .snow { display: none; }
 @media (min-width: 768px) { :root:has(.tab-bar) .page-frame { padding-top: 2rem; } }
 
 
-/* The bell that opens where it stands (shared/notices/NoticeButton): its width rides the same spring as the buttons' push. */
+/* The bell that opens where it stands (shared/notices/NoticeButton): its width rides the same spring as the buttons' push.
+   Come over a page's words (NoticeFloat) it is filled, in its own shape. */
+.notice-float .notice-bell { background: var(--paper-dark); }
 .notice-bell { --size: 3.25rem; transition: width var(--spring-duration) var(--spring), border-radius var(--spring-duration) var(--spring), translate var(--spring-duration) var(--spring), color 0.2s ease; }
 @media (prefers-reduced-motion: reduce) { .notice-bell { transition: color 0.2s ease; } }
 

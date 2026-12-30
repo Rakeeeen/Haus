@@ -11,23 +11,33 @@ import { noticeState } from '@/lib/noticeStore';
  * heard with the press that made it (an <audio> copy per play went back for the file, and was late). A browser allows sound
  * only after a click or a key; failing to play (no audio, a page not yet touched) is silent.
  *
- * The audio is put to sleep once a sound has rung out, and woken for the next one. Left open, it kept the Mac from sleeping,
- * and when WebKit froze the hidden Mac app's page under it, it came back dead: no sound again until Haus was restarted.
+ * The audio is put to sleep a while after the last sound has ended (counted from its end, not from the asking: a slow
+ * output, or a page held back, starts it late and would be cut), and woken for the next one. Left open, it kept the Mac
+ * from sleeping, and when WebKit froze the hidden Mac app's page under it, it came back dead: no sound again until Haus
+ * was restarted.
  */
 const VOLUME = 0.5;
-/** How long the audio stays awake after a sound, well past the longest of them. */
+/** How long the audio stays awake with nothing sounding. */
 const AWAKE_MS = 10_000;
 let audio: AudioContext | null = null;
 const decoded = new Map<string, Promise<AudioBuffer>>();
 let rest: number | undefined;
+/** Sounds asked for and not yet ended. */
+let ringing = 0;
+
+/** Counts down to sleep, unless something is still to be heard. */
+function restLater(): void {
+  window.clearTimeout(rest);
+  if (ringing) return;
+  rest = window.setTimeout(() => void audio?.suspend().catch(() => { /* already closed to us */ }), AWAKE_MS);
+}
 
 const make = (): AudioContext => (audio ??= new AudioContext({ latencyHint: 'interactive' }));
 
 function open(): AudioContext {
   const context = make();
   if (context.state !== 'running') void context.resume().catch(() => { /* not allowed yet */ });
-  window.clearTimeout(rest);
-  rest = window.setTimeout(() => void audio?.suspend().catch(() => { /* already closed to us */ }), AWAKE_MS);
+  restLater();
   return context;
 }
 
@@ -49,6 +59,9 @@ function play(url: string): void {
   if (navigator.userActivation?.hasBeenActive === false) return;
   try {
     const context = open();
+    ringing += 1;
+    window.clearTimeout(rest);
+    const done = () => { ringing -= 1; restLater(); };
     void load(context, url).then((sound) => {
       // A voice of its own, so two in a row ring over each other.
       const voice = context.createBufferSource();
@@ -56,8 +69,9 @@ function play(url: string): void {
       voice.buffer = sound;
       level.gain.value = VOLUME;
       voice.connect(level).connect(context.destination);
+      voice.onended = done;
       voice.start();
-    }).catch(() => { /* unavailable */ });
+    }).catch(done); // unavailable
   } catch { /* no audio */ }
 }
 

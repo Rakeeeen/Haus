@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { markRead, type ToldNotice } from '@/lib/noticeStore';
 import { SPRING } from '@/ui/springPose';
+import { Toast } from '@/ui/Toast';
 import { isRtl } from '@/lib/lang';
 import { NoticeButton } from '@/shared/notices/NoticeButton';
 import { useArrival } from '@/shared/notices/useArrival';
+import { NOTICE_ICON } from '@/shared/notices/noticeIcons';
+import { tr } from '@/lib/i18n';
 
 /** A header's own bell (`NoticeBell`): Home has one. */
 const headerBell = () => [...document.querySelectorAll('[data-notice-anchor]')].map((el) => el.getBoundingClientRect()).find((box) => box.width > 0);
@@ -17,16 +20,14 @@ function bellColumn(): number | null {
   return box ? (isRtl() ? box.left : document.documentElement.clientWidth - box.right) : null;
 }
 
-// Where a page has no bell it drops in from above; where the page's own bell is scrolled away it grows in its column.
-const DROPS = { opacity: 0, y: -96, scale: 1 };
-const GROWS = { opacity: 0, y: 0, scale: 0.4 };
+const GROWS = { opacity: 0, scale: 0.4 };
 
 /** How long the bell takes to close its words away before it leaves (the spring's own time). */
 const CLOSING_MS = 450;
 
 /**
- * Where no bell is on screen, one comes to the top of the window for what has just arrived. It does there what Home's
- * does: opens to say it, closes, and then goes. On Home it is Home's bell, in its own place across the page.
+ * What has just arrived, where no bell is on screen to say it. On Home, whose bell is only scrolled away, the same bell
+ * comes to the top in its own column, opens, closes and goes. A page with no bell of its own gets a card in the corner.
  */
 export const NoticeFloat: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) => {
   const arrival = useArrival();
@@ -38,16 +39,24 @@ export const NoticeFloat: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) 
   useEffect(() => {
     if (arriving) { setColumn(bellColumn()); setOut(arriving); return undefined; }
     if (!out) return undefined;
-    const leave = setTimeout(() => { setOut(null); setHere(false); }, CLOSING_MS);
+    // The bell closes its words away before it leaves; the card leaves at once, on its own way out.
+    const leave = setTimeout(() => { setOut(null); setHere(false); }, column === null ? 0 : CLOSING_MS);
     return () => clearTimeout(leave);
   }, [arriving?.key]);
 
+  const go = (to: string) => { arrival.dismiss(); markRead(); onGo(to); };
+  const Mark = out ? NOTICE_ICON[out.kind] : null;
+
   return (
     <AnimatePresence>
-      {out && (
-        <motion.div initial={column === null ? DROPS : GROWS} animate={{ opacity: 1, y: 0, scale: 1 }} exit={column === null ? DROPS : GROWS} transition={SPRING}
-          onAnimationComplete={() => setHere(true)} className="notice-float rounded-full bg-paper-dark" style={column === null ? undefined : { insetInlineEnd: column }}>
-          <NoticeButton shown={here && arriving ? out : null} unread alone onHold={arrival.hold} onRelease={arrival.release} onPress={() => { arrival.dismiss(); markRead(); onGo(out.to); }} />
+      {out && Mark && column === null && (
+        <Toast key={out.key} corner icon={<Mark size={22} />} text={out.title} note={out.body}
+          onHold={arrival.hold} onRelease={arrival.release} action={{ label: tr('Show'), onClick: () => go(out.to) }} />
+      )}
+      {out && column !== null && (
+        <motion.div key="bell" initial={GROWS} animate={{ opacity: 1, scale: 1 }} exit={GROWS} transition={SPRING}
+          onAnimationComplete={() => setHere(true)} className="notice-float" style={{ insetInlineEnd: column }}>
+          <NoticeButton shown={here && arriving ? out : null} unread alone onHold={arrival.hold} onRelease={arrival.release} onPress={() => go(out.to)} />
         </motion.div>
       )}
     </AnimatePresence>

@@ -5,12 +5,19 @@ import { SPRING } from '@/ui/springPose';
 /**
  * The small card that rises at the bottom for a moment: an icon (hand-drawn, with its own little motion), a heading, what it is
  * about, and — where there is one — a button. A thin line along its foot runs down with the time it has left. The caller puts it
- * in an AnimatePresence and keys it, so a new one replaces the old.
+ * in an AnimatePresence and keys it, so a new one replaces the old. `corner` is for news that comes by itself (a
+ * notification): on a wide screen it stands in the corner, on a phone above the place the others take, so neither covers one.
  */
 export const Toast: React.FC<{
   icon: React.ReactNode;
-  caption: string;
+  caption?: string;
   text: string;
+  /** A second, quieter line. */
+  note?: string;
+  corner?: boolean;
+  /** While the pointer or focus is on it, and after. */
+  onHold?: () => void;
+  onRelease?: () => void;
   /** Dimmed, for "nothing to do" and failures. */
   dim?: boolean;
   action?: { label: string; hint?: string; onClick: () => void };
@@ -20,10 +27,14 @@ export const Toast: React.FC<{
   ms?: number;
   /** A line that fills over `ms` while `on` (keys being held), and empties when let go. */
   fill?: { on: boolean; ms: number };
-}> = ({ icon, caption, text, dim = false, action, dismiss, ms, fill }) => (
-  <div className="fixed inset-x-0 bottom-[max(24px,env(safe-area-inset-bottom))] z-[10001] flex justify-center px-4 pointer-events-none">
+}> = ({ icon, caption, text, note, corner = false, onHold, onRelease, dim = false, action, dismiss, ms, fill }) => (
+  <div className={`fixed inset-x-0 z-[10001] flex justify-center px-4 pointer-events-none ${corner ? 'bottom-[calc(max(24px,env(safe-area-inset-bottom))+88px)] sm:bottom-6 sm:justify-end sm:px-6' : 'bottom-[max(24px,env(safe-area-inset-bottom))]'}`}>
     <motion.div
       role="status"
+      onPointerEnter={onHold}
+      onPointerLeave={onRelease}
+      onFocus={onHold}
+      onBlur={onRelease}
       initial={{ opacity: 0, y: 28, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } }}
@@ -32,9 +43,10 @@ export const Toast: React.FC<{
     >
       <span className="shrink-0 grid place-items-center w-12 h-12 rounded-md bg-ink/5">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink-mute">{caption}</span>
+        {caption && <span className="block font-mono-main text-[10px] font-bold uppercase tracking-[0.22em] text-ink-mute">{caption}</span>}
         {/* A question (there is a no to it) is read whole; a passing word keeps to its line. */}
         <span dir="auto" className={`block font-sans-main text-[16px] font-semibold leading-snug ${dismiss ? '' : 'truncate'} ${dim ? 'text-ink-mute' : ''}`}>{text}</span>
+        {note && <span dir="auto" className="block truncate font-sans-main text-[14px] text-ink-mute">{note}</span>}
       </span>
       {dismiss && (
         <button type="button" onClick={dismiss.onClick} className="shrink-0 rounded-md px-2 py-2 font-mono-main text-[12px] font-bold uppercase tracking-[0.18em] text-ink-mute hover:text-ink transition-colors cursor-pointer">
