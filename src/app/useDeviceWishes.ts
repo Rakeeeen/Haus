@@ -4,7 +4,7 @@ import { dueWishes, type WishKey, type Wishes } from '@/domain/deviceWishes';
 import { setLang, currentLang } from '@/lib/lang';
 import { setKind, setSound } from '@/lib/noticeStore';
 import { setPerfChoice } from '@/lib/performanceMode';
-import { setSnow } from '@/lib/snowChoice';
+import { setRain } from '@/lib/rainChoice';
 import { setThemeChoice, type ThemeChoice } from '@/lib/theme';
 
 const DONE = 'haus_wishes';
@@ -16,7 +16,7 @@ const SET: Record<WishKey, (to: string | boolean) => void> = {
   theme: (to) => setThemeChoice(to as ThemeChoice),
   motion: (to) => setPerfChoice(to as 'full' | 'light' | 'auto'),
   sound: (to) => setSound(to === true),
-  snow: (to) => setSnow(to === true),
+  rain: (to) => setRain(to === true),
   focus: (to) => setKind('focus', to === true),
   water: (to) => setKind('water', to === true),
   tasks: (to) => setKind('tasks', to === true),

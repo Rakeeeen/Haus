@@ -44,8 +44,7 @@ export const PageView = lazy(() => loaders.pageView().then((m) => ({ default: m.
 export const SharedPageView = lazy(() => loaders.sharedPageView().then((m) => ({ default: m.SharedPageView })));
 export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
 export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ default: m.ProjectPage })));
-// Winter's alone: outside it this is never fetched.
-export const Snow = lazy(() => import('@/ui/snow/Snow').then((m) => ({ default: m.Snow })));
+export const HomeRain = lazy(() => import('@/app/HomeRain').then((m) => ({ default: m.HomeRain })));
 export const NewKeyAsk = lazy(() => import('@/shared/moneyLock/NewKeyAsk').then((m) => ({ default: m.NewKeyAsk })));
 export const SettingsDialog = lazy(() => loaders.settings().then((m) => ({ default: m.SettingsDialog })));
 

@@ -1,8 +1,7 @@
-import { useLight } from '@/lib/performanceMode';
 import React, { useState } from 'react';
 import { IconButton } from '@/ui/Button';
-import { IconSnow } from '@/ui/icons';
-import { setSnow, snowSeason, useSnow } from '@/lib/snowChoice';
+import { IconRain } from '@/ui/icons';
+import { canRain, setRain, useRain } from '@/lib/rainChoice';
 import { isDesktopApp } from '@/lib/desktopShell';
 import { NoticeBell } from '@/shared/notices/NoticeBell';
 import { ProfileButton } from '@/shared/account/ProfileButton';
@@ -22,8 +21,7 @@ export const HomeHeader: React.FC<{
   /** Where a button or a notification leads. */
   onGo: (to: string) => void;
 }> = ({ greeting, onNameClick, photoUrl, name, onGo }) => {
-  const snowing = useSnow();
-  const light = useLight();
+  const raining = useRain();
   // While the bell is open on a phone, the greeting steps aside for it.
   const [ringing, setRinging] = useState(false);
   return (
@@ -34,9 +32,9 @@ export const HomeHeader: React.FC<{
 
       {/* One row of buttons: pressing one pushes the others (global.css `.spring-group`). */}
       <div className="spring-group ms-auto flex items-center gap-3 sm:gap-4 relative">
-        {snowSeason() && !light && (
-          <IconButton onClick={() => setSnow(!snowing)} className={`!w-13 !h-13 ${snowing ? '' : 'opacity-45'}`} aria-pressed={snowing} data-tip={tr('Snow')} aria-label={tr('Snow')}>
-            <IconSnow size={20} />
+        {canRain() && (
+          <IconButton onClick={() => setRain(!raining)} className={`!w-13 !h-13 ${raining ? '' : 'opacity-45'}`} aria-pressed={raining} data-tip={tr('Rain')} aria-label={tr('Rain')}>
+            <IconRain size={20} />
           </IconButton>
         )}
         <NoticeBell onGo={onGo} onOpening={setRinging} />

@@ -116,15 +116,11 @@ def Keyboard(h):
     h.line((330, 636), (670, 634))
 
 
-def Snow(h):
-    for a in (90, 210, 330):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        h.line((500 - 390 * c, 500 - 390 * s), (500 + 390 * c, 500 + 390 * s))
-        for side in (-1, 1):
-            x, y = 500 + side * 260 * c, 500 + side * 260 * s
-            for turn in (-48, 48):
-                t = math.radians(a + turn)
-                h.line((x, y), (x + side * 120 * math.cos(t), y + side * 120 * math.sin(t)), width=h.width * .85)
+def Rain(h):
+    h.stroke([(262, 590), (150, 560), (104, 458), (150, 356), (262, 338), (300, 210), (432, 134), (574, 160), (650, 272),
+              (772, 262), (872, 340), (890, 458), (836, 556), (726, 590), (500, 598), (262, 590)])
+    for x in (320, 508, 696):
+        h.line((x, 704), (x - 62, 880))
 
 
 def Banknote(h):

@@ -809,11 +809,12 @@ html[lang='ar'] body { --fade: var(--paper); }
 :root:has(.page-frame[data-wide]) .title-bar { padding-left: 7rem; }
 @media (prefers-reduced-motion: reduce) { .page-frame, .tab-bar { transition: color 0.3s ease, background-color 0.3s ease; } .title-bar { transition: none; } }
 
-/* === Snow (ui/snow) === Pixel flakes over the grain, behind everything. Winter's decoration, turned off by the ❄ in Home's
-   header (lib/snowChoice.ts). */
-.snow { pointer-events: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; color: rgb(84 104 138 / 0.55); }
-body.dark-theme .snow { color: rgb(255 255 255 / 0.42); }
-html.plain-paper .snow { display: none; }
+/* === Rain (ui/rain) === Drops over the grain, behind everything, drawn in `color` by a worker on its own canvas. Turned
+   off by the cloud in Home's header (lib/rainChoice.ts). */
+.rain { pointer-events: none; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; color: rgb(58 80 118 / 0.72); }
+.rain canvas { display: block; width: 100%; height: 100%; }
+body.dark-theme .rain { color: rgb(214 226 244 / 0.62); }
+html.plain-paper .rain { display: none; }
 
 /* === The Focus page's card (features/focus/FocusStage) === Given the page it keeps only the clock: the heading, the buttons,
    the task and the face's dots come while the pointer is in it (or a key has the focus in it). */

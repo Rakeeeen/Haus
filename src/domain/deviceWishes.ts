@@ -2,7 +2,7 @@
  * What Claude asked every device of his to set (SPEC 1.6): each with when it was asked, so a device does it once and what
  * he sets by hand afterwards stays.
  */
-export const WISH_KEYS = ['theme', 'language', 'motion', 'sound', 'snow', 'focus', 'water', 'tasks', 'money', 'subscriptions'] as const;
+export const WISH_KEYS = ['theme', 'language', 'motion', 'sound', 'rain', 'focus', 'water', 'tasks', 'money', 'subscriptions'] as const;
 export type WishKey = (typeof WISH_KEYS)[number];
 export type Wishes = Partial<Record<WishKey, { to: string | boolean; at: string }>>;
 

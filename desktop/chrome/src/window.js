@@ -3,7 +3,7 @@
 const { app, BrowserWindow, nativeTheme, screen } = require('electron');
 const path = require('node:path');
 const { HOME } = require('./site');
-const { markPage } = require('./page');
+const { markPage, tellPage } = require('./page');
 const { keepLinksOutside } = require('./links');
 const { windowAt } = require('./tornTab');
 
@@ -32,8 +32,18 @@ function makeWindow({ place = { width: 1280, height: 860 }, show = true, route =
   // Quitting is never refused by the page: it has had its chance to save (the old app ended it outright).
   window.webContents.on('will-prevent-unload', (event) => { if (quitting) event.preventDefault(); });
   window.webContents.on('did-finish-load', () => markPage(window));
+  tellWhenUnseen(window);
   void window.loadURL(`${HOME}/#${route}`);
   return window;
+}
+
+/** Whether the window is on the screen at all. Behind another window counts as on it: the Mac doesn't say. */
+const isSeen = (window) => !!window && window.isVisible() && !window.isMinimized();
+
+/** The page can't tell (it is never throttled, so it is always "visible" to itself): it is told, and drawing that is only
+    for show stops. */
+function tellWhenUnseen(window) {
+  for (const change of ['show', 'hide', 'minimize', 'restore']) window.on(change, () => tellPage(window, 'seen', isSeen(window)));
 }
 
 function createWindow({ show = true } = {}) {
@@ -69,4 +79,4 @@ function showWindow() {
   app.focus({ steal: true });
 }
 
-module.exports = { createWindow, createTabWindow, mainWindow, frontWindow, windowNumbered, showWindow };
+module.exports = { createWindow, createTabWindow, mainWindow, frontWindow, windowNumbered, showWindow, isSeen };

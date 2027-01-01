@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { followOtherWindows } from '@/lib/otherWindows';
-import { snowOn } from '@/lib/snowChoice';
+import { rainOn } from '@/lib/rainChoice';
 import { noticeState } from '@/lib/noticeStore';
 
 /** What a window hears when another one writes to storage: the value is there already. */
@@ -37,9 +37,9 @@ describe('a setting changed in another window', () => {
     elsewhere('haus.notices', JSON.stringify({ list: [], said: [], off: [], muted: true }));
     expect(noticeState().muted).toBe(true);
   });
-  it('the snow follows', () => {
+  it('the rain follows', () => {
     start();
-    elsewhere('haus_snow', 'off');
-    expect(snowOn(new Date('2026-12-15'))).toBe(false);
+    elsewhere('haus_rain', 'off');
+    expect(rainOn()).toBe(false);
   });
 });

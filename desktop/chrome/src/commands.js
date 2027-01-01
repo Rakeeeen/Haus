@@ -4,13 +4,14 @@ const { isOurs } = require('./site');
 const native = require('./native');
 const { signIn } = require('./signIn');
 const { getSettings, setSettings } = require('./settings');
-const { createTabWindow } = require('./window');
+const { createTabWindow, isSeen } = require('./window');
 const { readTab } = require('./tornTab');
 const { pendingUpdate, installUpdate } = require('./updater');
 const moneyKey = require('./moneyKey');
 
 const commands = {
   pending_update: () => pendingUpdate(),
+  window_seen: (args, window) => isSeen(window),
   install_update: () => installUpdate(),
   tear_tab: ({ tab, at }, window) => {
     const torn = readTab(tab);

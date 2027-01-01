@@ -1,6 +1,6 @@
 /**
  * Whether Haus runs in full or light on this device (lib/performanceMode.ts reads the device and keeps the choice).
- * Light is the same Haus with less moving: no snow, no blur, clock hands that beat, a slower line boil, no springs.
+ * Light is the same Haus with less moving: rain only if asked for, no blur, clock hands that beat, a slower line boil, no springs.
  */
 
 export type PerfChoice = 'auto' | 'full' | 'light';

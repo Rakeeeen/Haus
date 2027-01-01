@@ -26,7 +26,7 @@ export const healthTools = (tool) => [
 ];
 
 export const deviceTools = (tool) => [
-  tool('haus_set_device', 'device', 'Sets how Haus looks and tells on all his devices: theme, language, motion (full/light), sounds, snow, and which notices show (focus, water, tasks, money, subscriptions). Each device does it when open.', object({ theme: oneOf(['light', 'dark', 'system']), language: oneOf(['ar', 'en']), motion: oneOf(['full', 'light', 'auto']), sound: flag('Notice sounds'), snow: flag('The winter snow on Home'), focus: flag('Focus notices'), water: flag('Water notices'), tasks: flag('Task notices'), money: flag('Money notices'), subscriptions: flag('Subscription notices') }, [])),
+  tool('haus_set_device', 'device', 'Sets how Haus looks and tells on all his devices: theme, language, motion (full/light), sounds, rain, and which notices show (focus, water, tasks, money, subscriptions). Each device does it when open.', object({ theme: oneOf(['light', 'dark', 'system']), language: oneOf(['ar', 'en']), motion: oneOf(['full', 'light', 'auto']), sound: flag('Notice sounds'), rain: flag('The rain on Home'), focus: flag('Focus notices'), water: flag('Water notices'), tasks: flag('Task notices'), money: flag('Money notices'), subscriptions: flag('Subscription notices') }, [])),
 ];
 
 export const guestTools = (tool) => [

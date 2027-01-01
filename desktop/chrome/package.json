@@ -2,7 +2,7 @@
   "name": "haus-chrome",
   "productName": "Haus",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "main": "src/main.js",
   "scripts": {
     "native": "sh scripts/build-native.sh",

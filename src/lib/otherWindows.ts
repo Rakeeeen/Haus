@@ -1,13 +1,13 @@
 import { noticesChangedElsewhere } from '@/lib/noticeStore';
 import { applyPerformance } from '@/lib/performanceMode';
-import { snowChangedElsewhere } from '@/lib/snowChoice';
+import { rainChangedElsewhere } from '@/lib/rainChoice';
 import { themeChangedElsewhere } from '@/lib/theme';
 
 /** This device's settings, by the key each is kept under, and how a window takes a change another one made. */
 const FOLLOW: Record<string, () => void> = {
   theme: themeChangedElsewhere,
   haus_perf: applyPerformance,
-  haus_snow: snowChangedElsewhere,
+  haus_rain: rainChangedElsewhere,
   'haus.notices': noticesChangedElsewhere,
 };
 

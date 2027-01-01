@@ -55,7 +55,7 @@ export const SHARED = {
   'Your name': 'اسمك', 'Deleted a comment': 'مسحت كومنت', 'a failure report': 'تقرير عطل', 'a request': 'طلب', 'Signing in': 'الدخول', 'From this device only.': 'من الجهاز ده بس.', 'The Mac app': 'تطبيق الماك',
   Guests: 'الضيوف', Account: 'الحساب', 'Look and language': 'الشكل واللغة', 'This app': 'التطبيق', Shortcuts: 'الاختصارات', Name: 'الاسم', 
   Save: 'احفظ', 
-  Theme: 'الشكل', Language: 'اللغة', Snow: 'التلج', 
+  Theme: 'الشكل', Language: 'اللغة', Rain: 'المطر', 
   Performance: 'الأداء', Automatic: 'تلقائي', Full: 'كامل', 'Light|speed': 'خفيف',
   'Running in full here.': 'شغال هنا بكامل طاقته.', 'Running light, as you chose.': 'شغال خفيف زي ما اخترت.',
   'Running light: the browser is drawing without the graphics card.': 'شغال خفيف عشان المتصفح بيرسم من غير كارت الشاشة.',
