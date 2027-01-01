@@ -134,3 +134,38 @@ describe('what Claude may write (SPEC 1.6): everything but money', () => {
     expect(docs['members/mona@example.com']).toMatchObject({ email: 'mona@example.com', active: true, name: 'Mona' });
   });
 });
+
+describe('Slack hears of Claude’s tasks as of his own (SPEC 15.6)', () => {
+  const team = () => ({
+    'guest_profiles/sara': { email: 'sara@x.test', name: 'Sara Ali' },
+    'work_tasks/a': { no: 1, title: 'Logo', status: 'todo', assigneeUids: ['sara'], viewerUids: ['sara'] },
+  });
+  /** The pretend database with a Slack that only remembers whom it was asked to write to. */
+  function withSlack(slack) {
+    const { docs, deps } = pretend(team());
+    const sent = [];
+    const remember = { dm: async (to) => (sent.push(to), true), post: async (to) => sent.push(to) };
+    return { docs, sent, deps: { ...deps, ownerUid: 'boss', ownerName: 'Hamed', updatesChannel: 'C1', appUrl: 'https://haus.test', slack: slack ?? remember } };
+  }
+
+  it('messages the person given a new task, and the team’s channel', async () => {
+    const { deps, sent } = withSlack();
+    const got = await ask(deps, { action: 'task_add', title: 'Poster', people: ['sara@x.test'] });
+    expect(sent).toEqual(['sara@x.test', 'C1']);
+    expect(got.body.slackMessages).toBe(2);
+  });
+
+  it('says in the channel what changed', async () => {
+    const { deps, sent } = withSlack();
+    await ask(deps, { action: 'task_update', id: 'a', status: 'done' });
+    expect(sent).toEqual(['C1']);
+  });
+
+  it('keeps the task when Slack is down', async () => {
+    const down = async () => { throw new Error('Slack is down'); };
+    const { docs, deps } = withSlack({ dm: down, post: down });
+    const got = await ask(deps, { action: 'task_add', title: 'Poster', people: ['sara@x.test'] });
+    expect(got.status).toBe(200);
+    expect(made(docs, 'work_tasks').some((t) => t.title === 'Poster')).toBe(true);
+  });
+});

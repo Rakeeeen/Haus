@@ -18,8 +18,9 @@ export async function claudeRequest(deps, input, now = new Date()) {
   const today = cairoDay(now);
   const on = (act) => () => act(store, input, now);
   const actions = {
-    task_add: () => taskAdd(store, input, now, today),
-    task_update: on(taskUpdate), task_delete: on(taskDelete), task_comment: on(taskComment), task_block: on(setBlock),
+    task_add: () => taskAdd(deps, input, now, today),
+    task_update: () => taskUpdate(deps, input, now),
+    task_delete: on(taskDelete), task_comment: on(taskComment), task_block: on(setBlock),
     project_add: on(projectAdd), project_update: on(projectUpdate), project_share: on(projectShare), project_delete: on(projectDelete),
     sprint_add: on(sprintAdd), sprint_update: on(sprintUpdate), sprint_close: on(sprintClose), sprint_delete: on(sprintDelete),
     note_add: on(noteAdd), note_append: on(noteAppend), note_update: on(noteUpdate), note_delete: on(noteDelete),

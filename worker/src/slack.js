@@ -19,15 +19,20 @@ const noted = (error) => (console.warn(error.message), false);
 
 const post = ({ call }, as, channel, text, thread) => call(as, 'chat.postMessage', { channel, text, unfurl_links: false, ...(thread ? { thread_ts: thread } : {}) });
 
-/** The team's way of writing: the day's date once, and what happens that day in its thread. Answers where to reply. */
+/**
+ * The team's way of writing: the day's date once, and what happens that day in its thread. Answers where to reply. Messages
+ * asked at the same moment may each write the date: the first to save it wins, and the others take theirs back.
+ */
 async function threadOfDay(to, as, chat, memo, now) {
   const day = cairoDay(now);
-  const saved = await to.store.get(`slack_state/${memo}`);
+  const path = `slack_state/${memo}`;
+  const { fields: saved, updateTime } = await to.store.getAt(path);
   if (saved?.day === day) return saved;
   const dated = await post(to, as, chat, dayLabel(now));
   const thread = { day, channel: dated.channel, ts: dated.ts };
-  await to.store.set(`slack_state/${memo}`, thread);
-  return thread;
+  if (await to.store.setIf(path, thread, updateTime)) return thread;
+  await to.call(as, 'chat.delete', { channel: thread.channel, ts: thread.ts }).catch(noted);
+  return to.store.get(path);
 }
 
 async function inThread(to, as, chat, memo, text, now) {

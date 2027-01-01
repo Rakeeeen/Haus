@@ -1,6 +1,7 @@
 // Claude's writes to tasks: every field the app has, the block, comments, and deleting (which can be brought back).
 import { viewersOf } from '@/domain/work/sharing';
 import { blankTask, moveToStatus, nextTaskNo } from '@/domain/work/taskRecord';
+import { taskEvent } from '../jobs.js';
 import { setBlock } from './blocks.js';
 import { PRIORITIES, STATUSES, bad, byId, changeValue, dayString, line, newId, ok, peopleFor, projectFor } from './common.js';
 import { discard } from './trash.js';
@@ -56,7 +57,18 @@ async function takeNumber(store, now) {
   return written ? taken : highest + 1;
 }
 
-export async function taskAdd(store, input, now, today) {
+/** Slack hears of it as of a change he made in the app (SPEC 15.6). A message that can't go never undoes the write. */
+async function tellSlack(deps, taskId, before) {
+  try {
+    return (await taskEvent(deps, { uid: deps.ownerUid }, { taskId, before })).sent;
+  } catch (error) {
+    console.warn(`Slack was not told: ${error.message}`);
+    return 0;
+  }
+}
+
+export async function taskAdd(deps, input, now, today) {
+  const { store } = deps;
   const fields = plainFields(input);
   if (!fields?.title) return bad('A task needs a title; dates are YYYY-MM-DD, priority low, medium or high');
   const id = newId();
@@ -66,10 +78,12 @@ export async function taskAdd(store, input, now, today) {
   const task = { ...blank, ...fields, ...patch };
   await store.set(`work_tasks/${id}`, task);
   const block = input.block ? await setBlock(store, { id, block: input.block }, now) : null;
-  return ok({ id, no: task.no, title: task.title, date: task.date, ...(block ? { block: block.body } : {}) });
+  const slackMessages = await tellSlack(deps, id, null);
+  return ok({ id, no: task.no, title: task.title, date: task.date, ...(block ? { block: block.body } : {}), slackMessages });
 }
 
-export async function taskUpdate(store, input, now) {
+export async function taskUpdate(deps, input, now) {
+  const { store } = deps;
   const fields = plainFields(input);
   const task = await byId(store, 'work_tasks', input.id);
   if (!task || !fields) return bad('Give the id of a task that exists, and fields that are valid');
@@ -78,7 +92,8 @@ export async function taskUpdate(store, input, now) {
   if (error) return bad(error);
   const patch = { ...fields, ...linked, ...(input.status ? moveToStatus(task, input.status, now) : {}), updatedAt: now.toISOString(), updatedByUid: null };
   await store.merge(`work_tasks/${task.id}`, patch);
-  return ok({ id: task.id, changed: Object.keys(patch).filter((k) => k !== 'updatedByUid') });
+  const slackMessages = await tellSlack(deps, task.id, task);
+  return ok({ id: task.id, changed: Object.keys(patch).filter((k) => k !== 'updatedByUid'), slackMessages });
 }
 
 export async function taskDelete(store, input, now) {

@@ -86,6 +86,7 @@ describe('on the minute', () => {
 /** A pretend Slack on the wire: who wrote what, where, and under which message. The token 'me' is the owner's. */
 function wire(refuse = []) {
   const posted = [];
+  const removed = [];
   const saved = {};
   const answer = (body) => ({ json: async () => body });
   const fetchImpl = async (url, { headers, body }) => {
@@ -96,11 +97,17 @@ function wire(refuse = []) {
     if (method === 'auth.test') return answer({ ok: true, user_id: 'U1' });
     if (method === 'conversations.open') return answer({ ok: true, channel: { id: 'D9' } });
     const sent = JSON.parse(body);
+    if (method === 'chat.delete') { removed.push([sent.channel, sent.ts]); return answer({ ok: true }); }
     posted.push([by, sent.channel, sent.text, sent.thread_ts]);
     return answer({ ok: true, channel: sent.channel === 'U7' ? 'D7' : sent.channel, ts: `${posted.length}` });
   };
-  const store = { get: async (path) => saved[path] ?? null, set: async (path, value) => { saved[path] = value; } };
-  return { posted, client: (userToken) => slack({ token: 'app', userToken, store, fetchImpl }) };
+  const stamp = (path) => (path in saved ? JSON.stringify(saved[path]) : null);
+  const store = {
+    get: async (path) => saved[path] ?? null,
+    getAt: async (path) => ({ fields: saved[path] ?? null, updateTime: stamp(path) }),
+    setIf: async (path, value, updateTime) => { if (stamp(path) !== updateTime) return false; saved[path] = value; return true; },
+  };
+  return { posted, removed, client: (userToken) => slack({ token: 'app', userToken, store, fetchImpl }) };
 }
 const say = (words) => (mention) => `${words} ${mention}`;
 const at = (time) => ({ now: new Date(time) });
@@ -118,6 +125,16 @@ describe('the date thread', () => {
       ['app', 'U7', 'Thu 24 Dec', undefined], ['app', 'D7', 'three <@U7>', '4'],
       ['app', 'C1', 'Thu 24 Dec', undefined], ['app', 'C1', 'line', '6'],
     ]);
+  });
+
+  it('keeps one date when two messages are asked at the same moment', async () => {
+    const { posted, removed, client } = wire();
+    const line = new Date('2026-12-23T08:00:00Z');
+    await Promise.all([client().post('C1', 'one', line), client().post('C1', 'two', line)]);
+    const dates = posted.flatMap((m, i) => (m[2] === 'Wed 23 Dec' ? [`${i + 1}`] : []));
+    const kept = dates.filter((ts) => !removed.some(([, gone]) => gone === ts));
+    expect(kept).toHaveLength(1);
+    expect(posted.filter((m) => m[3]).map((m) => m[3])).toEqual([kept[0], kept[0]]);
   });
 
   it('sends the owner’s own messages in his chat with the person, and from the app should his account refuse', async () => {
