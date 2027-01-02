@@ -39,6 +39,24 @@ export function shareCode(pageId: string): string {
 export const findShared = <T extends { id: string }>(pages: readonly T[], link: { id?: string; code?: string }): T | undefined =>
   pages.find((page) => page.id === link.id || (!!link.code && shareCode(page.id) === link.code));
 
+/** What someone has in front of them of the pages shared with them. */
+export type SharedSight<T> = { kind: 'page'; page: T } | { kind: 'waiting' | 'notTheirs' | 'nothing' };
+
+/**
+ * The page a link asks for, or with none asked for the first of theirs. A page asked for and not among them is never
+ * swapped for another one: it isn't theirs, which is only said once the server has answered (`confirmed`), since a
+ * device's own copy may not have it yet.
+ */
+export function sharedSight<T extends { id: string }>(
+  pages: readonly T[], tops: readonly T[], link: { id?: string; code?: string }, confirmed: boolean,
+): SharedSight<T> {
+  const asked = !!(link.id || link.code);
+  const page = asked ? findShared(pages, link) : tops[0];
+  if (page) return { kind: 'page', page };
+  if (!confirmed) return { kind: 'waiting' };
+  return { kind: asked ? 'notTheirs' : 'nothing' };
+}
+
 /** The address of a shared page, for the "copy link" button. */
 export const sharedPageLink = (origin: string, pageId: string): string => `${origin.replace(/\/+$/, '')}/s/${shareCode(pageId)}`;
 

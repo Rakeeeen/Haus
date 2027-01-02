@@ -6,7 +6,6 @@ import React, { Suspense, useEffect } from 'react';
 import { HashRouter, useLocation } from 'react-router-dom';
 import { Login } from '@/features/auth/Login';
 import { TouchIDGate } from '@/features/auth/TouchIDGate';
-import { NoAccess } from '@/features/auth/NoAccess';
 import { GuestCodeGate } from '@/features/auth/GuestCodeGate';
 import { GuestCodeBanner } from '@/features/auth/GuestCodeBanner';
 import { GuestEntered } from '@/features/auth/GuestEntered';
@@ -87,7 +86,7 @@ const AppRoutes: React.FC = () => {
   if (role === 'none') {
     return (
       <div className="min-h-screen">
-        <SharedArea user={user} firstName={firstName} nothing={<NoAccess user={user} error={accessError} />} />
+        <SharedArea user={user} firstName={firstName} accessError={accessError} />
       </div>
     );
   }

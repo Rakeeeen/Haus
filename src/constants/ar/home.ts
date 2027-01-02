@@ -49,7 +49,7 @@ export const HOME = {
   'Couldn’t reach Hamed. Check your connection and ask again.': 'معرفناش نوصل لحامد. شوف النت واطلب تاني.',
   'Enter code': 'اكتب الكود', '8-digit code': 'كود من 8 أرقام', 'Checking…': 'بنتأكد…', 'Ask again': 'اطلب تاني', 'Sign out': 'سجّل خروج',
   'Sign-in was cancelled.': 'الدخول اتلغى.', 'The browser took too long. Try again.': 'المتصفح اتأخر. جرّب تاني.', 'Vault gatekeeper': 'حارس الخزنة', 'FINISH IN YOUR BROWSER…': 'كمّل من المتصفح…',
-  'Can’t check access': 'مقدرناش نتأكد من دعوتك', 'Not invited': 'لسه محدش عزمك',
+  'Can’t check access': 'مقدرناش نتأكد من دعوتك', 'Not invited': 'لسه محدش عزمك', 'Not shared with you': 'مش متشاركة معاك',
   'Haus couldn’t check your invitation just now. Check your connection and try again.': 'هاوس معرفش يتأكد من دعوتك دلوقتي. شوف النت وجرّب تاني.',
   'isn’t on the guest list. Ask Hamed to invite this email, then sign in again.': 'مش في قايمة الضيوف. اطلب من حامد يعزم الإيميل ده وادخل تاني.',
   'Try again': 'جرّب تاني',

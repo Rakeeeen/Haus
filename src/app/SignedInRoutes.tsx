@@ -34,7 +34,7 @@ export const SignedInRoutes: React.FC<{
   const chosenName = chosenNameOf(user.displayName, user.providerData?.find((p) => p.providerId === 'google.com')?.displayName);
   const viewer = { role: isOwner ? 'owner' as const : 'guest' as const, firstName, chosenName, photoUrl: user.photoURL, email: user.email };
   const work = { navigate, author: firstName, authorPhoto: user.photoURL };
-  const shared = isOwner ? null : <SharedArea user={user} firstName={firstName} nothing={<Navigate to="/" replace />} />;
+  const shared = isOwner ? null : <SharedArea user={user} firstName={firstName} insider />;
   const page = (screen: React.ReactNode) => <AnimatedPage>{screen}</AnimatedPage>;
   // A page is entered from its top, however far down the last one was.
   const { pathname } = useLocation();

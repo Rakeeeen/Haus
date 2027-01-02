@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canComment, canEditShared, roleOnPage, findShared, shareCode, sharedPageLink, withGuest, withoutGuest, linkCode } from '@/domain/work/pageShare';
+import { canComment, canEditShared, roleOnPage, findShared, shareCode, sharedPageLink, withGuest, withoutGuest, linkCode, sharedSight } from '@/domain/work/pageShare';
 
 describe('inviting someone to a page', () => {
   it('adds and changes by e-mail, whatever its capitals, and keeps the list in step', () => {
@@ -38,3 +38,26 @@ describe('which page an address asks for', () => {
   });
 });
 
+
+describe('what someone sees of the pages shared with them', () => {
+  const pages = [{ id: 'a' }, { id: 'b' }];
+
+  it('is the page asked for, by its id or its code, even from the device’s own copy', () => {
+    expect(sharedSight(pages, pages, { id: 'b' }, false)).toEqual({ kind: 'page', page: { id: 'b' } });
+    expect(sharedSight(pages, pages, { code: shareCode('b') }, true)).toEqual({ kind: 'page', page: { id: 'b' } });
+  });
+
+  it('never swaps a page that isn’t theirs for another one of theirs', () => {
+    expect(sharedSight(pages, pages, { code: shareCode('secret') }, true)).toEqual({ kind: 'notTheirs' });
+  });
+
+  it('is the first of theirs when no page was asked for, and nothing when none is shared', () => {
+    expect(sharedSight(pages, pages, {}, true)).toEqual({ kind: 'page', page: { id: 'a' } });
+    expect(sharedSight([], [], {}, true)).toEqual({ kind: 'nothing' });
+  });
+
+  it('says nothing is missing only once the server has answered', () => {
+    expect(sharedSight(pages, pages, { id: 'secret' }, false)).toEqual({ kind: 'waiting' });
+    expect(sharedSight([], [], {}, false)).toEqual({ kind: 'waiting' });
+  });
+});

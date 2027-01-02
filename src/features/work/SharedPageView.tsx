@@ -3,7 +3,7 @@ import { NAME } from '@/constants/brand';
 import { useSharedPages } from '@/data/sharedPages';
 import type { CommentAuthor } from '@/data/usePageComments';
 import { ancestorsOf, childrenOf, pageTitle } from '@/domain/work/pages';
-import { canComment, canEditShared, findShared, roleOnPage } from '@/domain/work/pageShare';
+import { canComment, canEditShared, roleOnPage, sharedSight } from '@/domain/work/pageShare';
 import type { Page } from '@/domain/work/types';
 import { DocFrame } from '@/features/work/components/DocFrame';
 import { DocHead } from '@/features/work/components/DocHead';
@@ -56,23 +56,29 @@ const SharedDoc: React.FC<{
   );
 };
 
+/** Why there is no page to show: `failed`, the pages couldn't be asked for; `others`, some other page is shared with them. */
+export interface NoPage { failed: boolean; others: boolean }
+
 /**
  * Everything an invited person has of Haus: the pages shared with their e-mail. `link` says which one was asked for;
- * without it (or if it isn't theirs) they get the first. `nothing` is what shows when nothing is shared with them.
+ * without one they get the first. `nothing` is what shows when the one asked for isn't theirs, or nothing is.
  */
 export const SharedPageView: React.FC<{
   link: { id?: string; code?: string };
   person: Person;
   open: (id: string) => void;
   onSignOut: () => void;
-  nothing: React.ReactNode;
+  nothing: (why: NoPage) => React.ReactNode;
 }> = ({ link, person, open, onSignOut, nothing }) => {
-  const { pages, ready, save } = useSharedPages(person.email);
+  const { pages, ready, confirmed, failed, save } = useSharedPages(person.email);
   useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior }); }, [link.id, link.code]);
   if (!ready) return null;
   const tops = childrenOf(pages, null);
-  const page = findShared(pages, link) ?? tops[0];
-  if (!page) return <>{nothing}</>;
+  // A query that failed will not be answered, so there is nothing to wait for.
+  const sight = sharedSight(pages, tops, link, confirmed || failed);
+  if (sight.kind === 'waiting') return null;
+  if (sight.kind !== 'page') return <>{nothing({ failed, others: tops.length > 0 })}</>;
+  const { page } = sight;
 
   const others: MenuItem[] = tops.length > 1 ? tops.map((p) => ({ kind: 'item', label: pageTitle(p), onSelect: () => open(p.id) })) : [];
   // Haus's own words only: what is written on the page stays in the language it was written in.
