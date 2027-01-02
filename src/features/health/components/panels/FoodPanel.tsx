@@ -4,7 +4,6 @@ import { useFasting } from '@/data/useWaterTally';
 import { fastedOn } from '@/domain/health/foodDay';
 import { kcalOf, mealItems, mealsShown, shiftDay } from '@/domain/health/log';
 import { MEALS, type Meal } from '@/domain/health/types';
-import { FoodDayNote } from '@/features/health/components/panels/FoodDayNote';
 import { FastingDays } from '@/shared/fasting/FastingDays';
 import { AddPanel } from '@/features/health/components/panels/AddPanel';
 import { DayBar } from '@/features/health/components/panels/DayBar';
@@ -58,7 +57,7 @@ export const FoodPanel = React.memo<{ food: FoodDayNow }>(({ food }) => {
     <div className="flex flex-col gap-6">
       <PanelHead title={tr(left < 0 ? 'You are {n} calories over' : 'You have {n} calories left', { n: count(Math.abs(left)) })}
         lead={<DayArrows canOn={day < last} onBack={() => turn(-1)} onOn={() => turn(1)} />}
-        sub={day === today && !food.fasting ? <FoodDayNote beforeFajr={food.beforeFajr} /> : undefined}>
+        sub={day === today && !food.fasting && food.beforeFajr ? tr('Before Fajr: what you eat now is still yesterday’s.') : undefined}>
         {day !== today && <Button tone="ghost" size="sm" onClick={() => setPicked(null)}>{tr('Back to today')}</Button>}
         {health.streak > 0 && <span className="text-[14px] text-ink-mute whitespace-nowrap">{tr('{days} in a row', { days: daysSaid(health.streak) })}</span>}
         <Button tone="outline" size="sm" onClick={() => setFastingOpen(true)}>{tr('Fasting')}</Button>

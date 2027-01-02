@@ -1,12 +1,12 @@
 import { tr } from '@/lib/i18n';
-import { PURPLE_INK, strokeOf } from '@/ui/markerStroke';
+import { ORANGE_INK, PURPLE_INK, strokeOf } from '@/ui/markerStroke';
 
 /** Notion's colours for a highlight or for the words themselves, but yellow; Haus's purple first. */
 export const NOTE_COLORS = [
   { value: 'purple', label: tr('Purple'), rgb: PURPLE_INK },
   { value: 'gray', label: tr('Gray'), rgb: '138,138,138' },
   { value: 'brown', label: tr('Brown'), rgb: '166,117,86' },
-  { value: 'orange', label: tr('Orange'), rgb: '222,128,44' },
+  { value: 'orange', label: tr('Orange'), rgb: ORANGE_INK },
   { value: 'green', label: tr('Green'), rgb: '58,168,108' },
   { value: 'blue', label: tr('Blue'), rgb: '62,130,214' },
   { value: 'pink', label: tr('Pink'), rgb: '214,82,150' },

@@ -1,8 +1,8 @@
-import { locale } from '@/lib/lang';
 import React from 'react';
 import { Chip, type ChipTone } from '@/ui/Chip';
 import { projectStatusHint, projectStatusLabel } from '@/domain/work/projects';
 import { statusLabel } from '@/domain/work/tasks';
+export { shortDate } from '@/domain/work/shortDate';
 import { TASK_TONE } from '@/shared/work/taskTone';
 import type { Priority, ProjectStatus, TaskStatus } from '@/domain/work/types';
 import { tr } from '@/lib/i18n';
@@ -22,11 +22,3 @@ export const PRIORITY_COLOR: Partial<Record<Priority, string>> = {
 };
 export const PriorityChip: React.FC<{ priority: Priority | null }> = ({ priority }) =>
   priority ? <Chip tone={PRIORITY_TONE[priority]}>{PRIORITY_LABEL[priority]}</Chip> : null;
-
-/** "9 Nov" (and the year, when it is not this one) for a "YYYY-MM-DD". */
-export function shortDate(key: string | null, now: Date = new Date()): string {
-  if (!key) return '';
-  const [y, m, d] = key.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) });
-}

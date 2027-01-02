@@ -3,11 +3,10 @@ import { AppModal } from '@/ui/AppModal';
 import { SettingsNav } from '@/features/settings/components/SettingsNav';
 import { AccountSection } from '@/features/settings/components/AccountSection';
 import { AppSection } from '@/features/settings/components/AppSection';
+import { DaySection } from '@/features/settings/components/DaySection';
 import { GuestsSection } from '@/features/settings/components/GuestsSection';
 import { LookSection } from '@/features/settings/components/LookSection';
 import { NotificationsSection } from '@/features/settings/components/NotificationsSection';
-import { SecuritySection } from '@/features/settings/components/SecuritySection';
-import { ShortcutsSection } from '@/features/settings/components/ShortcutsSection';
 import { TrashSection } from '@/features/settings/components/TrashSection';
 import { sectionsFor, type SectionId } from '@/features/settings/sections';
 import { closeSettings } from '@/lib/settingsDialog';
@@ -17,17 +16,16 @@ import { tr } from '@/lib/i18n';
 type Person = { name: string; email: string; google: string; photoUrl: string | null };
 
 /** Everything that can be set, in one window over wherever you are: the sections down the side, the chosen one beside them. */
-export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean; person: Person }> = ({ section, isOwner, person }) => {
+export const SettingsDialog: React.FC<{ section: string | null; isOwner: boolean; person: Person; onGo: (to: string) => void }> = ({ section, isOwner, person, onGo }) => {
   const sections = sectionsFor(isOwner);
   const current = sections.find((s) => s.id === section) ?? sections[0];
   const view: Record<SectionId, React.ReactNode> = {
+    guests: <GuestsSection onGo={onGo} />,
     account: <AccountSection name={person.name} email={person.google} photoUrl={person.photoUrl} isOwner={isOwner} />,
-    security: <SecuritySection email={person.google} isOwner={isOwner} />,
+    day: <DaySection isOwner={isOwner} />,
     look: <LookSection />,
     notifications: <NotificationsSection isOwner={isOwner} />,
-    guests: <GuestsSection />,
     app: <AppSection isOwner={isOwner} />,
-    shortcuts: <ShortcutsSection />,
     trash: <TrashSection />,
   };
   return (

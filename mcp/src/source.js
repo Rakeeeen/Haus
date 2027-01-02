@@ -1,7 +1,7 @@
 // What the MCP tools read: Haus's records, with the bot's service account, read-only (no function that writes is used).
 // A list is kept for a minute, so several questions in a row don't read it again (the free plan counts every document).
 
-import { listDocuments, listLatest } from './firestore.js';
+import { listDocuments } from './firestore.js';
 
 const KEEP_MS = 60_000;
 
@@ -21,5 +21,4 @@ export function cached(read, now = () => Date.now()) {
 
 export const firestoreSource = () => ({
   list: cached((collection) => listDocuments(collection)),
-  latest: cached((collection, field, count) => listLatest(collection, field, count)),
 });

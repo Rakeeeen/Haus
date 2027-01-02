@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGuests } from '@/data/useMembers';
 import { useSystemStatus } from '@/data/useSystemStatus';
 import { pageOf } from '@/domain/paging';
+import { closeSettings } from '@/lib/settingsDialog';
 import { Button } from '@/ui/Button';
 import { CopyButton } from '@/ui/CopyButton';
 import { TextInput } from '@/ui/Form';
@@ -14,9 +15,9 @@ import { tr } from '@/lib/i18n';
 
 const PER_PAGE = 5;
 
-/** Hamed's guests, a page at a time: invite an e-mail, switch someone off without forgetting them, or pause Haus for all. */
-export const GuestsSection: React.FC = () => {
-  const { guests, statuses, error, invite, setActive, remove } = useGuests(true, true);
+/** Hamed's guests, a page at a time: invite an e-mail, go to someone's own page, or pause Haus for all. */
+export const GuestsSection: React.FC<{ onGo: (to: string) => void }> = ({ onGo }) => {
+  const { guests, error, invite, remove } = useGuests(true);
   const system = useSystemStatus(true);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export const GuestsSection: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <SettingGroup title={tr('Invite')}>
         <form onSubmit={submit} className="flex items-center gap-2 p-3">
           <TextInput font="sans" type="email" className="flex-1 min-w-0 !h-12" placeholder={tr('Google email')} value={email} onChange={(e) => setEmail(e.target.value)} aria-label={tr('Guest\'s Google email')} />
@@ -47,9 +48,9 @@ export const GuestsSection: React.FC = () => {
       </SettingGroup>
 
       <SettingGroup title={guests.length ? tr('{n} invited', { n: guests.length }) : tr('Guests')}>
-        <div className="px-4">
-          <GuestList guests={shown.items} statuses={statuses} busy={busy}
-            onToggle={(guest) => void run(() => setActive(guest, !guest.active))} onRemove={(guest) => void run(() => remove(guest.email))} />
+        <div className="p-2">
+          <GuestList guests={shown.items} busy={busy} onOpen={(uid) => { closeSettings(); onGo(`guests/${uid}`); }}
+            onRemove={(guest) => void run(() => remove(guest.email))} />
         </div>
         {guests.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 p-3">

@@ -8,7 +8,6 @@ import { Login } from '@/features/auth/Login';
 import { TouchIDGate } from '@/features/auth/TouchIDGate';
 import { GuestCodeGate } from '@/features/auth/GuestCodeGate';
 import { GuestCodeBanner } from '@/features/auth/GuestCodeBanner';
-import { GuestEntered } from '@/features/auth/GuestEntered';
 import { PausedScreen } from '@/features/auth/PausedScreen';
 import { useSystemStatus } from '@/data/useSystemStatus';
 import { googleOf, signOutUser } from '@/data/auth';
@@ -137,13 +136,12 @@ const AppRoutes: React.FC = () => {
       <NoticeFloat onGo={nav} />
       {!extraWindowTab() && <BannerAsk />}
       {/* Fetched the first time it is asked for, and there from then on so it can animate out. */}
-      <Suspense fallback={null}><SettingsDialog section={settingsAt} isOwner={role === 'owner'} person={person} /></Suspense>
+      <Suspense fallback={null}><SettingsDialog section={settingsAt} isOwner={role === 'owner'} person={person} onGo={nav} /></Suspense>
 
       <FloatingTimer currentPage={currentPage} onNavigate={() => nav('pomodoro')} />
       {role === 'owner' && <DeviceCodeBanner user={user} />}
       {role === 'owner' && <Suspense fallback={null}><NewKeyAsk /></Suspense>}
       {role === 'owner' && <GuestCodeBanner />}
-      {role === 'guest' && <GuestEntered uid={user.uid} name={firstName} />}
       {role === 'guest' && <GuestReporter uid={user.uid} name={firstName} />}
     </div>
   );

@@ -5,6 +5,7 @@ import { OWNER_KEY } from '@/domain/work/sharing';
 import { isDay, isText, oneOf } from '@/lib/useStoredState';
 import { usePreference } from '@/data/usePreference';
 import { NAME } from '@/constants/brand';
+import { useEveryonesTaskTime } from '@/data/useEveryonesTaskTime';
 import { useWork } from '@/data/useWork';
 import { addDays, dayKey, filterTasks, type DayFilter, OPEN_STATUSES } from '@/domain/work/tasks';
 import type { Task, TaskStatus } from '@/domain/work/types';
@@ -59,6 +60,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
   const [sprintChoice, setSprintChoice] = usePreference<SprintChoice>('work_tasks_sprint', 'all', isText);
   const [query, setQuery] = useState('');
   const editor = useTaskEditor(author, authorPhoto);
+  const focusTime = useEveryonesTaskTime().total;
   const whoseChoices = useMemo(() => whoseOptions(editor.people, me), [editor.people, me]);
   const whose = validWhose(storedWhose, whoseChoices);
 
@@ -139,7 +141,7 @@ export const Tasks: React.FC<{ navigate: (to: string) => void; author: string; a
           onAdd={(status) => openNew({ status })}
         />
       ) : view === 'table' ? (
-        <TaskTable tasks={shown} blocks={dayBlocks} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} onContextMenu={onContextMenu} />
+        <TaskTable tasks={shown} time={focusTime} blocks={dayBlocks} projectName={projectName} personOf={editor.personOf} canEdit={canEditTask} onOpen={openTask} onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} onContextMenu={onContextMenu} />
       ) : (
         <TaskCalendar tasks={calendarTasks} onOpen={openTask} onContextMenu={onContextMenu} onAddOnDay={(d) => openNew({ date: d })} />
       )}

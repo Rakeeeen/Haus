@@ -2,17 +2,17 @@ import React from 'react';
 import { OrganDisc } from '@/shared/health/OrganDisc';
 import { ListRow } from '@/ui/ListRow';
 
-/** What one vessel feeds. */
+/** What one vessel carries. */
 export interface OrganReading { name: string; figure: React.ReactNode; line: string }
 
 export type Side = 'left' | 'right';
 
-/** Half the disc, which the stage sizes (`--disc`): it sits centred on the vessel's end. */
+/** Half the disc, which the stage sizes (`--disc`): it sits centred where its vessel starts. */
 const REACH = 'calc(var(--disc) / 2)';
 const BACK = 'calc(var(--disc) / -2)';
 
 /**
- * An organ of the picture: the disc on its vessel's end and its words outward of it (under it on a phone). Pressed, the
+ * An organ of the picture: the disc where its vessel starts and its words outward of it (under it on a phone). Pressed, the
  * page below is about it. Laid out left to right whatever the language, since its side of the heart is a physical one.
  */
 export const OrganNode: React.FC<OrganReading & {

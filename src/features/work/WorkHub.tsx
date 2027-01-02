@@ -8,7 +8,7 @@ import { useWork } from '@/data/useWork';
 import { useProjectUse } from '@/features/work/useProjectUse';
 import { useTaskMenu } from '@/shared/work/useTaskMenu';
 import { byMostOpened } from '@/domain/work/recentProjects';
-import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, tasksByProject } from '@/domain/work/projects';
+import { projectLabel, countTasks, filterProjectsByStatus, progressOf, PROJECT_STATUSES, projectsDueToday, tasksByProject } from '@/domain/work/projects';
 import { dayKey, isOpen } from '@/domain/work/tasks';
 import type { ProjectStatus } from '@/domain/work/types';
 import { AutoHeight } from '@/ui/AutoHeight';
@@ -17,8 +17,11 @@ import { Chip } from '@/ui/Chip';
 import { DatePicker } from '@/ui/DatePicker';
 import { FilterMulti, FilterSelect } from '@/ui/FilterSelect';
 import { ProgressBar } from '@/ui/ProgressBar';
+import { Highlight } from '@/ui/Highlight';
+import { useNow } from '@/ui/useNow';
 import { DoneTick } from '@/ui/DoneTick';
 import { NewTaskButton } from '@/features/work/components/NewTaskButton';
+import { MakerChip } from '@/features/work/components/MakerChip';
 import { shortDate } from '@/features/work/components/chips';
 import { StatusPicker } from '@/features/work/components/StatusPicker';
 import { useTaskEditor } from '@/features/work/components/useTaskEditor';
@@ -52,6 +55,9 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
   useEffect(() => { document.title = `${NAME} — ${tr('Tasks')}`; }, []);
 
   const byProject = useMemo(() => tasksByProject(tasks), [tasks]);
+  // By the clock, so the marks come off when the day turns with the page left open.
+  const today = dayKey(useNow());
+  const dueToday = useMemo(() => projectsDueToday(tasks, me, today), [tasks, me, today]);
   // The projects opened most come first — the ones in use are on top.
   const { use: projectUse } = useProjectUse();
   const shownProjects = byMostOpened(filterProjectsByStatus(projects, projectStatuses), projectUse);
@@ -66,7 +72,6 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
         <Button tone="outline" size="sm" onClick={() => navigate('work/tasks')}>{tr('All tasks')}<span className="text-ink-mute">{open} {tr('open')}</span></Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/sprints')}>{tr('Sprints')}</Button>
         <Button tone="outline" size="sm" onClick={() => navigate('work/notes')}>{tr('Notes')}</Button>
-        {role === 'owner' && <Button tone="outline" size="sm" onClick={() => navigate('work/activity')}>{tr('Logs')}</Button>}
       </div>
       <SectionRule />
       <CalendarNotice isOwner={role === 'owner'} />
@@ -121,8 +126,9 @@ export const WorkHub: React.FC<{ navigate: (to: string) => void; author: string;
                 return (
                   <div key={project.id} onClick={() => navigate(`work/projects/${project.id}`)} className="cursor-pointer group">
                     <div className="flex items-center justify-between gap-3 mb-2">
-                      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed truncate max-sm:whitespace-normal max-sm:break-words text-start group-hover:underline">{project.name}</span>
+                      <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed truncate max-sm:whitespace-normal max-sm:break-words text-start group-hover:underline"><Highlight on={dueToday.has(project.id)} ink="orange">{project.name}</Highlight></span>
                       <div className="flex items-center gap-2 shrink-0">
+                        <MakerChip project={project} />
                         {client && <Chip tone="ink">{client}</Chip>}
                         <span className="font-mono-main text-[12px] text-ink-mute tabular-nums">{countTasks(mine).open} {tr('open')}</span>
                       </div>

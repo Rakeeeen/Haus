@@ -23,7 +23,7 @@ const records = {
   work_notes: [],
   'work_tasks/a/comments': [{ author: 'Mona', text: 'hi', at: '2026-11-28' }],
 };
-const source = { list: vi.fn(async (name) => records[name] ?? []), latest: vi.fn(async () => []) };
+const source = { list: vi.fn(async (name) => records[name] ?? []) };
 const server = { tools: createTools(source, () => NOW), info: { name: 'haus', version: '1' }, instructions: 'x' };
 const call = async (name, args) => {
   const answer = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, server);

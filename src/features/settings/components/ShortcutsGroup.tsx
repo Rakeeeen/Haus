@@ -11,8 +11,8 @@ const KEYS: ReadonlyArray<[keys: string, what: string]> = [
   ['⌘ ⇧ Z', tr('Redo')],
 ];
 
-export const ShortcutsSection: React.FC = () => (
-  <SettingGroup>
+export const ShortcutsGroup: React.FC = () => (
+  <SettingGroup title={tr('Shortcuts')}>
     {KEYS.map(([keys, what]) => (
       <SettingRow key={keys} label={what}>
         <kbd dir="ltr" className="font-mono-main text-[14px] px-3 py-1 rounded-lg bg-ink/6 text-ink-soft">{keys}</kbd>

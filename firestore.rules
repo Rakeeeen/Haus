@@ -143,8 +143,10 @@ service cloud.firestore {
     }
 
     // ── A guest's own dashboard: the same shape, in their own area ───────────────────
+    // Theirs to write. Hamed reads it: what a guest has focused on, for how long, and their water.
     match /users/{uid}/data/{key} {
-      allow read, delete: if isSelf(uid);
+      allow read: if isSelf(uid) || isOwner();
+      allow delete: if isSelf(uid);
       allow create, update: if isSelf(uid)
         && onlyKeys(['value', 'updatedAt'])
         && request.resource.data.updatedAt is string;
@@ -220,36 +222,6 @@ service cloud.firestore {
         && request.resource.data.updatedAt is string;
     }
 
-    // ── What a guest does, for Hamed to read (and the bot to tell Discord) ────────────
-    // A line per action: signing in, adding / moving / deleting a task, a comment. A guest can add one about themself
-    // (never about someone else, never to change or remove one); only Hamed reads them.
-    match /activity_log/{id} {
-      allow read, delete: if isOwner();
-      allow create: if isApprovedGuest()
-        && onlyKeys(['uid', 'name', 'type', 'text', 'taskId', 'at'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80
-        && request.resource.data.type in ['entered', 'task_created', 'task_status', 'task_deleted', 'comment']
-        && request.resource.data.text is string && request.resource.data.text.size() <= 240
-        && request.resource.data.get('taskId', '') is string
-        && request.resource.data.at == request.time;
-    }
-
-    // Every step a guest takes (a page opened, a button pressed, water, focus): ONE document per guest per day, its id
-    // `<uid>_<yyyy-mm-dd>`, so a busy day is still a few writes and one read (domain/stepLog.ts holds the same ceiling).
-    // Kept apart from activity_log, which the bot reads aloud. Lines are only ever added; Hamed reads and clears.
-    match /activity_days/{id} {
-      allow read, delete: if isOwner();
-      allow create, update: if isApprovedGuest()
-        && onlyKeys(['uid', 'name', 'day', 'lines'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.day is string && request.resource.data.day.size() == 10
-        && id == request.auth.uid + '_' + request.resource.data.day
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80
-        && request.resource.data.lines is list && request.resource.data.lines.size() <= 400
-        && (resource == null || request.resource.data.lines.size() >= resource.data.lines.size());
-    }
-
     // What each guest is doing right now: one document each, written by them, read by Hamed.
     match /presence/{uid} {
       allow read, delete: if isOwner();
@@ -270,7 +242,8 @@ service cloud.firestore {
     // dates — never who is on it, who the admins are, or its client.
     match /work_projects/{id} {
       allow read: if isOwner() || (isApprovedGuest() && request.auth.uid in resource.data.memberUids);
-      allow create, delete: if isOwner();
+      allow create: if isOwner() || (isApprovedGuest() && guestMayAddProject());
+      allow delete: if isOwner();
       allow update: if isOwner() || (isApprovedGuest()
         && request.auth.uid in resource.data.get('adminUids', [])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'status', 'priority', 'date', 'endDate', 'updatedAt'])
@@ -279,6 +252,23 @@ service cloud.firestore {
 
     match /work_projects_private/{id} {
       allow read, write: if isOwner();
+    }
+
+    // A guest makes a project of their own (domain/work/projects.ts, guestProject): they alone are on it and run it. Adding
+    // people to it and deleting it stay Hamed's.
+    function guestMayAddProject() {
+      let d = request.resource.data;
+      return onlyKeys(['name', 'status', 'priority', 'lead', 'date', 'endDate', 'memberUids', 'guestsSeeAll', 'adminUids',
+                       'memberProfiles', 'createdByUid', 'createdAt', 'updatedAt'])
+        && d.createdByUid == request.auth.uid
+        && d.memberUids == [request.auth.uid]
+        && d.adminUids == [request.auth.uid]
+        && d.guestsSeeAll == false
+        && d.memberProfiles.keys().hasOnly([request.auth.uid])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && d.lead is string && d.lead.size() <= 200
+        && d.status in ['active', 'planning', 'maintenance', 'paused', 'done']
+        && d.updatedAt is string;
     }
 
     function guestMayAddTask() {

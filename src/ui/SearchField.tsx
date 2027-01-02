@@ -31,7 +31,7 @@ export const SearchField: React.FC<{
         onKeyDown={(e) => { if (e.key === 'Escape' && value) { e.stopPropagation(); onChange(''); } }}
         className={`min-w-0 flex-1 bg-transparent outline-none font-sans-main text-ink placeholder:text-ink-faint ${wide
           ? 'text-[16px] placeholder:text-[16px]'
-          : 'text-[14px] font-semibold placeholder:text-[10px] placeholder:font-bold placeholder:uppercase placeholder:tracking-[0.2em]'}`}
+          : 'search-label text-[14px] font-semibold'}`}
       />
       {value && (
         <button type="button" aria-label={tr('Clear search')} onClick={clear} className="shrink-0 -me-1 inline-flex text-ink-mute hover:text-ink transition-colors">

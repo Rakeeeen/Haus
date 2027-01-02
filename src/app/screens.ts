@@ -20,7 +20,7 @@ const SCREENS: ReadonlyArray<readonly [RegExp, () => string, Mark]> = [
   [/^\/finance/, () => tr('Finance'), MONEY], [/^\/health/, () => tr('Health'), HEALTH], [/^\/work\/tasks/, () => tr('All tasks'), TASKS],
   [/^\/work\/projects/, () => tr('Projects'), TASKS], [/^\/work\/sprints/, () => tr('Sprints'), TASKS],
   [/^\/work\/notes/, () => tr('Notes'), PAGE], [/^\/(work\/pages|shared)/, () => tr('Pages'), PAGE],
-  [/^\/work\/activity/, () => tr('Logs'), PAGE], [/^\/work/, () => tr('Tasks'), TASKS],
+  [/^\/guests/, () => tr('Guests'), PAGE], [/^\/work/, () => tr('Tasks'), TASKS],
 ];
 
 const screenOf = (path: string) => SCREENS.find(([pattern]) => pattern.test(path));

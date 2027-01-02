@@ -109,7 +109,7 @@ export const ProjectModal: React.FC<{
 
           {!limited && <Field label={tr('Guests on this project')}>
             {guests.length === 0 ? (
-              <p className="font-mono-main text-[12px] text-ink-mute">{tr('Invite someone from the Guests list on Home first.')}</p>
+              <p className="font-mono-main text-[12px] text-ink-mute">{tr('Invite someone in Settings, under Guests, first.')}</p>
             ) : (
               <div className="flex flex-col gap-3">
                 <SelectMulti

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Home } from '@/features/home/Home';
 import { SharedArea } from '@/app/SharedArea';
 import { SharedToOwn, ShortToOwn } from '@/app/SharedLinks';
-import { Water, Pomodoro, Finance, Health, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, Activity, ProjectPage } from '@/app/pages';
+import { Water, Pomodoro, Finance, Health, WorkHub, Tasks, Projects, Sprints, Notes, NotePage, Pages, PageView, ProjectPage, GuestPageRoute } from '@/app/pages';
 import type { AuthUser } from '@/data/auth';
 import { chosenNameOf } from '@/domain/access';
 import { SPRING } from '@/ui/springPose';
@@ -52,7 +52,7 @@ export const SignedInRoutes: React.FC<{
         <Route path="/work/projects" element={page(<Projects {...work} />)} />
         <Route path="/work/sprints" element={page(<Sprints {...work} />)} />
         <Route path="/work/projects/:id" element={page(<ProjectPage {...work} />)} />
-        {isOwner && <Route path="/work/activity" element={page(<Activity navigate={navigate} />)} />}
+        {isOwner && <Route path="/guests/:uid" element={page(<GuestPageRoute {...work} />)} />}
         <Route path="/work/notes" element={page(<Notes navigate={navigate} />)} />
         <Route path="/work/notes/:id" element={page(<NotePage navigate={navigate} />)} />
         {isOwner && <Route path="/work/pages" element={page(<Pages navigate={navigate} />)} />}

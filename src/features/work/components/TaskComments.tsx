@@ -9,16 +9,14 @@ import { Pressable } from '@/ui/Pressable';
 /** A saved task's comments, and the line to add one. `run` is the editor's: it holds its busy state and shows what failed. */
 export const TaskComments: React.FC<{
   taskId: string;
-  /** The task's title as it reads now, kept with the comment. */
-  title: string;
   author: string;
   guestUid?: string;
   busy: boolean;
   run: (job: () => Promise<void>) => void;
-}> = ({ taskId, title, author, guestUid, busy, run }) => {
+}> = ({ taskId, author, guestUid, busy, run }) => {
   const { comments, add, remove } = useComments(taskId);
   const [comment, setComment] = useState('');
-  const send = () => run(async () => { await add(author, comment, guestUid, title); setComment(''); });
+  const send = () => run(async () => { await add(author, comment, guestUid); setComment(''); });
 
   return (
     <div>

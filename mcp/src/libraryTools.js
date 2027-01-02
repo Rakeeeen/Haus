@@ -1,12 +1,12 @@
 // Questions about what is written and kept: notes, pages and the records as stored.
 
-import { MAX_ROWS, cap, matches, number, object, safeId, text } from './schema.js';
+import { MAX_ROWS, matches, object, safeId, text } from './schema.js';
 
 /**
  * What the raw-records tool may open. The collections of sign-in (fingerprints, device and guest codes, approvals) and
  * the bot's own mail records are deliberately not here.
  */
-const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_sprints', 'work_notes', 'trash', 'note_edit_requests', 'activity_log', 'members', 'guest_profiles', 'system'];
+const COLLECTIONS = ['dashboard', 'work_projects', 'work_projects_private', 'work_tasks', 'work_sprints', 'work_notes', 'trash', 'note_edit_requests', 'members', 'guest_profiles', 'system'];
 
 // audit-disable-line fn-size — the tools declared one after another, each read on its own
 export function libraryTools(source) {
@@ -37,12 +37,11 @@ export function libraryTools(source) {
     },
     {
       name: 'haus_records',
-      description: `Anything else Haus keeps, as stored. Without "key" it lists the ids in a collection. Collections: ${COLLECTIONS.join(', ')}. In "dashboard" each id is one value (water, focus, journal, finance, blocks…). "activity_log" is what guests did. A guest's own water and focus are in "guest_data" with their uid as "key".`,
-      inputSchema: object({ collection: { type: 'string', enum: [...COLLECTIONS, 'guest_data'] }, key: text('A document id'), limit: number('For activity_log: how many of the latest, 50 by default') }, ['collection']),
-      run: async ({ collection, key, limit } = {}) => {
+      description: `Anything else Haus keeps, as stored. Without "key" it lists the ids in a collection. Collections: ${COLLECTIONS.join(', ')}. In "dashboard" each id is one value (water, focus, journal, finance, blocks…). A guest's own water and focus are in "guest_data" with their uid as "key".`,
+      inputSchema: object({ collection: { type: 'string', enum: [...COLLECTIONS, 'guest_data'] }, key: text('A document id') }, ['collection']),
+      run: async ({ collection, key } = {}) => {
         if (collection === 'guest_data') return source.list(`users/${safeId(key)}/data`);
         if (!COLLECTIONS.includes(collection)) throw new Error('That collection cannot be read');
-        if (collection === 'activity_log') return source.latest(collection, 'at', cap(limit, 50));
         const documents = await source.list(collection);
         if (!key) return documents.map((d) => d.id);
         const found = documents.find((d) => d.id === key);

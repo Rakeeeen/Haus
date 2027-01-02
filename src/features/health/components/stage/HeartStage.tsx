@@ -17,16 +17,17 @@ const PICTURE = [
   'md:[container-type:inline-size] md:[--disc:clamp(92px,10.5cqw,128px)]',
 ].join(' ');
 
-/** Where an organ's disc is centred: its vessel's end, measured from the side it is on. */
+/** Where an organ's disc is centred: where its vessel starts, measured from the side it is on. */
 const placeOf = (organ: Organ): React.CSSProperties => {
-  const [x, y] = VESSELS[organ][3];
+  const [x, y] = VESSELS[organ][0];
   const across = RIGHT.includes(organ) ? x : STAGE.width - x;
   return { '--x': `${(across / STAGE.width) * 100}%`, '--y': `${(y / STAGE.height) * 100}%` } as React.CSSProperties;
 };
 
 /**
- * His body as one picture: the heart beating in his rhythm and filled by the day, its vessels out to food, sleep,
- * movement and water, each filled by its own. On a phone the four stand in a square under the heart.
+ * His body as one picture: the heart beating in his rhythm and filled by the day, and food, sleep, movement and water each
+ * running into it by its own vessel, as far as its share is met; each is a quarter of the heart. On a phone the four stand
+ * in a square under the heart.
  */
 export const HeartStage = React.memo<{
   rates: number[]; tip: string; shares: Record<Organ, number>; readings: Record<Organ, OrganReading>; chosen: Organ | 'body' | 'advisor';
@@ -41,7 +42,7 @@ export const HeartStage = React.memo<{
           drawn over the gaps (cqw of the box around). */}
       <div className="w-full md:[container-type:inline-size]">
       <div className={PICTURE}>
-        <Vessels canvas={STAGE} vessels={ORGANS.map((organ) => ({ key: organ, curve: VESSELS[organ], share: shares[organ], fromHeart: true }))} className="hidden md:block" />
+        <Vessels canvas={STAGE} vessels={ORGANS.map((organ) => ({ key: organ, curve: VESSELS[organ], share: shares[organ] }))} className="hidden md:block" />
         <ListRow onClick={() => onChoose('body')} aria-label={tr('Your body')} data-tip={tip}
           className="col-span-2 !p-0 !rounded-none !bg-transparent max-w-[320px] aspect-square md:!absolute md:max-w-none md:!w-[var(--w)] md:left-[var(--x)] md:top-[var(--y)]" style={heart}>
           <BeatingHeart fill={fill} label={tr('Your heart, {n}% of the day met', { n: Math.round(fill * 100) })} />

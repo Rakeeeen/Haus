@@ -1,5 +1,5 @@
 import { locale } from '@/lib/lang';
-import { addDays, daysBetween, lastDayOf, parseDayKey, dayKey } from '@/domain/work/tasks';
+import { addDays, coversDay, daysBetween, isOpen, lastDayOf, parseDayKey, dayKey } from '@/domain/work/tasks';
 import type { Priority, Project, ProjectStatus, Task } from '@/domain/work/types';
 import { tr } from '@/lib/i18n';
 
@@ -40,9 +40,37 @@ export function countTasks(tasks: readonly Task[]): ProjectTaskCounts {
   return { total: counted.length, done, open: counted.length - done };
 }
 
+/**
+ * A project a guest makes for themself: they alone are on it and run it (firestore.rules `guestMayAddProject` asks exactly
+ * these fields). Hamed sees it with the rest, and can add people to it later.
+ */
+export function guestProject(
+  maker: { uid: string; name: string },
+  input: Partial<Pick<Project, 'status' | 'priority' | 'date' | 'endDate'>> & { name: string },
+  at: string,
+): Omit<Project, 'id'> {
+  const { name, status = 'active', priority = null, date = null, endDate = null } = input;
+  return {
+    name, status, priority, date, endDate, lead: maker.name, createdByUid: maker.uid, memberUids: [maker.uid], adminUids: [maker.uid],
+    guestsSeeAll: false, memberProfiles: { [maker.uid]: { name: maker.name, photoUrl: null } }, createdAt: at, updatedAt: at,
+  };
+}
+
+/** Whose project it is, by name, when a guest other than `me` made it; null for `me`'s own and for Hamed's. */
+export const madeByOther = (project: Pick<Project, 'createdByUid' | 'memberProfiles'>, me: string): string | null =>
+  (project.createdByUid && project.createdByUid !== me ? project.memberProfiles[project.createdByUid]?.name ?? null : null);
+
 /** The names of the projects a task is in that `nameOf` knows (a guest knows only the ones they are on), joined for display. */
 export const projectLabel = (task: Pick<Task, 'projectIds'>, nameOf: (id: string) => string | null): string | null =>
   task.projectIds.map(nameOf).filter((n): n is string => !!n).join(' · ') || null;
+
+/**
+ * The projects `me` still has something to do in today: those with an open task of theirs whose days include `today`.
+ * A project leaves the set when its last one is finished (or dropped), and the set empties when the day turns.
+ */
+export function projectsDueToday(tasks: readonly Task[], me: string, today: string): Set<string> {
+  return new Set(tasks.filter((t) => isOpen(t) && t.assigneeUids.includes(me) && coversDay(t, today)).flatMap((t) => t.projectIds));
+}
 
 /** Tasks grouped by their project's id (tasks with no project are left out). */
 export function tasksByProject(tasks: readonly Task[]): Map<string, Task[]> {

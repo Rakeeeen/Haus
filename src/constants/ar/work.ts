@@ -7,10 +7,10 @@ export const WORK = {
   'Finished and closed': 'خلص واتقفل', 'No client': 'من غير عميل',
   // filters and views
   Mine: 'بتوعي', Everyone: 'الكل', Board: 'بورد', Table: 'جدول', Calendar: 'كالندر', Timeline: 'خط زمني', Overdue: 'فات ميعادها',
-  'Pick a date': 'اختار يوم', Open: 'مفتوح', Whose: 'بتاعة مين', Day: 'اليوم', Project: 'المشروع', 'No project': 'من غير مشروع', Person: 'الشخص', Show: 'اعرض', Recent: 'الأحدث', 'By project': 'بالمشروع',
+  'Pick a date': 'اختار يوم', Open: 'مفتوح', Whose: 'بتاعة مين', Day: 'اليوم', Project: 'المشروع', 'No project': 'من غير مشروع', Show: 'اعرض', Recent: 'الأحدث', 'By project': 'بالمشروع',
   // pages
   'All tasks': 'كل التاسكات', Projects: 'المشاريع', Notes: 'النوتس', 'New task': 'تاسك جديد', 'Search tasks': 'دوّر في التاسكات',
-  'No projects with that status.': 'مفيش مشاريع بالحالة دي.', open: 'مفتوح', 'Nothing yet — a guest\'s actions will show up here.': 'لسه مفيش حاجة، اللي الضيوف يعملوه هيظهر هنا.',
+  'No projects with that status.': 'مفيش مشاريع بالحالة دي.', open: 'مفتوح', 
   // notes
   'Not found': 'مش موجود', 'There is no such note — it may have been deleted.': 'النوت دي مش موجودة، ممكن تكون اتمسحت.', Note: 'نوت', 'Saving…': 'بنحفظ…', Saved: 'اتحفظ', Title: 'العنوان',
   'Waiting for {author} to let you edit this note.': 'مستنيين {author} يسمحلك تعدّل النوت دي.', 'You can read this note. {author} wrote it, so changing it needs their permission.': 'تقدر تقرا النوت دي. {author} اللي كاتبها، فالتعديل محتاج إذن.',
@@ -32,7 +32,7 @@ export const WORK = {
   'No notes on this project yet.': 'لسه مفيش نوتس على المشروع ده.', 'New project': 'مشروع جديد', 'No projects here.': 'مفيش مشاريع هنا.', 'Drop a project here': 'اسحب مشروع هنا', Progress: 'التقدم',
   'Give the project a name': 'سمّي المشروع', 'The end is before the start': 'النهاية قبل البداية', 'Picked up where you left off.': 'كمّلنا من مكان ما وقفت.', 'Start over': 'ابدأ من الأول',
   '+ New client…': '+ عميل جديد…', "The new client's name": 'اسم العميل الجديد', 'No lead': 'من غير مسؤول', End: 'النهاية', 'Guests on this project': 'الضيوف في المشروع ده',
-  'Invite someone from the Guests list on Home first.': 'اعزم حد من ليستة الضيوف في الرئيسية الأول.', Nobody: 'محدش', 'Only their own tasks': 'التاسكات بتاعتهم بس', "Everyone's tasks": 'تاسكات الكل', Save: 'احفظ', 'Add project': 'ضيف مشروع', 'A quick note': 'نوتة على السريع', 'asks to see': 'طالب يشوف', 'Requests to see a page': 'طلبات مشاهدة صفحة', 'Ask for access': 'اطلب الوصول', 'Asked. The page opens here by itself once Hamed says yes.': 'الطلب وصل. أول ما حامد يوافق الصفحة هتفتح هنا لوحدها.', 'isn’t on this page’s list.': 'مش في قايمة الصفحة دي.', 'Its sprints and notes are deleted with it.': 'سبرنتاته ونوتسه هيتمسحوا معاه.',
+  'Invite someone in Settings, under Guests, first.': 'اعزم حد من الإعدادات ← الضيوف الأول.', Nobody: 'محدش', 'Only their own tasks': 'التاسكات بتاعتهم بس', "Everyone's tasks": 'تاسكات الكل', Save: 'احفظ', 'Add project': 'ضيف مشروع', You: 'إنت', 'Left running, last seen {when}': 'التايمر متساب، آخر ظهور {when}', 'Break paused': 'الراحة واقفة', '{done} of {length}': '{done} من {length}', 'A deleted task': 'تاسك اتمسح', 'Focus today': 'تركيز النهاردة', 'No sessions yet today.': 'لسه مفيش جلسات النهاردة.', 'asks to see': 'طالب يشوف', 'Requests to see a page': 'طلبات مشاهدة صفحة', 'Ask for access': 'اطلب الوصول', 'Asked. The page opens here by itself once Hamed says yes.': 'الطلب وصل. أول ما حامد يوافق الصفحة هتفتح هنا لوحدها.', 'isn’t on this page’s list.': 'مش في قايمة الصفحة دي.', 'Its sprints and notes are deleted with it.': 'سبرنتاته ونوتسه هيتمسحوا معاه.',
   'Change status': 'غيّر الحالة',
   // tasks
   'Heading {n}': 'عنوان {n}', 'Block — {day}': 'البلوك — {day}',
@@ -55,5 +55,5 @@ export const WORK = {
   'Running now · {name}, {hours} · {left} left': 'شغال دلوقتي · {name}، {hours} · فاضل {left}', 'Its time has passed · {name}, {hours}': 'ميعاده فات · {name}، {hours}',
   'Done · {name}, {hours}': 'خلص · {name}، {hours}', 'Not yet · {name}, {hours}': 'لسه · {name}، {hours}',
   // who is here
-  '· Water': '· المية', 'On {page}': 'في {page}', 'Seen {when}': 'آخر ظهور {when}', 'Not seen yet': 'لسه مظهرش', Now: 'دلوقتي',
+  Now: 'دلوقتي',
 } as const;

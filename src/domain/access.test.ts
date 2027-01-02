@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CODE_LENGTH, GUEST_APPROVAL_DAYS, codeFromBytes, firstNameOf, formatCode, guestStatus, isApprovalValid,
-  isValidEmail, normalizeCode, normalizeEmail, roleOf, secondsLeft,
+  CODE_LENGTH, GUEST_APPROVAL_DAYS, codeFromBytes, firstNameOf, formatCode, isApprovalValid,
+  isValidEmail, normalizeCode, normalizeEmail, roleOf, secondsLeft, chosenNameOf,
 } from '@/domain/access';
 
 describe('roleOf', () => {
@@ -101,23 +101,13 @@ describe('secondsLeft', () => {
   });
 });
 
-describe('guestStatus', () => {
-  const now = Date.UTC(2026, 10, 10);
-  const day = 86_400_000;
-  it('is off when switched off, whatever else is true', () => {
-    expect(guestStatus({ active: false, uid: 'g' }, now - day, now)).toBe('off');
-  });
-  it('is invited until they sign in, signed in until they type a code, then in', () => {
-    expect(guestStatus({ active: true }, null, now)).toBe('invited');
-    expect(guestStatus({ active: true, uid: 'g' }, null, now)).toBe('signed-in');
-    expect(guestStatus({ active: true, uid: 'g' }, now - day, now)).toBe('in');
-  });
-  it('goes back to signed in once the approval has run out', () => {
-    expect(guestStatus({ active: true, uid: 'g' }, now - (GUEST_APPROVAL_DAYS + 1) * day, now)).toBe('signed-in');
+describe('a chosen name', () => {
+  it('counts only when it differs from the Google account', () => {
+    expect(chosenNameOf('Hamed Walid', 'Hamed Walid')).toBeNull();
+    expect(chosenNameOf('Ghorab', 'Hamed Walid')).toBe('Ghorab');
+    expect(chosenNameOf(null, undefined)).toBeNull();
   });
 });
-
-import { chosenNameOf } from '@/domain/access';
 
 describe('a chosen name', () => {
   it('counts only when it differs from the Google account', () => {

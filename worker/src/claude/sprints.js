@@ -1,4 +1,5 @@
 // Claude's writes to sprints, by the app's own rules (domain/work/sprints).
+import { mergeTaskTime } from '@/domain/focus/everyone';
 import { canStart, followingDates, followingSprint, newSprint, sprintMinutes, sprintProgress, tasksOfSprint } from '@/domain/work/sprints';
 import { normalizeTask } from '@/domain/work/sharing';
 import { isOpen } from '@/domain/work/tasks';
@@ -33,12 +34,19 @@ export async function sprintUpdate(store, input, now) {
   return ok({ id: sprint.id, changed: Object.keys(patch) });
 }
 
+/** The focus spent on tasks by Hamed and by every guest, added up (the app counts a sprint the same way). */
+async function everyonesTime(store) {
+  const guests = await store.list('guest_profiles');
+  const all = await Promise.all(['dashboard/focus_task_time', ...guests.map((g) => `users/${g.id}/data/focus_task_time`)].map((path) => store.get(path)));
+  return mergeTaskTime(all.map((doc) => doc?.value ?? {}));
+}
+
 /** Closes it: what is still open goes to the next sprint (made if there is none) or back to the backlog. */
 export async function sprintClose(store, input, now) {
   const sprint = await byId(store, 'work_sprints', input.id);
   if (!sprint || sprint.status === 'done') return bad('Give the id of a sprint that is not closed');
   const [sprints, tasks, time, project] = await Promise.all([
-    store.list('work_sprints'), store.list('work_tasks'), store.get('dashboard/focus_task_time'), byId(store, 'work_projects', sprint.projectId),
+    store.list('work_sprints'), store.list('work_tasks'), everyonesTime(store), byId(store, 'work_projects', sprint.projectId),
   ]);
   const all = tasks.map(normalizeTask);
   const open = tasksOfSprint(all, sprint).filter(isOpen);
@@ -51,7 +59,7 @@ export async function sprintClose(store, input, now) {
     }
   }
   const at = now.toISOString();
-  const result = { ...sprintProgress(sprint, all), minutes: sprintMinutes(sprint, all, time?.value ?? {}) };
+  const result = { ...sprintProgress(sprint, all), minutes: sprintMinutes(sprint, all, time) };
   await store.merge(`work_sprints/${sprint.id}`, { status: 'done', learned: line(input.learned, 2000) ?? '', result, closedAt: at, updatedAt: at });
   for (const task of open) await store.merge(`work_tasks/${task.id}`, { sprintId: target, updatedAt: at, updatedByUid: null });
   return ok({ id: sprint.id, ...result, moved: open.length, to: target ?? 'backlog' });

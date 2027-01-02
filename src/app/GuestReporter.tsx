@@ -1,42 +1,13 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { publishPresence } from '@/data/presence';
-import { createStepRecorder } from '@/data/stepLog';
 import { useFirebaseSync } from '@/data/useFirebaseSync';
 import { useWaterGoal } from '@/data/useWaterGoal';
 import { usePomodoro } from '@/data/usePomodoro';
-import { focusText, openedText, pageName, pressedText, PRESENCE_EVERY_MS, presenceWait, waterText } from '@/domain/presence';
-
-const PRESSABLE = 'button, a, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="tab"], [role="switch"], input[type="checkbox"]';
-/** The same press again within this long is one step. */
-const REPEAT_MS = 2_000;
-
-/** Calls `record` with the label of everything pressed. Only what a control is called — never what was typed. */
-function usePressedLabels(record: (label: string) => void): void {
-  const latest = useRef(record);
-  latest.current = record;
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const el = e.target instanceof Element ? e.target.closest(PRESSABLE) : null;
-      if (el) latest.current(el.getAttribute('aria-label') || el.getAttribute('data-tip') || el.textContent || '');
-    };
-    document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
-  }, []);
-}
-
-/** Calls `changed` with the value before and after, once `ready`; what was already so when it became ready is not news. */
-function useChange<T>(value: T, ready: boolean, changed: (before: T, after: T) => void): void {
-  const before = useRef<{ value: T } | null>(null);
-  useEffect(() => {
-    if (!ready) { before.current = null; return; }
-    if (before.current) changed(before.current.value, value);
-    before.current = { value };
-  }, [value, ready]);
-}
+import { pageName, PRESENCE_EVERY_MS, presenceWait } from '@/domain/presence';
 
 /**
- * Records what a guest is doing, for Hamed: where they are, their water and focus, and each thing they press. Mounted for
+ * Says where a guest is now, for Hamed's Guests page: which screen, their water and whether they are focusing. Mounted for
  * guests who are in; renders nothing.
  */
 export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, name }) => {
@@ -48,25 +19,7 @@ export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, na
   const focusMode = pomodoro.mode;
   const focusMinutes = pomodoro.weekStats?.[pomodoro.todayIdx]?.minutes || 0;
 
-  const recorder = useMemo(() => createStepRecorder(uid, name), [uid, name]);
-  useEffect(() => recorder.start(), [recorder]);
-  const last = useRef({ text: '', at: 0 });
-  const step = (text: string | null) => {
-    if (!text || (text === last.current.text && Date.now() - last.current.at < REPEAT_MS)) return;
-    last.current = { text, at: Date.now() };
-    recorder.add(text);
-  };
-
-  useEffect(() => { step(openedText(page)); }, [page]);
-  usePressedLabels((label) => step(pressedText(label, page)));
-  useChange(glasses, glassesReady, (a, b) => step(waterText(a, b, goal)));
-  // The timer's own state settles a moment after the page opens, once its saved checkpoint has arrived.
-  useChange(`${focusRunning}|${focusMode}`, glassesReady, (a, b) => {
-    const parse = (s: string) => ({ running: s.startsWith('true'), mode: s.endsWith('break') ? 'break' as const : 'focus' as const });
-    step(focusText(parse(a), parse(b)));
-  });
-
-  // Where they are now: after a change (never more than once in two minutes), and every so often while the tab is on screen.
+  // After a change (never twice within a few seconds), every so often while the tab is on screen, and on coming back to it.
   const publishedAt = useRef(0);
   useEffect(() => {
     if (!glassesReady) return;
@@ -77,7 +30,8 @@ export const GuestReporter: React.FC<{ uid: string; name: string }> = ({ uid, na
     };
     const soon = setTimeout(publish, presenceWait(publishedAt.current));
     const timer = setInterval(publish, PRESENCE_EVERY_MS);
-    return () => { clearTimeout(soon); clearInterval(timer); };
+    document.addEventListener('visibilitychange', publish);
+    return () => { clearTimeout(soon); clearInterval(timer); document.removeEventListener('visibilitychange', publish); };
   }, [uid, name, page, glasses, goal, focusRunning, focusMode, focusMinutes, glassesReady]);
 
   return null;

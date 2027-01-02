@@ -3,7 +3,7 @@ import { useWork } from '@/data/useWork';
 import { durationLabel } from '@/domain/focus/taskTime';
 import { progressLabel, sortSprints, sprintMinutes, sprintTitle } from '@/domain/work/sprints';
 import type { Sprint } from '@/domain/work/types';
-import { useTaskFocusTime } from '@/data/useFocusRecord';
+import { useEveryonesTaskTime } from '@/data/useEveryonesTaskTime';
 import { Button, IconButton } from '@/ui/Button';
 import { IconPencil as Pencil, IconPlus as Plus } from '@/ui/icons';
 import { CloseSprintModal } from '@/features/work/components/CloseSprintModal';
@@ -45,7 +45,7 @@ export const SprintSection: React.FC<{
   actions: SprintTaskActions;
 }> = ({ projectId, title, actions }) => {
   const { sprints, projects, tasks, canPlanSprints, addSprint, updateSprint, closeSprint, removeSprint } = useWork();
-  const time = useTaskFocusTime();
+  const time = useEveryonesTaskTime().total;
   const [editing, setEditing] = useState<SprintEditing | null>(null);
   const [closing, setClosing] = useState<Sprint | null>(null);
   const nameOf = (id: string) => (projectId ? null : projects.find((p) => p.id === id)?.name ?? null);

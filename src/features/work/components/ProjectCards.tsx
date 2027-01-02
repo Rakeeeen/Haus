@@ -9,6 +9,7 @@ import { IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { useWheelToSide } from '@/ui/useWheelToSide';
 import { PriorityChip, ProjectStatusChip } from '@/features/work/components/chips';
+import { MakerChip } from '@/features/work/components/MakerChip';
 import type { ProjectViewProps } from '@/features/work/components/projectViewTypes';
 import { tr } from '@/lib/i18n';
 import { EmptyLine } from '@/ui/EmptyLine';
@@ -28,6 +29,7 @@ const ProjectCard: React.FC<{ project: Project; tasks: readonly Task[]; client?:
       <div className="flex flex-wrap items-center gap-2 mb-3">
         {/* The status is the heading of the block the card is in, so it is not repeated here. */}
         <PriorityChip priority={project.priority} />
+        <MakerChip project={project} />
         {client && <Chip tone="ink"><span dir="auto" className="truncate max-w-[140px]">{client}</span></Chip>}
       </div>
       <ProgressBar value={progressOf(tasks)} showValue />

@@ -5,10 +5,11 @@ import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { TextInput } from '@/ui/Form';
 import { SettingGroup } from '@/ui/SettingRow';
-import { PrayerPlaceRow } from '@/features/settings/components/PrayerPlaceRow';
+import { MoneyLockRows } from '@/features/settings/components/MoneyLockRows';
+import { SigningInGroup } from '@/features/settings/components/SigningInGroup';
 import { tr } from '@/lib/i18n';
 
-/** Who is signed in, the name Haus uses, and where its prayer times are for. */
+/** Who is signed in, the name Haus uses, how Haus opens, and the money's lock (Hamed's alone). */
 export const AccountSection: React.FC<{ name: string; email: string; photoUrl: string | null; isOwner: boolean }> = ({ name, email, photoUrl, isOwner }) => {
   const [draft, setDraft] = useState(name);
   const save = (e: React.FormEvent) => {
@@ -18,7 +19,7 @@ export const AccountSection: React.FC<{ name: string; email: string; photoUrl: s
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.03] p-4">
         <Avatar name={name} photoUrl={photoUrl && sharpPhoto(photoUrl)} size={64} />
         <div className="min-w-0 flex flex-col">
@@ -34,7 +35,8 @@ export const AccountSection: React.FC<{ name: string; email: string; photoUrl: s
         </form>
       </SettingGroup>
 
-      {isOwner && <PrayerPlaceRow />}
+      <SigningInGroup email={email} />
+      {isOwner && <MoneyLockRows />}
     </div>
   );
 };

@@ -70,6 +70,8 @@ export interface Project {
   adminUids: string[];
   /** Who the members are by name and photo, written by Hamed's app when he shares the project: a guest can't read the guest list. Hamed is `OWNER_KEY`. */
   memberProfiles: Record<string, { name: string; photoUrl: string | null }>;
+  /** The guest who made it, for themself; absent on Hamed's projects. */
+  createdByUid?: string;
   createdAt: string;
   updatedAt: string;
 }

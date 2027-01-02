@@ -24,9 +24,9 @@ export const HOME = {
   'same time': 'نفس الوقت',
   OVERTIME: 'وقت زيادة', PAUSED: 'واقف', BREAK: 'راحة', FOCUS: 'تركيز',
   'Login failed: {message}': 'مقدرناش ندخّلك: {message}',
-  Invited: 'معزوم', 'Signed in, no code yet': 'دخل ولسه مكتبش الكود', In: 'جوه',
+  
   Offline: 'مش أونلاين', 'Online · {page}': 'أونلاين · {page}', 'Offline · seen {when}': 'مش أونلاين · آخر ظهور {when}',
-  'Not focusing': 'مش بيركّز', 'On a break': 'في راحة', 'Focusing now': 'بيركّز دلوقتي',
+  'On a break': 'في راحة', 'Focusing now': 'بيركّز دلوقتي',
   // the Mac menu and small errors
   'Water closed until Fajr': 'المية مقفولة لحد الفجر', 'That is not an email address': 'الإيميل ده مش مظبوط', 'Google sent no sign-in.': 'جوجل مردّش. جرّب تاني.', 'e.g. {n}': 'مثلا {n}',
   'CHECKING…': 'بنتأكد…', AUTHENTICATE: 'أكّد هويتك',

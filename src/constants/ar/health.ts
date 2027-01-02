@@ -148,7 +148,6 @@ export const HEALTH = {
   '{day}: break it at Maghrib, no water until then.': '{day}: تفطر المغرب، ومفيش مية لحد ساعتها.',
   '{day}: today goes on as it is, and you can write its suhoor ahead.': '{day}: النهاردة ماشي زي ما هو، وتقدر تسجّل سحوره من بدري.',
   'Before Fajr: what you eat now is still yesterday’s.': 'لسه قبل الفجر: أي أكل دلوقتي على امبارح.',
-  'Your eating hours are 10 in the morning to 6.': 'مواعيد أكلك من 10 الصبح لـ 6.',
   'Run': 'جري',
   'Cycling': 'عجلة',
   'Swim': 'سباحة',

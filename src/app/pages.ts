@@ -19,9 +19,9 @@ const loaders = {
   notePage: () => import('@/features/work/NotePage'),
   pages: () => import('@/features/work/Pages'),
   pageView: () => import('@/features/work/PageView'),
-  activity: () => import('@/features/work/Activity'),
   sharedPageView: () => import('@/features/work/SharedPageView'),
   projectPage: () => import('@/features/work/ProjectPage'),
+  guestPage: () => import('@/app/GuestPageRoute'),
   settings: () => import('@/features/settings/SettingsDialog'),
   // Small parts first needed by something he does (⌘Z, a running timer): fetched early, so a publish since the page opened
   // can't leave them missing at that moment.
@@ -42,17 +42,17 @@ export const NotePage = lazy(() => loaders.notePage().then((m) => ({ default: m.
 export const Pages = lazy(() => loaders.pages().then((m) => ({ default: m.Pages })));
 export const PageView = lazy(() => loaders.pageView().then((m) => ({ default: m.PageView })));
 export const SharedPageView = lazy(() => loaders.sharedPageView().then((m) => ({ default: m.SharedPageView })));
-export const Activity = lazy(() => loaders.activity().then((m) => ({ default: m.Activity })));
 export const ProjectPage = lazy(() => loaders.projectPage().then((m) => ({ default: m.ProjectPage })));
+export const GuestPageRoute = lazy(() => loaders.guestPage().then((m) => ({ default: m.GuestPageRoute })));
 export const HomeRain = lazy(() => import('@/app/HomeRain').then((m) => ({ default: m.HomeRain })));
 export const NewKeyAsk = lazy(() => import('@/shared/moneyLock/NewKeyAsk').then((m) => ({ default: m.NewKeyAsk })));
 export const SettingsDialog = lazy(() => loaders.settings().then((m) => ({ default: m.SettingsDialog })));
 
-/** Quietly fetches the pages this person can open (Finance and Activity are Hamed's), the small ones first and the notes editor last. */
+/** Quietly fetches the pages this person can open (Finance and Health are Hamed's), the small ones first and the notes editor last. */
 export function preloadPages(isOwner: boolean): void {
   preloadWhenIdle([
     loaders.undoMark, loaders.candle, loaders.settings, loaders.water, loaders.pomodoro, loaders.workHub, loaders.tasks, loaders.projects, loaders.projectPage, loaders.sprints,
-    ...(isOwner ? [loaders.finance, loaders.health, loaders.activity] : []),
+    ...(isOwner ? [loaders.finance, loaders.health, loaders.guestPage] : []),
     loaders.notes, loaders.notePage, ...(isOwner ? [loaders.pages, loaders.pageView] : []),
   ]);
 }

@@ -7,8 +7,6 @@ import { Button } from '@/ui/Button';
 import { SettingGroup, SettingRow } from '@/ui/SettingRow';
 import { Switch } from '@/ui/Switch';
 import { NOTICE_ICON } from '@/shared/notices/noticeIcons';
-import { FastingRows } from '@/features/settings/components/FastingRows';
-import { WaterGoalRow } from '@/features/settings/components/WaterGoalRow';
 import { tr } from '@/lib/i18n';
 
 const KINDS: Record<NoticeKind, { name: () => string; hint: () => string }> = {
@@ -29,17 +27,14 @@ export const NotificationsSection: React.FC<{ isOwner: boolean }> = ({ isOwner }
   const { off, muted } = useNotices();
   const [banners, setShown] = useState(bannerState);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <SettingGroup title={tr('What to tell me')}>
         {(isOwner ? OWNER_KINDS : GUEST_KINDS).map((kind) => {
           const Mark = NOTICE_ICON[kind];
           return (
-            <React.Fragment key={kind}>
-              <SettingRow icon={<Mark size={16} />} label={KINDS[kind].name()} hint={KINDS[kind].hint()}>
-                <Switch on={!off.includes(kind)} onChange={(on) => setKind(kind, on)} label={KINDS[kind].name()} />
-              </SettingRow>
-              {kind === 'water' && <><WaterGoalRow /><FastingRows /></>}
-            </React.Fragment>
+            <SettingRow key={kind} icon={<Mark size={16} />} label={KINDS[kind].name()} hint={KINDS[kind].hint()}>
+              <Switch on={!off.includes(kind)} onChange={(on) => setKind(kind, on)} label={KINDS[kind].name()} />
+            </SettingRow>
           );
         })}
       </SettingGroup>

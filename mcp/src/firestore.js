@@ -27,9 +27,3 @@ export async function listDocuments(collection) {
   const snap = await getDb().collection(collection).get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
-
-/** The latest `count` documents of a collection by `field`, newest first. */
-export async function listLatest(collection, field, count) {
-  const snap = await getDb().collection(collection).orderBy(field, 'desc').limit(count).get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-}

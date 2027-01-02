@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { collection, doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
 import { watchQuery } from '@/data/sharedDoc';
-import { guestStatus, isValidEmail, normalizeEmail, type GuestStatus, type Invitation } from '@/domain/access';
+import { isValidEmail, normalizeEmail, type Invitation } from '@/domain/access';
 
 const COL = 'members';
 
@@ -16,10 +16,9 @@ export async function fetchInvitation(email: string | null | undefined): Promise
 }
 
 /** The owner's list of invited guests, kept live, with what changes it. Only the owner can read or write these. */
-export function useGuests(enabled = true, withStatus = false) {
+export function useGuests(enabled = true) {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [profiles, setProfiles] = useState<Array<{ uid: string; email: string; name?: string; photoUrl?: string }>>([]);
-  const [approvals, setApprovals] = useState<Record<string, number>>({});
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -39,29 +38,14 @@ export function useGuests(enabled = true, withStatus = false) {
       (snap) => setProfiles(snap.docs.map((d) => ({ ...(d.data() as { email: string; name?: string; photoUrl?: string }), uid: d.id }))),
       () => { /* nothing to join yet */ },
     );
-    // When each guest last typed a valid code (a document per uid): that is what "in" means. Only read when the list is on screen.
-    const stopApprovals = !withStatus ? () => {} : watchQuery(
-      'guest_approvals', collection(db, 'guest_approvals'),
-      (snap) => setApprovals(Object.fromEntries(snap.docs.flatMap((d) => {
-        const at = d.data().approvedAt as { toMillis?: () => number } | null;
-        return at?.toMillis ? [[d.id, at.toMillis()] as const] : [];
-      }))),
-      () => { /* nothing to join yet */ },
-    );
-    return () => { stopInvitations(); stopProfiles(); stopApprovals(); };
-  }, [enabled, withStatus]);
+    return () => { stopInvitations(); stopProfiles(); };
+  }, [enabled]);
 
   // An invited guest with what is known about them from their own sign-in.
   const guests = useMemo<Invitation[]>(() => invitations.map((invitation) => {
     const profile = profiles.find((p) => p.email === invitation.email);
     return profile ? { ...invitation, uid: profile.uid, name: invitation.name ?? profile.name, photoUrl: profile.photoUrl } : invitation;
   }), [invitations, profiles]);
-
-  /** Where each guest stands (by email): invited, signed in, in, or off. */
-  const statuses = useMemo<Record<string, GuestStatus>>(
-    () => Object.fromEntries(guests.map((g) => [g.email, guestStatus(g, g.uid ? approvals[g.uid] ?? null : null, Date.now())])),
-    [guests, approvals],
-  );
 
   const invite = useCallback(async (email: string, name?: string) => {
     if (!isValidEmail(email)) throw new Error(tr('That is not an email address'));
@@ -85,5 +69,5 @@ export function useGuests(enabled = true, withStatus = false) {
     await deleteToTrash({ kind: 'guest', name, label: tr('Removed {name}', { name }), paths: [`${COL}/${name}`] });
   }, []);
 
-  return { guests, statuses, error, invite, setActive, remove };
+  return { guests, error, invite, setActive, remove };
 }

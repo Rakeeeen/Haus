@@ -12,3 +12,5 @@ export function strokeOf(rgb: string): string {
 
 /** Haus's purple, the highlighter's first colour. */
 export const PURPLE_INK = '148,97,240';
+/** The second pen: what is waiting for today. */
+export const ORANGE_INK = '222,128,44';

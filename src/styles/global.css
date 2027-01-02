@@ -415,6 +415,8 @@
     font-weight: 700;
     letter-spacing: 0.2em;
   }
+  /* A small search box's placeholder speaks as the small buttons beside it do. */
+  .search-field .search-label::placeholder { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
   .btn-icon-sm, .btn-icon-md, .btn-icon-lg, .btn-icon-xl {
     padding: 0;
     flex-shrink: 0;
@@ -791,6 +793,7 @@ html[lang='ar'] body { --fade: var(--paper); }
   /* A filter's name («الحالة») is quieter than its value («الكل»): the value is what you read. */
   :where(html[lang='ar']) .btn .text-ink-mute { font-weight: 500; }
   :where(html[lang='ar']) .btn-sm { font-size: var(--text-meta); font-weight: 700; letter-spacing: 0; }
+  :where(html[lang='ar']) .search-field .search-label::placeholder { font-size: var(--text-meta); letter-spacing: 0; text-transform: none; }
 }
 
 /* === A screen's width (ui/PageFrame) === Registered, so the column's width can ease when it changes. */

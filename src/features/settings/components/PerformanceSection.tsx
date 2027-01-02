@@ -3,6 +3,7 @@ import type { LightReason, PerfChoice } from '@/domain/performance';
 import { setPerfChoice, useLightReason, usePerfChoice } from '@/lib/performanceMode';
 import { tr, type Words } from '@/lib/i18n';
 import { Segmented } from '@/ui/Segmented';
+import { SettingGroup } from '@/ui/SettingRow';
 
 const CHOICES: ReadonlyArray<{ value: PerfChoice; label: string }> = [
   { value: 'auto', label: tr('Automatic') },
@@ -25,10 +26,11 @@ export const PerformanceSection: React.FC = () => {
   const choice = usePerfChoice();
   const reason = useLightReason();
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-[12px] font-bold text-ink-mute">{tr('Performance')} ({tr('Light moves less')})</h3>
-      <Segmented options={CHOICES} value={choice} onChange={setPerfChoice} />
-      <p className="text-[14px] text-ink" role="status">{tr(SAYS[reason ?? 'full'])}</p>
-    </section>
+    <SettingGroup title={`${tr('Performance')} (${tr('Light moves less')})`}>
+      <div className="flex flex-col gap-3 p-4">
+        <Segmented options={CHOICES} value={choice} onChange={setPerfChoice} />
+        <p className="text-[14px] text-ink" role="status">{tr(SAYS[reason ?? 'full'])}</p>
+      </div>
+    </SettingGroup>
   );
 };

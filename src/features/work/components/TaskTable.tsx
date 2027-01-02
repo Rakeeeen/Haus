@@ -2,6 +2,7 @@ import React from 'react';
 import { AutoHeight } from '@/ui/AutoHeight';
 import { projectLabel } from '@/domain/work/projects';
 import { dayKey, isOpen, isOverdue, sortTasks } from '@/domain/work/tasks';
+import { durationLabel, type TaskTime } from '@/domain/focus/taskTime';
 import type { Task, TaskStatus } from '@/domain/work/types';
 import { Avatar } from '@/ui/Avatar';
 import type { PersonOf } from '@/features/work/components/TaskBoard';
@@ -16,7 +17,7 @@ import { TaskTitle } from '@/shared/work/TaskTitle';
 
 /** The tasks as rows: the tick, the title, and what each is about. Opens a task on click. */
 /** A wide screen's columns, said once for the head and each row. */
-const COLUMNS = 'md:grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px]';
+const COLUMNS = 'md:grid-cols-[28px_minmax(0,1.6fr)_minmax(0,1fr)_150px_96px_80px_96px]';
 
 export const TaskTable: React.FC<{
   tasks: readonly Task[];
@@ -30,7 +31,9 @@ export const TaskTable: React.FC<{
   onToggleDone: (task: Task) => void;
   /** A right click on a row (the screen's task menu). */
   onContextMenu?: (e: React.MouseEvent, task: Task) => void;
-}> = ({ tasks, blocks, projectName, personOf, canEdit = () => true, onOpen, onToggleDone, onSetStatus, onContextMenu }) => {
+  /** The focus spent on each task. */
+  time: TaskTime;
+}> = ({ tasks, time, blocks, projectName, personOf, canEdit = () => true, onOpen, onToggleDone, onSetStatus, onContextMenu }) => {
   const today = dayKey(new Date());
   const sorted = sortTasks(tasks);
   const rows = blocks?.order(sorted) ?? sorted;
@@ -39,10 +42,11 @@ export const TaskTable: React.FC<{
     <AutoHeight>
     <div className="card !p-0 overflow-hidden">
       <div className={`hidden md:grid ${COLUMNS} gap-4 px-5 py-3 border-b border-ink/10 font-mono-main text-[12px] uppercase tracking-[0.2em] text-ink-mute`}>
-        <span /> <span>{tr('Task')}</span> <span>{tr('Project')}</span> <span>{tr('Status')}</span> <span>{tr('Date')}</span> <span>{tr('Priority')}</span>
+        <span /> <span>{tr('Task')}</span> <span>{tr('Project')}</span> <span>{tr('Status')}</span> <span>{tr('Date')}</span> <span>{tr('Priority')}</span> <span>{tr('Focus')}</span>
       </div>
       {rows.map((task) => {
         const place = blocks?.placeOf(task);
+        const spent = time[task.id] ? durationLabel(time[task.id].minutes) : null;
         return (
         <div
           key={task.id}
@@ -62,6 +66,7 @@ export const TaskTable: React.FC<{
             <StatusPicker status={task.status} editable={!!onSetStatus && canEdit(task)} onPick={(next) => onSetStatus?.(task, next)} />
             {task.date && <span className={`font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date)}</span>}
             <PriorityChip priority={task.priority} />
+            {spent && <span className="font-mono-main text-[12px] text-ink-mute tabular-nums">{spent}</span>}
           </span>
           <span className="hidden md:flex items-center gap-2">
             <StatusPicker status={task.status} editable={!!onSetStatus && canEdit(task)} onPick={(next) => onSetStatus?.(task, next)} />
@@ -69,6 +74,7 @@ export const TaskTable: React.FC<{
           </span>
           <span className={`hidden md:block font-mono-main text-[12px] uppercase tracking-wider ${isOverdue(task, today) ? 'text-rust' : 'text-ink-mute'}`}>{shortDate(task.date) || '—'}</span>
           <span className="hidden md:block"><PriorityChip priority={task.priority} /></span>
+          <span className="hidden md:block font-mono-main text-[12px] text-ink-mute tabular-nums">{spent ?? '—'}</span>
         </div>
         );
       })}

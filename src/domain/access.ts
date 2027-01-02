@@ -1,5 +1,4 @@
 import { toLatinDigits } from '@/lib/digits';
-import { tr } from '@/lib/i18n';
 /**
  * Who is using Haus. The owner is one fixed account; a guest is a Google account the owner has invited
  * (a document in /members, keyed by the lower-case email) and not switched off. firestore.rules enforces
@@ -91,23 +90,6 @@ export const secondsLeft = (expiresAtMs: number, nowMs: number): number =>
   Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000));
 
 // ── Where an invitation stands ──────────────────────────────────────────────────────────────────
-
-/** Invited (not opened yet) → signed in (asked for a code) → in (typed a valid code); or switched off. */
-export type GuestStatus = 'off' | 'invited' | 'signed-in' | 'in';
-
-export const GUEST_STATUS_LABEL: Record<GuestStatus, string> = {
-  off: tr('Off'), invited: tr('Invited'), 'signed-in': tr('Signed in, no code yet'), in: tr('In'),
-};
-
-/**
- * Where a guest stands, for the owner's list: `uid` is known once they have signed in, and `approvedAtMs` is when they
- * last typed a valid code (null if never).
- */
-export function guestStatus(guest: Pick<Invitation, 'active' | 'uid'>, approvedAtMs: number | null, nowMs: number): GuestStatus {
-  if (!guest.active) return 'off';
-  if (approvedAtMs !== null && isApprovalValid(approvedAtMs, nowMs)) return 'in';
-  return guest.uid ? 'signed-in' : 'invited';
-}
 
 /** The name someone chose for themselves: Haus's name for them when it differs from their Google account's. Null otherwise. */
 export const chosenNameOf = (displayName: string | null | undefined, googleName: string | null | undefined): string | null =>

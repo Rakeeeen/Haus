@@ -108,14 +108,6 @@ def People(h):
     h.stroke([(700, 560), (800, 600), (870, 690), (890, 790)])
 
 
-def Keyboard(h):
-    h.box(90, 260, 910, 740, r=90)
-    for y in (400, 520):
-        for x in (240, 370, 500, 630, 760):
-            h.dot(x, y, 36)
-    h.line((330, 636), (670, 634))
-
-
 def Rain(h):
     h.stroke([(262, 590), (150, 560), (104, 458), (150, 356), (262, 338), (300, 210), (432, 134), (574, 160), (650, 272),
               (772, 262), (872, 340), (890, 458), (836, 556), (726, 590), (500, 598), (262, 590)])
@@ -331,13 +323,6 @@ def Smile(h):
     _dots(h, [(372, 390), (628, 390)], 54)
 
 
-def Lock(h):
-    h.box(210, 450, 790, 880, r=90)
-    h.stroke([(320, 445), (318, 300), (390, 170), (500, 134), (610, 170), (682, 300), (680, 445)])
-    h.dot(500, 632, 58)
-    h.line((500, 640), (501, 742))
-
-
 def Pin(h):
     h.line((350, 138), (650, 138))
     h.line((418, 142), (402, 436))
@@ -359,6 +344,9 @@ def CloseSquare(h):
     h.line((642, 358), (358, 642))
 
 
-# A drawing's place here seeds its wobble: the ones drawn later go last, so the others keep theirs.
+# A drawing's place here seeds its wobble: the ones drawn later go last, so the others keep theirs. One no longer drawn
+# keeps its place (`GONE`) for the same reason.
 LATER = ['Branch', 'Lock', 'Pin', 'PinOff', 'CloseSquare']
-NAMES = [n for n in dir() if n[:1].isupper() and n != 'LATER' and n not in LATER] + LATER
+GONE = ('Keyboard', 'Lock')
+drawn = [n for n in dir() if n[:1].isupper() and n not in ('LATER', 'GONE') and n not in LATER]
+NAMES = sorted(drawn + [n for n in GONE if n not in LATER]) + LATER

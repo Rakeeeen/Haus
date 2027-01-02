@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compareProjects, countTasks, filterProjectsByStatus, groupProjects, spreadMonthLabels, projectLabel, isWorkedOn, monthStarts, progressOf, projectSpan, tasksByProject } from '@/domain/work/projects';
+import { compareProjects, countTasks, filterProjectsByStatus, groupProjects, spreadMonthLabels, projectLabel, isWorkedOn, monthStarts, progressOf, projectSpan, projectsDueToday, tasksByProject } from '@/domain/work/projects';
 import { normalizeProject, normalizeTask } from '@/domain/work/sharing';
 import type { Project, Task } from '@/domain/work/types';
 
@@ -119,5 +119,19 @@ describe('projectSpan', () => {
 describe('monthStarts', () => {
   it('lists the first of each month in the range with its offset in days', () => {
     expect(monthStarts('2026-01-20', '2026-03-05').map((m) => [m.key, m.offset])).toEqual([['2026-01-01', -19], ['2026-02-01', 12], ['2026-03-01', 40]]);
+  });
+});
+
+describe('projectsDueToday', () => {
+  const task = (id: string, extra: Partial<Task>) => normalizeTask({ id, title: id, status: 'todo', date: '2026-12-15', projectIds: [id], assigneeUids: ['owner'], ...extra });
+  const due = (tasks: Task[], me = 'owner') => [...projectsDueToday(tasks, me, '2026-12-15')].sort();
+
+  it('takes the projects of my open tasks whose days include today, every project of each', () => {
+    expect(due([task('a', {}), task('b', { date: '2026-12-14', endDate: '2026-12-16' }), task('c', { projectIds: ['c', 'd'], status: 'hold' })])).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('leaves out what is finished, dropped, for another day or for someone else', () => {
+    expect(due([task('a', { status: 'done' }), task('b', { status: 'dropped' }), task('c', { date: '2026-12-14' }), task('d', { date: null }), task('e', { assigneeUids: ['guest-1'] })])).toEqual([]);
+    expect(due([task('e', { assigneeUids: ['guest-1'] })], 'guest-1')).toEqual(['e']);
   });
 });

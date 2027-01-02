@@ -15,15 +15,15 @@ function ramadanHint(on: boolean, shift: number, now: Date): string {
   return byLang(`Starts on its own around ${date}.`, `هيشتغل لوحده حوالي ${date}.`);
 }
 
-/** Under Water's switch: fasting, which turns the water and food days around. */
+/** Fasting, which turns the water and food days around. */
 export const FastingRows: React.FC = () => {
   const now = useNow();
   const [fasting, setFasting] = useFasting();
   const auto = fasting.ramadan !== false;
   return (
     <>
-      <FastingDays nested />
-      <SettingRow nested label={tr('Ramadan')} hint={ramadanHint(auto, fasting.hijriShift ?? 0, now)}>
+      <FastingDays />
+      <SettingRow label={tr('Ramadan')} hint={ramadanHint(auto, fasting.hijriShift ?? 0, now)}>
         <Switch on={auto} onChange={(on) => setFasting((f) => ({ ...f, ramadan: on }))} label={tr('Ramadan')} />
       </SettingRow>
     </>

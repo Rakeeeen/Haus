@@ -3,25 +3,27 @@ import { collection, deleteDoc, doc, getDocs, query, setDoc, where, writeBatch }
 import { db } from '@/data/firebase';
 import { markDeleted } from '@/data/deltaSync';
 import { normalizeNote, staleNoteViewers } from '@/domain/work/notes';
+import { guestProject } from '@/domain/work/projects';
 import { isInProject, OWNER_KEY, staleViewers } from '@/domain/work/sharing';
 import { staleSprintViewers } from '@/domain/work/sprints';
 import type { Note, Project, Sprint, Task } from '@/domain/work/types';
 import { ADMIN_PROJECT_FIELDS, NOTES, PRIVATES, PROJECTS, SPRINTS, TASKS, clean, type NewProject, type Ref } from '@/data/work/contract';
 
-type Source = { uid: string | null; tasksRef: Ref<Task[]>; projectsRef: Ref<Project[]>; sprintsRef: Ref<Sprint[]> };
+type Source = { uid: string | null; guestName: string | null; tasksRef: Ref<Task[]>; projectsRef: Ref<Project[]>; sprintsRef: Ref<Sprint[]> };
 
 /** Making, changing and sharing projects (removing one: useProjectRemoval). */
-export function useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef }: Source) {
+export function useProjectWrites({ uid, guestName, tasksRef, projectsRef, sprintsRef }: Source) {
   const addProject = useCallback(async (input: NewProject, client: string | null = null) => {
     const ref = doc(collection(db, PROJECTS));
     const at = new Date().toISOString();
-    const project: Omit<Project, 'id'> = {
+    // A guest makes one for themself alone; a client is Hamed's to write.
+    const project: Omit<Project, 'id'> = uid ? guestProject({ uid, name: guestName ?? 'Guest' }, input, at) : {
       status: 'active', priority: null, lead: null, date: null, endDate: null, memberUids: [], guestsSeeAll: false, adminUids: [], memberProfiles: {}, createdAt: at, updatedAt: at, ...input,
     };
     await setDoc(ref, clean(project));
-    if (client) await setDoc(doc(db, PRIVATES, ref.id), { client, updatedAt: at });
+    if (client && !uid) await setDoc(doc(db, PRIVATES, ref.id), { client, updatedAt: at });
     return ref.id;
-  }, []);
+  }, [uid, guestName]);
 
   const updateProject = useCallback(async (id: string, patch: Partial<Omit<Project, 'id'>>) => {
     const stamped = { ...patch, updatedAt: new Date().toISOString() };

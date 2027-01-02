@@ -11,8 +11,10 @@ import { Button } from '@/ui/Button';
 import { IconPlus as Plus } from '@/ui/icons';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { PriorityChip, ProjectStatusChip, shortDate } from '@/features/work/components/chips';
-import { useTaskFocusTime } from '@/data/useFocusRecord';
+import { useEveryonesTaskTime } from '@/data/useEveryonesTaskTime';
+import { sharesOn } from '@/domain/focus/everyone';
 import { durationLabel, minutesOnTasks } from '@/domain/focus/taskTime';
+import { TimeByPerson } from '@/features/work/components/TimeByPerson';
 import { sortNotes } from '@/domain/work/notes';
 import { ProjectModal } from '@/features/work/components/ProjectModal';
 import { NoteRow } from '@/features/work/Notes';
@@ -42,7 +44,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
   const { onContextMenu, menu } = useTaskMenu(work, (task) => editor.open({ kind: 'edit', task }));
 
   const project = projects.find((p) => p.id === id) ?? null;
-  const focusTime = useTaskFocusTime();
+  const { total: focusTime, people } = useEveryonesTaskTime();
   const mine = useMemo(() => tasks.filter((t) => t.projectId === id), [tasks, id]);
   const client = id ? privates[id]?.client ?? null : null;
 
@@ -67,6 +69,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
 
   const counts = countTasks(mine);
   const worked = minutesOnTasks(focusTime, mine);
+  const shares = sharesOn(people, mine.map((t) => t.id));
   const openNew = (status: Task['status'] = 'todo') => editor.open({ kind: 'new', defaults: { projectId: project.id, status, date: dayKey(new Date()) } });
 
   return (
@@ -92,6 +95,7 @@ export const ProjectPage: React.FC<{ navigate: (to: string, replace?: boolean) =
           <ProgressBar value={progressOf(mine)} showValue />
           <p className="font-mono-main text-[12px] text-ink-mute mt-2">{counts.done} {tr('of')} {counts.total} {tr('tasks done ·')} {counts.open} {tr('open')}</p>
         </div>
+        {shares.some((share) => share.key !== 'me') && <TimeByPerson shares={shares} />}
       </div>
 
       {ready && (

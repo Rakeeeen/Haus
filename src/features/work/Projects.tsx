@@ -34,9 +34,11 @@ export function useProjectEditing() {
 
   const save = async (target: ProjectEditing, draft: ProjectDraft) => {
     const { client, memberUids, guestsSeeAll, adminUids, memberProfiles, leads: _leads, leadExtra: _extra, ...fields } = draft;
-    // A project's admin (a guest) changes only what the rules let them: its name, status, priority and dates.
+    // A guest makes a project of their own, and a project's admin changes only what the rules let them: its name, status, priority and dates.
     if (role !== 'owner') {
-      if (target.kind === 'edit') await updateProject(target.project.id, { name: fields.name, status: fields.status, priority: fields.priority, date: fields.date, endDate: fields.endDate });
+      const basics = { name: fields.name, status: fields.status, priority: fields.priority, date: fields.date, endDate: fields.endDate };
+      if (target.kind === 'edit') await updateProject(target.project.id, basics);
+      else await addProject(basics);
       return;
     }
     let id: string;
@@ -79,7 +81,7 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
       navigate={navigate}
       crumbs={[{ label: tr('Home'), to: 'home' }, { label: tr('Tasks'), to: 'work' }, { label: tr('Projects') }]}
       title={tr('Projects')}
-      actions={role === 'owner' ? <Button onClick={() => setEditing({ kind: 'new', client: null })}><Plus size={16} />{tr('New project')}</Button> : undefined}
+      actions={<Button onClick={() => setEditing({ kind: 'new', client: null })}><Plus size={16} />{tr('New project')}</Button>}
     >
       <Tabs options={VIEWS} value={view} onChange={setView} layoutId="work-projects-view" ruled />
       <div className="spring-group flex flex-wrap items-center gap-3">
@@ -97,7 +99,7 @@ export const Projects: React.FC<{ navigate: (to: string) => void; author: string
         <ProjectTimeline {...common} />
       )}
 
-      <ProjectModal editing={editing} clients={clients} guests={guests} owner={{ name: author, photoUrl: authorPhoto }} onClose={() => setEditing(null)} onSave={save} onDelete={remove} tasksLost={tasksLost} />
+      <ProjectModal editing={editing} limited={role !== 'owner'} clients={clients} guests={guests} owner={{ name: author, photoUrl: authorPhoto }} onClose={() => setEditing(null)} onSave={save} onDelete={remove} tasksLost={tasksLost} />
     </WorkShell>
   );
 };

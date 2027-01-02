@@ -3,9 +3,7 @@ import { deleteToTrash } from '@/data/trash';
 import { tr } from '@/lib/i18n';
 import { collection, doc, onSnapshot, orderBy, query, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-import { logActivity } from '@/data/activityLog';
 import { metered } from '@/data/readMeter';
-import { commentedText } from '@/domain/activity';
 import { OWNER_KEY } from '@/domain/work/sharing';
 import type { TaskComment } from '@/domain/work/types';
 import { TASKS, type WorkContextType, type WorkScope } from '@/data/work/contract';
@@ -37,7 +35,7 @@ export const WorkProvider: React.FC<{ scope: WorkScope; children: React.ReactNod
   const guestName = scope.kind === 'guest' ? scope.name : null;
   const { projects, tasks, sprints, privates, notes, pages, pagesRef, notesReady, loadNotes, requestLists, answered, tasksRef, projectsRef, notesRef, sprintsRef } = useWorkLists(uid);
   const { canEditTask, canDeleteTask, isProjectAdmin, addTask, updateTask, setTaskStatus, startTask, stopTask, toggleTaskDone, removeTask, stepsRef } = useTaskWrites({ uid, guestName, tasksRef, projectsRef });
-  const { addProject, updateProject, setSharing, setClient } = useProjectWrites({ uid, tasksRef, projectsRef, sprintsRef });
+  const { addProject, updateProject, setSharing, setClient } = useProjectWrites({ uid, guestName, tasksRef, projectsRef, sprintsRef });
   const { removeProject } = useProjectRemoval({ tasksRef, projectsRef, sprintsRef });
   const { canPlanSprints, addSprint, updateSprint, startSprint, closeSprint, removeSprint } = useSprintWrites({ uid, tasksRef, projectsRef, sprintsRef });
   const { addNote, updateNote, removeNote, canEditNote, canDeleteNote, canRequestEdit, requestEdit, answerEdit } = useNoteWrites({ uid, guestName, projectsRef, notesRef });
@@ -80,12 +78,11 @@ export function useComments(taskId: string | null) {
   }, [taskId]);
 
   /** `authorUid` is a guest's own uid (the rules require it of a guest); Hamed's comments have none. */
-  const add = useCallback(async (author: string, text: string, authorUid?: string, taskTitle = '') => {
+  const add = useCallback(async (author: string, text: string, authorUid?: string) => {
     if (!taskId || !text.trim()) return;
     await setDoc(doc(collection(db, TASKS, taskId, 'comments')), {
       author, text: text.trim(), at: new Date().toISOString(), ...(authorUid ? { authorUid } : {}),
     });
-    if (authorUid) void logActivity({ uid: authorUid, name: author, type: 'comment', text: commentedText(taskTitle), taskId });
   }, [taskId]);
 
   const remove = useCallback(async (id: string) => {

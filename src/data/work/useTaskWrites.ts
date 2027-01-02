@@ -3,13 +3,11 @@ import { bringBackLatest, forgetTrash, keepInTrash } from '@/data/trash';
 import { useCallback, useEffect, useRef } from 'react';
 import { collection, deleteDoc, doc, getDocFromServer, setDoc } from 'firebase/firestore';
 import { db } from '@/data/firebase';
-import { logActivity } from '@/data/activityLog';
 import { markDeleted } from '@/data/deltaSync';
 import { pushUndo, setUndoFallback, type Step } from '@/lib/undoStack';
 import { playTaskDone } from '@/lib/sound';
 import { tellSlack } from '@/data/slackRelay';
 import { broughtBack, forget as forgetDeleted, isDeletedList, remember as rememberDeleted, restorable as restorableDeleted, type DeletedEntry } from '@/domain/work/deletedTasks';
-import { createdText, deletedText, statusChangeText, type ActivityType } from '@/domain/activity';
 import { becomesDoingOnFocus, statusLabel } from '@/domain/work/tasks';
 import { blankTask, moveToStatus, nextTaskNo } from '@/domain/work/taskRecord';
 import { adminProjectOf, assignableIn, canEditAsGuest, isAdminOf, OWNER_KEY, viewersOf } from '@/domain/work/sharing';
@@ -20,11 +18,6 @@ type Source = { uid: string | null; guestName: string | null; tasksRef: Ref<Task
 
 /** Making, changing and removing tasks, who may, and how each is taken back. */
 export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source) {
-  /** A guest's own actions are written to the log Hamed reads; Hamed's are not. */
-  const note = useCallback((type: ActivityType, text: string, taskId?: string) => {
-    if (uid) void logActivity({ uid, name: guestName ?? 'Guest', type, text, taskId });
-  }, [uid, guestName]);
-
   const canEditTask = useCallback((task: Task) => !uid || canEditAsGuest(task, uid, projectsRef.current), [uid]);
   const canDeleteTask = useCallback((task: Task) => !uid || task.createdByUid === uid || adminProjectOf(task, projectsRef.current, uid) !== null, [uid]);
   const isProjectAdmin = useCallback((projectId: string | null | undefined) => !!uid && !!projectId && isAdminOf(projectsRef.current.find((p) => p.id === projectId), uid), [uid]);
@@ -50,7 +43,6 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       // The rules know no `projectIds` on a guest's task, nor an end date that is not set.
       const { projectIds: _ids, endDate, sprintId, ...others } = body;
       await setDoc(ref, clean({ ...others, ...(endDate ? { endDate } : {}), ...(sprintId ? { sprintId } : {}) }));
-      note('task_created', createdText(title), ref.id);
       tellSlack(ref.id, null);
       return ref.id;
     }
@@ -66,10 +58,9 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       ? (({ projectIds: _ids, assigneeUids: _who, endDate, sprintId: _sprint, ...others }) => ({ ...others, ...(endDate ? { endDate } : {}) }))(withProjects)
       : withProjects;
     await setDoc(ref, clean({ ...body, viewerUids }));
-    note('task_created', createdText(title), ref.id);
     tellSlack(ref.id, null);
     return ref.id;
-  }, [uid, guestName, note]);
+  }, [uid, guestName]);
 
   const writeTask = useCallback(async (id: string, patch: Partial<Omit<Task, 'id'>>) => {
     const stamped = { ...patch, updatedAt: patch.updatedAt ?? new Date().toISOString() };
@@ -97,7 +88,6 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
         .filter(([k]) => names.includes(k) && (k !== 'endDate' || stamped.endDate || current?.endDate) && (k !== 'sprintId' || stamped.sprintId || current?.sprintId)));
       await setDoc(doc(db, TASKS, id), clean(allowed), { merge: true });
       if (current) tellSlack(id, current);
-      if (current && stamped.status && stamped.status !== current.status) note('task_status', statusChangeText(current.title, current.status, stamped.status), id);
       return;
     }
     // Hamed moving a task to another project, or to someone else, changes who may see it.
@@ -114,7 +104,7 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
     // Hamed's own change: an earlier change by a project's admin must not be taken for this one.
     await setDoc(doc(db, TASKS, id), clean({ ...withViewers, updatedByUid: null }), { merge: true });
     if (current) tellSlack(id, current);
-  }, [uid, note]);
+  }, [uid]);
 
   // ── Making, changing and removing tasks. Each is remembered for ⌘Z / ⌘⇧Z as a step that hands back the step that takes it back ──
   const stepsRef = useRef<{ removeStep: (id: string) => Step; addStep: (task: Task) => Step }>({ removeStep: () => async () => {}, addStep: () => async () => {} });
@@ -198,9 +188,8 @@ export function useTaskWrites({ uid, guestName, tasksRef, projectsRef }: Source)
       const { id: _, ...fields } = gone;
       if (!uid) void keepInTrash({ kind: 'task', name: gone.title || tr('Untitled'), docs: [{ path: `${TASKS}/${id}`, fields }] });
     }
-    note('task_deleted', deletedText(gone.title), id);
     if (options?.record !== false) pushUndo({ label: tr('Deleted “{title}”', { title: gone.title || tr('Untitled') }), undo: stepsRef.current.addStep(gone) });
-  }, [note, readLog, writeLog]);
+  }, [readLog, writeLog]);
 
   /** Deletes a task for good, and hands back the step that brings it back, under its own id (`broughtBack`). */
   const removeStep = useCallback((id: string): Step => async () => {

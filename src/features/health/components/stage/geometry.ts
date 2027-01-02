@@ -8,12 +8,15 @@ export const HEART = { x: 320, y: 60, size: 460 };
 
 const mouth = (u: number, v: number) => heartPoint(HEART, u, v);
 
-/** Each organ's vessel: from the pulmonary artery, the upper vein, the apex and the lower vein. */
+/**
+ * Each organ's vessel, from the organ into the heart: by the pulmonary artery, the upper vein, the apex and the lower vein.
+ * It starts at the organ, so it fills from there and its blood runs toward the heart.
+ */
 export const VESSELS: Record<Organ, Curve> = {
-  food: [mouth(874, 274), [800, 170], [800, 140], [890, 140]],
-  sleep: [mouth(295, 96), [430, 20], [320, 140], [210, 140]],
-  move: [mouth(600, 900), [620, 590], [770, 450], [890, 450]],
-  water: [mouth(314, 914), [440, 590], [320, 450], [210, 450]],
+  food: [[890, 140], [800, 140], [800, 170], mouth(874, 274)],
+  sleep: [[210, 140], [320, 140], [430, 20], mouth(295, 96)],
+  move: [[890, 450], [770, 450], [620, 590], mouth(600, 900)],
+  water: [[210, 450], [320, 450], [440, 590], mouth(314, 914)],
 };
 
 export const percentOf = ([x, y]: readonly [number, number]): { left: string; top: string } => ({ left: `${(x / STAGE.width) * 100}%`, top: `${(y / STAGE.height) * 100}%` });

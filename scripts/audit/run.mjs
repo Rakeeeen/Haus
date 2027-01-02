@@ -19,7 +19,7 @@ const PORT = 5199;
 const SCREENS = [
   ['home', '/'], ['water', '/water'], ['focus', '/pomodoro'], ['finance', '/finance'], ['health', '/health'],
   ['work', '/work'], ['tasks', '/work/tasks'], ['projects', '/work/projects'], ['project', '/work/projects/p-hawlaha'],
-  ['sprints', '/work/sprints'], ['notes', '/work/notes'], ['note', '/work/notes/n-1'], ['pages', '/work/pages'], ['page', '/work/pages/pg-1'], ['subpage', '/work/pages/pg-2'], ['page-empty', '/work/pages/pg-3'], ['activity', '/work/activity'],
+  ['sprints', '/work/sprints'], ['notes', '/work/notes'], ['note', '/work/notes/n-1'], ['pages', '/work/pages'], ['page', '/work/pages/pg-1'], ['subpage', '/work/pages/pg-2'], ['page-empty', '/work/pages/pg-3'],
 ];
 /** Home's sections whose open card is worth its own picture (Time is the one Home opens on). */
 const HERO_CARDS = ['water', 'tasks', 'pomodoro', 'finance', 'health', 'pages'];

@@ -165,13 +165,13 @@ export const TaskModal: React.FC<{
 
           {/* Hamed's alone: kept with his own settings, never on the task (a guest can read that). */}
           {guestUid === undefined && <TaskBlockField chosen={block} taskId={taskId} date={draft.date} onChange={setBlock} />}
-          {/* Only on a task that is theirs: the focus picker lists the same ones. */}
-          {taskId && draft.assigneeUids.includes(guestUid ?? OWNER_KEY) && <TaskFocusField taskId={taskId} />}
+          {/* A guest sees it on a task that is theirs; Hamed on every task, to know what it took. Starting is for your own. */}
+          {taskId && (guestUid === undefined || draft.assigneeUids.includes(guestUid)) && <TaskFocusField taskId={taskId} startable={draft.assigneeUids.includes(guestUid ?? OWNER_KEY)} />}
 
           <Field label={tr('Description')}><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={tr('Details, links, notes…')} /></Field>
 
           {editing.kind === 'edit' && (
-            <TaskComments key={editing.task.id} taskId={editing.task.id} title={draft.title} author={author} guestUid={guestUid} busy={busy} run={run} />
+            <TaskComments key={editing.task.id} taskId={editing.task.id} author={author} guestUid={guestUid} busy={busy} run={run} />
           )}
 
           {error && <p className="font-mono-main text-[12px] text-rust">{error}</p>}

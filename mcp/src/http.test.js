@@ -6,7 +6,6 @@ import { createTools } from './tools.js';
 const KEY = 'k'.repeat(40);
 const source = {
   list: vi.fn(async (name) => (name === 'dashboard' ? [{ id: 'sms_key', value: 'secret' }, { id: 'finance_banks', value: { cib: 1 } }] : [])),
-  latest: vi.fn(async () => []),
 };
 const server = { tools: createTools(source), info: { name: 'haus', version: '1' }, instructions: 'x' };
 let web;

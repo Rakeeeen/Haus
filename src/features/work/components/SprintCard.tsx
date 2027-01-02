@@ -1,6 +1,6 @@
 import React from 'react';
 import { useWork } from '@/data/useWork';
-import { useTaskFocusTime } from '@/data/useFocusRecord';
+import { useEveryonesTaskTime } from '@/data/useEveryonesTaskTime';
 import { durationLabel } from '@/domain/focus/taskTime';
 import {
   averageLabel, backlogOf, canStart, daysLeftLabel, progressLabel, recentAverage, sprintMinutes, sprintProgress, sprintTitle,
@@ -28,7 +28,7 @@ export interface SprintTaskActions {
 
 const useSprintFigures = (sprint: Sprint) => {
   const { tasks, sprints } = useWork();
-  const time = useTaskFocusTime();
+  const time = useEveryonesTaskTime().total;
   return {
     progress: sprintProgress(sprint, tasks),
     minutes: sprintMinutes(sprint, tasks, time),
@@ -118,11 +118,12 @@ export const SprintCard: React.FC<{
 }> = ({ sprint, projectName, actions, onEdit, onClose, onDelete }) => {
   const { tasks, canEditTask, toggleTaskDone, setTaskStatus } = useWork();
   const mine = tasksOfSprint(tasks, sprint);
+  const time = useEveryonesTaskTime().total;
   return (
     <article className="flex flex-col gap-3">
       <SprintHead sprint={sprint} projectName={projectName} onEdit={onEdit} onClose={onClose} onDelete={onDelete} />
       {mine.length === 0 ? <p className="font-mono-main text-[14px] text-ink-mute">{tr('No tasks in this sprint yet.')}</p> : (
-        <TaskTable tasks={mine} projectName={() => projectName} personOf={actions.personOf} canEdit={canEditTask} onOpen={actions.onOpen}
+        <TaskTable tasks={mine} time={time} projectName={() => projectName} personOf={actions.personOf} canEdit={canEditTask} onOpen={actions.onOpen}
           onToggleDone={toggleTaskDone} onSetStatus={setTaskStatus} onContextMenu={actions.onContextMenu} />
       )}
       <SprintAdd sprint={sprint} onNewTask={() => actions.onNewTask(sprint)} />
