@@ -17,6 +17,7 @@ import { TaskTable } from '@/features/work/components/TaskTable';
 import { shortDate } from '@/features/work/components/chips';
 import type { PersonOf } from '@/features/work/components/TaskBoard';
 import { tr } from '@/lib/i18n';
+import { Linked } from '@/shared/text/Linked';
 
 /** What a page gives its sprint cards so their tasks open and behave as everywhere else. */
 export interface SprintTaskActions {
@@ -81,7 +82,7 @@ const SprintHead: React.FC<{ sprint: Sprint; projectName: string | null; onEdit:
           </div>
         )}
       </div>
-      {sprint.goal && <p dir="auto" className="font-sans-main text-[16px] leading-relaxed whitespace-pre-wrap text-start">{sprint.goal}</p>}
+      {sprint.goal && <p dir="auto" className="font-sans-main text-[16px] leading-relaxed whitespace-pre-wrap text-start"><Linked text={sprint.goal} /></p>}
       <SprintFigures sprint={sprint} />
     </div>
   );

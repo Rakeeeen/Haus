@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppModal } from '@/ui/AppModal';
 import { Button } from '@/ui/Button';
 import { DatePicker } from '@/ui/DatePicker';
-import { ChooseRow, Field, TextArea, TitleInput } from '@/ui/Form';
+import { ChooseRow, Field, TitleInput } from '@/ui/Form';
 import { SelectMenu, SelectMulti } from '@/ui/SelectMenu';
 import { PRIORITIES, TASK_STATUSES } from '@/domain/work/tasks';
 import { OWNER_KEY } from '@/domain/work/sharing';
@@ -18,6 +18,7 @@ import { TaskBlockField } from '@/features/work/components/TaskBlockField';
 import { TaskFocusField } from '@/features/work/components/TaskFocusField';
 import { tr, shownName } from '@/lib/i18n';
 import { ModalActions } from '@/ui/ModalActions';
+import { LinkedTextArea } from '@/shared/text/LinkedTextArea';
 
 export type { TaskEditing };
 
@@ -168,7 +169,7 @@ export const TaskModal: React.FC<{
           {/* A guest sees it on a task that is theirs; Hamed on every task, to know what it took. Starting is for your own. */}
           {taskId && (guestUid === undefined || draft.assigneeUids.includes(guestUid)) && <TaskFocusField taskId={taskId} startable={draft.assigneeUids.includes(guestUid ?? OWNER_KEY)} />}
 
-          <Field label={tr('Description')}><TextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={tr('Details, links, notes…')} /></Field>
+          <Field label={tr('Description')}><LinkedTextArea font="sans" dir="auto" disabled={locked} value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={tr('Details, links, notes…')} /></Field>
 
           {editing.kind === 'edit' && (
             <TaskComments key={editing.task.id} taskId={editing.task.id} author={author} guestUid={guestUid} busy={busy} run={run} />

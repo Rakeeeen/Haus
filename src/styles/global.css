@@ -702,6 +702,8 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
 /* Reading text (the notes) is set 18/32, as Thmanyah sets its articles. */
 html[lang='ar'] .note-editor { font-size: var(--text-reading); line-height: var(--leading-reading); }
+/* An address is read as it was typed: Thmanyah draws 0-9 as Arabic digits, so a link takes the Latin face first. */
+html[lang='ar'] :is(.written-link, .note-editor a) { font-family: "General Sans", "Thmanyah Sans", system-ui, sans-serif; }
 html[lang='ar'] .italic { font-style: normal; }
 /* Capitals are English's label voice; on the Arabic page the only Latin they would reach is what someone wrote ("Haus",
    a client's name), which keeps the case it was written in. */

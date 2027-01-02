@@ -5,6 +5,7 @@ import { Button } from '@/ui/Button';
 import { TextInput } from '@/ui/Form';
 import { tr } from '@/lib/i18n';
 import { Pressable } from '@/ui/Pressable';
+import { Linked } from '@/shared/text/Linked';
 
 /** A saved task's comments, and the line to add one. `run` is the editor's: it holds its busy state and shows what failed. */
 export const TaskComments: React.FC<{
@@ -29,7 +30,7 @@ export const TaskComments: React.FC<{
               <span className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute">{c.author} · {shortDate(c.at.slice(0, 10))}</span>
               <Pressable onClick={() => remove(c.id)} className="font-mono-main text-[12px] uppercase tracking-widest text-ink-mute hover:text-rust transition-colors">{tr('Delete')}</Pressable>
             </div>
-            <p dir="auto" className="font-mono-main text-[14px] leading-relaxed whitespace-pre-wrap">{c.text}</p>
+            <p dir="auto" className="font-mono-main text-[14px] leading-relaxed whitespace-pre-wrap"><Linked text={c.text} /></p>
           </div>
         ))}
       </div>

@@ -17,6 +17,7 @@ import { NoteRequests } from '@/features/work/components/NoteRequests';
 import { byLang, tr } from '@/lib/i18n';
 import { EmptyLine } from '@/ui/EmptyLine';
 import { SectionRule } from '@/ui/SectionRule';
+import { Linked } from '@/shared/text/Linked';
 
 type View = 'recent' | 'projects';
 
@@ -31,7 +32,7 @@ export const NoteRow: React.FC<{ note: Note; projectName: string | null; onOpen:
       <span dir="auto" className="font-sans-main text-[16px] font-bold leading-relaxed text-start truncate max-sm:whitespace-normal max-sm:break-words">{noteTitle(note)}</span>
       <span className="font-mono-main text-[12px] uppercase tracking-wider text-ink-mute shrink-0">{shortDate(note.updatedAt.slice(0, 10))}</span>
     </div>
-    <p dir="auto" className="font-mono-main text-[14px] text-ink-mute mt-1 line-clamp-2">{notePreview(note.markdown) || tr('Empty')}</p>
+    <p dir="auto" className="font-mono-main text-[14px] text-ink-mute mt-1 line-clamp-2"><Linked text={notePreview(note.markdown) || tr('Empty')} /></p>
     {(projectName || byOther || !canEditNote(note)) && (
       <p dir="auto" className="font-mono-main text-[12px] uppercase tracking-wider text-ink-mute mt-1.5">
         {[projectName, byOther ? `${tr('by {name}', { name: note.authorName ?? byLang('Hamed', 'حامد') })}` : null, canEditNote(note) ? null : tr('view only')].filter(Boolean).join(' · ')}

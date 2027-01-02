@@ -12,6 +12,7 @@ import { SprintDeleteButton } from '@/features/work/components/SprintDeleteButto
 import { SprintModal, type SprintEditing } from '@/features/work/components/SprintModal';
 import { shortDate } from '@/features/work/components/chips';
 import { tr } from '@/lib/i18n';
+import { Linked } from '@/shared/text/Linked';
 
 /** A closed sprint: what it managed, and what was learned — with the way to change or remove it for whoever plans this project's sprints. */
 const DoneSprint: React.FC<{ sprint: Sprint; projectName: string | null; onEdit?: () => void; onDelete?: (sprint: Sprint) => Promise<void> }> = ({ sprint, projectName, onEdit, onDelete }) => (
@@ -33,7 +34,7 @@ const DoneSprint: React.FC<{ sprint: Sprint; projectName: string | null; onEdit?
       {sprint.result && <span>{progressLabel(sprint.result)}</span>}
       {sprint.result && <span>{durationLabel(sprint.result.minutes)}</span>}
     </p>
-    {sprint.learned && <p dir="auto" className="font-sans-main text-[14px] leading-relaxed whitespace-pre-wrap text-start">{tr('Learned')}: {sprint.learned}</p>}
+    {sprint.learned && <p dir="auto" className="font-sans-main text-[14px] leading-relaxed whitespace-pre-wrap text-start">{tr('Learned')}: <Linked text={sprint.learned} /></p>}
   </li>
 );
 

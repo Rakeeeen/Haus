@@ -5,6 +5,7 @@ import { Avatar } from '@/ui/Avatar';
 import { IconButton } from '@/ui/Button';
 import { IconTrash2 } from '@/ui/icons';
 import { tr } from '@/lib/i18n';
+import { Linked } from '@/shared/text/Linked';
 
 /** One comment as it reads: who (their letter, name and when), then what they said, in line under the name. */
 export const CommentItem: React.FC<{ comment: PageComment; picture?: string | null; onRemove?: () => void }> = ({ comment, picture, onRemove }) => (
@@ -20,7 +21,7 @@ export const CommentItem: React.FC<{ comment: PageComment; picture?: string | nu
           </span>
         )}
       </header>
-      <p dir="auto" className="mt-1 font-sans-main text-[15px] leading-7 text-ink whitespace-pre-wrap break-words">{comment.text}</p>
+      <p dir="auto" className="mt-1 font-sans-main text-[15px] leading-7 text-ink whitespace-pre-wrap break-words"><Linked text={comment.text} /></p>
     </div>
   </article>
 );

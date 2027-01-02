@@ -84,7 +84,7 @@ export const TaskCalendar: React.FC<{
                           task.status === 'done' ? 'bg-ink/6 text-ink-faint line-through' : task.status === 'dropped' ? 'bg-ink/6 text-ink-faint line-through' : task.status === 'doing' ? 'bg-[color-mix(in_srgb,var(--sepia-mark)_14%,transparent)] text-[var(--sepia-mark)]' : 'bg-ink/8 hover:bg-ink/14'
                         }`}
                       >
-                        <TaskTitle task={task} />
+                        <TaskTitle task={task} plain />
                       </Pressable>
                     ))}
                     {list.length > SHOWN_PER_DAY && <span className="font-mono-main text-[12px] text-ink-mute px-1">+{list.length - SHOWN_PER_DAY} {tr('more')}</span>}

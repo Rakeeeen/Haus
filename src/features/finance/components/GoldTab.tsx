@@ -11,21 +11,13 @@ import { Field, ModalForm, SumInput, TextInput } from '@/features/finance/compon
 import { Segmented } from '@/ui/Segmented';
 import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance/components/lists';
 import { ActionButton } from '@/features/finance/components/ActionButton';
-import { clock12 } from '@/domain/clock';
 import { captionLabel } from '@/features/finance/components/labels';
+import { pricesAsOf } from '@/features/finance/components/pricesAsOf';
 import { byLang, tr } from '@/lib/i18n';
-import { locale } from '@/lib/lang';
+import { Linked } from '@/shared/text/Linked';
 
 type Carat = 24 | 21;
 
-/** When the prices were fetched, as "2026-10-28 6:10 AM". */
-const updatedAt = (epochMs: number) => {
-  const d = new Date(epochMs), two = (n: number) => String(n).padStart(2, '0');
-  return byLang(
-    `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${clock12(d)}`,
-    `${d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}، ${clock12(d)}`,
-  );
-};
 /** A carat as it is said: "24K", «عيار 24». */
 const caratLabel = (carat: number) => byLang(`${carat}K`, `عيار ${carat}`);
 
@@ -140,7 +132,7 @@ export const GoldTab: React.FC<{
                   <AnimatedValue value={value} className="font-mono-main text-xl font-black" />
                 </div>
               ))}
-              <p className="font-mono-main text-[10px] text-ink-mute pt-1">{tr('Updated')} {updatedAt(prices.fetchedAt)}</p>
+              <p className="font-mono-main text-[10px] text-ink-mute pt-1">{tr('Updated')} {pricesAsOf(prices.fetchedAt)}</p>
             </div>
           ) : (
             <p className="font-mono-main text-xs text-ink-mute">{tr('— not fetched yet')}</p>
@@ -167,7 +159,7 @@ export const GoldTab: React.FC<{
                   <p className="font-mono-main font-black text-xl">
                     {byLang(`${g.quantity}g`, `${g.quantity} جم`)} <span className="font-bold text-xs ms-1 text-ink-mute">{caratLabel(g.carat)}</span>
                   </p>
-                  {g.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{g.notes}</p>}
+                  {g.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute"><Linked text={g.notes} /></p>}
                 </div>
                 <div className="text-end">
                   <p className="font-mono-main font-black text-xl">{formatEGP(Math.round(current))}</p>

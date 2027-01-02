@@ -30,7 +30,7 @@ export const DayList: React.FC<{ day: string; tasks: readonly Task[]; onOpen: (t
     {tasks.map((task) => (
       <Pressable key={task.id} type="button" dir="auto" onClick={() => onOpen(task)}
         className={`block w-full min-h-[48px] px-5 py-3 border-b border-ink/6 text-start font-sans-main text-[16px] font-semibold leading-relaxed ${task.status === 'done' || task.status === 'dropped' ? 'line-through text-ink-faint' : ''}`}>
-        <span dir="auto" className="block truncate text-start"><TaskTitle task={task} /></span>
+        <span dir="auto" className="block truncate text-start"><TaskTitle task={task} plain /></span>
       </Pressable>
     ))}
     <Button tone="ghost" size="sm" onClick={onAdd} className="m-2"><Plus size={14} /> {tr('New task')}</Button>

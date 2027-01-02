@@ -6,6 +6,7 @@ import { HourglassFace } from '@/ui/HourglassFace';
 import { Wordmark } from '@/ui/Wordmark';
 import { SPRING } from '@/ui/springPose';
 import { tr } from '@/lib/i18n';
+import { Linked } from '@/shared/text/Linked';
 
 /** How long the sand takes to run from one chamber to the other, in seconds; then the glass turns over and it runs back. */
 const RUN_SECONDS = 9;
@@ -88,7 +89,7 @@ export const PausedScreen: React.FC<{ message?: string; onSignOut: () => void }>
 
         <h1 className="text-silver mx-auto text-3xl font-black uppercase tracking-tight mb-4">{tr('Taking a breath')}</h1>
         <p dir="auto" className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-2">
-          {message || tr('Hamed has paused Haus for a moment. Nothing is lost.')}
+          <Linked text={message || tr('Hamed has paused Haus for a moment. Nothing is lost.')} />
         </p>
         <p className="font-mono-main text-[12px] leading-relaxed text-ink-mute mb-8">
           {tr('Stay on this page — it opens by itself the moment he switches Haus back on.')}

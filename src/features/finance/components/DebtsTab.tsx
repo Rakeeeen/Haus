@@ -11,6 +11,7 @@ import { EmptyState, InlineActions, ListCard, ListRow } from '@/features/finance
 import { ActionButton } from '@/features/finance/components/ActionButton';
 import { captionLabel } from '@/features/finance/components/labels';
 import { tr, trStored } from '@/lib/i18n';
+import { Linked } from '@/shared/text/Linked';
 
 /** Add and edit share one form: pass `initial` to edit. Opened from Finance, whose tab row holds the Add button. */
 export const DebtModal: React.FC<{
@@ -93,7 +94,7 @@ export const DebtsTab: React.FC<{
             <ListRow key={debt.id} first={i === 0}>
               <div className="flex-1 min-w-0">
                 <p dir="auto" className="font-sans-main font-black text-base truncate text-start">{trStored(debt.personName)}</p>
-                {debt.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute">{debt.notes}</p>}
+                {debt.notes && <p className="font-mono-main italic text-[12px] mt-1 text-ink-mute"><Linked text={debt.notes} /></p>}
               </div>
               <p className="font-mono-main font-black text-xl">{formatEGP(debt.amount)}</p>
               <InlineActions onEdit={() => onEdit(debt)} onRemove={() => setDebts(removeById(debts, debt.id))} />
